@@ -7,14 +7,19 @@ import at.htl.user.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 @Entity
+@DynamicUpdate
 @TableGenerator(name = "party")
 @Table(name = "party")
 public class Party {
@@ -28,6 +33,8 @@ public class Party {
     private String theme;
     private LocalDateTime time_start;
     private LocalDateTime time_end;
+    @Column(name = "preview_media_id")
+    private Long previewMediaId;
     private Integer max_people;
     private Integer min_age;
     private Integer max_age;
@@ -122,6 +129,25 @@ public class Party {
 
     public void setTime_end(LocalDateTime time_end) {
         this.time_end = time_end;
+    }
+
+    public boolean isPast() {
+        LocalDateTime end = time_end != null ? time_end : time_start;
+        return end != null && !end.isAfter(LocalDateTime.now());
+    }
+
+    public Instant getGalleryUploadDeadline() {
+        LocalDateTime end = time_end != null ? time_end : time_start;
+        return end == null ? null : end.atZone(ZoneId.systemDefault()).toInstant().plus(48, ChronoUnit.HOURS);
+    }
+
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    public Long getPreviewMediaId() {
+        return isPast() ? previewMediaId : null;
+    }
+
+    public void setPreviewMediaId(Long previewMediaId) {
+        this.previewMediaId = previewMediaId;
     }
 
     public Integer getMax_people() { return max_people; }

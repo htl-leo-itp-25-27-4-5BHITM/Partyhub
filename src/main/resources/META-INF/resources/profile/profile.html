@@ -16,7 +16,7 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
 
     <link rel="stylesheet" href="../global.css" />
-    <link rel="stylesheet" href="./profile.css?v=20261125-settings-picture-offset" />
+    <link rel="stylesheet" href="./profile.css?v=party-preview-gallery-link" />
     <link rel="stylesheet" href="../index.css" />
 
     <script src="../user-utils.js" defer></script>
@@ -24,7 +24,7 @@
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
-    <script src="./profile.js?v=20261125-settings-picture-offset" defer></script>
+    <script src="./profile.js?v=party-preview" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
 </head>
@@ -190,6 +190,14 @@
 
             <div class="tab-content" style="background:none; box-shadow:none; border-radius:0; padding-top:18px;">
               <section id="tabContentParties" class="tab-section" style="display:none;">
+                <label class="party-period-filter">
+                  <span>Show</span>
+                  <select id="partyPeriod">
+                    <option value="all">All parties</option>
+                    <option value="past">Past parties</option>
+                    <option value="upcoming">Upcoming parties</option>
+                  </select>
+                </label>
                 <p class="muted no-parties">No parties available</p>
 
                 <template id="party-template">

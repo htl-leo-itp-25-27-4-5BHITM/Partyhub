@@ -1345,6 +1345,38 @@ body.bg-light.profile-page .app-shell > .container {
   border-radius: var(--ui-radius, 16px);
 }
 
+.party-period-filter {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.party-period-filter select {
+  font: inherit;
+  color: inherit;
+  background: var(--bg-secondary, #211b32);
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  padding: .35rem .5rem;
+}
+
+.party-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: .5rem;
+  margin-bottom: .5rem;
+}
+
+.party-preview-picker {
+  display: inline-block;
+  margin-top: .75rem;
+  color: inherit;
+  text-decoration: underline;
+}
+
 #partiesContainer > .party-card[data-id]:not([data-id=""]):is(:hover, :active),
 #partiesContainer > .party-card:has(.party-open-link:focus-visible) {
   background-color: color-mix(in srgb, var(--bg-surface), white 13%);
@@ -1357,7 +1389,7 @@ body.bg-light.profile-page .app-shell > .container {
   border-radius: inherit;
 }
 
-#partiesContainer :is(.party-actions, .party-extra) {
+#partiesContainer :is(.party-actions, .party-extra, .party-preview-picker) {
   position: relative;
   z-index: 1;
 }

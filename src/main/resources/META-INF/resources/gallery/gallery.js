@@ -1,12 +1,17 @@
 // Gallery Page JavaScript
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
   // Get party ID from URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const partyId = urlParams.get('id');
 
   if (partyId) {
     currentPartyId = partyId;
-    loadGallery(partyId);
+    try {
+      await window.authService?.init({ requireLogin: false });
+    } catch (error) {
+      console.error('Auth init failed:', error);
+    }
+    await loadGallery(partyId);
     setupUpload(partyId);
     startGalleryAutoRefresh();
   } else {
@@ -29,6 +34,10 @@ let currentPartyId = null;
 let galleryLocked = false;
 let uploadInProgress = false;
 let lastMediaSignature = null;
+let canSelectPreview = false;
+let previewMediaId = null;
+let selectingPreview = false;
+let galleryUploadDeadline = NaN;
 
 // ---------- Live refresh ----------
 // New photos come from other guests, so there is no per-user live event: the open gallery
@@ -39,6 +48,7 @@ function mediaSignature(list) {
 }
 
 async function refreshGalleryQuietly() {
+  updateUploadActions();
   if (!currentPartyId || galleryLocked || uploadInProgress || document.hidden) return;
   if (document.querySelector('.image-modal.active')) return;
   try {
@@ -72,8 +82,7 @@ function startGalleryAutoRefresh() {
 
 function showJoinHint(partyId) {
   galleryLocked = true;
-  document.getElementById('addPhotosBtn')?.setAttribute('hidden', '');
-  document.getElementById('loginToAddBtn')?.setAttribute('hidden', '');
+  updateUploadActions();
 
   const photoCountElement = document.getElementById('photo-count');
   if (photoCountElement) photoCountElement.textContent = '';
@@ -104,6 +113,10 @@ async function loadGallery(partyId) {
       throw new Error('Failed to fetch party details');
     }
     const party = await partyResponse.json();
+    galleryUploadDeadline = Date.parse(party.galleryUploadDeadline);
+    const viewerId = window.authService?.getCurrentUserId();
+    canSelectPreview = party.past && viewerId != null && String(viewerId) === String(party.host_user?.id);
+    previewMediaId = party.previewMediaId;
 
     // Update party name
     const partyNameElement = document.getElementById('party-name');
@@ -125,6 +138,8 @@ async function loadGallery(partyId) {
     }
 
     const mediaList = await mediaResponse.json();
+    galleryLocked = false;
+    updateUploadActions();
 
     // Update photo count
     const photoCountElement = document.getElementById('photo-count');
@@ -220,8 +235,49 @@ function displayGallery(mediaList) {
     if (media.canDelete) {
       galleryItem.appendChild(createDeleteButton(media.id));
     }
+    if (canSelectPreview) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'gallery-preview-btn';
+      button.dataset.mediaId = media.id;
+      button.addEventListener('click', () => selectPreview(media.id));
+      galleryItem.appendChild(button);
+    }
     galleryGrid.appendChild(galleryItem);
   });
+  updatePreviewButtons();
+}
+
+function updatePreviewButtons() {
+  document.querySelectorAll('.gallery-preview-btn').forEach(button => {
+    const selected = button.dataset.mediaId === String(previewMediaId);
+    button.textContent = selected ? 'Preview photo ✓' : 'Set as preview';
+    button.setAttribute('aria-pressed', String(selected));
+    button.setAttribute('aria-disabled', String(selected || selectingPreview));
+  });
+}
+
+async function selectPreview(mediaId) {
+  if (selectingPreview || String(mediaId) === String(previewMediaId)) return;
+  selectingPreview = true;
+  updatePreviewButtons();
+  try {
+    const response = await window.authService.apiCall(
+      `/api/parties/${encodeURIComponent(currentPartyId)}/preview/${encodeURIComponent(mediaId)}`,
+      { method: 'PUT' });
+    if (!response.ok) {
+      showStatus(`Preview could not be saved: ${await errorMessage(response)}`, { error: true });
+      return;
+    }
+    previewMediaId = mediaId;
+    showStatus('Preview photo saved.');
+  } catch (error) {
+    console.error('Preview could not be saved:', error);
+    showStatus('Preview could not be saved.', { error: true });
+  } finally {
+    selectingPreview = false;
+    updatePreviewButtons();
+  }
 }
 
 function setupModal() {
@@ -495,30 +551,31 @@ const ALLOWED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/web
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MiB, same limit as the server
 const MAX_UPLOAD_FILES = 20;
 
-async function setupUpload(partyId) {
+function uploadsClosed() {
+  return Date.now() >= galleryUploadDeadline;
+}
+
+function updateUploadActions() {
+  const closed = uploadsClosed();
+  const loggedIn = window.authService?.isLoggedIn();
+  document.getElementById('addPhotosBtn').hidden = galleryLocked || closed || !loggedIn;
+  document.getElementById('loginToAddBtn').hidden = galleryLocked || closed || loggedIn;
+  document.getElementById('galleryUploadClosed').hidden = galleryLocked || !closed;
+}
+
+function setupUpload(partyId) {
   const addBtn = document.getElementById('addPhotosBtn');
   const loginBtn = document.getElementById('loginToAddBtn');
   const input = document.getElementById('photoInput');
   if (!addBtn || !loginBtn || !input || !window.authService) return;
 
-  try {
-    await window.authService.init({ requireLogin: false });
-  } catch (error) {
-    console.error('Auth init failed:', error);
-  }
-
-  if (galleryLocked) {
-    // Non-members of a private party may not upload; loadGallery already showed the join hint
-  } else if (window.authService.isLoggedIn()) {
-    addBtn.hidden = false;
-  } else {
-    loginBtn.hidden = false;
-  }
-
   loginBtn.addEventListener('click', () => {
     window.authService.login({ redirectTo: window.location.pathname + window.location.search });
   });
-  addBtn.addEventListener('click', () => input.click());
+  addBtn.addEventListener('click', () => {
+    updateUploadActions();
+    if (!addBtn.hidden) input.click();
+  });
   input.addEventListener('change', async () => {
     const files = Array.from(input.files || []);
     // Reset so selecting the same file again still fires 'change'
@@ -543,6 +600,10 @@ function uploadProblem(file) {
 }
 
 async function uploadPhotos(partyId, files) {
+  if (uploadsClosed()) {
+    updateUploadActions();
+    return;
+  }
   if (files.length > MAX_UPLOAD_FILES) {
     showStatus(`You can upload at most ${MAX_UPLOAD_FILES} photos at once (you selected ${files.length}).`, { error: true });
     return;

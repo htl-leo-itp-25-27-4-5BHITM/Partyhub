@@ -109,6 +109,28 @@
   transform: scale(1.05);
 }
 
+.gallery-preview-btn {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #211b32;
+  color: white;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.gallery-preview-btn[aria-disabled="true"] {
+  cursor: default;
+}
+
+.gallery-preview-btn[aria-pressed="true"] {
+  border-color: currentColor;
+}
+
 .gallery-image-unavailable {
   display: flex;
   align-items: center;

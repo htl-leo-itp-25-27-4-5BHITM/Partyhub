@@ -5,6 +5,7 @@ import java.util.Map;
 
 import at.htl.auth.CurrentUserResolver;
 import at.htl.media.FileUploadInput;
+import at.htl.media.Media;
 import at.htl.media.MediaRepository;
 import io.quarkus.security.Authenticated;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -267,6 +268,34 @@ public class PartyResource {
                 "partyId", partyId,
                 "userId", actualUserId
         )).build();
+    }
+
+    @PUT
+    @Path("/{id}/preview/{mediaId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Authenticated
+    @Transactional
+    public Response selectPreview(@PathParam("id") @jakarta.validation.constraints.Positive long partyId,
+                                  @PathParam("mediaId") @jakarta.validation.constraints.Positive long mediaId) {
+        Long callerId = currentUserResolver.requireCurrentUserId();
+        Party party = partyRepository.getPartyByIdIfVisible(partyId, callerId);
+        if (party == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        if (party.getHost_user() == null || !callerId.equals(party.getHost_user().getId())) {
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
+        if (!party.isPast()) {
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(Map.of("error", "Choose a preview after the party ends")).build();
+        }
+        Media media = em.find(Media.class, mediaId);
+        if (media == null || !party.getId().equals(media.getParty().getId())
+                || mediaRepository.resolveStoredImage(media).isEmpty()) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        party.setPreviewMediaId(mediaId);
+        return Response.noContent().build();
     }
 
     @GET

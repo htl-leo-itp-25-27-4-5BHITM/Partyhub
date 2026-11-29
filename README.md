@@ -44,7 +44,7 @@ cd Partyhub
 ./deploy-local.sh
 ```
 
-`deploy-local.sh` preserves Docker volumes, migrates any legacy local Keycloak database to its dedicated Postgres service, waits for database and Keycloak readiness, builds the project (running the tests) and starts `./mvnw quarkus:dev`. In dev mode Flyway cleans the local `demo` schema on every start, applies the migrations in `src/main/resources/db/migration/` and then loads the seed data from `src/main/resources/db/dev-seed/afterMigrate.sql`; the `X-User-Id` test bypass is enabled; do not rely on it to verify real login.
+`deploy-local.sh` preserves Docker volumes, migrates any legacy local Keycloak database to its dedicated Postgres service, waits for database and Keycloak readiness, builds the project (running the tests) and starts `./mvnw quarkus:dev`. In dev mode Flyway applies pending migrations and seeds a fresh database. Existing local data is preserved. The `X-User-Id` test bypass is enabled in dev mode.
 
 ### 3. Schema changes (Flyway)
 
@@ -52,7 +52,7 @@ The database schema is owned by versioned Flyway migrations in `src/main/resourc
 
 ### 4. Sync seed data to Local and Server DB
 
-If you change seed data in `src/main/resources/db/dev-seed/afterMigrate.sql`, the next `quarkus:dev` start loads it automatically. To apply it to a running database, use the script below. The seed starts with `TRUNCATE ... CASCADE`, so **every target database is emptied and reseeded**. The default targets only the local database; cloud reseeding requires `--k8s-only`.
+Use the script below to replace existing data with demo data from `src/main/resources/db/dev-seed/afterMigrate.sql`. The script explicitly enables reseeding with `TRUNCATE ... CASCADE`, so **every target database is emptied and reseeded**. The default targets only the local database; cloud reseeding requires `--k8s-only`.
 
 > **Warning:** the school cloud is persistent. `./sync-import.sh --k8s-only` **permanently deletes all school-cloud application data** (users, parties, invitations, follows, notifications) and replaces it with demo data. There is no automatic backup.
 

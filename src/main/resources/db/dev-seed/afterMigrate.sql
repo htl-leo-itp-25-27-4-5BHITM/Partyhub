@@ -1,3 +1,12 @@
+-- Flyway seeds a fresh local database. Explicit reseeding sets partyhub.force_reseed.
+DO $partyhub_seed$
+BEGIN
+    IF current_setting('partyhub.force_reseed', true) IS DISTINCT FROM 'on'
+        AND (EXISTS (SELECT 1 FROM users) OR EXISTS (SELECT 1 FROM party)
+             OR EXISTS (SELECT 1 FROM media)) THEN
+        RETURN;
+    END IF;
+
 TRUNCATE TABLE
     user_block,
     user_settings,
@@ -241,10 +250,10 @@ INSERT INTO qr_login (id, token, userId, expiresAt, used, mobileToken, mobileTok
 -- =========================
 -- SEQUENCES RESET
 -- =========================
-SELECT setval('users_id_seq', COALESCE((SELECT MAX(id) FROM users), 1), true);
-SELECT setval('profile_picture_id_seq', COALESCE((SELECT MAX(id) FROM profile_picture), 1), true);
-SELECT setval('user_location_id_seq', COALESCE((SELECT MAX(id) FROM user_location), 1), true);
-SELECT setval('location_id_seq', COALESCE((SELECT MAX(id) FROM location), 1), true);
+PERFORM setval('users_id_seq', COALESCE((SELECT MAX(id) FROM users), 1), true);
+PERFORM setval('profile_picture_id_seq', COALESCE((SELECT MAX(id) FROM profile_picture), 1), true);
+PERFORM setval('user_location_id_seq', COALESCE((SELECT MAX(id) FROM user_location), 1), true);
+PERFORM setval('location_id_seq', COALESCE((SELECT MAX(id) FROM location), 1), true);
 -- =========================
 -- BRING-ALONG LIST (Graduation Gala: host 1, attendees 2-6)
 -- =========================
@@ -258,11 +267,11 @@ INSERT INTO bring_along_pledge (item_id, user_id, quantity) VALUES
     ((SELECT id FROM bring_along_item WHERE party_id = 11 AND name = 'Chips'), 3, 2),
     ((SELECT id FROM bring_along_item WHERE party_id = 11 AND name = 'Cola'), 4, 2);
 
-SELECT setval('party_id_seq', COALESCE((SELECT MAX(id) FROM party), 1), true);
-SELECT setval('media_id_seq', COALESCE((SELECT MAX(id) FROM media), 1), true);
-SELECT setval('invitation_id_seq', COALESCE((SELECT MAX(id) FROM invitation), 1), true);
-SELECT setval('notification_id_seq', COALESCE((SELECT MAX(id) FROM notification), 1), true);
-SELECT setval('qr_login_id_seq', COALESCE((SELECT MAX(id) FROM qr_login), 1), true);
+PERFORM setval('party_id_seq', COALESCE((SELECT MAX(id) FROM party), 1), true);
+PERFORM setval('media_id_seq', COALESCE((SELECT MAX(id) FROM media), 1), true);
+PERFORM setval('invitation_id_seq', COALESCE((SELECT MAX(id) FROM invitation), 1), true);
+PERFORM setval('notification_id_seq', COALESCE((SELECT MAX(id) FROM notification), 1), true);
+PERFORM setval('qr_login_id_seq', COALESCE((SELECT MAX(id) FROM qr_login), 1), true);
 
 -- =========================
 -- HOST DASHBOARD (relative to now, so the time ranges always have data)
@@ -318,8 +327,8 @@ INSERT INTO favorite (user_id, party_id) VALUES
     (2, 22), (5, 22), (9, 22), (10, 22),
     (4, 1);
 
-SELECT setval('party_id_seq', COALESCE((SELECT MAX(id) FROM party), 1), true);
-SELECT setval('invitation_id_seq', COALESCE((SELECT MAX(id) FROM invitation), 1), true);
+PERFORM setval('party_id_seq', COALESCE((SELECT MAX(id) FROM party), 1), true);
+PERFORM setval('invitation_id_seq', COALESCE((SELECT MAX(id) FROM invitation), 1), true);
 
 -- Pending follow requests (Carla -> Michael, Lukas -> Elias) with the time they were sent.
 UPDATE follow SET requested_at = LOCALTIMESTAMP - INTERVAL '3 hours' WHERE user1_id = 2 AND user2_id = 4;
@@ -379,3 +388,5 @@ UPDATE users SET is_private = (id <> 7);
 -- nina_fischer blocked elias_berger
 INSERT INTO user_block (blocker_id, blocked_id, created_at) VALUES
     (9, 10, NOW() - INTERVAL '3 days');
+END;
+$partyhub_seed$;

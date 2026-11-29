@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -192,6 +193,10 @@ public class MediaRepository {
         }
         if (!hasGalleryAccess(party, userId)) {
             return error(Response.Status.FORBIDDEN, JOIN_TO_SEE_GALLERY);
+        }
+        Instant deadline = party.getGalleryUploadDeadline();
+        if (deadline != null && !Instant.now().isBefore(deadline)) {
+            return error(Response.Status.CONFLICT, "Photo uploads close 48 hours after the party ends");
         }
         User user = userRepository.getUser(userId);
 

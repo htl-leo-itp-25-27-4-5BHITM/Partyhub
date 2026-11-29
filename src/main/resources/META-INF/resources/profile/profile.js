@@ -1721,6 +1721,15 @@ document.addEventListener("DOMContentLoaded", async function () {
   // -----------------------------
   // Parties
   // -----------------------------
+  let hostedParties = [];
+  const partyPeriod = document.getElementById("partyPeriod");
+  partyPeriod?.addEventListener("change", () => renderParties());
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && document.getElementById("tabParties")?.classList.contains("active")) {
+      loadUserParties();
+    }
+  });
+
   async function loadUserParties() {
     if (viewedUserId == null) {
       console.warn("loadUserParties: no viewedUserId");
@@ -1728,18 +1737,24 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
+    const profileId = viewedUserId;
     try {
-      const parties = await window.backend.getPartiesByUser(viewedUserId);
-      const ownParties = filterCreatedParties(parties, viewedUserId);
+      const parties = await window.backend.getPartiesByUser(profileId);
+      if (viewedUserId !== profileId) return;
+      const ownParties = filterCreatedParties(parties, profileId);
 
       renderParties(ownParties);
     } catch (error) {
       console.error("Failed to load user parties:", error);
-      renderParties([]);
+      if (viewedUserId === profileId) renderParties([]);
     }
   }
 
-  function renderParties(parties) {
+  function renderParties(parties = hostedParties) {
+    hostedParties = parties;
+    const period = partyPeriod?.value || "all";
+    parties = parties.filter(party =>
+      period === "all" || party.past === (period === "past"));
     const container = document.getElementById("partiesContainer");
     const template = document.getElementById("party-template");
     const noMsg = document.querySelector("#tabContentParties .no-parties");
@@ -1752,6 +1767,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     if (!parties || parties.length === 0) {
       if (noMsg) {
+        noMsg.textContent = {
+          all: "No parties available",
+          past: "No past parties",
+          upcoming: "No upcoming parties",
+        }[period];
         noMsg.style.display = "block";
       }
 
@@ -1778,6 +1798,39 @@ document.addEventListener("DOMContentLoaded", async function () {
       if (party.id != null) {
         article.dataset.id = party.id;
         link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(party.id)}`;
+      }
+
+      if (party.past && party.previewMediaId != null) {
+        const preview = document.createElement("img");
+        preview.className = "party-preview";
+        preview.alt = "";
+        const previewLink = document.createElement("a");
+        previewLink.href = link.href;
+        previewLink.setAttribute("aria-label", link.textContent);
+        previewLink.append(preview);
+        window.authService.apiCall(`/api/media/${encodeURIComponent(party.previewMediaId)}`, {
+          authRequired: false,
+        }).then(async response => {
+          if (!response.ok) return;
+          const blob = await response.blob();
+          if (!article.isConnected) return;
+          const url = URL.createObjectURL(blob);
+          preview.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+          preview.addEventListener("error", () => {
+            URL.revokeObjectURL(url);
+            previewLink.remove();
+          }, { once: true });
+          preview.src = url;
+          article.prepend(previewLink);
+        }).catch(() => {});
+      }
+
+      if (isOwnProfile && party.past && party.id != null) {
+        const galleryLink = document.createElement("a");
+        galleryLink.className = "party-preview-picker";
+        galleryLink.href = `/gallery/gallery.html?id=${encodeURIComponent(party.id)}`;
+        galleryLink.textContent = party.previewMediaId == null ? "Choose preview photo" : "Change preview photo";
+        article.append(galleryLink);
       }
 
       const infoValues = node.querySelectorAll(".info-value");

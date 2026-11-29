@@ -96,7 +96,8 @@ apply_local() {
   fi
 
   echo "Applying $SQL_FILE to local postgres..."
-  "${compose_cmd[@]}" exec -T postgres psql -U demo -d demo -v ON_ERROR_STOP=1 < "$SQL_FILE"
+  "${compose_cmd[@]}" exec -T postgres psql -U demo -d demo -v ON_ERROR_STOP=1 \
+    -c "SET partyhub.force_reseed = 'on'" -f - < "$SQL_FILE"
 
   echo "Local verification (party count):"
   "${compose_cmd[@]}" exec -T postgres psql -U demo -d demo -At -c "select count(*) from party;"
@@ -117,7 +118,8 @@ apply_k8s() {
   fi
 
   echo "Applying $SQL_FILE to k8s postgres pod $pod (namespace $NAMESPACE)..."
-  kubectl exec -i -n "$NAMESPACE" "$pod" -- psql -U demo -d demo -v ON_ERROR_STOP=1 < "$SQL_FILE"
+  kubectl exec -i -n "$NAMESPACE" "$pod" -- psql -U demo -d demo -v ON_ERROR_STOP=1 \
+    -c "SET partyhub.force_reseed = 'on'" -f - < "$SQL_FILE"
 
   echo "K8s verification (party count):"
   kubectl exec -i -n "$NAMESPACE" "$pod" -- psql -U demo -d demo -At -c "select count(*) from party;"
