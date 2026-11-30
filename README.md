@@ -16,6 +16,7 @@ A social event platform for organizing and discovering parties, meetups, and soc
 - **Event Creation**: Hosts create public or private parties with details, a theme and a location
 - **Social Features**: Follow requests, mutual contacts, private-party invitations, joining and leaving parties
 - **Favorites**: signed-in users can save a party from its detail page and open or remove saved parties in their own profile. Favorites are private and do not count as joining a party.
+- **Google Calendar**: optional web connection that adds newly joined parties to the user’s primary calendar. [Setup and verification](docs/google-calendar.md)
 - **Media Sharing**: Party galleries for party viewers
 - **Location-Based**: Parties on a map with coordinates and addresses; the iOS map filters by distance using the device location locally
 - **Age and Capacity Info**: Minimum/maximum age and capacity are shown and filterable; they do not block joining
