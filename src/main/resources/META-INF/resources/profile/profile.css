@@ -1362,17 +1362,29 @@ body.bg-light.profile-page .app-shell > .container {
 }
 
 .party-preview {
-  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  overflow: hidden;
+  background: var(--bg-secondary);
   border-radius: .5rem;
   margin-bottom: .5rem;
 }
 
+.party-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.party-card-footer {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+  font-size: .85rem;
+}
+
 .party-preview-picker {
-  display: inline-block;
-  margin-top: .75rem;
   color: inherit;
   text-decoration: underline;
 }
@@ -1394,7 +1406,25 @@ body.bg-light.profile-page .app-shell > .container {
   z-index: 1;
 }
 
+#partiesContainer .party-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 #partiesContainer .party-name {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+#partiesContainer .party-open-link {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  block-size: 2.5em;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
 
@@ -1698,19 +1728,8 @@ body.bg-light.profile-page .app-shell > .container {
     padding: 10px;
   }
 
-  #partiesContainer .party-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
   #partiesContainer .party-preview {
     max-height: 112px;
     margin-bottom: 0;
-  }
-
-  #partiesContainer .party-preview-picker {
-    margin-top: 4px;
   }
 }

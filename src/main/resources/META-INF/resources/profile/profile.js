@@ -1794,6 +1794,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const article = node.querySelector(".party-card");
       const link = node.querySelector(".party-open-link");
       link.textContent = party.title || party.name || "Party";
+      link.title = link.textContent;
 
       if (party.id != null) {
         article.dataset.id = party.id;
@@ -1802,12 +1803,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       if (party.past && party.previewMediaId != null) {
         const preview = document.createElement("img");
-        preview.className = "party-preview";
         preview.alt = "";
-        const previewLink = document.createElement("a");
-        previewLink.href = link.href;
-        previewLink.setAttribute("aria-label", link.textContent);
-        previewLink.append(preview);
         window.authService.apiCall(`/api/media/${encodeURIComponent(party.previewMediaId)}`, {
           authRequired: false,
         }).then(async response => {
@@ -1818,10 +1814,10 @@ document.addEventListener("DOMContentLoaded", async function () {
           preview.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
           preview.addEventListener("error", () => {
             URL.revokeObjectURL(url);
-            previewLink.remove();
+            preview.remove();
           }, { once: true });
           preview.src = url;
-          article.prepend(previewLink);
+          article.querySelector(".party-preview").append(preview);
         }).catch(() => {});
       }
 
@@ -1830,7 +1826,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         galleryLink.className = "party-preview-picker";
         galleryLink.href = `/gallery/gallery.html?id=${encodeURIComponent(party.id)}`;
         galleryLink.textContent = party.previewMediaId == null ? "Choose preview photo" : "Change preview photo";
-        article.append(galleryLink);
+        article.querySelector(".party-card-footer").append(galleryLink);
       }
 
       const infoValues = node.querySelectorAll(".info-value");
