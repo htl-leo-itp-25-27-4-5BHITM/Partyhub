@@ -1,5 +1,6 @@
 package at.htl.history;
 
+import at.htl.calendar.GoogleCalendarService;
 import at.htl.live.PartyChanged;
 import at.htl.live.UserChanged;
 import at.htl.party.Party;
@@ -19,6 +20,9 @@ import java.time.LocalDateTime;
 @ApplicationScoped
 public class HistoryRecorder {
     @Inject
+    GoogleCalendarService calendar;
+
+    @Inject
     EntityManager entityManager;
 
     @Inject
@@ -37,6 +41,9 @@ public class HistoryRecorder {
     @Transactional(Transactional.TxType.MANDATORY)
     public void recordAttendance(Party party, User user, AttendanceEventType type) {
         entityManager.persist(new AttendanceEvent(party, user, type, LocalDateTime.now()));
+        if (type == AttendanceEventType.JOINED) {
+            calendar.enqueueJoin(user.getId(), party.getId());
+        }
         // The host's dashboard counts joins; tell their open pages after commit.
         if (party.getHost_user() != null) {
             userChanged.fire(new UserChanged(party.getHost_user().getId(), UserChanged.ATTENDANCE));
