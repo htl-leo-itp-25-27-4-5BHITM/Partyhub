@@ -524,3 +524,13 @@ body {
   outline: 3px solid #ff4f8f;
   outline-offset: 4px;
 }
+
+/* Contextual guidance stays with the field it explains. */
+.setup-help {
+  color: var(--ph-text, inherit);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 65ch;
+  margin: 0.5rem 0 1rem;
+}
+.user-list a { color: inherit; text-underline-offset: 0.2em; }
