@@ -41,6 +41,16 @@
                     </div>
                     </#if>
                 </form>
+                <#if (client.clientId!'') == "frontend" && !usernameHidden?? && !registrationDisabled?? && !isAppInitiatedAction?? && social.providers??>
+                    <#list social.providers as provider>
+                        <#if provider.alias == "google">
+                            <div class="ph-social-login">
+                                <a id="social-google" href="${provider.loginUrl}" aria-describedby="ph-google-login-help">${msg("partyHubGoogleSignIn")}</a>
+                                <p id="ph-google-login-help">${msg("partyHubGoogleSignInHelp")}</p>
+                            </div>
+                        </#if>
+                    </#list>
+                </#if>
             </div>
         </div>
 

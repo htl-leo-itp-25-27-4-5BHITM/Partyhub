@@ -110,6 +110,7 @@ Local database storage is independent: `postgres` holds application data and
 `keycloak-db` holds identity data. Only the app database is published on localhost
 port 5432. `docker compose down` preserves both volumes; `down -v` deletes both.
 See [database migration and improvement notes](docs/keycloak-database-migration.md).
+See [optional Google sign-in setup](docs/google-sign-in.md) for local and deployed Keycloak.
 
 ## Production
 
