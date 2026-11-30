@@ -29,8 +29,6 @@ if [[ $# != 1 ]]; then
   client_secret_file=$4
 fi
 
-flow=partyhub-google-link
-parent="authentication/flows/$flow"
 config_dir=$(exec_kc mktemp -d)
 trap 'exec_kc rm -f -- "$config_dir/kcadm"; exec_kc rmdir -- "$config_dir"' EXIT
 
@@ -42,76 +40,87 @@ exec_kc bash -c '
 
 kcadm() { exec_kc /opt/keycloak/bin/kcadm.sh "$@" -r partyhub --config "$config_dir/kcadm"; }
 
-flow_id() {
-  kcadm get authentication/flows --fields id,alias |
-    python3 -c 'import json,sys; print(next((f["id"] for f in json.load(sys.stdin) if f["alias"] == sys.argv[1]), ""))' "$flow"
-}
-
-id=$(flow_id)
-if [[ -z "$id" ]]; then
-  kcadm create authentication/flows/first%20broker%20login/copy -s "newName=$flow"
-  id=$(flow_id)
-  [[ -n "$id" ]]
-fi
-
-executions=$(kcadm get "$parent/executions")
-updates=$(python3 -c '
-import json, sys
-
-executions = json.load(sys.stdin)
-requirements = {
-    "idp-review-profile": "DISABLED",
-    "idp-create-user-if-unique": "DISABLED",
-    "idp-email-verification": "DISABLED",
-    "idp-confirm-link": "REQUIRED",
-    "idp-username-password-form": "REQUIRED",
-}
-for provider, requirement in requirements.items():
-    matches = [item for item in executions if item.get("providerId") == provider]
-    if len(matches) != 1:
-        sys.exit(f"Unexpected Google link flow: expected one {provider} execution")
-    item = matches[0]
-    if item["requirement"] != requirement:
-        item["requirement"] = requirement
-        print(json.dumps(item))
-' <<<"$executions")
-
-while IFS= read -r update; do
-  if [[ -n "$update" ]]; then
-    kcadm update "$parent/executions" -f - <<<"$update"
+ensure_flow() {
+  local flow=$1 id
+  id=$(kcadm get authentication/flows --fields id,alias |
+    python3 -c 'import json,sys; print(next((f["id"] for f in json.load(sys.stdin) if f["alias"] == sys.argv[1]), ""))' "$flow")
+  if [[ -z "$id" ]]; then
+    id=$(kcadm create authentication/flows -i -s "alias=$flow" -s providerId=basic-flow -s topLevel=true -s builtIn=false)
   fi
-done <<<"$updates"
+  shift
+  ensure_executions "$flow" "$id" "$@"
+}
 
-# Detect a candidate before the built-in account linking subflow. Keep its conditional 2FA.
-if ! python3 -c '
+ensure_executions() {
+  local flow=$1 id=$2 executions
+  executions=$(kcadm get "authentication/flows/$flow/executions")
+  local provider priority
+  shift 2
+  priority=10
+  for provider in "$@"; do
+    if ! python3 -c '
 import json,sys
-sys.exit(not any(item.get("providerId") == "idp-detect-existing-broker-user" and
-                 item["requirement"] == "REQUIRED" and item["level"] == 0
-                 for item in json.load(sys.stdin)))
-' <<<"$executions"; then
-  kcadm create authentication/executions -s "parentFlow=$id" \
-    -s authenticator=idp-detect-existing-broker-user -s requirement=REQUIRED -s priority=15
+sys.exit(not any(e.get("providerId")==sys.argv[1] and e.get("requirement")=="REQUIRED"
+                 for e in json.load(sys.stdin)))
+' "$provider" <<<"$executions"; then
+      kcadm create authentication/executions -s "parentFlow=$id" -s "authenticator=$provider" \
+        -s requirement=REQUIRED -s "priority=$priority" >/dev/null
+    fi
+    priority=$((priority + 10))
+  done
+}
+
+ensure_flow partyhub-google-sign-in partyhub-google-account
+ensure_flow partyhub-google-register partyhub-google-account idp-create-user-if-unique
+
+# Existing users who enrolled in Keycloak OTP still complete that step after Google.
+ensure_flow partyhub-google-otp partyhub-google-account
+otp_parent=authentication/flows/partyhub-google-otp/executions
+otp_alias=partyhub-google-conditional-otp
+otp_execution() {
+  kcadm get "$otp_parent" | python3 -c '
+import json,sys
+print(next((json.dumps(e) for e in json.load(sys.stdin) if e.get("displayName") == sys.argv[1]), ""))
+' "$otp_alias"
+}
+if [[ -z "$(otp_execution)" ]]; then
+  kcadm create "$otp_parent/flow" -s "alias=$otp_alias" -s type=basic-flow >/dev/null
 fi
+otp_id=$(otp_execution | python3 -c 'import json,sys; print(json.load(sys.stdin)["flowId"])')
+ensure_executions "$otp_alias" "$otp_id" conditional-user-configured auth-otp-form
+otp_execution | python3 -c '
+import json,sys
+execution=json.load(sys.stdin)
+execution["requirement"]="CONDITIONAL"
+print(json.dumps(execution))
+' | kcadm update "$otp_parent" -f - >/dev/null
 
 if [[ $# == 1 ]]; then
-  echo "Flow $flow is ready."
+  echo "Google sign-in and registration flows are ready."
   exit 0
 fi
 
-# POST installs the provider and its linking policy together. Read credentials from files
-# and pipe the representation over stdin to keep it out of command arguments and logs.
-if ! python3 -c '
+configure_provider() {
+  local alias=$1 flow=$2 trust_email=$3
+  if kcadm get "identity-provider/instances/$alias" --fields alias >/dev/null 2>&1; then
+    kcadm update "identity-provider/instances/$alias" -s "firstBrokerLoginFlowAlias=$flow" \
+      -s "trustEmail=$trust_email" -s postBrokerLoginFlowAlias=partyhub-google-otp -s enabled=true >/dev/null
+    return
+  fi
+
+  python3 -c '
 import json, pathlib, sys
+alias, flow, trust_email, id_file, secret_file = sys.argv[1:]
 try:
-    client_id, client_secret = [pathlib.Path(name).read_text().strip() for name in sys.argv[2:]]
+    client_id, client_secret = [pathlib.Path(name).read_text().strip() for name in (id_file, secret_file)]
 except (OSError, UnicodeError):
     sys.exit("Unable to read the OAuth credential files.")
 if not client_id or not client_secret:
     sys.exit("Both OAuth credential files must be nonempty.")
 print(json.dumps({
-    "alias": "google", "displayName": "Google", "providerId": "google",
-    "firstBrokerLoginFlowAlias": sys.argv[1],
-    "enabled": True, "trustEmail": False, "storeToken": False, "linkOnly": False,
+    "alias": alias, "displayName": "Google", "providerId": "google",
+    "firstBrokerLoginFlowAlias": flow, "postBrokerLoginFlowAlias": "partyhub-google-otp", "enabled": True, "trustEmail": trust_email == "true",
+    "storeToken": False, "linkOnly": False,
     "config": {
         "clientId": client_id, "clientSecret": client_secret, "syncMode": "IMPORT",
         "defaultScope": "openid profile email", "offlineAccess": "false",
@@ -120,10 +129,10 @@ print(json.dumps({
         "jwksUrl": "https://www.googleapis.com/oauth2/v3/certs",
     },
 }))
-' "$flow" "$client_id_file" "$client_secret_file" |
-  kcadm create identity-provider/instances -f - >/dev/null 2>&1; then
-  echo "Google provider setup failed. Check the OAuth credential files and whether alias google already exists." >&2
-  exit 1
-fi
+' "$alias" "$flow" "$trust_email" "$client_id_file" "$client_secret_file" |
+    kcadm create identity-provider/instances -f - >/dev/null 2>&1
+}
 
-echo "Google sign-in enabled for partyhub."
+configure_provider google partyhub-google-sign-in false
+configure_provider google-register partyhub-google-register true
+echo "Google sign-in and registration enabled for partyhub."

@@ -99,6 +99,19 @@
             </div>
         </form>
 
+        <#if (client.clientId!'') == "frontend" && realm.registrationAllowed && (social.providers)??>
+            <#list social.providers as provider>
+                <#if provider.alias == "google-register">
+                    <div class="ph-social-login">
+                        <a id="social-google-register" href="${provider.loginUrl}">
+                            <img src="${url.resourcesPath}/images/google-mark.png" width="20" height="20" alt="" />
+                            <span>${msg("partyHubGoogleRegister")}</span>
+                        </a>
+                    </div>
+                </#if>
+            </#list>
+        </#if>
+
         <div id="kc-registration">
             <span>${msg("haveAccount")}</span>
             <a href="${url.loginUrl}">${msg("doLogIn")}</a>

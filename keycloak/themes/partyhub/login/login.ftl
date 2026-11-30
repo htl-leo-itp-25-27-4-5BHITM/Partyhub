@@ -45,8 +45,10 @@
                     <#list social.providers as provider>
                         <#if provider.alias == "google">
                             <div class="ph-social-login">
-                                <a id="social-google" href="${provider.loginUrl}" aria-describedby="ph-google-login-help">${msg("partyHubGoogleSignIn")}</a>
-                                <p id="ph-google-login-help">${msg("partyHubGoogleSignInHelp")}</p>
+                                <a id="social-google" href="${provider.loginUrl}">
+                                    <img src="${url.resourcesPath}/images/google-mark.png" width="20" height="20" alt="" />
+                                    <span>${msg("partyHubGoogleSignIn")}</span>
+                                </a>
                             </div>
                         </#if>
                     </#list>
