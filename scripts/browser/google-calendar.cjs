@@ -186,6 +186,9 @@ async function run() {
     assert.equal(fake.events.size, 1);
     assert.equal(fake.attempts[0].summary, "Calendar auto-add");
     assert.equal(fake.attempts[0].location, "Calendar test");
+    const partyUrl = base + "/advancedPartyInfos/advancedPartyInfos.html?id=" + party.split("/").at(-1);
+    assert.equal(fake.attempts[0].description, '<a href="' + partyUrl + '">Open in PartyHub</a>');
+    assert.deepEqual(fake.attempts[0].source, { title: "PartyHub", url: partyUrl });
     assert.equal(fake.attempts[0].id, fake.attempts[1].id);
 
     assert.equal((await api.delete(join, options)).status(), 200);

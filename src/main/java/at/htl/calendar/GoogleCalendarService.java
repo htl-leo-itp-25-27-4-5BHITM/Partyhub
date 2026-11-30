@@ -8,9 +8,12 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
+import org.owasp.encoder.Encode;
 
 import java.io.IOException;
+import java.net.URI;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,6 +31,9 @@ public class GoogleCalendarService {
     @Inject GoogleCalendarConfig config;
     @Inject GoogleCalendarProvider provider;
     @Inject EntityManager em;
+
+    @ConfigProperty(name = "partyhub.web.url")
+    URI webUrl;
 
     @Transactional
     boolean connected(long userId) {
@@ -174,6 +180,10 @@ public class GoogleCalendarService {
         Map<String, Object> event = new LinkedHashMap<>();
         event.put("id", id);
         event.put("summary", party.getTitle());
+        String partyUrl = webUrl.resolve("/advancedPartyInfos/advancedPartyInfos.html?id=" + party.getId())
+                .toASCIIString();
+        event.put("description", "<a href=\"" + Encode.forHtmlAttribute(partyUrl) + "\">Open in PartyHub</a>");
+        event.put("source", Map.of("title", "PartyHub", "url", partyUrl));
         event.put("start", eventTime(start));
         event.put("end", eventTime(end));
         if (party.getLocation() != null && party.getLocation().getAddress() != null) {
