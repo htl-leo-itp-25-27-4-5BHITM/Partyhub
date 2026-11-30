@@ -14,6 +14,18 @@
 
         <div id="kc-form">
             <div id="kc-form-wrapper">
+                <#if (client.clientId!'') == "frontend" && !usernameHidden?? && !registrationDisabled?? && !isAppInitiatedAction?? && social.providers??>
+                    <#list social.providers as provider>
+                        <#if provider.alias == "google">
+                            <div class="ph-social-login ph-social-login--before-form">
+                                <a id="social-google" href="${provider.loginUrl}">
+                                    <img src="${url.resourcesPath}/images/google-mark.png" width="20" height="20" alt="" />
+                                    <span>${msg("partyHubGoogleSignIn")}</span>
+                                </a>
+                            </div>
+                        </#if>
+                    </#list>
+                </#if>
                 <form id="kc-form-login" action="${url.loginAction}" method="post">
                     <#-- On re-authentication (e.g. changing the password or e-mail) Keycloak already
                          knows the user and only asks for the current password. -->
@@ -41,18 +53,6 @@
                     </div>
                     </#if>
                 </form>
-                <#if (client.clientId!'') == "frontend" && !usernameHidden?? && !registrationDisabled?? && !isAppInitiatedAction?? && social.providers??>
-                    <#list social.providers as provider>
-                        <#if provider.alias == "google">
-                            <div class="ph-social-login">
-                                <a id="social-google" href="${provider.loginUrl}">
-                                    <img src="${url.resourcesPath}/images/google-mark.png" width="20" height="20" alt="" />
-                                    <span>${msg("partyHubGoogleSignIn")}</span>
-                                </a>
-                            </div>
-                        </#if>
-                    </#list>
-                </#if>
             </div>
         </div>
 

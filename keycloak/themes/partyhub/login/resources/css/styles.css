@@ -736,6 +736,13 @@ input:not([type="checkbox"]):not([type="submit"]) { border-radius: 10px; }
   border-top: 1px solid var(--ph-border);
 }
 
+.ph-social-login--before-form {
+  margin: 0 0 20px;
+  padding: 0 0 20px;
+  border-top: 0;
+  border-bottom: 1px solid var(--ph-border);
+}
+
 #kc-content .ph-social-login a {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 20px;
