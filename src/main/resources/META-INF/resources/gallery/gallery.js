@@ -118,11 +118,7 @@ async function loadGallery(partyId) {
     canSelectPreview = party.past && viewerId != null && String(viewerId) === String(party.host_user?.id);
     previewMediaId = party.previewMediaId;
 
-    // Update party name
-    const partyNameElement = document.getElementById('party-name');
-    if (partyNameElement) {
-      partyNameElement.textContent = party.title || 'Party Gallery';
-    }
+    document.getElementById('party-name').textContent = party.title ? ` / ${party.title}` : '';
 
     // Load media for this party
     const mediaResponse = await (window.authService?.apiCall || fetch)(`/api/parties/${partyId}/media`, {
@@ -532,11 +528,6 @@ function showError(message) {
     error.className = "no-images";
     error.textContent = message;
     galleryGrid.replaceChildren(error);
-  }
-
-  const partyNameElement = document.getElementById('party-name');
-  if (partyNameElement) {
-    partyNameElement.textContent = 'Error';
   }
 
   const photoCountElement = document.getElementById('photo-count');
