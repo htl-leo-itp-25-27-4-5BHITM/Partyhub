@@ -2,13 +2,16 @@
 
 Google sign-in is opt-in per Keycloak realm. Enable it after the PartyHub Keycloak image is running. The standard web login page then offers **Sign in with Google** alongside username and password. Registration and password reset remain available through Keycloak.
 
-On the first **Sign in with Google**, Keycloak matches the signed Google email claim to an enabled PartyHub account with the same verified email. It links the Google identity and opens the existing profile. Users who enrolled in Keycloak OTP still complete that step. The sign-in screen handles existing accounts, and the registration page offers **Sign up with Google** to create an account with a new email.
+PartyHub supports personal and work Google accounts. People can also use a Google account registered with a third-party email address.
 
-Google must be authoritative for the address, which covers verified Gmail and Google Workspace addresses. Google accounts that use a third-party mailbox can use PartyHub's regular sign-in. Account matching does not change the existing PartyHub email or verify it on a user's behalf.
+- **Sign in with Google** opens an existing account. For a verified PartyHub email hosted by Gmail or Google Workspace, Keycloak can link it immediately. If Google cannot prove current control of the mailbox, or the PartyHub email is unverified, the user confirms the existing PartyHub password once. After linking, Keycloak identifies the user by the Google account ID. Enrolled Keycloak OTP still applies.
+- **Sign up with Google** appears on the registration page and creates an account for a new email. A third-party mailbox must be verified by a PartyHub email before the account can sign in. If the email already belongs to PartyHub, the user is directed to sign in.
 
 ## Google OAuth client
 
-Set up branding and the expected audience in Google Auth Platform. For an external app in testing, add the Google accounts that will test it. Create an OAuth client of type **Web application** for the environment and register both exact server redirect URIs shown by Keycloak.
+Set up an **External** audience in an identity-only Google Cloud project for public sign-in. Keep the production sign-in project separate from Calendar and its sensitive scope. Google documents an exception to the Testing allowlist for requests that use only basic identity scopes. Set the intended public audience and verify the production redirects with more than one Google account before relying on public availability. [Google Auth Platform audience settings](https://support.google.com/cloud/answer/15549945)
+
+Create an OAuth client of type **Web application** for each environment and register both exact server redirect URIs shown by Keycloak.
 
 | Environment | Sign-in redirect URI | Registration redirect URI |
 | --- | --- | --- |
@@ -31,10 +34,10 @@ The Google callback goes to Keycloak. Keycloak then returns the browser to Party
    scripts/keycloak-configure-google-flow.sh --cluster --enable "$GOOGLE_CLIENT_ID_FILE" "$GOOGLE_CLIENT_SECRET_FILE"
    ```
 
-   The Keycloak image includes the PartyHub verified Google account authenticator. The script updates the `google` provider in place so existing Google links remain usable and creates `google-register` for sign-up. Both use signed Google identity tokens and keep token storage and refresh access off. The sign-up provider may trust Google's email after the authenticator confirms the claim. The sign-in provider keeps **Trust email** off.
+   The Keycloak image includes the PartyHub verified Google account authenticator. The script updates the `google` provider in place so existing Google links remain usable and creates `google-register` for sign-up. Both use signed Google identity tokens and keep token storage and refresh access off. Both providers keep **Trust email** off. PartyHub marks a new address verified only when Google hosts it, and otherwise requires its own email verification.
 
 2. In the Keycloak Admin Console, verify that both redirects match the table above and that each provider uses its corresponding first-login flow.
-3. From a fresh browser session, sign in with a Google account whose email is verified in PartyHub. Confirm that the existing PartyHub profile opens. From the registration page, test Google sign-up with an approved Google account using a new email, then sign out and sign in with that account.
+3. From a fresh browser session, sign in with a Google account whose email is verified in PartyHub. Confirm that the existing PartyHub profile opens. From the registration page, test Google sign-up with a personal Google account outside the project’s test-user list that has a new PartyHub email, then sign out and sign in with that account.
 
 If the bootstrap admin credentials have been rotated, use an authorized admin session to configure the equivalent flows. Keep account verification and recovery enabled according to the realm's existing policy. Keycloak persists flows and account links in its database. Disable either provider in the Admin Console to take that option offline.
 
@@ -42,7 +45,7 @@ If the bootstrap admin credentials have been rotated, use an authorized admin se
 
 ## Local browser regression
 
-Use a disposable Compose stack and database. The browser test creates temporary `google` and `google-register` providers and fixture Keycloak users. The PartyHub database can be discarded after the test. Let the Keycloak container reach the local OIDC stub by adding this Compose override before starting it.
+Use a disposable Compose stack and database. The browser test creates temporary `google` and `google-register` providers and fixture Keycloak users. The PartyHub database can be discarded after the test. The test reads the disposable Mailpit inbox to confirm verification of a new third-party email address. Set `PARTYHUB_TEST_MAILPIT_URL` if Mailpit uses a port other than 8025. Let the Keycloak container reach the local OIDC stub by adding this Compose override before starting it.
 
 ```yaml
 services:

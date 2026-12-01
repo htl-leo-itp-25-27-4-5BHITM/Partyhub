@@ -4,11 +4,13 @@ import jakarta.ws.rs.core.Response;
 import org.keycloak.authentication.AuthenticationFlowContext;
 import org.keycloak.authentication.AuthenticationFlowError;
 import org.keycloak.authentication.authenticators.broker.AbstractIdpAuthenticator;
+import org.keycloak.authentication.authenticators.broker.util.ExistingUserInfo;
 import org.keycloak.authentication.authenticators.broker.util.PostBrokerLoginConstants;
 import org.keycloak.authentication.authenticators.broker.util.SerializedBrokeredIdentityContext;
 import org.keycloak.broker.oidc.OIDCIdentityProvider;
 import org.keycloak.broker.provider.BrokeredIdentityContext;
 import org.keycloak.events.Errors;
+import org.keycloak.models.FederatedIdentityModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserModel;
@@ -18,6 +20,8 @@ import org.keycloak.representations.JsonWebToken;
 import java.util.Locale;
 
 public final class GoogleAccountAuthenticator extends AbstractIdpAuthenticator {
+    private static final String REGISTER_EMAIL_AUTHORITY = "partyhub-google-register-email-authority";
+
     @Override
     public void authenticate(AuthenticationFlowContext context) {
         if (context.getAuthenticationSession().getAuthNote(PostBrokerLoginConstants.PBL_BROKERED_IDENTITY_CONTEXT) == null) {
@@ -31,6 +35,16 @@ public final class GoogleAccountAuthenticator extends AbstractIdpAuthenticator {
             reject(context, "partyHubGoogleAccountUnavailable");
             return;
         }
+        String registrationAuthority = context.getAuthenticationSession().getAuthNote(REGISTER_EMAIL_AUTHORITY);
+        if (registrationAuthority != null) {
+            context.getAuthenticationSession().removeAuthNote(REGISTER_EMAIL_AUTHORITY);
+            UserModel account = context.getUser();
+            boolean googleHostsEmail = Boolean.parseBoolean(registrationAuthority);
+            account.setEmailVerified(googleHostsEmail);
+            if (!googleHostsEmail) {
+                account.addRequiredAction(UserModel.RequiredAction.VERIFY_EMAIL);
+            }
+        }
         context.success();
     }
 
@@ -39,34 +53,60 @@ public final class GoogleAccountAuthenticator extends AbstractIdpAuthenticator {
                                     SerializedBrokeredIdentityContext serialized,
                                     BrokeredIdentityContext identity) {
         String alias = identity.getIdpConfig().getAlias();
-        String email = verifiedEmail(identity);
-        if (email == null || context.getRealm().isDuplicateEmailsAllowed()) {
+        GoogleEmail googleEmail = verifiedEmail(identity);
+        if (googleEmail == null || context.getRealm().isDuplicateEmailsAllowed()) {
             reject(context, "partyHubGoogleEmailUnverified");
             return;
         }
 
-        UserModel account = context.getSession().users().getUserByEmail(context.getRealm(), email);
+        String email = googleEmail.address();
+        var users = context.getSession().users();
+        RealmModel realm = context.getRealm();
+        UserModel account = users.getUserByEmail(realm, email);
         if ("google-register".equals(alias)) {
-            if (!context.getRealm().isRegistrationAllowed() || account != null) {
+            if (!realm.isRegistrationAllowed() || account != null || linkedAccount(context, identity, "google") != null) {
                 reject(context, "partyHubGoogleRegistrationUnavailable");
                 return;
             }
+            context.getAuthenticationSession().setAuthNote(REGISTER_EMAIL_AUTHORITY,
+                    Boolean.toString(googleEmail.authoritative()));
             context.success();
             return;
         }
 
+        UserModel registeredWithGoogle = linkedAccount(context, identity, "google-register");
+        if (registeredWithGoogle != null) {
+            account = registeredWithGoogle;
+        }
         if (!"google".equals(alias) || account == null || !account.isEnabled() ||
-                !account.isEmailVerified() ||
-                context.getSession().users().getFederatedIdentity(context.getRealm(), account, alias) != null) {
+                users.getFederatedIdentity(realm, account, alias) != null) {
             reject(context, "partyHubGoogleAccountUnavailable");
             return;
         }
 
-        context.setUser(account);
+        if (registeredWithGoogle == null && users.getFederatedIdentity(realm, account, "google-register") != null) {
+            reject(context, "partyHubGoogleAccountUnavailable");
+            return;
+        }
+
+        if (registeredWithGoogle != null || googleEmail.authoritative() && account.isEmailVerified()) {
+            context.setUser(account);
+        } else {
+            // Keycloak's broker password form validates the specific account selected here.
+            ExistingUserInfo existing = new ExistingUserInfo(account.getId(), UserModel.EMAIL, email);
+            context.getAuthenticationSession().setAuthNote(EXISTING_USER_INFO, existing.serialize());
+        }
         context.success();
     }
 
-    private static String verifiedEmail(BrokeredIdentityContext identity) {
+    private UserModel linkedAccount(AuthenticationFlowContext context, BrokeredIdentityContext identity, String alias) {
+        FederatedIdentityModel link = new FederatedIdentityModel(alias, identity.getId(), identity.getUsername(), null);
+        return context.getSession().users().getUserByFederatedIdentity(context.getRealm(), link);
+    }
+
+    private record GoogleEmail(String address, boolean authoritative) {}
+
+    private static GoogleEmail verifiedEmail(BrokeredIdentityContext identity) {
         Object token = identity.getContextData().get(OIDCIdentityProvider.VALIDATED_ID_TOKEN);
         if (!"true".equals(identity.getIdpConfig().getConfig().get("validateSignature")) ||
                 !(token instanceof JsonWebToken claims) ||
@@ -84,11 +124,9 @@ public final class GoogleAccountAuthenticator extends AbstractIdpAuthenticator {
 
         // Google is authoritative for Gmail and hosted Workspace addresses.
         Object hostedDomain = claims.getOtherClaims().get("hd");
-        if (email.toLowerCase(Locale.ROOT).endsWith("@gmail.com") ||
-                hostedDomain instanceof String domain && !domain.isBlank()) {
-            return email;
-        }
-        return null;
+        boolean authoritative = email.toLowerCase(Locale.ROOT).endsWith("@gmail.com") ||
+                hostedDomain instanceof String domain && !domain.isBlank();
+        return new GoogleEmail(email, authoritative);
     }
 
     private void reject(AuthenticationFlowContext context, String message) {

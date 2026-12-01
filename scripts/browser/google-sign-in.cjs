@@ -22,6 +22,10 @@ const username = 'google_broker_' + fixture;
 const password = 'Fixture-PartyHub-Broker-123!';
 const email = 'broker-' + fixture + '@gmail.com';
 const newEmail = 'register-' + fixture + '@gmail.com';
+const personalEmail = 'personal-' + fixture + '@example.test';
+const newPersonalEmail = 'register-' + fixture + '@example.test';
+const mailpit = process.env.PARTYHUB_TEST_MAILPIT_URL || 'http://localhost:8025';
+assert.ok(['localhost', '127.0.0.1'].includes(new URL(mailpit).hostname));
 const matchingSubject = 'matching-' + fixture;
 const clientId = 'partyhub-stub';
 const clientSecret = randomUUID();
@@ -107,6 +111,7 @@ async function run() {
   let providerCreated = false;
   let registrationCreated = false;
   let registeredUserId;
+  const personalUserIds = [];
   let userId;
 
   async function withLogin(check) {
@@ -204,7 +209,7 @@ async function run() {
     }};
     await request(providerPath, 'POST', stubProvider, 201);
     providerCreated = true;
-    await request(providerPath, 'POST', {...stubProvider, alias: 'google-register', trustEmail: true,
+    await request(providerPath, 'POST', {...stubProvider, alias: 'google-register',
       firstBrokerLoginFlowAlias: 'partyhub-google-register'}, 201);
     registrationCreated = true;
 
@@ -236,10 +241,13 @@ async function run() {
 
     identity.email_verified = true;
     await request('/users/' + userId, 'PUT', {username, email, enabled: true, emailVerified: false}, 204);
-    await withLogin(page => expectDenied(page, '#social-google'));
+    await withLogin(async page => {
+      await page.locator('#social-google').click();
+      await page.locator('#password').waitFor();
+    });
     await noLink();
     await request('/users/' + userId, 'PUT', {username, email, enabled: true, emailVerified: true}, 204);
-    console.log('PASS email verification is required on both accounts');
+    console.log('PASS an unverified PartyHub email requires proof before linking');
 
     await withLogin(async page => {
       await page.locator('#social-google').click();
@@ -291,6 +299,81 @@ async function run() {
     });
     console.log('PASS Google registration creates one account and later Google sign-in reuses it');
 
+    const personalAccount = await request('/users', 'POST', {
+      username: 'personal_' + fixture, email: personalEmail, firstName: 'Personal', lastName: 'Fixture',
+      enabled: true, emailVerified: true, credentials: [{type: 'password', value: password, temporary: false}],
+    }, 201);
+    const personalUserId = personalAccount.headers.get('location').split('/').at(-1);
+    personalUserIds.push(personalUserId);
+    identity = {sub: 'personal-' + fixture, email: personalEmail, email_verified: true};
+
+    await withLogin(async page => {
+      await openRegistration(page);
+      await expectDenied(page, '#social-google-register');
+    });
+    assert.equal((await usersByEmail(personalEmail)).length, 1);
+
+    let personalProfile;
+    await withLogin(async page => {
+      await page.locator('#social-google').click();
+      await page.locator('#password').fill('Wrong-password-123!');
+      await page.locator('#kc-login').click();
+      await page.locator('#password').waitFor();
+      const links = await (await request('/users/' + personalUserId + '/federated-identity')).json();
+      assert.deepEqual(links, []);
+      await page.locator('#password').fill(password);
+      await page.locator('#kc-login').click();
+      personalProfile = await signedIn(page);
+      assert.equal(personalProfile.sub, personalUserId);
+    });
+    await withLogin(async page => {
+      await page.locator('#social-google').click();
+      assert.deepEqual(await signedIn(page), personalProfile);
+    });
+    console.log('PASS existing personal email requires the existing password once and reuses the same account');
+
+    identity = {sub: 'personal-new-' + fixture, email: newPersonalEmail, email_verified: true};
+    let personalRegistration;
+    await withLogin(async page => {
+      await openRegistration(page);
+      await page.locator('#social-google-register').click();
+      await page.waitForURL(/required-action/);
+      const [account] = await usersByEmail(newPersonalEmail);
+      assert.equal(account.emailVerified, false);
+      personalUserIds.push(account.id);
+      assert.ok(account.requiredActions.includes('VERIFY_EMAIL'));
+
+      let verification;
+      const deadline = Date.now() + 10000;
+      while (!verification && Date.now() < deadline) {
+        const search = await fetch(mailpit + '/api/v1/search?query=' + encodeURIComponent('to:' + newPersonalEmail));
+        assert.equal(search.status, 200);
+        const {messages} = await search.json();
+        if (messages?.length) {
+          const message = await fetch(mailpit + '/api/v1/message/' + messages[0].ID);
+          const {Text} = await message.json();
+          verification = Text?.match(/https?:\/\/[^\s]+\/login-actions\/action-token\?[^\s]+/)?.[0];
+        }
+        if (!verification) await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      assert.ok(verification, 'Received the verification link in Mailpit');
+      assert.equal(new URL(verification).origin, new URL(keycloak).origin);
+      await page.goto(verification);
+      if (new URL(page.url()).origin === new URL(keycloak).origin) {
+        const resume = page.getByRole('link', {name: /click here to proceed/i});
+        if (await resume.count()) await resume.click();
+      }
+      personalRegistration = await signedIn(page);
+      assert.equal(personalRegistration.sub, account.id);
+    });
+    identity = {...identity, email: 'changed-' + fixture + '@example.test'};
+    await withLogin(async page => {
+      await page.locator('#social-google').click();
+      assert.deepEqual(await signedIn(page), personalRegistration);
+    });
+    assert.deepEqual(await usersByEmail(identity.email), []);
+    console.log('PASS personal email registration verifies the mailbox and returning sign-in keeps the original profile');
+
     await request('/users/' + userId, 'PUT', {credentials: [{
       type: 'otp',
       secretData: JSON.stringify({value: 'JBSWY3DPEHPK3PXP'}),
@@ -306,6 +389,7 @@ async function run() {
   } finally {
     await browser.close();
     if (registrationCreated) await request(providerPath + '/google-register', 'DELETE', undefined, 204);
+    for (const id of personalUserIds) await request('/users/' + id, 'DELETE', undefined, 204);
     if (registeredUserId) await request('/users/' + registeredUserId, 'DELETE', undefined, 204);
     if (providerCreated) await request(providerPath + '/google', 'DELETE', undefined, 204);
     if (userId) await request('/users/' + userId, 'DELETE', undefined, 204);

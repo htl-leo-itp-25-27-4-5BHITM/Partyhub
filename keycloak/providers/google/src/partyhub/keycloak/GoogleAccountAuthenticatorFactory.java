@@ -10,7 +10,7 @@ import org.keycloak.provider.ProviderConfigProperty;
 
 import java.util.List;
 
-public final class GoogleAccountAuthenticatorFactory implements AuthenticatorFactory {
+public class GoogleAccountAuthenticatorFactory implements AuthenticatorFactory {
     private static final Authenticator AUTHENTICATOR = new GoogleAccountAuthenticator();
 
     @Override

@@ -70,7 +70,7 @@ sys.exit(not any(e.get("providerId")==sys.argv[1] and e.get("requirement")=="REQ
   done
 }
 
-ensure_flow partyhub-google-sign-in partyhub-google-account
+ensure_flow partyhub-google-sign-in partyhub-google-account partyhub-google-confirm-password
 ensure_flow partyhub-google-register partyhub-google-account idp-create-user-if-unique
 
 # Existing users who enrolled in Keycloak OTP still complete that step after Google.
@@ -134,5 +134,5 @@ print(json.dumps({
 }
 
 configure_provider google partyhub-google-sign-in false
-configure_provider google-register partyhub-google-register true
+configure_provider google-register partyhub-google-register false
 echo "Google sign-in and registration enabled for partyhub."

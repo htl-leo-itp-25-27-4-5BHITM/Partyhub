@@ -1,1 +1,2 @@
 partyhub.keycloak.GoogleAccountAuthenticatorFactory
+partyhub.keycloak.GooglePasswordAuthenticatorFactory
