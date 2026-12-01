@@ -26,8 +26,21 @@ spec:
       labels:
         app: keycloak
     spec:
+      volumes:
+      - name: theme-divider
+        configMap:
+          name: keycloak-theme-divider
       containers:
       - name: keycloak
+        volumeMounts:
+        - name: theme-divider
+          mountPath: /opt/keycloak/themes/partyhub/login/theme.properties
+          subPath: theme.properties
+          readOnly: true
+        - name: theme-divider
+          mountPath: /opt/keycloak/themes/partyhub/login/resources/css/divider.css
+          subPath: divider.css
+          readOnly: true
         image: ghcr.io/htl-leo-itp-25-27-4-5bhitm/partyhub-keycloak:latest
         imagePullPolicy: Always
         args:

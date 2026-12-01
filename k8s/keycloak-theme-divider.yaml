@@ -1,0 +1,35 @@
+apiVersion: v1
+data:
+  divider.css: |
+    /* Keep the alternative sign-in label centered with equal rules on each side. */
+    #kc-content .ph-social-login--with-divider {
+      padding-top: 0;
+      border-top: 0;
+    }
+    #kc-content .ph-sign-in-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    #kc-content .ph-sign-in-divider::before,
+    #kc-content .ph-sign-in-divider::after {
+      content: "";
+      display: block;
+      position: static;
+      flex: 1 1 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+      border-top: 1px solid var(--ph-border);
+    }
+  theme.properties: |
+    parent=base
+    styles=css/styles.css?v=20261201-centered-divider css/divider.css?v=20261201
+    scripts=js/theme.js
+    meta=viewport==width=device-width,initial-scale=1
+kind: ConfigMap
+metadata:
+  name: keycloak-theme-divider
