@@ -477,6 +477,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   setTimeout(fixSize, 200);
   setTimeout(fixSize, 600);
   window.addEventListener("resize", () => setTimeout(fixSize, 100));
+  // The onboarding column can change the map width without resizing the window.
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false, debounceMoveend: true }));
+    observer.observe(mapEl);
+  }
 
   // ---------------------------
   // Automatisch jeden Tag updaten (Mitternacht)
