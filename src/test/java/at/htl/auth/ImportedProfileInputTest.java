@@ -33,17 +33,17 @@ class ImportedProfileInputTest {
     @Test void invalidOptionalClaimsFallBackWithoutChangingSubject() {
         User user = provision(Map.of("preferred_username", "bad\nhandle", "email", "not-an-email", "name", "x".repeat(256)));
         assertEquals("subject-unchanged", user.getKeycloakId());
-        assertEquals("keycloak_subject-unchanged", user.getUsername());
-        assertEquals(user.getUsername(), user.getDisplayName());
+        assertTrue(user.getUsername().matches("[A-Za-z0-9._]{3,30}"));
+        assertEquals("PartyHub member", user.getDisplayName());
         assertNull(user.getEmail());
     }
 
-    @Test void structuredClaimsAreNotStringifiedAndUnicodeIsPreserved() {
+    @Test void structuredClaimsAreNotStringifiedOrAutomaticallyPublished() {
         User user = provision(Map.of("preferred_username", "özlem", "email", Map.of("value", "fake@example.com"), "name", "李 O'Brien 🎉"));
-        assertEquals("özlem", user.getUsername());
-        assertEquals("李 O'Brien 🎉", user.getDisplayName());
+        assertTrue(user.getUsername().matches("[A-Za-z0-9._]{3,30}"));
+        assertEquals("PartyHub member", user.getDisplayName());
         assertNull(user.getEmail());
         User objectName = provision(Map.of("name", Map.of("html", "x")));
-        assertEquals(objectName.getUsername(), objectName.getDisplayName());
+        assertEquals("PartyHub member", objectName.getDisplayName());
     }
 }

@@ -468,6 +468,9 @@
     }
 
     currentUser = await response.json();
+    if (currentUser.profileConfirmationPending && !sessionStorage.getItem(`partyhub-name-deferred-${currentUser.id}`) && !window.location.pathname.startsWith("/settings/")) {
+      window.location.replace("/settings/confirm-name.html");
+    }
     writeJson(CURRENT_USER_KEY, currentUser);
     sessionStorage.setItem("loggedInUserId", String(currentUser.id));
     return currentUser;
