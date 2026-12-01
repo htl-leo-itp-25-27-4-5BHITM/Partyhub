@@ -44,9 +44,12 @@
                 <#if (client.clientId!'') == "frontend" && !usernameHidden?? && !registrationDisabled?? && !isAppInitiatedAction?? && social.providers??>
                     <#list social.providers as provider>
                         <#if provider.alias == "google">
-                            <div class="ph-social-login">
-                                <a id="social-google" href="${provider.loginUrl}" aria-describedby="ph-google-login-help">${msg("partyHubGoogleSignIn")}</a>
-                                <p id="ph-google-login-help">${msg("partyHubGoogleSignInHelp")}</p>
+                            <div class="ph-social-login ph-social-login--with-divider">
+                                <div class="ph-sign-in-divider">${msg("partyHubSignInOr")}</div>
+                                <a id="social-google" href="${provider.loginUrl}">
+                                    <img src="${url.resourcesPath}/images/google-mark.png" width="20" height="20" alt="" />
+                                    <span>${msg("partyHubGoogleSignIn")}</span>
+                                </a>
                             </div>
                         </#if>
                     </#list>

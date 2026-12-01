@@ -1,4 +1,14 @@
-FROM quay.io/keycloak/keycloak:26.5.0 AS theme
+FROM quay.io/keycloak/keycloak:26.5.0 AS keycloak
+
+FROM eclipse-temurin:21-jdk AS google-provider
+WORKDIR /build
+COPY --from=keycloak /opt/keycloak/lib/lib/main/ /keycloak-libs/
+COPY keycloak/providers/google/ .
+RUN javac --release 21 -cp '/keycloak-libs/*' -d classes src/partyhub/keycloak/*.java \
+    && jar --create --file partyhub-google.jar -C classes . -C resources .
+
+FROM keycloak AS theme
+COPY --from=google-provider /build/partyhub-google.jar /opt/keycloak/providers/partyhub-google.jar
 
 COPY keycloak/themes/partyhub /opt/keycloak/themes/partyhub
 
