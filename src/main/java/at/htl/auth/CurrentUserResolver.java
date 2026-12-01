@@ -135,13 +135,15 @@ public class CurrentUserResolver {
 
         User user = new User();
         user.setKeycloakId(subject);
-        user.setUsername(defaultIfBlank(username, "keycloak_" + compactSubject(subject)));
-        user.setDistinctName(defaultIfBlank(username, user.getUsername()));
+        String handle;
+        do {
+            handle = "member_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 23);
+        } while (userRepository.findByDistinctName(handle) != null || userRepository.findByUsername(handle).isPresent());
+        user.setUsername(handle);
+        user.setDistinctName(handle);
         user.setEmail(email);
-        user.setDisplayName(claimAsString("name")
-                .or(() -> claimAsString("given_name"))
-                .filter(value -> at.htl.validation.InputPolicy.singleLine(value, 255))
-                .orElse(user.getUsername()));
+        user.setDisplayName("PartyHub member");
+        user.setProfileConfirmationPending(true);
         userRepository.persist(user);
 
         UserNotificationSettings settings = new UserNotificationSettings(user);
@@ -150,6 +152,17 @@ public class CurrentUserResolver {
         welcomeEmailService.sendWelcomeEmail(user);
 
         return user;
+    }
+
+    /** Suggestions are private and never published until the owner confirms them. */
+    public java.util.Map<String, String> profileNameSuggestions() {
+        return java.util.Map.of("firstName", safeNameClaim("given_name"),
+                "lastName", safeNameClaim("family_name"));
+    }
+
+    private String safeNameClaim(String claim) {
+        return claimAsString(claim).filter(value -> at.htl.validation.InputPolicy.singleLine(value, 80))
+                .filter(value -> !value.contains("@")).orElse("");
     }
 
     private Optional<String> currentSubject() {
@@ -188,15 +201,6 @@ public class CurrentUserResolver {
         } catch (RuntimeException ignored) {
             return Optional.empty();
         }
-    }
-
-    private String defaultIfBlank(String value, String fallback) {
-        return value == null || value.isBlank() ? fallback : value;
-    }
-
-    private String compactSubject(String subject) {
-        String compact = subject.replaceAll("[^a-zA-Z0-9_-]", "_");
-        return compact.length() <= 24 ? compact : compact.substring(0, 24);
     }
 
     @FunctionalInterface

@@ -38,6 +38,13 @@ public void setDeviceToken(String deviceToken) { this.deviceToken = deviceToken;
     @Column(name = "distinct_name")
     private String distinctName;
 
+    @Column(name = "profile_confirmation_pending", nullable = false)
+    private boolean profileConfirmationPending;
+
+    @JsonIgnore
+    public boolean isProfileConfirmationPending() { return profileConfirmationPending; }
+    public void setProfileConfirmationPending(boolean value) { profileConfirmationPending = value; }
+
     private String email;
 
     @Column(name = "phone_number")

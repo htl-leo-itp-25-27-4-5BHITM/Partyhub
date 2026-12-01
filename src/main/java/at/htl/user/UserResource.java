@@ -153,6 +153,39 @@ public class UserResource {
     }
 
     @GET
+    @jakarta.ws.rs.Path("/me/name-suggestions")
+    @Authenticated
+    public Response nameSuggestions() {
+        currentUserResolver.requireCurrentUser();
+        return Response.ok(currentUserResolver.profileNameSuggestions()).build();
+    }
+
+    public record ConfirmName(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 80)
+            @at.htl.validation.TextInput String firstName,
+            @jakarta.validation.constraints.Size(max = 80) @at.htl.validation.TextInput String lastName) {}
+
+    @POST
+    @jakarta.ws.rs.Path("/me/confirm-name")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Authenticated
+    @Transactional
+    public Response confirmName(@jakarta.validation.constraints.NotNull @Valid ConfirmName input) {
+        User user = currentUserResolver.requireCurrentUser();
+        if (!user.isProfileConfirmationPending()) {
+            return Response.status(Response.Status.CONFLICT).build();
+        }
+        String name = (input.firstName().strip() + " " +
+                (input.lastName() == null ? "" : input.lastName().strip())).strip();
+        if (name.length() > 80 || name.contains("@")) {
+            return fieldError(Response.Status.BAD_REQUEST, "firstName", "Choose a name of at most 80 characters without an e-mail address");
+        }
+        user.setDisplayName(name);
+        user.setProfileConfirmationPending(false);
+        return Response.ok(ProfileDto.from(user, true)).build();
+    }
+
+    @GET
     @jakarta.ws.rs.Path("/{id}/followers/count")
     @Produces(MediaType.APPLICATION_JSON)
     @Authenticated
@@ -211,6 +244,7 @@ public class UserResource {
         }
 
         user.setDisplayName(userCreateDto.displayName());
+        user.setProfileConfirmationPending(false);
         if (handle != null && !handle.isBlank()) {
             user.setDistinctName(handle);
         }
