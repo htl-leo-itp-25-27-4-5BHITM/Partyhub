@@ -286,6 +286,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     upcomingParties = filtered;
+    window.partyOnboarding?.setParties(filtered, parsePartyStart);
     renderPartiesOnMap();
   }
 
@@ -303,7 +304,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       return dateMatches && (!query || [party.title, party.location?.address, party.location_address]
         .filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
     });
-    window.partyOnboarding?.setParties(matches, parsePartyStart);
     closeSelection();
     partyLayer.clearLayers();
     const bounds = [];

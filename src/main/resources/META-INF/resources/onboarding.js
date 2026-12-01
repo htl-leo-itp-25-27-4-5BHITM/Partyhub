@@ -4,7 +4,6 @@
 
   const page = panel.dataset.onboarding;
   const dialog = page === "home" ? panel : null;
-  const dates = ["all", "today", "weekend"];
   let accountKey;
   let state;
   let partyLoaded = false;
@@ -67,7 +66,7 @@
     results.dataset.ids = ids;
     results.replaceChildren();
     if (!visible.length) {
-      setResultMessage("No matching parties. Try another date or edit your interests.");
+      setResultMessage("No matching parties. Edit your interests or see the map.");
       return;
     }
     for (const party of visible) {
@@ -187,15 +186,10 @@
           control.setAttribute("aria-pressed", String(selected.has(name)));
         }
         button("Show parties", () => {
-          update({ step: "browse", interests: [...selected], date: state.date || "all" }, true);
-          restoreDate();
+          update({ step: "browse", interests: [...selected] }, true);
         }, true);
       } else if (state.step === "browse") {
         show(state.interests?.length ? "For you" : "Upcoming parties", "Find a party · 2 of 3");
-        document.querySelectorAll(".map-dates [data-date]").forEach(filter => {
-          const control = button(filter.textContent.trim(), () => filter.click());
-          control.setAttribute("aria-pressed", String((state.date || "all") === filter.dataset.date));
-        });
         const results = document.createElement("ul");
         results.className = "onboarding-results";
         results.setAttribute("aria-live", "polite");
@@ -235,16 +229,6 @@
     dismiss();
   });
 
-  let restoringDate = false;
-  document.addEventListener("click", event => {
-    const filter = event.target.closest(".map-dates [data-date]");
-    if (restoringDate || !filter || !dates.includes(filter.dataset.date)) return;
-    if (state?.step === "browse") {
-      const focus = panel.contains(document.activeElement);
-      update({ ...state, date: filter.dataset.date }, focus);
-    }
-  });
-
   window.partyOnboarding = {
     setParties(matches, parseStart) {
       parties = matches;
@@ -271,13 +255,6 @@
     }
   };
 
-  function restoreDate() {
-    if (page !== "home" || state.step !== "browse" || !dates.includes(state.date)) return;
-    restoringDate = true;
-    document.querySelector(`.map-dates [data-date="${state.date}"]`)?.click();
-    restoringDate = false;
-  }
-
   async function initialize() {
     try {
       if (!await window.authService?.init()) return;
@@ -287,7 +264,6 @@
       state = readProgress();
       if (partyLoaded && state.step === "paused" && state.viaMap) persist(state.resume);
       render();
-      restoreDate();
     } catch {
       // Discovery and party actions remain available if setup cannot load.
     }
@@ -298,7 +274,6 @@
     if (event.persisted && accountKey) {
       state = readProgress();
       render();
-      restoreDate();
     }
   });
 })();
