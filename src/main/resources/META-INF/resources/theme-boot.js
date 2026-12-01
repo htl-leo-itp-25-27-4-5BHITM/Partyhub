@@ -20,10 +20,21 @@
   }
 
   function writeCache(theme, userId) {
+    writeCookie(theme);
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ theme, userId: userId ?? null }));
     } catch {
       // Private mode or blocked storage: the server value still applies after load.
+    }
+  }
+
+  // Cookies share the hostname across the app and Keycloak's ports/paths.
+  function writeCookie(theme) {
+    const preference = THEMES.includes(theme) ? theme : "SYSTEM";
+    try {
+      document.cookie = `${CACHE_KEY}=${preference}; Path=/; SameSite=Lax; Max-Age=31536000${window.location.protocol === "https:" ? "; Secure" : ""}`;
+    } catch {
+      // Blocked cookies: Keycloak falls back to the operating system.
     }
   }
 
@@ -35,6 +46,7 @@
 
   function apply(theme) {
     current = THEMES.includes(theme) ? theme : "SYSTEM";
+    writeCookie(current);
     const resolved = resolve(current);
     const root = document.documentElement;
     root.dataset.theme = resolved;
@@ -89,16 +101,18 @@
   async function save(theme) {
     const previous = current;
     apply(theme);
-    const response = await window.authService.apiCall("/api/me/settings", {
-      method: "PUT",
-      body: JSON.stringify({ theme }),
-    });
-    if (!response.ok) {
+    try {
+      const response = await window.authService.apiCall("/api/me/settings", {
+        method: "PUT",
+        body: JSON.stringify({ theme }),
+      });
+      if (!response.ok) throw new Error(`Saving the theme failed (${response.status})`);
+      writeCache(theme, window.authService.getCurrentUserId());
+      return theme;
+    } catch (error) {
       apply(previous);
-      throw new Error(`Saving the theme failed (${response.status})`);
+      throw error;
     }
-    writeCache(theme, window.authService.getCurrentUserId());
-    return theme;
   }
 
   window.partyhubTheme = {

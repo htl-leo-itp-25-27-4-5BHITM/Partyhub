@@ -1,6 +1,6 @@
 # Continuation: login theme follows the app appearance (issue #238)
 
-Last update: 2026-11-30 (after a review of this note against the code)
+Last update: 2026-12-01
 
 ## Goal
 
@@ -16,27 +16,28 @@ Login page opens
 
 ## Status
 
-- Explored and reviewed (session "login-theme", 2026-11-30). **No OpenSpec change created yet, no code written.**
+- Both OpenSpec changes are implemented and validated. Refactor PR #248 is open; appearance support is being prepared on `viki/login-theme-appearance`. Production follows the normal PR/check/deploy pipeline.
+- Verification complete locally: 49 Node tests, 80 real Keycloak page checks, 20 further real account-action screen checks, 48 profile/email-update/logout-confirmation cases, and real app settings → backend persistence → logout → login for LIGHT/DARK/SYSTEM passed. See `openspec/changes/login-theme-follows-appearance/verification.md` for setup, exact coverage and cleanup.
+- Root app startup is still blocked by unrelated untracked `AttendanceService.java` compilation errors. Acceptance was completed using a temporary tracked-source copy with the current theme script, an isolated database, and a disposable Keycloak/Mailpit instance; these test resources were removed afterward. Shared Keycloak runs independently on port 8000.
 - Two changes are planned, in this order. Each gets its own branch from `main` and its own PR:
 
 | # | OpenSpec change (proposed name) | Commit type | Branch (proposal) | State |
 |---|---|---|---|---|
-| 1 | `merge-login-theme-tokens` | `refactor:` | `viki/login-theme-tokens` | not started |
-| 2 | `login-theme-follows-appearance` | `feat:` | `viki/login-theme-appearance` | not started, depends on 1 |
+| 1 | `merge-login-theme-tokens` | `refactor:` | `viki/login-theme-tokens` | PR #248 open |
+| 2 | `login-theme-follows-appearance` | `feat:` | `viki/login-theme-appearance` | implemented, depends on 1 |
 
 ## Next Steps
 
-1. `/opsx:propose merge-login-theme-tokens`: change 1 (scope below). Implement, check that dark mode looks **identical** before and after (screenshots of every page), open a PR, merge.
-2. `/opsx:propose login-theme-follows-appearance`: change 2 (scope below), including two spec deltas in `user-settings`.
-3. Implement change 2, do the visual pass (see "Verification"), open a PR, merge, archive both changes.
-4. Close #238 via the PR (`Closes #238`). #196 stays open if other sub-issues are added.
+1. Review the two local changes and the completed verification notes. The original issue’s local acceptance checks are complete; root backend compilation failures remain unrelated.
+2. Merge #248 after checks; coordinate the Google sign-in #247 merge, then integrate combined main into the appearance PR and verify the combined button styling.
+3. Merge through PRs (appearance PR closes #238), then archive both OpenSpec changes. #196 stays open if other sub-issues remain.
 
 ## Change 1: one dark token set (no visual change)
 
 File: `keycloak/themes/partyhub/login/resources/css/styles.css` (731 lines, 27 `!important`, 34 hard-coded colour values outside the token blocks).
 
 - There are two token blocks: the original at lines 1–13 and a second `:root` at lines **612–618** (appended in commit `6dc586d` "Unify PartyHub design"). Later rules win, so **the second block's values and the hard-coded rules at lines 619 and 629–633 are what renders today**. Merge everything into one `:root` at the top.
-- **Delete unused tokens** (user decision): `--ph-primary`, `--ph-secondary`, `--ph-accent-blue`, `--ph-bg-tertiary`. Nothing reads them with `var()`. Tokens actually used: accent-pink ×14, text-primary ×13, text-muted ×8, text-secondary ×7, border ×7, bg-secondary ×1 (line 652), shadow ×1 (line 56), accent-green ×1 (line 710).
+- **Delete unused tokens** (user decision): `--ph-primary`, `--ph-secondary`, `--ph-accent-blue`. The newer provider-button hover consumes `--ph-bg-tertiary`, so retain that token. Tokens actually used: accent-pink ×14, text-primary ×13, text-muted ×8, text-secondary ×7, border ×7, bg-secondary ×1 (line 652), shadow ×1 (line 56), accent-green ×1 (line 710).
 - Merge the duplicate `body` rules (the rule starting at line 27 with font and background `#1a1040`, vs the one-line rule at 619) and the duplicate card rules (`#kc-form, #kc-register-form` at lines 48–56 vs 629–633: background `#211b38` and shadow `0 8px 24px rgba(8,5,20,.16)` win).
 - Replace the hard-coded backgrounds with tokens:
   - page: lines 30/619 → `--ph-bg` (`#151128`)
@@ -97,7 +98,7 @@ Every **login-theme** page (user decision: all of them): `login.ftl`, `register.
 ## Decisions (don't re-ask)
 
 - The duplicate `:root` merge is its own change and PR **before** the light mode.
-- Unused tokens are deleted in change 1.
+- Unused tokens are deleted in change 1. Keep `--ph-bg-tertiary`: newer Google sign-in CSS now consumes it for the provider-button hover.
 - Cookie: 1 year, not cleared on logout. It carries the theme of the last account on this browser, so on a shared device the next person's login screen shows that theme. Accepted, same as the app's first-paint cache in the user-settings spec.
 - Light primary button and pink text = `#e72561`, like the app.
 - All login-theme pages are in scope and get tested.
