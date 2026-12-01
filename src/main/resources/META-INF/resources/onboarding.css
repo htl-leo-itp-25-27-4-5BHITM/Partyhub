@@ -75,19 +75,6 @@ dialog[data-onboarding="home"]::backdrop {
   background: rgb(10 6 22 / 36%);
 }
 
-.onboarding-resume:not([hidden]) {
-  grid-column: 2;
-  justify-self: start;
-  min-height: 44px;
-  padding: 0.25rem 0.5rem;
-  color: var(--text-primary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-soft);
-  border-radius: 0.5rem;
-  font: inherit;
-  cursor: pointer;
-}
-
 .onboarding-logo {
   display: block;
   object-fit: contain;

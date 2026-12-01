@@ -4,7 +4,6 @@
 
   const page = panel.dataset.onboarding;
   const dialog = page === "home" ? panel : null;
-  const resumeButton = document.getElementById("resumeOnboarding");
   const dates = ["all", "today", "weekend"];
   let accountKey;
   let state;
@@ -98,7 +97,6 @@
     if (!state) return;
     panel.replaceChildren();
     panel.hidden = true;
-    if (resumeButton) resumeButton.hidden = state.step !== "paused";
     if (dialog?.open && ["paused", "finished"].includes(state.step)) dialog.close();
     panel.dataset.step = state.step;
 
@@ -150,20 +148,12 @@
     }
 
     function skip() {
-      const control = button("Skip setup", () => update({ step: "paused", resume: state }, true));
+      const control = button("Skip setup", dismiss);
       control.className = "onboarding-skip";
       panel.append(control);
     }
 
-    if (state.step === "paused") {
-      if (dialog) {
-        if (focus) resumeButton?.focus({ preventScroll: true });
-      } else if (focus) {
-        document.querySelector(page === "party" ? ".party-title" : "#stepTitle")
-          ?.focus({ preventScroll: true });
-      }
-      return;
-    }
+    if (state.step === "paused") return;
 
     if (state.step === "done") {
       if (page !== "home" && page !== "list" && !focus) return;
@@ -234,14 +224,15 @@
     if (!panel.hidden) skip();
   }
 
-  resumeButton?.addEventListener("click", () => {
-    update(state.resume ?? { step: "choose" }, true);
-    restoreDate();
-  });
+  function dismiss() {
+    update({ step: "finished" });
+    document.querySelector("#homePartySearch, .party-title, #stepTitle")
+      ?.focus({ preventScroll: true });
+  }
 
   dialog?.addEventListener("cancel", event => {
     event.preventDefault();
-    update({ step: "paused", resume: state }, true);
+    dismiss();
   });
 
   let restoringDate = false;
