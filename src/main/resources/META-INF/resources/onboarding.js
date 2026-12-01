@@ -101,15 +101,22 @@
 
     const actions = document.createElement("div");
     actions.className = "onboarding-actions";
+    const footer = document.createElement("div");
+    footer.className = "onboarding-actions onboarding-footer";
 
     function show(title, progress) {
-      if (dialog && state.step === "browse") {
+      if (dialog && ["browse", "interests", "date"].includes(state.step)) {
+        const reviewingParties = state.step === "browse";
         const back = document.createElement("button");
         back.type = "button";
         back.className = "onboarding-back";
-        back.setAttribute("aria-label", "Back to interests");
-        back.textContent = "←";
-        back.addEventListener("click", () => update({ ...state, step: "interests" }, true));
+        back.setAttribute("aria-label", reviewingParties ? "Back to interests" : "Back to start");
+        const chevron = document.createElement("span");
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.textContent = "‹";
+        back.append(chevron);
+        back.addEventListener("click", () =>
+          update({ ...state, step: reviewingParties ? "interests" : "choose" }, true));
         panel.append(back);
       } else if (page === "home") {
         const logo = document.createElement("img");
@@ -129,7 +136,7 @@
       const heading = document.createElement("h2");
       heading.textContent = title;
       heading.tabIndex = -1;
-      panel.append(heading, actions);
+      panel.append(heading, actions, footer);
       panel.hidden = false;
       if (dialog && !dialog.open) dialog.showModal();
       if (focus || dialog) heading.focus();
@@ -154,10 +161,15 @@
       return control;
     }
 
+    function forward(label, run) {
+      const control = button(label, run, true);
+      footer.append(control);
+    }
+
     function skip() {
       const control = button("Skip setup", dismiss);
       control.className = "onboarding-skip";
-      panel.append(control);
+      footer.prepend(control);
     }
 
     if (state.step === "paused") return;
@@ -165,14 +177,14 @@
     if (state.step === "done") {
       if (page !== "home" && page !== "list" && !focus) return;
       show(state.message);
-      button("Done", dismiss, true);
+      forward("Done", dismiss);
       return;
     }
 
     if (page === "home") {
       if (state.step === "choose") {
         show("Get started");
-        button("Find a party", () => update({ step: "interests" }, true), true);
+        button("Find a party", () => update({ ...state, step: "interests" }, true), true);
         button("Host a party", () => {
           update({ step: "host" });
           location.assign("/addParty/addParty.html");
@@ -189,9 +201,9 @@
           });
           control.setAttribute("aria-pressed", String(selected.has(name)));
         }
-        button("Show parties", () => {
+        forward("Show parties", () => {
           update({ step: "browse", interests: [...selected] }, true);
-        }, true);
+        });
       } else if (state.step === "browse") {
         show(state.interests?.length ? "For you" : "Upcoming parties", "Find a party · 2 of 3");
         const results = document.createElement("ul");
@@ -199,7 +211,7 @@
         results.setAttribute("aria-live", "polite");
         actions.append(results);
         renderResults();
-        button("Done", dismiss, true);
+        forward("Done", dismiss);
       } else if (state.step === "host") {
         show("Host a party");
         link("Create a party", "/addParty/addParty.html", true);

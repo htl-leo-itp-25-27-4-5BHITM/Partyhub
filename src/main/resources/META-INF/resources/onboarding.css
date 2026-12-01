@@ -188,3 +188,25 @@ dialog[data-onboarding="home"] .onboarding-skip {
 [data-onboarding] .onboarding-back:hover {
   border-color: var(--text-primary);
 }
+
+[data-onboarding] .onboarding-back > span {
+  display: block;
+  font: 30px/1 var(--font-family);
+  transform: translateY(-1px);
+}
+
+[data-onboarding] .onboarding-footer:not(:empty) {
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+[data-onboarding] .onboarding-footer .onboarding-primary {
+  margin-inline-start: auto;
+}
+
+[data-onboarding] .onboarding-footer button.onboarding-skip {
+  margin: 0;
+  padding-inline: 0.25rem;
+  background: transparent;
+  border-color: transparent;
+}
