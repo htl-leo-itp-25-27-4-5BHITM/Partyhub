@@ -568,6 +568,7 @@ function normalizeInvitationStatus(status) {
 }
 
 async function updatePartyDisplay(party) {
+  updateWebsite(party);
   updatePartyTitle(party);
   updateHostDisplay(party);
   updateVisibilityDisplay(party);
@@ -575,7 +576,6 @@ async function updatePartyDisplay(party) {
   updateLocationDisplay(party);
   updateDateDisplay(party);
   updateDescription(party);
-  updateWebsite(party);
   updateCategory(party);
   updateTimeDisplay(party);
   updateAgeRestriction(party);
