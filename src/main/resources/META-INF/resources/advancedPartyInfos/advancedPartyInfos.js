@@ -135,6 +135,7 @@ async function loadPartyDetails(partyId) {
 
     currentParty = party;
     updatePartyDisplay(party);
+    window.partyOnboarding?.openedParty();
     await loadPartyMembers(partyId, party);
 
     await checkAttendanceStatus(partyId, party);
@@ -302,6 +303,7 @@ async function handleJoinParty(partyId) {
     );
 
     if (response.ok) {
+      if (method === "POST") window.partyOnboarding?.complete("join");
       await checkAttendanceStatus(partyId, currentParty);
       await loadPartyMembers(partyId, currentParty);
       window.bringAlong?.reload();
@@ -1221,6 +1223,7 @@ async function setupFavoriteButton() {
       const response = await window.authService.apiCall(endpoint, { method: saved ? "DELETE" : "PUT" });
       if (!response.ok) throw new Error("Could not update favorites. Please try again.");
       saved = !saved;
+      if (saved) window.partyOnboarding?.complete("save");
       updateButton();
       feedback.textContent = "";
     } catch (error) {

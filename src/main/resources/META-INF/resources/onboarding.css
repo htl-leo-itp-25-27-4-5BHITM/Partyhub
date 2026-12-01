@@ -1,0 +1,60 @@
+[data-onboarding][hidden] {
+  display: none;
+}
+
+[data-onboarding] {
+  margin-block: 0.75rem 1rem;
+  padding: clamp(0.75rem, 3vw, 1rem);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--ui-radius);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+[data-onboarding] h2 {
+  margin: 0;
+  font: 700 1rem/1.35 var(--font-family);
+}
+
+[data-onboarding] p {
+  margin: 0.35rem 0 0.75rem;
+  max-width: 65ch;
+  color: var(--text-secondary);
+  font-size: 0.925rem;
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.onboarding-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.65rem;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  font: 600 0.9rem/1.3 var(--font-family);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.onboarding-actions :is(.onboarding-primary, [aria-pressed="true"]) {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.onboarding-actions :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+[data-onboarding] :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

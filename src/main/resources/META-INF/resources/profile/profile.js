@@ -489,21 +489,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!users || users.length === 0) {
       const empty = document.createElement("div");
       empty.className = "follow-menu-empty";
-      const ownProfile = viewedUserId != null && String(viewedUserId) === String(getStoredUserId());
-      empty.textContent = ownProfile
-        ? "No connections here yet. Search for friends on your profile. Follow each other to invite them to private parties."
-        : "No users found";
-      if (ownProfile) {
-        const action = document.createElement("button");
-        action.type = "button";
-        action.className = "empty-state-action";
-        action.textContent = "Find friends";
-        action.addEventListener("click", () => {
-          closeFollowMenu();
-          document.getElementById("searchInput")?.focus();
-        });
-        empty.appendChild(action);
-      }
+      empty.textContent = "No users found";
       content.appendChild(empty);
     } else {
       users.forEach((user) => {
@@ -1760,14 +1746,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       renderParties(ownParties);
     } catch (error) {
       console.error("Failed to load user parties:", error);
-      if (viewedUserId === profileId) {
-        const message = document.querySelector("#tabContentParties .no-parties");
-        document.getElementById("partiesContainer")?.replaceChildren();
-        if (message) {
-          message.textContent = "Could not load parties. Reload the page to try again.";
-          message.style.display = "block";
-        }
-      }
+      if (viewedUserId === profileId) renderParties([]);
     }
   }
 
@@ -1793,15 +1772,6 @@ document.addEventListener("DOMContentLoaded", async function () {
           past: "No past parties",
           upcoming: "No upcoming parties",
         }[period];
-        const ownProfile = viewedUserId != null && String(viewedUserId) === String(getStoredUserId());
-        if (ownProfile && hostedParties.length === 0 && period === "all") {
-          noMsg.textContent = "Host your first party. Choose a time and place, then decide who can join.";
-          const action = document.createElement("a");
-          action.className = "empty-state-action";
-          action.href = "/addParty/addParty.html";
-          action.textContent = "Create a party";
-          noMsg.appendChild(action);
-        }
         noMsg.style.display = "block";
       }
 
@@ -1969,14 +1939,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       if (!response.ok) throw new Error("Could not load favorites. Please try again.");
       const parties = await response.json();
       if (viewedUserId !== requestedUser) return;
-      message.textContent = "No favorites yet. Save a party from its detail page to find it here later. Saving does not join the party.";
-      if (!parties.length) {
-        const action = document.createElement("a");
-        action.className = "empty-state-action";
-        action.href = "/index.html";
-        action.textContent = "Find a party";
-        message.appendChild(action);
-      }
+      message.textContent = "No favorites yet. Save a party from its detail page.";
       message.style.display = parties.length ? "none" : "block";
       for (const party of parties) {
         const node = template.content.cloneNode(true);

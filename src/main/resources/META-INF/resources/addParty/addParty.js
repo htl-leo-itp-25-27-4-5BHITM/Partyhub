@@ -439,7 +439,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (!users || users.length === 0) {
         userList.innerHTML = currentUserId
-          ? '<p>No mutual connections yet. Find a friend on your profile and follow each other; both follows must be accepted before you can invite them.</p><a href="/profile/profile.html#searchInput">Find friends</a>'
+          ? "<p>No friends found.</p>"
           : "<p>No users found.</p>";
         return;
       }
@@ -984,6 +984,7 @@ function parseBackendDate(value) {
     }
 
     updateWizard(stepNumber);
+    if (!isEditMode) window.partyOnboarding?.hostStep(stepNumber);
     if (markChanged) markDraftChanged();
 
     if (stepNumber === LAST_STEP) {
@@ -1356,6 +1357,8 @@ function parseBackendDate(value) {
     }
 
     console.log("Saved party:", savedParty);
+
+    if (!isEditMode) window.partyOnboarding?.complete("publish");
 
     // A successful create consumes the draft even if later bring-along requests fail.
     if (!isEditMode && draftStore && activeDraftId) {

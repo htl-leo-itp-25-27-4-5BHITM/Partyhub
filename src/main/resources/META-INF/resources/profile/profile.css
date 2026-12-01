@@ -1733,26 +1733,3 @@ body.bg-light.profile-page .app-shell > .container {
     margin-bottom: 0;
   }
 }
-
-.empty-state-action {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid currentColor;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-.empty-state-action:hover { text-decoration-thickness: 2px; }
-.empty-state-action:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.no-parties .empty-state-action,
-.no-favorites .empty-state-action {
-  margin-inline: auto;
-}

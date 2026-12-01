@@ -40,6 +40,8 @@
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/party-social.css?v=1" />
+    <link rel="stylesheet" href="/onboarding.css?v=1" />
+    <script src="/onboarding.js?v=1" defer></script>
 </head>
 
   <body class="bg-light home-page">
@@ -52,6 +54,8 @@
             Discover upcoming parties directly on the map.
           </p>
         </header>
+
+        <section data-onboarding="home" aria-label="Getting started" hidden></section>
 
         <section class="home-search" aria-label="Search parties">
           <label class="home-search__label" for="homePartySearch">Search parties</label>
@@ -76,7 +80,7 @@
           </div>
           <p id="mapStatus" class="map-status" role="status" aria-live="polite" hidden></p>
           <div class="map-card">
-            <div id="map" aria-label="Upcoming parties map"></div>
+            <div id="map" tabindex="0" aria-label="Upcoming parties map"></div>
             <section id="mapSelection" class="map-selection" aria-label="Selected party" hidden>
               <button type="button" id="closeMapSelection" class="map-selection__close" aria-label="Close party preview"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
               <div id="mapSelectionContent"></div>
