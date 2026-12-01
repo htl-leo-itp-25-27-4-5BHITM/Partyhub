@@ -8,6 +8,14 @@
   let state;
   let partyLoaded = false;
   let hostStep;
+  let parties;
+  let parsePartyStart;
+  const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  const interests = {
+    "Live music": /\b(live music|live band|concert|gig|acoustic|konzert)\b/i,
+    "DJ nights": /\b(dj|techno|house music|rave|club night)\b/i,
+    "Meetups": /\b(meetup|meet-up|board games?|quiz|stammtisch|spielt?abend)\b/i
+  };
   const keyPrefix = "partyhub:onboarding:v1:";
 
   function readProgress() {
@@ -18,31 +26,101 @@
     }
   }
 
-  function update(progress, focus = false) {
+  function persist(progress) {
     state = progress;
     try {
       localStorage.setItem(accountKey, JSON.stringify(state));
     } catch {
       // Keep the guide usable in this tab when storage is unavailable.
     }
+  }
+
+  function update(progress, focus = false) {
+    persist(progress);
     render(focus);
+  }
+
+  function renderResults() {
+    const results = panel.querySelector(".onboarding-results");
+    if (!results) return;
+    function setResultMessage(message) {
+      delete results.dataset.ids;
+      const row = document.createElement("li");
+      row.textContent = message;
+      results.replaceChildren(row);
+    }
+    if (parties === undefined) {
+      setResultMessage("Loading parties…");
+      return;
+    }
+    if (parties === null) {
+      setResultMessage("Could not load parties. Reload to try again.");
+      return;
+    }
+    const selected = (state.interests || []).filter(name => Object.hasOwn(interests, name));
+    const matches = parties.filter(party => party.id != null && (!selected.length ||
+      selected.some(name => interests[name].test([party.title, party.theme, party.description].join(" ")))));
+    const visible = matches.slice(0, 3);
+    const ids = JSON.stringify(visible.map(party => String(party.id)));
+    if (results.dataset.ids === ids) return;
+    results.dataset.ids = ids;
+    results.replaceChildren();
+    if (!visible.length) {
+      setResultMessage("No matching parties. Try another date or edit your interests.");
+      return;
+    }
+    for (const party of visible) {
+      const row = document.createElement("li");
+      const summary = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = party.title || "Party";
+      summary.append(title);
+      const location = party.location?.address || party.location_address;
+      const start = parsePartyStart?.(party);
+      const details = [start ? dateLabel.format(start) : "", location].filter(Boolean).join(" · ");
+      if (details) {
+        const metadata = document.createElement("small");
+        metadata.textContent = details;
+        summary.append(metadata);
+      }
+      const link = document.createElement("a");
+      link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(String(party.id))}`;
+      link.textContent = "View party";
+      link.setAttribute("aria-label", `View ${title.textContent}`);
+      row.append(summary, link);
+      results.append(row);
+    }
   }
 
   function render(focus = false) {
     if (!state) return;
     panel.replaceChildren();
     panel.hidden = true;
+    panel.dataset.step = state.step;
 
     const actions = document.createElement("div");
     actions.className = "onboarding-actions";
 
-    function show(title, description) {
+    function show(title, progress) {
+      if (page === "home") {
+        const logo = document.createElement("img");
+        logo.className = "onboarding-logo";
+        logo.src = "/images/logo-transparent.png";
+        logo.alt = "PartyHub";
+        logo.width = 46;
+        logo.height = 46;
+        panel.append(logo);
+      }
+      if (progress) {
+        const status = document.createElement("p");
+        status.className = "onboarding-progress";
+        status.textContent = progress;
+        panel.append(status);
+      }
       const heading = document.createElement("h2");
       heading.textContent = title;
       heading.tabIndex = -1;
-      const hint = document.createElement("p");
-      hint.textContent = description;
-      panel.append(heading, hint, actions);
+      panel.append(heading, actions);
       panel.hidden = false;
       if (focus) heading.focus();
     }
@@ -67,7 +145,9 @@
     }
 
     function skip() {
-      button("Skip setup", () => update({ step: "paused", resume: state }, true));
+      const control = button("Skip setup", () => update({ step: "paused", resume: state }, true));
+      control.className = "onboarding-skip";
+      panel.append(control);
     }
 
     if (state.step === "paused") {
@@ -88,7 +168,7 @@
 
     if (state.step === "done") {
       if (page !== "home" && page !== "list" && !focus) return;
-      show(state.message, "You’re ready to keep exploring PartyHub.");
+      show(state.message);
       button("Finish setup", () => {
         update({ step: "finished" });
         const target = document.querySelector("#homePartySearch, #favoritePartyBtn, #stepTitle, .create-party-btn");
@@ -99,43 +179,53 @@
 
     if (page === "home") {
       if (state.step === "choose") {
-        show("What would you like to do first?", "Find an event you’d like to attend or get your own party ready to share.");
-        button("Find a party", () => update({ step: "date" }, true), true);
+        show("Get started");
+        button("Find a party", () => update({ step: "interests" }, true), true);
         button("Host a party", () => {
           update({ step: "host" });
           location.assign("/addParty/addParty.html");
         });
-      } else if (state.step === "date" || state.step === "browse") {
-        const choosing = state.step === "date";
-        show(choosing ? "1 of 3 · Choose when to go" : "2 of 3 · Open a party",
-          choosing ? "Pick a date range to see parties on the map." :
-            "Pick a pin and open its party details. If nothing matches, try another date.");
+      } else if (state.step === "interests" || state.step === "date") {
+        show("What are you into?", "Find a party · 1 of 3");
+        const selected = new Set(state.interests || []);
+        for (const name of Object.keys(interests)) {
+          const control = button(name, () => {
+            if (selected.has(name)) selected.delete(name);
+            else selected.add(name);
+            persist({ ...state, interests: [...selected] });
+            control.setAttribute("aria-pressed", String(selected.has(name)));
+          });
+          control.setAttribute("aria-pressed", String(selected.has(name)));
+        }
+        button("Show parties", () => {
+          update({ step: "browse", interests: [...selected], date: state.date || "all" }, true);
+          restoreDate();
+        }, true);
+      } else if (state.step === "browse") {
+        show(state.interests?.length ? "For you" : "Upcoming parties", "Find a party · 2 of 3");
         document.querySelectorAll(".map-dates [data-date]").forEach(filter => {
           const control = button(filter.textContent.trim(), () => filter.click());
-          control.setAttribute("aria-pressed", String(state.date === filter.dataset.date));
+          control.setAttribute("aria-pressed", String((state.date || "all") === filter.dataset.date));
         });
-        if (!choosing) {
-          link("Go to the map", "#map", true);
-          link("Browse the party list", "/listPartys/listPartys.html");
-        }
+        const results = document.createElement("ul");
+        results.className = "onboarding-results";
+        results.setAttribute("aria-live", "polite");
+        actions.append(results);
+        renderResults();
+        button("Edit interests", () => update({ ...state, step: "interests" }, true));
+        link("See map", "#map");
       } else if (state.step === "host") {
-        show("Ready to host?", "Continue to the party wizard or open a draft you saved.");
+        show("Host a party");
         link("Create a party", "/addParty/addParty.html", true);
         link("Open drafts", "/partyDrafts/partyDrafts.html");
       }
     } else if (page === "party" && partyLoaded && state.step === "browse") {
-      show("3 of 3 · Save or join this party", "Save it to your favorites for later, or join if you’re going.");
+      show("Save or join", "Find a party · 3 of 3");
       link("Go to Save", "#favoritePartyBtn", true);
-      link("Find another party", "/index.html");
+      link("Go to Join", "#joinPartyBtn");
+      link("Back to parties", "/index.html");
     } else if (page === "host" && hostStep && state.step === "host") {
-      const hints = [
-        "Give your party a name, choose a time and set the address.",
-        "Choose who can discover the party. For private invitations, both people must follow each other.",
-        "Set the details guests need, then continue.",
-        "Add anything guests should bring, or continue to the map.",
-        "Check the pin and select Create party to publish."
-      ];
-      show(`Host your first party · ${hostStep} of 5`, hints[hostStep - 1]);
+      show(`Host a party · ${hostStep} of 5`);
     }
     if (!panel.hidden) skip();
   }
@@ -144,13 +234,18 @@
   document.addEventListener("click", event => {
     const filter = event.target.closest(".map-dates [data-date]");
     if (restoringDate || !filter || !dates.includes(filter.dataset.date)) return;
-    if (state?.step === "date" || state?.step === "browse") {
+    if (state?.step === "browse") {
       const focus = panel.contains(document.activeElement);
-      update({ step: "browse", date: filter.dataset.date }, focus);
+      update({ ...state, date: filter.dataset.date }, focus);
     }
   });
 
   window.partyOnboarding = {
+    setParties(matches, parseStart) {
+      parties = matches;
+      parsePartyStart = parseStart;
+      renderResults();
+    },
     openedParty() {
       partyLoaded = true;
       render();
