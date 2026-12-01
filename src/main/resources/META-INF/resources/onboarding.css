@@ -210,3 +210,13 @@ dialog[data-onboarding="home"] .onboarding-skip {
   background: transparent;
   border-color: transparent;
 }
+
+dialog[data-onboarding="home"][data-step="choose"] .onboarding-footer {
+  border-block-start: 1px solid var(--border-soft);
+  padding-block-start: 0.5rem;
+}
+
+dialog[data-onboarding="home"][data-step="choose"] .onboarding-footer .onboarding-skip {
+  padding-inline: 0;
+  border: 0;
+}
