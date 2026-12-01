@@ -133,10 +133,9 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
       assert.match((await valid.json()).filename,/^profile_\d+_[a-f0-9-]+\.png$/);
     });
     await check('Keycloak registration safely redisplays hostile field text', async () => {
-      const registration=await context.newPage(); await registration.goto(base+'/register_login/start.html');
       // Start a fresh registration in an independent context so an existing SSO session cannot skip the form.
       const fresh=await browser.newContext(); const form=await fresh.newPage();
-      await form.goto(base+'/register_login/start.html');await form.locator('#registerBtn').click();await form.locator('#firstName').waitFor();
+      await form.goto(base+'/register_login/login/login.html');await form.locator('#registerLink').click();await form.locator('#firstName').waitFor();
       const hostile='"><img src=x onerror="window.__keycloakXss=true">';
       await form.locator('#firstName').fill(hostile);await form.locator('#lastName').fill('Audit');
       await form.locator('#username').fill('validation_'+stamp);await form.locator('#email').fill('invalid-email');
@@ -147,7 +146,7 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
       assert.equal(await form.locator('img[src="x"]').count(),0);
       assert.equal(await form.evaluate(()=>window.__keycloakXss===true),false);
       await form.screenshot({path:path.join(evidence,'safe-keycloak-registration.png'),fullPage:true});
-      await fresh.close();await registration.close();
+      await fresh.close();
     });
     await check('A second real user cannot edit, invite into or read the host private party',async()=>{
       const outsiderContext=await browser.newContext();const outsiderPage=await outsiderContext.newPage();
