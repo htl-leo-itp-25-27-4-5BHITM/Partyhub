@@ -79,13 +79,15 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
       }
     });
     await check('Historical unsafe links are suppressed by the browser', async () => {
+      const fixtureCategory = 'Historical website fixture';
       await page.route(`**/api/parties/${partyId}`, async route=>{
         const response=await route.fetch(); const data=await response.json();data.website='javascript:window.__websiteXss=true';
+        data.category = {name: fixtureCategory};
         await route.fulfill({response,json:data});
       });
       await page.goto(base+`/advancedPartyInfos/advancedPartyInfos.html?id=${partyId}`);
-      await page.locator('.party-title').waitFor();
-      await page.waitForFunction(() => document.querySelector('.party-title')?.textContent?.includes('Reunion'));
+      // Category renders after the link, while the title renders before an async media request.
+      await page.locator('#party-category').filter({hasText: fixtureCategory}).waitFor();
       assert.equal(await page.locator('#party-website').getAttribute('href'),null);
       assert.equal(await page.locator('#party-website').isVisible(),false);
       await page.unroute(`**/api/parties/${partyId}`);
