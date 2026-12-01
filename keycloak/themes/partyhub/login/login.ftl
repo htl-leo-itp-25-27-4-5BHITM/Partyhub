@@ -45,7 +45,7 @@
                     <#list social.providers as provider>
                         <#if provider.alias == "google">
                             <div class="ph-social-login ph-social-login--with-divider">
-                                <div class="ph-sign-in-divider">${msg("partyHubSignInOr")}</div>
+                                <div class="ph-sign-in-divider"><span>${msg("partyHubSignInOr")}</span></div>
                                 <a id="social-google" href="${provider.loginUrl}">
                                     <img src="${url.resourcesPath}/images/google-mark.png" width="20" height="20" alt="" />
                                     <span>${msg("partyHubGoogleSignIn")}</span>

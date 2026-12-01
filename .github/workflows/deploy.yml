@@ -59,7 +59,7 @@ jobs:
       - name: Apply manifests
         run: |
           echo "Applying Kubernetes manifests"
-          kubectl apply -f k8s/postgres.yaml -f k8s/keycloak-db.yaml -f k8s/keycloak.yaml -f k8s/quarkus.yaml -f k8s/ingress.yaml
+          kubectl apply -f k8s/postgres.yaml -f k8s/keycloak-db.yaml -f k8s/keycloak-theme-divider.yaml -f k8s/keycloak.yaml -f k8s/quarkus.yaml -f k8s/ingress.yaml
 
       - name: Roll out images
         run: |
