@@ -144,6 +144,7 @@ public class CurrentUserResolver {
         user.setEmail(email);
         user.setDisplayName("PartyHub member");
         user.setProfileConfirmationPending(true);
+        user.markOnboardingPending();
         userRepository.persist(user);
 
         UserNotificationSettings settings = new UserNotificationSettings(user);

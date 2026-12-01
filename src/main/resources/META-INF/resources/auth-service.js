@@ -12,7 +12,7 @@
     clientId: "frontend",
     issuer: DEFAULT_ISSUER,
     redirectUri: `${window.location.origin}/auth/callback.html`,
-    postLogoutRedirectUri: `${window.location.origin}/register_login/start.html`,
+    postLogoutRedirectUri: `${window.location.origin}/index.html`,
   };
 
   function buildEndpoints() {
@@ -86,6 +86,7 @@
     sessionStorage.removeItem(LOGIN_TRANSACTION_KEY);
     sessionStorage.removeItem(CURRENT_USER_KEY);
     sessionStorage.removeItem("loggedInUserId");
+    sessionStorage.removeItem("partyhub:onboarding:active");
     removeLegacyLocalAuth();
   }
 

@@ -72,6 +72,13 @@ public void setDeviceToken(String deviceToken) { this.deviceToken = deviceToken;
     @Column(name = "is_private", nullable = false)
     private boolean privateAccount = false;
 
+    @Column(name = "onboarding_pending", nullable = false)
+    private boolean onboardingPending;
+
+    public void markOnboardingPending() {
+        onboardingPending = true;
+    }
+
     @Column(name = "email_changed_at")
     private java.time.OffsetDateTime emailChangedAt;
 

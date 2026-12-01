@@ -23,20 +23,23 @@
     <script src="../auth-service.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
-    <script src="./advancedPartyInfos.js?v=20261125-live-guests" defer></script>
+    <script src="./advancedPartyInfos.js?v=20261201-website-ready" defer></script>
     <script src="./bringAlong.js?v=bring-along-public" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
+    <link rel="stylesheet" href="/onboarding.css?v=8" />
+    <script src="/onboarding.js?v=10" defer></script>
 </head>
 
   <body class="bg-light">
     <div class="app-shell">
       <div class="container py-4">
         <main class="party-info-root">
+          <section data-onboarding="party" aria-label="Getting started" hidden></section>
           <section class="party-card">
             <header class="card-header">
               <button class="back-btn" aria-label="Back">‹</button>
-              <h1 class="party-title">Loading party...</h1>
+              <h1 class="party-title" tabindex="-1">Loading party...</h1>
 
             </header>
 
@@ -56,7 +59,6 @@
             <a
               class="website"
               id="party-website"
-              href="#"
               target="_blank"
               rel="noopener"
               style="display: none;"

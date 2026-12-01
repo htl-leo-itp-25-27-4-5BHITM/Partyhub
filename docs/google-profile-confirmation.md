@@ -12,7 +12,7 @@ No existing public values are silently rewritten. Users with an email-derived na
 
 The frontend already requests `openid profile email` for authorization and token exchange. The committed development/staging realm exports contain no Google identity-provider or custom claim mapper configuration. Standard Keycloak profile scope supplies `given_name` and `family_name` from the broker-populated first/last name attributes when available. Missing claims are supported with empty editable fields. No live realm, credentials or provider settings were read or changed. A real Google broker end-to-end check remains necessary in a separately authorized local realm; the application regression tests supply both populated and absent claims.
 
-The Flyway V16 migration only adds a non-null boolean with a false default; it does not rewrite profile values.
+The Flyway V17 migration only adds a non-null boolean with a false default; it does not rewrite profile values.
 
 ## Verification
 
