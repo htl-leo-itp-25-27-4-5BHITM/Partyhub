@@ -66,7 +66,7 @@
     results.dataset.ids = ids;
     results.replaceChildren();
     if (!visible.length) {
-      setResultMessage("No matching parties. Edit your interests or see the map.");
+      setResultMessage("No matching parties. Try editing your interests.");
       return;
     }
     for (const party of visible) {
@@ -157,11 +157,7 @@
     if (state.step === "done") {
       if (page !== "home" && page !== "list" && !focus) return;
       show(state.message);
-      button("Finish setup", () => {
-        update({ step: "finished" });
-        const target = document.querySelector("#homePartySearch, #favoritePartyBtn, #stepTitle, .create-party-btn");
-        target?.focus({ preventScroll: true });
-      }, true);
+      button("Finish setup", dismiss, true);
       return;
     }
 
@@ -196,12 +192,7 @@
         actions.append(results);
         renderResults();
         button("Edit interests", () => update({ ...state, step: "interests" }, true));
-        button("See map", () => {
-          update({ step: "paused", resume: state, viaMap: true });
-          const map = document.getElementById("map");
-          map?.focus();
-          map?.scrollIntoView({ block: "nearest" });
-        });
+        button("Finish setup", dismiss, true);
       } else if (state.step === "host") {
         show("Host a party");
         link("Create a party", "/addParty/addParty.html", true);
@@ -215,12 +206,12 @@
     } else if (page === "host" && hostStep && state.step === "host") {
       show(`Host a party · ${hostStep} of 5`);
     }
-    if (!panel.hidden) skip();
+    if (!panel.hidden && !(dialog && state.step === "browse")) skip();
   }
 
   function dismiss() {
     update({ step: "finished" });
-    document.querySelector("#homePartySearch, .party-title, #stepTitle")
+    document.querySelector("#homePartySearch, #favoritePartyBtn, #stepTitle, .create-party-btn")
       ?.focus({ preventScroll: true });
   }
 
@@ -237,7 +228,6 @@
     },
     openedParty() {
       partyLoaded = true;
-      if (state?.step === "paused" && state.viaMap) persist(state.resume);
       render();
     },
     hostStep(step) {
@@ -262,7 +252,6 @@
       if (userId == null) return;
       accountKey = keyPrefix + userId;
       state = readProgress();
-      if (partyLoaded && state.step === "paused" && state.viaMap) persist(state.resume);
       render();
     } catch {
       // Discovery and party actions remain available if setup cannot load.
