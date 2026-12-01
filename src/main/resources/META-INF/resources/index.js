@@ -267,6 +267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ? await window.backend.getAllParties()
         : await getAllParties();
     } catch (error) {
+      window.partyOnboarding?.setParties(null);
       setStatus("Parties could not load. Reload to try again.");
       return;
     }
@@ -274,6 +275,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Debug: show what we received
     console.debug("loadAllPartiesToMap: received parties:", parties);
     if (!Array.isArray(parties)) {
+      window.partyOnboarding?.setParties(null);
       setStatus("Parties could not load. Reload to try again.");
       return;
     }
@@ -284,6 +286,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     upcomingParties = filtered;
+    window.partyOnboarding?.setParties(filtered, parsePartyStart);
     renderPartiesOnMap();
   }
 
@@ -474,6 +477,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   setTimeout(fixSize, 200);
   setTimeout(fixSize, 600);
   window.addEventListener("resize", () => setTimeout(fixSize, 100));
+  // The onboarding column can change the map width without resizing the window.
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false, debounceMoveend: true }));
+    observer.observe(mapEl);
+  }
 
   // ---------------------------
   // Automatisch jeden Tag updaten (Mitternacht)

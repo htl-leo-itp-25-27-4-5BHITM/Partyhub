@@ -142,6 +142,7 @@ public class CurrentUserResolver {
                 .or(() -> claimAsString("given_name"))
                 .filter(value -> at.htl.validation.InputPolicy.singleLine(value, 255))
                 .orElse(user.getUsername()));
+        user.markOnboardingPending();
         userRepository.persist(user);
 
         UserNotificationSettings settings = new UserNotificationSettings(user);

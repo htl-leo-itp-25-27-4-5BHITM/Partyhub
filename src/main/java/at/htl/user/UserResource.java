@@ -152,6 +152,21 @@ public class UserResource {
         return Response.ok(ProfileDto.from(currentUserResolver.requireCurrentUser(), true)).build();
     }
 
+    @POST
+    @jakarta.ws.rs.Path("/me/onboarding/start")
+    @Authenticated
+    @Transactional
+    public Response startOnboarding() {
+        Long userId = currentUserResolver.requireCurrentUserId();
+        int claimed = em.createQuery("""
+                UPDATE User u SET u.onboardingPending = false
+                WHERE u.id = :id AND u.onboardingPending = true
+                """)
+                .setParameter("id", userId)
+                .executeUpdate();
+        return Response.ok(Map.of("started", claimed == 1)).build();
+    }
+
     @GET
     @jakarta.ws.rs.Path("/{id}/followers/count")
     @Produces(MediaType.APPLICATION_JSON)

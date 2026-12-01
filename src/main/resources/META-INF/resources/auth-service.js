@@ -86,6 +86,7 @@
     sessionStorage.removeItem(LOGIN_TRANSACTION_KEY);
     sessionStorage.removeItem(CURRENT_USER_KEY);
     sessionStorage.removeItem("loggedInUserId");
+    sessionStorage.removeItem("partyhub:onboarding:active");
     removeLegacyLocalAuth();
   }
 
