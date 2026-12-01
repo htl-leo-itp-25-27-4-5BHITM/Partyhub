@@ -735,28 +735,50 @@ input:not([type="checkbox"]):not([type="submit"]) { border-radius: 10px; }
   border-top: 1px solid var(--ph-border);
 }
 
+.ph-social-login--with-divider {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ph-sign-in-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--ph-text-secondary);
+  font-size: 0.875rem;
+}
+
+.ph-sign-in-divider::before,
+.ph-sign-in-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--ph-border);
+}
+
 #kc-content .ph-social-login a {
-  display: block;
-  padding: 12px;
-  border: 1px solid var(--ph-border);
-  border-radius: 10px;
-  color: var(--ph-text-primary);
-  font-weight: 600;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #747775;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f1f1f;
+  font: 500 14px/1.4 Roboto, Arial, sans-serif;
   text-align: center;
   text-decoration: none;
 }
 
-#kc-content .ph-social-login a:hover,
-#kc-content .ph-social-login a:focus-visible {
-  background: var(--ph-bg-tertiary);
-  border-color: var(--ph-accent-pink);
+#kc-content .ph-social-login a:hover {
+  background: #f8faff;
 }
 
-.ph-social-login p {
-  margin: 8px 0 0;
-  color: var(--ph-text-secondary);
-  font-size: 0.875rem;
-  text-align: center;
+#kc-content .ph-social-login a:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 3px;
 }
 
 /* Explicit preferences win over the operating-system fallback. */
