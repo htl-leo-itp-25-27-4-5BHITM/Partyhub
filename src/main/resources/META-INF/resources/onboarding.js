@@ -4,7 +4,6 @@
 
   const page = panel.dataset.onboarding;
   const dialog = page === "home" ? panel : null;
-  let accountKey;
   let state;
   let partyLoaded = false;
   let hostStep;
@@ -16,20 +15,22 @@
     "DJ nights": /\b(dj|techno|house music|rave|club night)\b/i,
     "Meetups": /\b(meetup|meet-up|board games?|quiz|stammtisch|spielt?abend)\b/i
   };
-  const keyPrefix = "partyhub:onboarding:v1:";
+  const progressKey = "partyhub:onboarding:active";
+  let accountId;
 
   function readProgress() {
     try {
-      return JSON.parse(localStorage.getItem(accountKey)) ?? { step: "choose" };
+      const saved = JSON.parse(sessionStorage.getItem(progressKey));
+      return saved?.accountId === accountId ? saved.progress : null;
     } catch {
-      return { step: "choose" };
+      return null;
     }
   }
 
   function persist(progress) {
     state = progress;
     try {
-      localStorage.setItem(accountKey, JSON.stringify(state));
+      sessionStorage.setItem(progressKey, JSON.stringify({ accountId, progress: state }));
     } catch {
       // Keep the guide usable in this tab when storage is unavailable.
     }
@@ -254,7 +255,7 @@
       render();
     },
     complete(action) {
-      if (!state || keyPrefix + window.authService.getCurrentUserId() !== accountKey) return;
+      if (!state || String(window.authService.getCurrentUserId()) !== accountId) return;
       if (action === "publish" && state.step === "host") {
         update({ step: "done", message: "Your first party is published." }, true);
       } else if (state.step === "browse" && partyLoaded && ["save", "join"].includes(action)) {
@@ -269,8 +270,14 @@
       if (!await window.authService?.init()) return;
       const userId = window.authService.getCurrentUserId();
       if (userId == null) return;
-      accountKey = keyPrefix + userId;
+      accountId = String(userId);
       state = readProgress();
+      if (!state && dialog) {
+        const response = await window.authService.apiCall("/api/users/me/onboarding/start", { method: "POST" });
+        if (response.ok && (await response.json()).started === true) {
+          persist({ step: "choose" });
+        }
+      }
       render();
     } catch {
       // Discovery and party actions remain available if setup cannot load.
@@ -279,7 +286,7 @@
 
   document.addEventListener("DOMContentLoaded", initialize);
   window.addEventListener("pageshow", event => {
-    if (event.persisted && accountKey) {
+    if (event.persisted && accountId) {
       state = readProgress();
       render();
     }

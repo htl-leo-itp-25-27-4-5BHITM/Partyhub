@@ -68,6 +68,21 @@ public class UserResourceTest extends TestBase {
     }
 
     @Test
+    @TestSecurity(user = "onboarding-new")
+    void startsOnboardingOnlyOnceForNewAccount() {
+        given().when().get("/api/users/me").then().statusCode(200);
+        given().when().post("/api/users/me/onboarding/start").then()
+                .statusCode(200).body("started", is(true));
+        given().when().post("/api/users/me/onboarding/start").then()
+                .statusCode(200).body("started", is(false));
+    }
+
+    @Test
+    void anonymousUserCannotStartOnboarding() {
+        given().when().post("/api/users/me/onboarding/start").then().statusCode(401);
+    }
+
+    @Test
     @TestSecurity(user = "test-user", roles = "user")
     void testGetFollowersCount_notFound() {
         given()
