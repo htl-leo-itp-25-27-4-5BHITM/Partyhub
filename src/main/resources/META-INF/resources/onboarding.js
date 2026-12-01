@@ -3,6 +3,8 @@
   if (!panel) return;
 
   const page = panel.dataset.onboarding;
+  const dialog = page === "home" ? panel : null;
+  const resumeButton = document.getElementById("resumeOnboarding");
   const dates = ["all", "today", "weekend"];
   let accountKey;
   let state;
@@ -96,6 +98,8 @@
     if (!state) return;
     panel.replaceChildren();
     panel.hidden = true;
+    if (resumeButton) resumeButton.hidden = state.step !== "paused";
+    if (dialog?.open && ["paused", "finished"].includes(state.step)) dialog.close();
     panel.dataset.step = state.step;
 
     const actions = document.createElement("div");
@@ -122,7 +126,8 @@
       heading.tabIndex = -1;
       panel.append(heading, actions);
       panel.hidden = false;
-      if (focus) heading.focus();
+      if (dialog && !dialog.open) dialog.showModal();
+      if (focus || dialog) heading.focus();
     }
 
     function button(label, run, primary = false) {
@@ -151,14 +156,8 @@
     }
 
     if (state.step === "paused") {
-      if (page === "home") {
-        panel.append(actions);
-        panel.hidden = false;
-        button("Resume setup", () => {
-          update(state.resume ?? { step: "choose" }, true);
-          restoreDate();
-        });
-        if (focus) actions.firstElementChild.focus();
+      if (dialog) {
+        if (focus) resumeButton?.focus({ preventScroll: true });
       } else if (focus) {
         document.querySelector(page === "party" ? ".party-title" : "#stepTitle")
           ?.focus({ preventScroll: true });
@@ -213,7 +212,12 @@
         actions.append(results);
         renderResults();
         button("Edit interests", () => update({ ...state, step: "interests" }, true));
-        link("See map", "#map");
+        button("See map", () => {
+          update({ step: "paused", resume: state, viaMap: true });
+          const map = document.getElementById("map");
+          map?.focus();
+          map?.scrollIntoView({ block: "nearest" });
+        });
       } else if (state.step === "host") {
         show("Host a party");
         link("Create a party", "/addParty/addParty.html", true);
@@ -229,6 +233,16 @@
     }
     if (!panel.hidden) skip();
   }
+
+  resumeButton?.addEventListener("click", () => {
+    update(state.resume ?? { step: "choose" }, true);
+    restoreDate();
+  });
+
+  dialog?.addEventListener("cancel", event => {
+    event.preventDefault();
+    update({ step: "paused", resume: state }, true);
+  });
 
   let restoringDate = false;
   document.addEventListener("click", event => {
@@ -248,6 +262,7 @@
     },
     openedParty() {
       partyLoaded = true;
+      if (state?.step === "paused" && state.viaMap) persist(state.resume);
       render();
     },
     hostStep(step) {
@@ -279,6 +294,7 @@
       if (userId == null) return;
       accountKey = keyPrefix + userId;
       state = readProgress();
+      if (partyLoaded && state.step === "paused" && state.viaMap) persist(state.resume);
       render();
       restoreDate();
     } catch {
