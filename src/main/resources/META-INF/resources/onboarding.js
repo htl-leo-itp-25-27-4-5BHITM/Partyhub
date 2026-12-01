@@ -103,7 +103,15 @@
     actions.className = "onboarding-actions";
 
     function show(title, progress) {
-      if (page === "home") {
+      if (dialog && state.step === "browse") {
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "onboarding-back";
+        back.setAttribute("aria-label", "Back to interests");
+        back.textContent = "←";
+        back.addEventListener("click", () => update({ ...state, step: "interests" }, true));
+        panel.append(back);
+      } else if (page === "home") {
         const logo = document.createElement("img");
         logo.className = "onboarding-logo";
         logo.src = "/images/logo-transparent.png";
@@ -157,7 +165,7 @@
     if (state.step === "done") {
       if (page !== "home" && page !== "list" && !focus) return;
       show(state.message);
-      button("Finish setup", dismiss, true);
+      button("Done", dismiss, true);
       return;
     }
 
@@ -191,8 +199,7 @@
         results.setAttribute("aria-live", "polite");
         actions.append(results);
         renderResults();
-        button("Edit interests", () => update({ ...state, step: "interests" }, true));
-        button("Finish setup", dismiss, true);
+        button("Done", dismiss, true);
       } else if (state.step === "host") {
         show("Host a party");
         link("Create a party", "/addParty/addParty.html", true);
