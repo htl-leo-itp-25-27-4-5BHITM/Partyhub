@@ -28,6 +28,7 @@ class ProfileProvisioningTest {
         resolver.welcomeEmailService = mock(WelcomeEmailService.class);
         resolver.keycloakAccounts = mock(KeycloakAccountService.class);
         resolver.validator = Validation.buildDefaultValidatorFactory().getValidator();
+        when(jwt.getRawToken()).thenReturn("access-token");
         when(jwt.getClaim("sub")).thenReturn("google-subject");
         when(jwt.getClaim("email")).thenReturn("private@example.com");
         when(jwt.getClaim("preferred_username")).thenReturn("private@example.com");
@@ -35,7 +36,7 @@ class ProfileProvisioningTest {
     }
 
     @Test void googleClaimsStayPrivateUntilConfirmation() {
-        when(resolver.keycloakAccounts.registeredWithGoogle("google-subject")).thenReturn(true);
+        when(resolver.keycloakAccounts.registeredWithGoogle("access-token")).thenReturn(true);
         when(jwt.getClaim("given_name")).thenReturn("Ada");
         when(jwt.getClaim("family_name")).thenReturn("Lovelace");
         User user = resolver.requireCurrentUser();
@@ -58,7 +59,7 @@ class ProfileProvisioningTest {
     }
 
     @Test void providerLookupFailureDoesNotPublishOrProvision() {
-        when(resolver.keycloakAccounts.registeredWithGoogle("google-subject"))
+        when(resolver.keycloakAccounts.registeredWithGoogle("access-token"))
                 .thenThrow(new KeycloakAccountService.KeycloakUnavailableException("unavailable"));
         assertThrows(jakarta.ws.rs.ServiceUnavailableException.class, resolver::requireCurrentUser);
         verify(users, never()).persist(any(User.class));

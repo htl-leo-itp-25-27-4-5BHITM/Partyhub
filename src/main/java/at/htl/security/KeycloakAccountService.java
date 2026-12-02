@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * Keycloak Admin API calls for account provisioning and e-mail changes, made with the dedicated
+ * Keycloak account operations. E-mail changes use the dedicated
  * "partyhub-backend-admin" service account (client credentials, manage-users only).
  */
 @ApplicationScoped
@@ -61,20 +61,38 @@ public class KeycloakAccountService {
         return false;
     }
 
-    /** The registration provider link persists even when this account later signs in another way. */
-    public boolean registeredWithGoogle(String keycloakId) {
-        String subject = URLEncoder.encode(keycloakId, StandardCharsets.UTF_8);
-        JsonNode identities = send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + subject
-                + "/federated-identity")).GET(), "identify registration provider");
-        if (!identities.isArray()) {
-            throw new KeycloakUnavailableException("Invalid registration provider response");
+    /** Reads the authenticated user's own provider links using their existing access token. */
+    public boolean registeredWithGoogle(String accessToken) {
+        if (accessToken == null || accessToken.isBlank()) {
+            throw new KeycloakUnavailableException("Missing Keycloak access token");
         }
-        for (JsonNode identity : identities) {
-            if ("google-register".equals(identity.path("identityProvider").asText())) {
-                return true;
+        try {
+            HttpResponse<String> response = http.send(HttpRequest.newBuilder(
+                            URI.create(issuer + "/account/linked-accounts?linked=true"))
+                    .header("Authorization", "Bearer " + accessToken)
+                    .header("Accept", "application/json")
+                    .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                logger.warnf("Keycloak registration provider lookup failed with HTTP %d", response.statusCode());
+                throw new KeycloakUnavailableException("Keycloak refused registration provider lookup");
             }
+            JsonNode identities = objectMapper.readTree(response.body());
+            if (identities == null || !identities.isArray()) {
+                throw new KeycloakUnavailableException("Invalid registration provider response");
+            }
+            for (JsonNode identity : identities) {
+                if ("google-register".equals(identity.path("providerAlias").asText())
+                        && identity.path("connected").asBoolean()) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (IOException e) {
+            throw new KeycloakUnavailableException("Keycloak registration provider lookup failed");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new KeycloakUnavailableException("Keycloak registration provider lookup interrupted");
         }
-        return false;
     }
 
     /** Sets the account's e-mail and marks it verified, since the user just confirmed the link. */

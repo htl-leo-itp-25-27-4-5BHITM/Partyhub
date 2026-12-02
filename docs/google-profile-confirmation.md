@@ -2,7 +2,7 @@
 
 New accounts registered through Google receive a neutral public name and a randomly generated 30-character public handle, independent of email and token username. Handles contain no `@`; existing UI adds its one presentation prefix. Available `given_name` and `family_name` claims are private suggestions, not published profile data. The owner confirms editable names and can choose a public username; last name is optional. Username format and case-insensitive availability are checked on the server before any profile fields are changed. Confirmation persists in the database, and repeated confirmation cannot overwrite a later edit. Profile settings can also complete the profile explicitly.
 
-Email registration preserves safe names and available usernames entered on the Keycloak form and skips this confirmation. PartyHub checks the new account’s `google-register` federated identity through the existing Keycloak service account before provisioning. Google sign-in and linking to an existing account do not create a pending confirmation. The production Keycloak Admin API service-account secret must be configured before this change is deployed.
+Email registration preserves safe names and available usernames entered on the Keycloak form and skips this confirmation. PartyHub checks the new account’s `google-register` federated identity through Keycloak’s linked-accounts endpoint using the signed-in user’s access token before provisioning. Google sign-in and linking to an existing account do not create a pending confirmation.
 
 The confirmation route uses existing settings styles and navigation. Users may defer it for the tab session and keep the neutral public name. This is separate from #245's contextual empty-state guidance and does not add a tour.
 

@@ -140,7 +140,7 @@ public class CurrentUserResolver {
 
         boolean googleRegistration;
         try {
-            googleRegistration = keycloakAccounts.registeredWithGoogle(subject);
+            googleRegistration = keycloakAccounts.registeredWithGoogle(safeString(jwt::getRawToken).orElse(null));
         } catch (KeycloakAccountService.KeycloakUnavailableException unavailable) {
             // Retry provisioning after Keycloak recovers instead of guessing and publishing imported names.
             throw new ServiceUnavailableException("Account setup is temporarily unavailable");
