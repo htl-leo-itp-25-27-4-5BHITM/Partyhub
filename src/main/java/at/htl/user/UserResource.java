@@ -178,7 +178,8 @@ public class UserResource {
     public record ConfirmName(
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 80)
             @at.htl.validation.TextInput String firstName,
-            @jakarta.validation.constraints.Size(max = 80) @at.htl.validation.TextInput String lastName) {}
+            @jakarta.validation.constraints.Size(max = 80) @at.htl.validation.TextInput String lastName,
+            @jakarta.validation.constraints.Size(max = 30) @at.htl.validation.TextInput String distinctName) {}
 
     @POST
     @jakarta.ws.rs.Path("/me/confirm-name")
@@ -195,6 +196,17 @@ public class UserResource {
         if (name.length() > 80 || name.contains("@")) {
             return fieldError(Response.Status.BAD_REQUEST, "firstName", "Choose a name of at most 80 characters without an e-mail address");
         }
+        // A missing handle keeps older clients compatible; a submitted handle is validated before any write.
+        String handle = input.distinctName() == null ? user.getDistinctName() : input.distinctName().strip();
+        if (handle == null || !HANDLE_PATTERN.matcher(handle).matches()) {
+            return fieldError(Response.Status.BAD_REQUEST, "distinctName",
+                    "Username must be 3-30 characters: letters, digits, dots and underscores");
+        }
+        User owner = userRepository.findByDistinctName(handle);
+        if (owner != null && !java.util.Objects.equals(owner.getId(), user.getId())) {
+            return fieldError(Response.Status.CONFLICT, "distinctName", "This username is already taken");
+        }
+        user.setDistinctName(handle);
         user.setDisplayName(name);
         user.setProfileConfirmationPending(false);
         return Response.ok(ProfileDto.from(user, true)).build();

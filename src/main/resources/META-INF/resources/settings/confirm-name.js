@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.location.replace("/settings/profile.html");
     return;
   }
-  document.getElementById("handleHint").textContent = `Your username is @${profile.distinctName}.`;
+  document.getElementById("distinctName").value = profile.distinctName || "";
   const response = await api("/api/users/me/name-suggestions");
   if (response.ok) {
     const suggestions = await response.json();
@@ -25,10 +25,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       const result = await api("/api/users/me/confirm-name", { method: "POST", body: JSON.stringify({
         firstName: document.getElementById("firstName").value.trim(),
+        distinctName: document.getElementById("distinctName").value.trim(),
         lastName: document.getElementById("lastName").value.trim(),
       }) });
       if (!result.ok) {
-        status.textContent = "Choose a name of at most 80 characters without an e-mail address, then try again.";
+        const error = await result.json().catch(() => ({}));
+        status.textContent = error.field === "distinctName"
+          ? (result.status === 409 ? "That username is taken. Choose another." : "Use 3–30 letters, numbers, dots or underscores for your username.")
+          : "Choose a name of at most 80 characters without an e-mail address, then try again.";
         return;
       }
       const updated = await result.json();

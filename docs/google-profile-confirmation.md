@@ -1,6 +1,6 @@
 # Profile name confirmation
 
-New identities receive a neutral public name and a randomly generated 30-character public handle, independent of email and token username. Handles contain no `@`; existing UI adds its one presentation prefix. Available `given_name` and `family_name` claims are private suggestions, not published profile data. The owner confirms editable names; last name is optional. Confirmation persists in the database, and repeated confirmation cannot overwrite a later edit. Profile settings can also complete the profile explicitly.
+New identities receive a neutral public name and a randomly generated 30-character public handle, independent of email and token username. Handles contain no `@`; existing UI adds its one presentation prefix. Available `given_name` and `family_name` claims are private suggestions, not published profile data. The owner confirms editable names and can choose a public username; last name is optional. Username format and case-insensitive availability are checked on the server before any profile fields are changed. Confirmation persists in the database, and repeated confirmation cannot overwrite a later edit. Profile settings can also complete the profile explicitly.
 
 The confirmation route uses existing settings styles and navigation. Users may defer it for the tab session and keep the neutral public name. This is separate from #245's contextual empty-state guidance and does not add a tour.
 
@@ -16,8 +16,12 @@ The Flyway V17 migration only adds a non-null boolean with a false default; it d
 
 ## Verification
 
-Node regressions cover prefilled/missing suggestions, edited submission, and exactly one displayed handle prefix. Java regressions cover new neutral profiles, missing/populated claims, generated handle collision retry, repeat login/linking preservation, confirmation with no last name, and repeat/invalid confirmation without partial changes. The existing imported-claim tests now expect neutral unpublished values.
+Node regressions cover prefilled/missing suggestions, edited name/username submission, one callback destination for new and existing accounts, cached pending sessions, and session deferral. Java regressions cover new neutral profiles, missing/populated claims, generated handle collision retry, repeat login/linking preservation, confirmation with no last name, and repeat/invalid confirmation without partial changes. The existing imported-claim tests now expect neutral unpublished values.
 
-The local Playwright security command was attempted with system Chromium and stopped at `ERR_CONNECTION_REFUSED` on localhost:8080: no disposable app/Keycloak environment is running. Real Google broker login and browser security verification remain unverified. The UI detector reports inherited settings shadow styling and the existing dynamically loaded profile picture; no new visual system was introduced.
+The initial local Playwright security attempt was blocked by a missing local server. Before merging PR #255, all 12 groups subsequently passed using disposable PostgreSQL and Keycloak with authentication bypass disabled and mail mocked. Real Google broker acceptance remains separate from these local checks. The UI detector reports inherited settings shadow styling and the existing dynamically loaded profile picture; no new visual system was introduced.
 
-Final local result: `mvn clean test` passed 510 tests and JaCoCo coverage checks; `node --test scripts/tests/*.test.cjs src/test/js/*.test.cjs` passed 61 tests. `git diff --check` passed.
+PR #255 local result: `mvn clean test` passed 512 tests and JaCoCo coverage checks; `node --test scripts/tests/*.test.cjs src/test/js/*.test.cjs` passed 61 tests. `git diff --check` passed.
+
+## Callback routing correction
+
+The original callback requested the confirmation page inside `loadCurrentUser`, then immediately requested the original return destination. The latter navigation skipped confirmation. The callback now loads the profile without navigation and selects one destination, prioritizing pending profile confirmation. Initialization also checks a cached pending profile, and HTML references use a new auth-service asset version to replace the previously cached script. Confirmed profiles are not reset, and session deferral remains supported.

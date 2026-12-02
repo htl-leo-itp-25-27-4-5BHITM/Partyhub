@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirm your name - PartyHub</title>
+    <title>Choose your profile - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -15,18 +15,18 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
     <link rel="stylesheet" href="../global.css">
     <link rel="stylesheet" href="../index.css">
-    <script src="../auth-service.js?v=20261125-settings" defer></script>
+    <script src="../auth-service.js?v=20261201-profile-choice" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
-    <script src="./confirm-name.js" defer></script>
+    <script src="./confirm-name.js?v=20261201-profile-choice" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="./settings.css?v=20261125-settings">
 </head>
 <body class="settings-page" data-auth-required>
 <div class="app-shell"><main class="settings-main">
-<header class="settings-header"><h1>Confirm your name</h1></header>
+<header class="settings-header"><h1>Choose your profile</h1></header>
 <p>Choose how people see you on PartyHub. Your e-mail stays private.</p>
 <form id="nameForm" class="settings-form">
 <section class="settings-section"><div class="settings-card padded settings-form">
@@ -34,9 +34,11 @@
 <input id="firstName" autocomplete="given-name" maxlength="80" required></div>
 <div class="form-group"><label for="lastName">Last name (optional)</label>
 <input id="lastName" autocomplete="family-name" maxlength="80"></div>
-<p id="handleHint" class="field-hint"></p>
+<div class="form-group"><label for="distinctName">Username</label>
+<input id="distinctName" name="username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._]{3,30}" aria-describedby="handleHint" required>
+<p id="handleHint" class="field-hint">3–30 letters, numbers, dots or underscores. Your username is public.</p></div>
 <p class="field-hint">You can change your public name and username in Edit profile anytime.</p>
 <p id="nameStatus" class="field-error" role="alert"></p>
-<button class="settings-btn primary" id="confirmBtn" type="submit">Confirm name</button>
+<button class="settings-btn primary" id="confirmBtn" type="submit">Save profile</button>
 <a id="deferName" class="text-link" href="/homepage/homepage.html">Use PartyHub member for now</a>
 </div></section></form></main></div></body></html>

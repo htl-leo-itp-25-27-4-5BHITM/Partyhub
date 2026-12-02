@@ -345,7 +345,11 @@
 
     storeTokenResponse(tokenResponse);
     sessionStorage.removeItem(LOGIN_TRANSACTION_KEY);
-    await loadCurrentUser();
+    await loadCurrentUser({ redirect: false });
+    if (needsProfileConfirmation()) {
+      window.location.replace("/settings/confirm-name.html");
+      return;
+    }
     window.location.replace(withActionStatus(safeReturnPath(transaction.redirectTo), params.get("kc_action_status")));
   }
 
@@ -420,7 +424,7 @@
         }
 
         if (tokenSession && !currentUser) {
-          await loadCurrentUser();
+          await loadCurrentUser({ redirect: false });
         }
 
         return isLoggedIn();
@@ -428,6 +432,10 @@
     }
 
     try { await initPromise; } finally { initPromise = null; }
+    if (isLoggedIn() && needsProfileConfirmation() && !window.location.pathname.startsWith("/settings/")) {
+      window.location.replace("/settings/confirm-name.html");
+      return false;
+    }
     if (options.requireLogin && !isLoggedIn()) {
       await login({ redirectTo: options.redirectTo });
       return false;
@@ -452,7 +460,11 @@
     return currentUser?.id ?? null;
   }
 
-  async function loadCurrentUser() {
+  function needsProfileConfirmation() {
+    return currentUser?.profileConfirmationPending && !sessionStorage.getItem(`partyhub-name-deferred-${currentUser.id}`);
+  }
+
+  async function loadCurrentUser({ redirect = true } = {}) {
     if (!tokenSession?.accessToken) {
       currentUser = null;
       sessionStorage.removeItem(CURRENT_USER_KEY);
@@ -468,7 +480,7 @@
     }
 
     currentUser = await response.json();
-    if (currentUser.profileConfirmationPending && !sessionStorage.getItem(`partyhub-name-deferred-${currentUser.id}`) && !window.location.pathname.startsWith("/settings/")) {
+    if (redirect && needsProfileConfirmation() && !window.location.pathname.startsWith("/settings/")) {
       window.location.replace("/settings/confirm-name.html");
     }
     writeJson(CURRENT_USER_KEY, currentUser);
