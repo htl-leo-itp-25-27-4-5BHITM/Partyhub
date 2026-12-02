@@ -29,6 +29,10 @@ body.settings-page {
   background: var(--bg-primary);
 }
 
+.settings-header--full-width h1 {
+  grid-column: 1 / -1;
+}
+
 .settings-header h1 {
   margin: 0;
   text-align: center;
