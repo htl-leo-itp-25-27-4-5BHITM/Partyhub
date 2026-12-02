@@ -1,4 +1,27 @@
 document.addEventListener("DOMContentLoaded", async () => {
+  const firstName = document.getElementById("firstName");
+  const lastName = document.getElementById("lastName");
+  const username = document.getElementById("distinctName");
+  const editedNames = new Set();
+  let usernameEdited = false;
+  let fallbackUsername = "";
+
+  function suggestUsername() {
+    if (usernameEdited) return;
+    const name = [firstName.value, lastName.value].filter(part => !part.includes("@")).join(" ");
+    const suggestion = name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 30).replace(/\.$/, "");
+    username.value = suggestion.length >= 3 ? suggestion : fallbackUsername;
+  }
+
+  for (const field of [firstName, lastName]) {
+    field.addEventListener("input", () => {
+      editedNames.add(field);
+      suggestUsername();
+    });
+  }
+  username.addEventListener("input", () => { usernameEdited = true; });
+
   if (!(await window.settings.ready())) return;
   const api = window.settings.api;
   const profileResponse = await api("/api/users/me");
@@ -9,13 +32,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.location.replace("/settings/profile.html");
     return;
   }
-  document.getElementById("distinctName").value = profile.distinctName || "";
-  const response = await api("/api/users/me/name-suggestions");
-  if (response.ok) {
-    const suggestions = await response.json();
-    document.getElementById("firstName").value = suggestions.firstName || "";
-    document.getElementById("lastName").value = suggestions.lastName || "";
-  }
+  fallbackUsername = profile.distinctName || "";
+  suggestUsername();
   document.getElementById("nameForm").addEventListener("submit", async event => {
     event.preventDefault();
     const button = document.getElementById("confirmBtn");
@@ -24,9 +42,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     status.textContent = "";
     try {
       const result = await api("/api/users/me/confirm-name", { method: "POST", body: JSON.stringify({
-        firstName: document.getElementById("firstName").value.trim(),
-        distinctName: document.getElementById("distinctName").value.trim(),
-        lastName: document.getElementById("lastName").value.trim(),
+        firstName: firstName.value.trim(),
+        distinctName: username.value.trim(),
+        lastName: lastName.value.trim(),
       }) });
       if (!result.ok) {
         const error = await result.json().catch(() => ({}));
@@ -42,4 +60,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       status.textContent = "Your name could not be saved. Check your connection and try again.";
     } finally { button.disabled = false; }
   });
+
+  // Prefill only fields the user hasn't edited while the suggestions were loading.
+  const response = await api("/api/users/me/name-suggestions").catch(() => null);
+  if (response?.ok) {
+    const suggestions = await response.json();
+    if (!editedNames.has(firstName)) firstName.value = suggestions.firstName || "";
+    if (!editedNames.has(lastName)) lastName.value = suggestions.lastName || "";
+    suggestUsername();
+  }
 });
