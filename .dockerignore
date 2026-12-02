@@ -4,3 +4,6 @@
 !target/quarkus-app/**
 !keycloak/
 !keycloak/**
+!deployment/
+!deployment/gallery/
+!deployment/gallery/spring-party-photo.jpg
