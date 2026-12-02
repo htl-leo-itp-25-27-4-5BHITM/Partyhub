@@ -1,5 +1,7 @@
 package at.htl.resource;
 
+import at.htl.security.KeycloakAccountService;
+import io.quarkus.test.junit.QuarkusMock;
 import at.htl.TestBase;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
@@ -9,6 +11,11 @@ import static org.hamcrest.Matchers.*;
 
 @QuarkusTest
 public class NotificationResourceTest extends TestBase {
+
+    @org.junit.jupiter.api.BeforeAll
+    static void mockRegistrationProviderLookup() {
+        QuarkusMock.installMockForType(org.mockito.Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
+    }
 
     @Test
     void testGetNotifications_noUser() {

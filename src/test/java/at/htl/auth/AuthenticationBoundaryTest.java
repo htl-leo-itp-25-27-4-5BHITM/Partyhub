@@ -3,6 +3,7 @@ package at.htl.auth;
 import at.htl.user.User;
 import at.htl.user.UserRepository;
 import at.htl.notificationsettings.UserNotificationSettingsRepository;
+import at.htl.security.KeycloakAccountService;
 import io.quarkus.runtime.LaunchMode;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.validation.Validation;
@@ -25,6 +26,7 @@ class AuthenticationBoundaryTest {
             resolver.userRepository=mock(UserRepository.class);
             resolver.notificationSettingsRepository=mock(UserNotificationSettingsRepository.class);
             resolver.welcomeEmailService=mock(WelcomeEmailService.class);
+            resolver.keycloakAccounts=mock(KeycloakAccountService.class);
             resolver.jwt=mock(JsonWebToken.class);when(resolver.jwt.getSubject()).thenReturn("42");
             resolver.securityIdentity=mock(SecurityIdentity.class);when(resolver.securityIdentity.getPrincipal()).thenReturn(()->"42");
             User victim=new User();victim.setDisplayName("Victim");

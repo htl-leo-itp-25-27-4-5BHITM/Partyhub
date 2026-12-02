@@ -1,5 +1,7 @@
 package at.htl.resource;
 
+import at.htl.security.KeycloakAccountService;
+import io.quarkus.test.junit.QuarkusMock;
 import at.htl.TestBase;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
@@ -12,6 +14,11 @@ import static org.hamcrest.Matchers.*;
 
 @QuarkusTest
 public class UserResourceTest extends TestBase {
+
+    @org.junit.jupiter.api.BeforeAll
+    static void mockRegistrationProviderLookup() {
+        QuarkusMock.installMockForType(org.mockito.Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
+    }
 
     @Test
     @TestSecurity(user = "test-user", roles = "user")

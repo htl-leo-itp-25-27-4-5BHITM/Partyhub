@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * The few Keycloak Admin API calls the e-mail change needs, made with the dedicated
+ * Keycloak account operations. E-mail changes use the dedicated
  * "partyhub-backend-admin" service account (client credentials, manage-users only).
  */
 @ApplicationScoped
@@ -59,6 +59,40 @@ public class KeycloakAccountService {
             }
         }
         return false;
+    }
+
+    /** Reads the authenticated user's own provider links using their existing access token. */
+    public boolean registeredWithGoogle(String accessToken) {
+        if (accessToken == null || accessToken.isBlank()) {
+            throw new KeycloakUnavailableException("Missing Keycloak access token");
+        }
+        try {
+            HttpResponse<String> response = http.send(HttpRequest.newBuilder(
+                            URI.create(issuer + "/account/linked-accounts?linked=true"))
+                    .header("Authorization", "Bearer " + accessToken)
+                    .header("Accept", "application/json")
+                    .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                logger.warnf("Keycloak registration provider lookup failed with HTTP %d", response.statusCode());
+                throw new KeycloakUnavailableException("Keycloak refused registration provider lookup");
+            }
+            JsonNode identities = objectMapper.readTree(response.body());
+            if (identities == null || !identities.isArray()) {
+                throw new KeycloakUnavailableException("Invalid registration provider response");
+            }
+            for (JsonNode identity : identities) {
+                if ("google-register".equals(identity.path("providerAlias").asText())
+                        && identity.path("connected").asBoolean()) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (IOException e) {
+            throw new KeycloakUnavailableException("Keycloak registration provider lookup failed");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new KeycloakUnavailableException("Keycloak registration provider lookup interrupted");
+        }
     }
 
     /** Sets the account's e-mail and marks it verified, since the user just confirmed the link. */

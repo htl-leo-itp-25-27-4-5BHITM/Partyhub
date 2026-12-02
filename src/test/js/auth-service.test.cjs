@@ -1,15 +1,16 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),{webcrypto}=require('node:crypto');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../../main/resources/META-INF/resources/auth-service.js'),'utf8');
-function harness(initial={}) {
+function harness(initial={}, responder) {
  const store=new Map(Object.entries(initial)), navigations=[];let refreshes=0;
  const listeners={};
  const window={location:{origin:'http://localhost:8080',pathname:'/profile/profile.html',search:'',hash:'',replace:u=>navigations.push(u)},addEventListener:(type,fn)=>(listeners[type]??=[]).push(fn)};
  const fetch=async(url,opts)=> {
   if(url==='/api/config/public') return {ok:true,json:async()=>({keycloakIssuer:'http://localhost:8000/realms/partyhub'})};
   if(opts?.body?.get('grant_type')==='refresh_token'){refreshes++;await new Promise(r=>setTimeout(r,10));return {ok:true,json:async()=>({access_token:'fresh',refresh_token:'rotated',expires_in:300})};}
+  if(responder) return responder(url,opts);
   throw Error('Unexpected fetch '+url);
  };
- vm.runInNewContext(source,{window,fetch,sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},localStorage:{removeItem(){}},crypto:webcrypto,URL,URLSearchParams,TextEncoder,Uint8Array,Date,console,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')});
+ vm.runInNewContext(source,{window,fetch,sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},localStorage:{removeItem(){}},crypto:webcrypto,URL,URLSearchParams,TextEncoder,Uint8Array,FormData,Headers,Date,console,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')});
  return {auth:window.authService,window,store,navigations,fire:(type,event)=>(listeners[type]||[]).forEach(fn=>fn(event)),get refreshes(){return refreshes}};
 }
 (async()=>{
@@ -33,5 +34,22 @@ function harness(initial={}) {
  looping.window.location.search='?error=temporarily_unavailable&error_description=authentication_expired&state=s2';
  await assert.rejects(looping.auth.handleCallback());assert.equal(looping.navigations.length,0);
  const restored=harness();await restored.auth.login();restored.fire('pageshow',{persisted:true});await restored.auth.login();assert.equal(restored.navigations.length,2);
+
+ for (const pending of [true, false]) {
+  const transaction={state:'s',nonce:'n',codeVerifier:'v',redirectTo:'/profile/profile.html',createdAt:Date.now()};
+  const callback=harness({'partyhub_oidc_transaction':JSON.stringify(transaction)}, async (url) => ({ok:true,json:async()=>url.endsWith('/token')
+   ? {access_token:'access',expires_in:300,id_token:'x.'+Buffer.from(JSON.stringify({nonce:'n'})).toString('base64url')+'.x'}
+   : {id:1,profileConfirmationPending:pending}}));
+  callback.window.location.pathname='/auth/callback.html';
+  callback.window.location.search='?code=c&state=s';
+  await callback.auth.handleCallback();
+  assert.deepEqual(callback.navigations,[pending?'/settings/confirm-name.html':'/profile/profile.html']);
+ }
+ const cached=harness({'partyhub_keycloak_session':JSON.stringify({accessToken:'access',expiresAt:Date.now()+300000}), 'partyhub_current_user':JSON.stringify({id:1,profileConfirmationPending:true})});
+ assert.equal(await cached.auth.init(),false);
+ assert.ok(cached.navigations.length > 0);
+ assert.ok(cached.navigations.every(url => url === '/settings/confirm-name.html'));
+ cached.store.set('partyhub-name-deferred-1','true'); cached.navigations.length=0;
+ assert.equal(await cached.auth.init(),true);assert.equal(cached.navigations.length,0);
  console.log('PASS: refresh rotation, stale init recheck, logout, single registration redirect, correct callback URI, foreign-tab callback recovery, second-tab expired login retry, history-restored login');
 })().catch(e=>{console.error(e);process.exitCode=1});

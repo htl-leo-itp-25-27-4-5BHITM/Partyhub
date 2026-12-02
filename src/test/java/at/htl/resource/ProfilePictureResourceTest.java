@@ -1,5 +1,7 @@
 package at.htl.resource;
 
+import at.htl.security.KeycloakAccountService;
+import io.quarkus.test.junit.QuarkusMock;
 import at.htl.TestBase;
 import at.htl.profile_picture.ProfilePicture;
 import at.htl.user.User;
@@ -23,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
 public class ProfilePictureResourceTest extends TestBase {
+
+    @org.junit.jupiter.api.BeforeAll
+    static void mockRegistrationProviderLookup() {
+        QuarkusMock.installMockForType(org.mockito.Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
+    }
     static final byte[] PNG = Base64.getDecoder().decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=");
 
