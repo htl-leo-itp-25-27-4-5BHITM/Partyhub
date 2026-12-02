@@ -1,5 +1,7 @@
 package at.htl.auth;
 
+import at.htl.security.KeycloakAccountService;
+import io.quarkus.test.junit.QuarkusMock;
 import at.htl.user.User;
 import at.htl.user.UserRepository;
 import io.quarkus.test.junit.QuarkusTest;
@@ -17,6 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @QuarkusTest
 @Transactional
 class CurrentUserResolverTest {
+
+    @org.junit.jupiter.api.BeforeAll
+    static void mockRegistrationProviderLookup() {
+        QuarkusMock.installMockForType(org.mockito.Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
+    }
 
     @Inject
     CurrentUserResolver currentUserResolver;

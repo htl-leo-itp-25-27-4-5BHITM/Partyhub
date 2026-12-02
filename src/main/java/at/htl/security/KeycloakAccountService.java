@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * The few Keycloak Admin API calls the e-mail change needs, made with the dedicated
+ * Keycloak Admin API calls for account provisioning and e-mail changes, made with the dedicated
  * "partyhub-backend-admin" service account (client credentials, manage-users only).
  */
 @ApplicationScoped
@@ -55,6 +55,22 @@ public class KeycloakAccountService {
         JsonNode users = send(HttpRequest.newBuilder(URI.create(url)).GET(), "search users by e-mail");
         for (JsonNode user : users) {
             if (!user.path("id").asText().equals(ownKeycloakId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The registration provider link persists even when this account later signs in another way. */
+    public boolean registeredWithGoogle(String keycloakId) {
+        String subject = URLEncoder.encode(keycloakId, StandardCharsets.UTF_8);
+        JsonNode identities = send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + subject
+                + "/federated-identity")).GET(), "identify registration provider");
+        if (!identities.isArray()) {
+            throw new KeycloakUnavailableException("Invalid registration provider response");
+        }
+        for (JsonNode identity : identities) {
+            if ("google-register".equals(identity.path("identityProvider").asText())) {
                 return true;
             }
         }

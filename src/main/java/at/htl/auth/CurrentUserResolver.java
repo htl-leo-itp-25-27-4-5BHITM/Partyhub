@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import at.htl.notificationsettings.UserNotificationSettings;
 import at.htl.notificationsettings.UserNotificationSettingsRepository;
+import at.htl.security.KeycloakAccountService;
 import at.htl.user.User;
 import at.htl.user.UserRepository;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -11,6 +12,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotAuthorizedException;
+import jakarta.ws.rs.ServiceUnavailableException;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
 @ApplicationScoped
@@ -30,6 +32,9 @@ public class CurrentUserResolver {
 
     @Inject
     WelcomeEmailService welcomeEmailService;
+
+    @Inject
+    KeycloakAccountService keycloakAccounts;
 
     @Inject
     jakarta.validation.Validator validator;
@@ -133,17 +138,29 @@ public class CurrentUserResolver {
             return userRepository.linkKeycloakId(existingUser.get(), subject);
         }
 
+        boolean googleRegistration;
+        try {
+            googleRegistration = keycloakAccounts.registeredWithGoogle(subject);
+        } catch (KeycloakAccountService.KeycloakUnavailableException unavailable) {
+            // Retry provisioning after Keycloak recovers instead of guessing and publishing imported names.
+            throw new ServiceUnavailableException("Account setup is temporarily unavailable");
+        }
+
+        String handle = googleRegistration ? null : username;
+        if (handle == null || !handle.matches("[A-Za-z0-9._]{3,30}") || !handleAvailable(handle)) {
+            do {
+                handle = "member_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 23);
+            } while (!handleAvailable(handle));
+        }
+
         User user = new User();
         user.setKeycloakId(subject);
-        String handle;
-        do {
-            handle = "member_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 23);
-        } while (userRepository.findByDistinctName(handle) != null || userRepository.findByUsername(handle).isPresent());
         user.setUsername(handle);
         user.setDistinctName(handle);
         user.setEmail(email);
-        user.setDisplayName("PartyHub member");
-        user.setProfileConfirmationPending(true);
+        String registeredName = (safeNameClaim("given_name") + " " + safeNameClaim("family_name")).strip();
+        user.setDisplayName(googleRegistration || registeredName.isEmpty() ? "PartyHub member" : registeredName);
+        user.setProfileConfirmationPending(googleRegistration);
         user.markOnboardingPending();
         userRepository.persist(user);
 
@@ -153,6 +170,10 @@ public class CurrentUserResolver {
         welcomeEmailService.sendWelcomeEmail(user);
 
         return user;
+    }
+
+    private boolean handleAvailable(String handle) {
+        return userRepository.findByDistinctName(handle) == null && userRepository.findByUsername(handle).isEmpty();
     }
 
     /** Suggestions are private and never published until the owner confirms them. */

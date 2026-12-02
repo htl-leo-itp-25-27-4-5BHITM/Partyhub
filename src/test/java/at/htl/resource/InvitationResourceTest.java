@@ -1,5 +1,7 @@
 package at.htl.resource;
 
+import at.htl.security.KeycloakAccountService;
+import io.quarkus.test.junit.QuarkusMock;
 import at.htl.TestBase;
 import at.htl.invitation.Invitation;
 import at.htl.invitation.InvitationRepository;
@@ -20,6 +22,11 @@ import static org.hamcrest.Matchers.*;
 @QuarkusTest
 @Transactional
 public class InvitationResourceTest extends TestBase {
+
+    @org.junit.jupiter.api.BeforeAll
+    static void mockRegistrationProviderLookup() {
+        QuarkusMock.installMockForType(org.mockito.Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
+    }
 
     @Inject
     EntityManager em;

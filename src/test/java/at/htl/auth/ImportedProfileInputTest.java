@@ -3,6 +3,7 @@ package at.htl.auth;
 import at.htl.user.User;
 import at.htl.user.UserRepository;
 import at.htl.notificationsettings.UserNotificationSettingsRepository;
+import at.htl.security.KeycloakAccountService;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.validation.Validation;
 import org.eclipse.microprofile.jwt.JsonWebToken;
@@ -20,6 +21,7 @@ class ImportedProfileInputTest {
             resolver.userRepository = mock(UserRepository.class);
             resolver.notificationSettingsRepository = mock(UserNotificationSettingsRepository.class);
             resolver.welcomeEmailService = mock(WelcomeEmailService.class);
+            resolver.keycloakAccounts = mock(KeycloakAccountService.class);
             resolver.securityIdentity = mock(SecurityIdentity.class);
             when(resolver.securityIdentity.getPrincipal()).thenReturn(() -> "subject-unchanged");
             resolver.jwt = mock(JsonWebToken.class);
