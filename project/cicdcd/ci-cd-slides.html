@@ -568,40 +568,7 @@ gh pr create --base main                # Pull Request öffnen
   </div>
 </section>
 
-<!-- 11 Minimaler Workflow -->
-<section>
-  <div class="kicker">Umsetzung</div>
-  <h2>Ein minimaler CI-Workflow</h2>
-  <div class="grid" style="grid-template-columns: 1.15fr 1fr; align-items:start; margin-top:6px">
-    <div>
-      <div class="code-title">.github/workflows/test.yml</div>
-      <pre style="font-size:0.5em"><code class="language-yaml" data-trim>
-name: Test
-on:
-  pull_request:
-    branches: [ "main" ]
-  push:
-    branches: [ "main" ]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
-      - run: mvn clean test
-      </code></pre>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:12px">
-      <div class="card accent-green"><h3><code>on</code> · Wann?</h3><p>Bei jedem Pull Request und jedem Push auf <code>main</code>.</p></div>
-      <div class="card accent-blue"><h3><code>runs-on</code> · Wo?</h3><p>Auf einem frischen Ubuntu-Rechner von GitHub, dem <strong>Runner</strong>.</p></div>
-      <div class="card accent-purple"><h3><code>uses</code> · Fertige Bausteine</h3><p>Code auschecken, Java 21 installieren.</p></div>
-      <div class="card accent-pink"><h3><code>run</code> · Eigener Befehl</h3><p>Tests ausführen. Schlägt er fehl, ist der Lauf <strong>rot ✗</strong>.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 12 Was wir noch tun müssen -->
+<!-- 11 Was wir noch tun müssen -->
 <section>
   <div class="kicker">Umsetzung</div>
   <h2>Was wir noch tun müssen</h2>
@@ -617,7 +584,7 @@ jobs:
   </table>
 </section>
 
-<!-- 13 Branch-Schutz -->
+<!-- 12 Branch-Schutz -->
 <section>
   <div class="kicker">Umsetzung</div>
   <h2>Branch-Schutz für <code style="font-size:0.8em">main</code></h2>
@@ -651,7 +618,7 @@ gh api -X PUT repos/htl-leo-itp-25-27-4-5BHITM/PartyHub/branches/main/protection
   </div>
 </section>
 
-<!-- 14 Danke -->
+<!-- 13 Danke -->
 <section style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center">
   <img class="logo" src="images/logo.png" alt="PartyHub-Logo">
   <h1 style="font-size:2.1em">Danke für Ihre<br><span class="pinktext">Aufmerksamkeit</span></h1>
