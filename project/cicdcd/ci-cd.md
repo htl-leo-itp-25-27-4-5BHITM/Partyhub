@@ -2,7 +2,7 @@
 
 Begleittext zu den Folien in [`ci-cd-slides.html`](ci-cd-slides.html). Die Folien zeigen nur Stichworte, Grafiken und Code. **Alle Erklärungen stehen hier.**
 
-Dauer: ca. 15 Minuten, 14 Folien.
+Dauer: ca. 15 Minuten, 13 Folien.
 
 ## Bedienung der Folien
 
@@ -25,10 +25,9 @@ Dauer: ca. 15 Minuten, 14 Folien.
 | 8 | Ist das bei uns automatisiert? (Pull Request) | 1:00 |
 | 9 | Wie hängen die Workflows zusammen? | 1:30 |
 | 10 | Unser Ablauf im Team | 1:00 |
-| 11 | Ein minimaler CI-Workflow | 1:00 |
-| 12 | Was wir noch tun müssen | 0:45 |
-| 13 | Branch-Schutz | 1:00 |
-| 14 | Danke | 0:15 |
+| 11 | Was wir noch tun müssen | 0:45 |
+| 12 | Branch-Schutz | 1:00 |
+| 13 | Danke | 0:15 |
 
 ---
 
@@ -223,26 +222,7 @@ Dauer: ca. 15 Minuten, 14 Folien.
 
 ---
 
-## Folie 11: Ein minimaler CI-Workflow
-
-**Auf der Folie:** Links die kleinste sinnvolle Version eines Test-Workflows, rechts vier Karten zu den Schlüsselwörtern.
-
-**Sagen** (den Code von oben nach unten durchgehen):
-> So sieht ein CI-Workflow im Kern aus. Er hat drei Teile:
->
-> **`on`: Wann läuft er?** Bei jedem Pull Request auf `main` und bei jedem Push auf `main`.
->
-> **`runs-on`: Wo läuft er?** GitHub stellt für jeden Lauf einen frischen, leeren Ubuntu-Rechner bereit, den **Runner**. Weil er jedes Mal neu ist, kann es kein „bei mir funktioniert's“ geben. Was dort läuft, funktioniert überall.
->
-> **`steps`: Was passiert?** Mit `uses:` verwendet man **fertige Bausteine**, sogenannte Actions, die andere geschrieben haben: hier „Code auschecken“ und „Java 21 installieren“.
->
-> Mit `run:` führt man **eigene Befehle** aus, hier die Tests. Schlägt ein Befehl fehl, ist der ganze Lauf rot, und im Pull Request erscheint ein rotes ✗.
->
-> Mehr braucht man für den Anfang nicht. Diese Datei ins Repo legen, und GitHub führt sie ab sofort bei jedem PR aus. Unsere echte `test.yml` ist länger, weil sie zusätzlich Datenbanken und Keycloak startet und die API-Tests ausführt. Das Prinzip ist aber dasselbe.
-
----
-
-## Folie 12: Was wir noch tun müssen
+## Folie 11: Was wir noch tun müssen
 
 **Sagen:**
 > Unsere Pipeline funktioniert, aber es gibt Lücken:
@@ -254,7 +234,7 @@ Dauer: ca. 15 Minuten, 14 Folien.
 
 ---
 
-## Folie 13: Branch-Schutz für main
+## Folie 12: Branch-Schutz für main
 
 **Sagen:**
 > Branch-Schutz sind Regeln, die GitHub für einen Branch **erzwingt**. Zurzeit ist „nur über Pull Request und nur bei grünem Test“ bei uns nur eine Absprache. Mit Branch-Schutz macht GitHub es zur Pflicht.
@@ -277,7 +257,7 @@ Dauer: ca. 15 Minuten, 14 Folien.
 
 ---
 
-## Folie 14: Danke für Ihre Aufmerksamkeit
+## Folie 13: Danke für Ihre Aufmerksamkeit
 
 **Sagen:**
 > Danke fürs Zuhören! Habt ihr Fragen?
