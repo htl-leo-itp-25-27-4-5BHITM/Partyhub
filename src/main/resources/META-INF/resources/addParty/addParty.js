@@ -1333,7 +1333,7 @@ function parseBackendDate(value) {
     longitude: state.longitude,
 
     visibility: state.visibility,
-    selectedUsers: visibility === "private" ? selectedUsers : [],
+    selectedUsers: visibility === "private" ? selectedUsers.map(String) : [],
 
     entry_costs: state.entry_costs,
     fee: state.entry_costs,
@@ -1379,16 +1379,19 @@ function parseBackendDate(value) {
     if (!response.ok) {
       console.error("Backend error:", responseText);
       let message;
-      if (cover) {
-        try { message = JSON.parse(responseText).error; } catch {}
-        if (response.status === 413) message = "Choose an image up to 5 MiB.";
-        if (message) {
+      try {
+        const problem = JSON.parse(responseText);
+        message = problem.message || problem.error;
+      } catch {}
+      if (cover && response.status === 413) message = "Choose an image up to 5 MiB.";
+      if (message) {
+        if (cover) {
           currentStep = 1;
           showStep(currentStep, false);
-          showFeedback(message, "error");
-          setSavingState(false);
-          return;
         }
+        showFeedback(message, "error");
+        setSavingState(false);
+        return;
       }
       throw new Error(`Saving failed. Status: ${response.status}`);
     }
