@@ -1301,6 +1301,16 @@ function parseBackendDate(value) {
     }, 150);
   }
 
+  function selectedInviteesToSend() {
+    if (visibility !== "private") return [];
+
+    // Existing invitations stay on the party. Only new or explicitly renewed ones need validation.
+    return selectedUsers.map(String).filter((id) => {
+      const existing = invitedUsersById.get(id);
+      return !existing || !isActiveInvitationStatus(existing.status);
+    });
+  }
+
   async function saveParty() {
   for (const step of [1, 3, 4]) {
     if (!validateStep(step)) {
@@ -1333,7 +1343,7 @@ function parseBackendDate(value) {
     longitude: state.longitude,
 
     visibility: state.visibility,
-    selectedUsers: visibility === "private" ? selectedUsers.map(String) : [],
+    selectedUsers: selectedInviteesToSend(),
 
     entry_costs: state.entry_costs,
     fee: state.entry_costs,
