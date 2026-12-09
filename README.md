@@ -96,7 +96,7 @@ The local `partyhub` realm also has an `admin` user with password `admin`.
 The dev realm permits four-character passwords for this local demo account;
 the staging password policy is unchanged.
 Open http://localhost:8000/admin/partyhub/console/ to sign in with that account.
-It has the application `admin` role and the `realm-management` client role
+It has the `realm-management` client role
 `realm-admin`, allowing administration of PartyHub users, clients, and realm
 settings. Existing local realms need the role assigned in the Admin Console
 under **Users → admin → Role mapping → Assign role → Filter by clients →

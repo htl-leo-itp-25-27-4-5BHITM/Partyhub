@@ -149,9 +149,6 @@
           "secretData": "{\"value\":\"VGfLbAQr4vjjvgAk1z39jg/sP+8ha5ygw1S2jtyjn+U=\",\"salt\":\"4xRzorNGwiwr3iNsystacg==\"}"
         }
       ],
-      "realmRoles": [
-        "admin"
-      ],
       "clientRoles": {
         "realm-management": [
           "realm-admin"

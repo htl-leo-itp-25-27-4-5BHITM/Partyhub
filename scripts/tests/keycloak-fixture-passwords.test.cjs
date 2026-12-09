@@ -22,7 +22,7 @@ test('realm imports reserve realm administration for the human admin fixture',()
       user.clientRoles?.['realm-management']?.includes('realm-admin'));
     assert.deepEqual(admins.map(user=>user.username),['admin'],file);
     assert.equal(admins[0].enabled,true);
-    assert.ok(admins[0].realmRoles.includes('admin'));
+    assert.ok(!admins[0].realmRoles?.includes('admin'));
     assert.equal(admins[0].serviceAccountClientId,undefined);
     if(file==='realm-staging.json') {
       const [credential]=admins[0].credentials;
