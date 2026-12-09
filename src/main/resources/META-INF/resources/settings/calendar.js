@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   disable.addEventListener("click", async () => {
     if (!await settings.confirmDialog({
       title: "Disable the calendar link?",
-      message: "The link stops updating. Your calendar app may keep events it already fetched.",
+      message: "Your calendar will stop receiving updates. Events already added may still appear.",
       confirmLabel: "Disable link",
       danger: true
     })) return;
