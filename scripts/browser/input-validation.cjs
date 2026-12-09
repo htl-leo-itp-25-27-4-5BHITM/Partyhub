@@ -38,7 +38,7 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
       try {
         await page.goto(base + '/settings/index.html');
         await page.getByRole('button', {name:'Create link', exact:true}).click();
-        const field = page.getByRole('textbox', {name:'Private subscription link'});
+        const field = page.getByRole('textbox', {name:'Subscription link'});
         await field.waitFor();
         const url = new URL(await field.inputValue());
         assert.equal(url.origin, new URL(base).origin);
