@@ -136,17 +136,27 @@
   "users": [
     {
       "username": "admin",
+      "firstName": "PartyHub",
+      "lastName": "Admin",
+      "email": "admin@partyhub.invalid",
       "enabled": true,
+      "emailVerified": true,
       "credentials": [
         {
           "type": "password",
-          "value": "password",
-          "temporary": false
+          "temporary": false,
+          "credentialData": "{\"algorithm\":\"pbkdf2-sha256\",\"hashIterations\":600000}",
+          "secretData": "{\"value\":\"VGfLbAQr4vjjvgAk1z39jg/sP+8ha5ygw1S2jtyjn+U=\",\"salt\":\"4xRzorNGwiwr3iNsystacg==\"}"
         }
       ],
       "realmRoles": [
         "admin"
-      ]
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "realm-admin"
+        ]
+      }
     },
     {
       "username": "viki_vej",
