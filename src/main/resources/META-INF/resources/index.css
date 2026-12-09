@@ -501,6 +501,14 @@ body.home-page .home-search input {
 .map-selection__close:hover { background:#4f3b9a; }
 .map-selection .map-event { padding:22px; }
 .map-selection .map-event__title { padding-right:44px;font-size:22px;line-height:1.2;margin:0; }
+.map-selection .map-event__cover:not([hidden]) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 12px;
+}
 .map-selection .map-event__theme { display:none; }
 .map-selection .map-event__description { margin-top:14px;color:#c6bfd7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px; }
 .map-selection .map-event__link { display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:10px 16px;border-radius:8px;background:#56f27c;color:#1a1040;text-decoration:none;font-weight:700;font-size:13px; }
