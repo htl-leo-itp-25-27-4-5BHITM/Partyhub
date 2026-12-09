@@ -524,3 +524,10 @@ body {
   outline: 3px solid #ff4f8f;
   outline-offset: 4px;
 }
+
+.party-cover-preview {
+  width: min(100%, 20rem);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}

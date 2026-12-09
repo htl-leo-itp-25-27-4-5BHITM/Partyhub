@@ -1801,10 +1801,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(party.id)}`;
       }
 
-      if (party.past && party.previewMediaId != null) {
+      if (party.hasCoverPhoto && party.id != null) {
         const preview = document.createElement("img");
         preview.alt = "";
-        window.authService.apiCall(`/api/media/${encodeURIComponent(party.previewMediaId)}`, {
+        window.authService.apiCall(`/api/parties/${encodeURIComponent(party.id)}/cover`, {
           authRequired: false,
         }).then(async response => {
           if (!response.ok) return;
@@ -1819,14 +1819,6 @@ document.addEventListener("DOMContentLoaded", async function () {
           preview.src = url;
           article.querySelector(".party-preview").append(preview);
         }).catch(() => {});
-      }
-
-      if (isOwnProfile && party.past && party.id != null) {
-        const galleryLink = document.createElement("a");
-        galleryLink.className = "party-preview-picker";
-        galleryLink.href = `/gallery/gallery.html?id=${encodeURIComponent(party.id)}`;
-        galleryLink.textContent = party.previewMediaId == null ? "Choose preview photo" : "Change preview photo";
-        article.querySelector(".party-card-footer").append(galleryLink);
       }
 
       const infoValues = node.querySelectorAll(".info-value");

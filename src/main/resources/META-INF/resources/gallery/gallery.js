@@ -34,9 +34,6 @@ let currentPartyId = null;
 let galleryLocked = false;
 let uploadInProgress = false;
 let lastMediaSignature = null;
-let canSelectPreview = false;
-let previewMediaId = null;
-let selectingPreview = false;
 let galleryUploadDeadline = NaN;
 
 // ---------- Live refresh ----------
@@ -114,9 +111,6 @@ async function loadGallery(partyId) {
     }
     const party = await partyResponse.json();
     galleryUploadDeadline = Date.parse(party.galleryUploadDeadline);
-    const viewerId = window.authService?.getCurrentUserId();
-    canSelectPreview = party.past && viewerId != null && String(viewerId) === String(party.host_user?.id);
-    previewMediaId = party.previewMediaId;
 
     document.getElementById('party-name').textContent = party.title ? ` / ${party.title}` : '';
 
@@ -231,49 +225,8 @@ function displayGallery(mediaList) {
     if (media.canDelete) {
       galleryItem.appendChild(createDeleteButton(media.id));
     }
-    if (canSelectPreview) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'gallery-preview-btn';
-      button.dataset.mediaId = media.id;
-      button.addEventListener('click', () => selectPreview(media.id));
-      galleryItem.appendChild(button);
-    }
     galleryGrid.appendChild(galleryItem);
   });
-  updatePreviewButtons();
-}
-
-function updatePreviewButtons() {
-  document.querySelectorAll('.gallery-preview-btn').forEach(button => {
-    const selected = button.dataset.mediaId === String(previewMediaId);
-    button.textContent = selected ? 'Preview photo ✓' : 'Set as preview';
-    button.setAttribute('aria-pressed', String(selected));
-    button.setAttribute('aria-disabled', String(selected || selectingPreview));
-  });
-}
-
-async function selectPreview(mediaId) {
-  if (selectingPreview || String(mediaId) === String(previewMediaId)) return;
-  selectingPreview = true;
-  updatePreviewButtons();
-  try {
-    const response = await window.authService.apiCall(
-      `/api/parties/${encodeURIComponent(currentPartyId)}/preview/${encodeURIComponent(mediaId)}`,
-      { method: 'PUT' });
-    if (!response.ok) {
-      showStatus(`Preview could not be saved: ${await errorMessage(response)}`, { error: true });
-      return;
-    }
-    previewMediaId = mediaId;
-    showStatus('Preview photo saved.');
-  } catch (error) {
-    console.error('Preview could not be saved:', error);
-    showStatus('Preview could not be saved.', { error: true });
-  } finally {
-    selectingPreview = false;
-    updatePreviewButtons();
-  }
 }
 
 function setupModal() {
