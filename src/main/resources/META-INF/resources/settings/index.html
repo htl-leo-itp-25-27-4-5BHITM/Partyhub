@@ -20,7 +20,7 @@
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
     <script src="./index.js?v=20261125-settings" defer></script>
-    <script src="./google-calendar.js" defer></script>
+    <script src="./calendar.js" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="./settings.css?v=20261125-settings">
@@ -71,12 +71,20 @@
         </a>
           </nav>
         </section>
-        <section class="settings-section" id="google-calendar" aria-labelledby="sec-calendar" hidden>
-          <h2 id="sec-calendar">Google Calendar</h2>
-          <div class="settings-card padded">
-            <p class="field-hint" id="google-calendar-status" role="status"></p>
+        <section class="settings-section" aria-labelledby="sec-calendar">
+          <h2 id="sec-calendar">Party calendar</h2>
+          <div class="settings-card padded settings-form">
+            <p class="field-hint">Subscribe to the parties you join or host. Your calendar app decides when to fetch updates.</p>
+            <p class="field-hint" id="calendar-status" role="status">Loading calendar settings…</p>
+            <div class="form-group" id="calendar-link-field" hidden>
+              <label for="calendar-link">Private subscription link</label>
+              <input type="text" id="calendar-link" readonly autocomplete="off" spellcheck="false">
+              <p class="field-hint">Paste this link into your calendar app’s subscription settings. Anyone with the link can see these events.</p>
+            </div>
             <div class="settings-actions">
-              <button type="button" class="settings-btn" id="google-calendar-action" hidden></button>
+              <button type="button" class="settings-btn" id="calendar-disable" hidden>Disable link</button>
+              <button type="button" class="settings-btn" id="calendar-manage" hidden>Create link</button>
+              <button type="button" class="settings-btn primary" id="calendar-copy" hidden>Copy link</button>
             </div>
           </div>
         </section>
