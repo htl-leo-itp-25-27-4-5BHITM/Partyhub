@@ -13,6 +13,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   let active = false;
   let loaded = false;
 
+  const setup = document.getElementById("calendar-setup");
+  const mobile = window.matchMedia("(max-width: 600px)");
+  let desktopSetupOpen = setup.open;
+  if (mobile.matches) setup.open = true;
+  mobile.addEventListener("change", ({ matches }) => {
+    if (matches) desktopSetupOpen = setup.open;
+    setup.open = matches || desktopSetupOpen;
+  });
+
   function render(url = "") {
     status.textContent = active && !url ? "Subscription active" : "";
     input.value = url;
