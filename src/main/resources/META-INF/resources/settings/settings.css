@@ -238,6 +238,30 @@ a.settings-row:hover, button.settings-row:hover { background: var(--bg-tertiary)
   margin-top: 6px;
 }
 
+.calendar-settings [role="status"]:empty { display: none; }
+.calendar-settings .calendar-actions { justify-content: flex-start; margin: 0; }
+
+.calendar-link-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.calendar-setup {
+  margin-top: 6px;
+  color: var(--text-secondary);
+}
+
+.calendar-setup summary { width: fit-content; cursor: pointer; }
+.calendar-setup summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.calendar-setup nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 2px; }
+.calendar-setup .text-link { color: inherit; text-decoration: underline; }
+
+@media (max-width: 420px) {
+  .calendar-link-controls { grid-template-columns: minmax(0, 1fr); }
+  .calendar-link-controls .settings-btn { justify-self: start; }
+}
+
 .settings-btn {
   display: inline-flex;
   align-items: center;
