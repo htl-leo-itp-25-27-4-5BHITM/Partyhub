@@ -40,13 +40,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.keycloak
-      target: theme
+      target: local
     command: ["start-dev", "--import-realm"]
     ports:
       - "127.0.0.1:8000:8080"
-    volumes:
-      - ./keycloak/realm-dev.json:/opt/keycloak/data/import/partyhub-realm.json:ro
-      - ./keycloak/themes/partyhub:/opt/keycloak/themes/partyhub:ro
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
