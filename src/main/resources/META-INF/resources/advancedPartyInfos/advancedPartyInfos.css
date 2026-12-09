@@ -92,6 +92,16 @@ body {
   max-width: 75%;
 }
 
+.party-cover:not([hidden]) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 24rem;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  margin: 0 0 1rem;
+}
+
 .meta-row {
   display: flex;
   flex-wrap: wrap;

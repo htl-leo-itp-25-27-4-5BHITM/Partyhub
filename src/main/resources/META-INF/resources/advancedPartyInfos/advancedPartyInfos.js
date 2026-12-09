@@ -570,6 +570,7 @@ function normalizeInvitationStatus(status) {
 async function updatePartyDisplay(party) {
   updateWebsite(party);
   updatePartyTitle(party);
+  window.loadPartyCover(document.getElementById("party-cover"), party);
   updateHostDisplay(party);
   updateVisibilityDisplay(party);
   await updateMediaCount(party);
