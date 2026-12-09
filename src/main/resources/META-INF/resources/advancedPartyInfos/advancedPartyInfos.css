@@ -94,12 +94,11 @@ body {
 
 .party-cover:not([hidden]) {
   display: block;
-  width: 100%;
+  width: min(100%, 20rem);
   aspect-ratio: 16 / 9;
-  max-height: 24rem;
   object-fit: cover;
   border-radius: var(--radius-lg);
-  margin: 0 0 1rem;
+  margin: 0 auto 1rem;
 }
 
 .meta-row {

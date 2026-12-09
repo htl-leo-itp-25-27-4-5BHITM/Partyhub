@@ -174,7 +174,9 @@ function renderParties() {
 
     container.innerHTML = '';
     parties.forEach((party) => {
-        container.appendChild(createPartyCard(party));
+        const card = createPartyCard(party);
+        container.appendChild(card);
+        window.loadPartyCover(card.querySelector(".party-list-cover img"), party);
     });
 }
 
@@ -288,8 +290,10 @@ function createPartyCard(party) {
         card.classList.add('is-own-party');
     }
     const title = party.title || party.name || 'Untitled party';
+    const location = getLocationText(party);
 
     card.innerHTML = `
+        <div class="party-list-cover" aria-hidden="true"><img alt="" hidden></div>
         <header class="party-header-list">
             <div class="party-title-group">
                 <h3 class="party-name-list">${escapeHtml(title)}</h3>
@@ -310,7 +314,7 @@ function createPartyCard(party) {
                     <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="1.5"/>
                 </svg>
-                ${escapeHtml(formatPartyDateList(partyDate))}
+                <span>${escapeHtml(formatPartyDateList(partyDate))}</span>
             </div>
 
             <div class="party-location">
@@ -318,11 +322,13 @@ function createPartyCard(party) {
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" stroke-width="1.5" fill="none"/>
                     <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
                 </svg>
-                ${escapeHtml(getLocationText(party))}
+                <span>${escapeHtml(location)}</span>
             </div>
         </div>
     `;
 
+    card.querySelector(".party-name-list").title = title;
+    card.querySelector(".party-location span").title = location;
     return card;
 }
 
