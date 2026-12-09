@@ -210,19 +210,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    const earliestDate = isEditMode ? undefined : "today";
+
     fpStart = flatpickr("#time_start", {
       enableTime: true,
       dateFormat: "d.m.Y H:i",
       time_24hr: true,
-      minDate: "today",
+      minDate: earliestDate,
       onChange: function (selectedDates) {
-        if (selectedDates.length > 0) {
-          state.time_start = selectedDates[0];
-
-          if (fpEnd) {
-            fpEnd.set("minDate", selectedDates[0]);
-          }
-        }
+        state.time_start = selectedDates[0] ?? null;
+        fpEnd?.set("minDate", state.time_start ?? earliestDate);
       },
     });
 
@@ -230,7 +227,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       enableTime: true,
       dateFormat: "d.m.Y H:i",
       time_24hr: true,
-      minDate: "today",
+      minDate: earliestDate,
       onChange: function (selectedDates) {
         if (selectedDates.length > 0) {
           state.time_end = selectedDates[0];
