@@ -34,8 +34,8 @@ public class Party {
     private String theme;
     private LocalDateTime time_start;
     private LocalDateTime time_end;
-    @Column(name = "preview_media_id")
-    private Long previewMediaId;
+    @org.hibernate.annotations.Formula("exists (select 1 from party_cover_photo cover where cover.party_id = id)")
+    private boolean hasCoverPhoto;
     private Integer max_people;
     private Integer min_age;
     private Integer max_age;
@@ -147,12 +147,8 @@ public class Party {
     }
 
     @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
-    public Long getPreviewMediaId() {
-        return isPast() ? previewMediaId : null;
-    }
-
-    public void setPreviewMediaId(Long previewMediaId) {
-        this.previewMediaId = previewMediaId;
+    public boolean getHasCoverPhoto() {
+        return hasCoverPhoto;
     }
 
     public Integer getMax_people() { return max_people; }

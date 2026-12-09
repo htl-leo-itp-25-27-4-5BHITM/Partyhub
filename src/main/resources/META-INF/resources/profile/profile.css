@@ -1384,11 +1384,6 @@ body.bg-light.profile-page .app-shell > .container {
   font-size: .85rem;
 }
 
-.party-preview-picker {
-  color: inherit;
-  text-decoration: underline;
-}
-
 #partiesContainer > .party-card[data-id]:not([data-id=""]):is(:hover, :active),
 #partiesContainer > .party-card:has(.party-open-link:focus-visible) {
   background-color: color-mix(in srgb, var(--bg-surface), white 13%);
@@ -1401,7 +1396,7 @@ body.bg-light.profile-page .app-shell > .container {
   border-radius: inherit;
 }
 
-#partiesContainer :is(.party-actions, .party-extra, .party-preview-picker) {
+#partiesContainer :is(.party-actions, .party-extra) {
   position: relative;
   z-index: 1;
 }
