@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!loaded) return load();
     if (active && !await settings.confirmDialog({
       title: "Replace the calendar link?",
-      message: "The old link stops working. Subscribe again with the new link.",
+      message: "Use the new link to keep getting updates in your calendar.",
       confirmLabel: "Replace link"
     })) return;
     await changeLink(manage, "POST");
