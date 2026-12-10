@@ -51,5 +51,31 @@ function harness(initial={}, responder) {
  assert.ok(cached.navigations.every(url => url === '/settings/confirm-name.html'));
  cached.store.set('partyhub-name-deferred-1','true'); cached.navigations.length=0;
  assert.equal(await cached.auth.init(),true);assert.equal(cached.navigations.length,0);
+ // Admin accounts: no /api/users/me call (it would be refused and end the session), straight to the admin area.
+ const jwt=claims=>'x.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.x';
+ const adminToken=jwt({realm_access:{roles:['admin','offline_access']}});
+ for (const [redirectTo, expected] of [['/profile/profile.html','/admin/admin.html'],['/admin/admin.html?tab=users','/admin/admin.html?tab=users']]) {
+  const transaction={state:'s',nonce:'n',codeVerifier:'v',redirectTo,createdAt:Date.now()};
+  const adminCallback=harness({'partyhub_oidc_transaction':JSON.stringify(transaction)}, async (url) => {
+   if(!url.endsWith('/token')) throw Error('Admin login must not call '+url);
+   return {ok:true,json:async()=>({access_token:adminToken,expires_in:300,id_token:jwt({nonce:'n'})})};
+  });
+  adminCallback.window.location.pathname='/auth/callback.html';
+  adminCallback.window.location.search='?code=c&state=s';
+  await adminCallback.auth.handleCallback();
+  assert.deepEqual(adminCallback.navigations,[expected]);
+  assert.equal(adminCallback.auth.isAdmin(),true);
+  assert.equal(adminCallback.auth.isLoggedIn(),true);
+ }
+ const adminSession={'partyhub_keycloak_session':JSON.stringify({accessToken:adminToken,expiresAt:Date.now()+300000})};
+ const adminOnApp=harness(adminSession);
+ assert.equal(await adminOnApp.auth.init(),false);
+ assert.ok(adminOnApp.navigations.length > 0 && adminOnApp.navigations.every(url => url === '/admin/admin.html'));
+ const adminOnAdmin=harness(adminSession);adminOnAdmin.window.location.pathname='/admin/admin.html';
+ assert.equal(await adminOnAdmin.auth.init(),true);assert.equal(adminOnAdmin.navigations.length,0);
+ assert.equal(await adminOnAdmin.auth.getCurrentUser(),null);
+ const partyUser=harness({'partyhub_keycloak_session':JSON.stringify({accessToken:jwt({realm_access:{roles:['offline_access']}}),expiresAt:Date.now()+300000}),'partyhub_current_user':JSON.stringify({id:1})});
+ assert.equal(await partyUser.auth.init(),true);
+ assert.equal(partyUser.auth.isAdmin(),false);assert.equal(partyUser.auth.hasRealmRole('admin'),false);assert.equal(partyUser.navigations.length,0);
  console.log('PASS: refresh rotation, stale init recheck, logout, single registration redirect, correct callback URI, foreign-tab callback recovery, second-tab expired login retry, history-restored login');
 })().catch(e=>{console.error(e);process.exitCode=1});

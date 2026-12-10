@@ -2,7 +2,7 @@
 
 ## 1. Database and audit log
 
-- [ ] 1.1 Confirm `admin-foundation` and `content-reports` are merged and the next free Flyway number; write `V22__admin_moderation.sql` (`user_suspension`, `admin_action`, recreated `notification.type` check); verify with `./mvnw clean test` and a fresh `quarkus:dev` start
+- [ ] 1.1 Confirm `admin-foundation` and `content-reports` are merged and the next free Flyway number; write `V24__admin_moderation.sql` (`user_suspension`, `admin_action`, recreated `notification.type` check); verify with `./mvnw clean test` and a fresh `quarkus:dev` start
 - [ ] 1.2 Implement the `AdminAuditLog` service writing in the caller's transaction; verify with a test that a failing audit insert rolls back the action
 - [ ] 1.3 Make the content-reports review and resolve endpoints write audit entries; verify with tests
 - [ ] 1.4 Implement `GET /api/admin/audit` with filters and paging ≤ 50; verify ordering and filters with tests

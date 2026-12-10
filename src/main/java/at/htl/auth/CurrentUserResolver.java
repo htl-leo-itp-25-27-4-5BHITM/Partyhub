@@ -11,6 +11,7 @@ import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotAuthorizedException;
 import jakarta.ws.rs.ServiceUnavailableException;
 import org.eclipse.microprofile.jwt.JsonWebToken;
@@ -39,11 +40,18 @@ public class CurrentUserResolver {
     @Inject
     jakarta.validation.Validator validator;
 
+    /** Keycloak realm role of platform admins. Admin accounts are never PartyHub users. */
+    public static final String ADMIN_ROLE = "admin";
+
     @Transactional
     public User requireCurrentUser() {
         String subject = currentSubject()
                 .filter(value -> !value.isBlank())
                 .orElseThrow(() -> new NotAuthorizedException("Bearer token required"));
+        if (isAdmin()) {
+            // Admins manage the platform from the admin area; never link or provision them as party users.
+            throw new ForbiddenException("Admin accounts cannot use party user endpoints");
+        }
 
         // Auth bypass: X-User-Id header sends numeric user ID
         Optional<User> byId = tryFindByNumericId(subject);
@@ -85,7 +93,8 @@ public class CurrentUserResolver {
 
     @Transactional
     public Optional<User> currentUserIfAuthenticated() {
-        if (securityIdentity == null || securityIdentity.isAnonymous()) {
+        if (securityIdentity == null || securityIdentity.isAnonymous() || isAdmin()) {
+            // Optional-auth endpoints treat an admin like an anonymous visitor instead of provisioning a user.
             return Optional.empty();
         }
 
@@ -109,6 +118,11 @@ public class CurrentUserResolver {
 
     public Optional<Long> currentUserIdIfAuthenticated() {
         return currentUserIfAuthenticated().map(User::getId);
+    }
+
+    /** True when the validated token carries the {@value #ADMIN_ROLE} realm role. */
+    public boolean isAdmin() {
+        return securityIdentity != null && !securityIdentity.isAnonymous() && securityIdentity.hasRole(ADMIN_ROLE);
     }
 
     private Optional<User> tryFindByNumericId(String subject) {

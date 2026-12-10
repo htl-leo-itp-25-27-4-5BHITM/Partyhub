@@ -8,6 +8,8 @@
 - The browser frontend is plain HTML/JS per page folder under `META-INF/resources`, with `auth-service.js` (Keycloak PKCE) and `route-guard.js` (`requireAuth`).
 - `users` has no creation timestamp, so signups over time cannot be reported.
 
+- Pull request #264 (`feat/keycloak-admin-user`, not yet merged) turns the realm's `admin` user into a Keycloak management account with the `realm-management` client role `realm-admin` and removes its realm role `admin`.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -36,6 +38,10 @@ Before any lookup or `linkOrCreateUser`, the resolver checks `securityIdentity.h
 ### D4: Admin exclusion without a schema change
 Because of D2 no admin gets a user row from now on, so "admins are not counted" holds by construction. The dev `admin` user might already have a row from earlier logins; dev seed and the local DB are checked once (task), and any such row is unlinked in `afterMigrate.sql` for dev. In production the role is only given to new, dedicated accounts (documented), which never had a row.
 
+### D4b: One `admin` account for Keycloak management and the dashboard
+Decided with the team: the `admin` user holds both the `realm-management` client role `realm-admin` (from #264) and the realm role `admin` (dashboard). Only the realm role grants dashboard access; `realm-admin` alone does not. After #264 is merged, this change adds `"realmRoles": ["admin"]` back to that user in `realm-dev.json` and `realm-staging.json`, next to its client roles.
+*Alternative:* separate accounts for Keycloak management and the dashboard — rejected by the team for simplicity. Consequence: this one account can change Keycloak and see all PartyHub users, so OTP and a strong password in production are mandatory, not optional.
+
 ### D5: Frontend detects the role from the token
 `auth-service.js` gains `hasRealmRole(role)` reading `realm_access.roles` from the parsed access token. After login, if the account holds `admin`, the app redirects to `/admin/admin.html` and never calls `/api/users/me`. The admin page uses a new `requireAdmin()` in `route-guard.js` that calls `requireAuth()` and then redirects non-admins to `/index.html`. The client check is only UX; the backend role check is the security boundary.
 
@@ -56,5 +62,5 @@ Dedicated admin DTOs (records), never `ProfileDto` or entities, so fields like p
 ## Migration Plan
 
 1. Merge and deploy: no database migration.
-2. In the production Keycloak Admin Console: create a dedicated admin user, assign the realm role `admin`, add required action "Configure OTP", set a strong password. Verify that the realm has the `admin` role (it does when imported from `realm-staging.json`).
+2. In the production Keycloak Admin Console: on the `admin` user (which already holds `realm-admin` after #264), assign the realm role `admin`, add required action "Configure OTP" and set a strong password. Verify that the realm has the `admin` role (it does when imported from `realm-staging.json`).
 3. Rollback: revert the deployment; nothing to undo in the database.

@@ -63,11 +63,11 @@ All request DTOs are records with `@Valid`, `@TextInput`, `@Size` and messages; 
 - [Long transaction when a host with many parties and guests is suspended] → bounded by the host's not-ended parties; notifications are inserted in batch; push delivery is already asynchronous.
 - [Keycloak unavailable during a permanent suspension] → backend enforcement holds regardless; admin sees a warning and can retry; audit records the result.
 - [Hard deletion loses guest photos as evidence] → snapshot in the audit log keeps text evidence; admins should review photos before canceling (preview shows the gallery count).
-- [Changing the notification check constraint] → drop and recreate in `V22`; noted in the PR.
+- [Changing the notification check constraint] → drop and recreate in `V24`; noted in the PR.
 - [iOS shows a generic error for `ACCOUNT_SUSPENDED`] → acceptable for now; follow-up issue for a native suspension screen.
 
 ## Migration Plan
 
-1. `V22__admin_moderation.sql`: create `user_suspension` and `admin_action` with indexes; drop and recreate the `notification.type` check with the new values. No existing data changes.
+1. `V24__admin_moderation.sql`: create `user_suspension` and `admin_action` with indexes; drop and recreate the `notification.type` check with the new values. No existing data changes.
 2. Deploy backend and frontend together (the suspension redirect must exist before the first suspension).
 3. Rollback: revert deployment. Active suspensions are no longer enforced after rollback; permanent ones stay disabled in Keycloak and must be re-enabled by hand if needed (documented).

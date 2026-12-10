@@ -102,6 +102,21 @@ Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`Pa
 | 76 | GET `/api/users/{id}/parties` | bearer; private accounts only for the owner and accepted followers | 200, 403, 404 (blocked) | `Party` list hosted by `{id}` visible to the caller | B `profile.js`; H `user.http` | Added by `add-settings-page`; replaces the profile's client-side filter of row 14. |
 | 77 | DELETE `/api/users/{id}/profile-picture` | bearer; own profile only | 204, 403 | empty | B `settings/profile.js`; H `profilePicture.http` | Added by `add-settings-page`. |
 
+### Admin API (`admin-foundation`)
+
+All rows: bearer with the Keycloak realm role `admin` (class-level `@RolesAllowed`); anonymous 401, any other caller 403, also with `X-User-Id`. Read-only; responses carry `Cache-Control: private, no-store`; user-supplied text is HTML-encoded. Admin tokens are refused (403) by every endpoint that needs an acting PartyHub user, e.g. `GET /api/users/me`.
+
+| # | Method path | Request / validation | Observed statuses | Response body | Callers | Compatibility disposition |
+|---|---|---|---|---|---|---|
+| 78 | GET `/api/admin/stats/overview?range=` | `range` one of `7d`, `30d` (default), `3m`, `6m` | 200, 400 `{error}`, 401, 403 | `Overview` (totals, parties created and joins in range, daily/weekly series) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 79 | GET `/api/admin/rankings/hosts?range=&limit=` | `range` as above; `limit` 1–50, default 10 | 200, 400, 401, 403 | `Ranking<HostRank>` | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 80 | GET `/api/admin/rankings/parties?range=&limit=` | as row 79; order: guests, favorites, newest | 200, 400, 401, 403 | `Ranking<PartyRank>` | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 81 | GET `/api/admin/rankings/followed?limit=` | `limit` 1–50, default 10; accepted follows, no range | 200, 400, 401, 403 | `Ranking<FollowedRank>` (`range` null) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 82 | GET `/api/admin/users?q=&page=&size=` | `q` ≤ 100, no control characters, `%`/`_` literal; `page` ≥ 0; `size` 1–50, default 20 | 200, 400, 401, 403 | `Page<UserSummary>`; includes private accounts, ignores blocks | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 83 | GET `/api/admin/users/{id}` | `id` positive | 200, 400, 401, 403, 404 | `UserDetail` (handle, display name, e-mail, privacy, counts, up to 50 hosted parties; no phone, birth date or location) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 84 | GET `/api/admin/parties?q=&page=&size=` | as row 82, matched against the title | 200, 400, 401, 403 | `Page<PartySummary>`; includes private parties | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 85 | GET `/api/admin/parties/{id}` | `id` positive | 200, 400, 401, 403, 404 | `PartyDetail` (no guest list, invitations, location or media) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+
 ## Client calls without a matching endpoint
 
 | Client call site | Call | Nearest backend contract | Disposition |

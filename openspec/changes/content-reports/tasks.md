@@ -2,7 +2,7 @@
 
 ## 1. Database
 
-- [ ] 1.1 Confirm `admin-foundation` is merged and the next free Flyway number; write `V21__content_reports.sql` (table `content_report`, checks, indexes incl. the partial unique index, nullable `notification.sender_id`, `notification.type` with checks); verify with `./mvnw clean test` and a fresh `quarkus:dev` start
+- [ ] 1.1 Confirm `admin-foundation` is merged and the next free Flyway number; write `V23__content_reports.sql` (table `content_report`, checks, indexes incl. the partial unique index, nullable `notification.sender_id`, `notification.type` with checks); verify with `./mvnw clean test` and a fresh `quarkus:dev` start
 - [ ] 1.2 Check that the partial unique index works in the H2 test database; if not, add the service-side fallback from design D1/Risks and verify a duplicate-report test passes on both
 
 ## 2. Reporting (users)

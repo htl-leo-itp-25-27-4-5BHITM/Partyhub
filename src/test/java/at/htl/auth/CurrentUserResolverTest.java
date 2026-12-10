@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
@@ -91,5 +92,14 @@ class CurrentUserResolverTest {
         assertNotNull(resolved.getId());
         assertEquals("unmatched-sub", resolved.getKeycloakId());
         assertTrue(userRepository.findByKeycloakId("unmatched-sub").isPresent());
+    }
+
+    @Test
+    @TestSecurity(user = "admin", roles = "admin")
+    void adminTokenIsTreatedAsNoPartyUser() {
+        // Checks run before the refusal, which aborts this test's transaction.
+        assertTrue(currentUserResolver.isAdmin());
+        assertTrue(currentUserResolver.currentUserIfAuthenticated().isEmpty());
+        assertThrows(jakarta.ws.rs.ForbiddenException.class, () -> currentUserResolver.requireCurrentUser());
     }
 }

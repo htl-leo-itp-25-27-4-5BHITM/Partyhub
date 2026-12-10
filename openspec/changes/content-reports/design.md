@@ -5,7 +5,7 @@
 - Builds on `admin-foundation`: `/api/admin/**` with class-level `@RolesAllowed("admin")`, admins have **no** `users` row, `CurrentUserResolver` refuses admin tokens.
 - `Notification` has `recipient_id` and `sender_id` (both `NOT NULL`, FK to `users`), an optional `party_id`, `status`, `created_at`, `message`. There is no stored type column, although `NotificationType` exists in code and the spec asks for explicit types. The browser notification list (`notifications/*.js`) keys items by sender, recipient and party.
 - Visibility rules already exist: party visibility (`PartyRepository`/party visibility queries) and gallery access (`MediaResource`, party-media-gallery spec). Blocks live in `UserBlock`.
-- Highest Flyway migration on `main` is `V20`; the next free number is `V21` (re-check before merging).
+- Highest Flyway migration on `main` is `V21` and `admin-foundation` adds `V22`; the next free number is `V23` (re-check before merging).
 
 ## Goals / Non-Goals
 
@@ -55,6 +55,6 @@ A shared `report-dialog.js` (+ CSS in `design-system.css` tokens) used by `profi
 
 ## Migration Plan
 
-1. `V21__content_reports.sql`: create `content_report` with constraints and indexes; relax `notification.sender_id`; add `notification.type` with checks. Additive only, no data change.
+1. `V23__content_reports.sql`: create `content_report` with constraints and indexes; relax `notification.sender_id`; add `notification.type` with checks. Additive only, no data change.
 2. Deploy backend and frontend together (the frontend must handle a null sender before the first system notification exists; none exist until an admin resolves a report).
 3. Rollback: revert the deployment; the additive columns and table can stay. If the schema must be reverted, a new migration drops `content_report` and `notification.type` after deleting system notifications (needs a PR note).
