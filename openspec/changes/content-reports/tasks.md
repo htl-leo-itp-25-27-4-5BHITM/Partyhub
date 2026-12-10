@@ -23,18 +23,18 @@
 
 - [x] 4.1 Allow `Notification` without sender and with `type`; expose `type` and nullable sender in `NotificationDto`; skip push and e-mail for system notifications; verify with tests that existing notifications are unchanged
 - [x] 4.2 Create one `REPORT_REVIEWED` notification per resolved report with the outcome wording, no `party_id` and no internal note; verify with tests for both outcomes and for a deleted target
-- [ ] 4.3 Audit every use of `sender` in the browser notification code; render "PartyHub" without a profile link when it is null; verify in the browser with a resolved report
+- [x] 4.3 Audit every use of `sender` in the browser notification code; render "PartyHub" without a profile link when it is null; verify in the browser with a resolved report
 - [x] 4.4 Check that the iOS notification list tolerates a missing sender; record the result (and any follow-up issue) in the PR
 
 ## 5. Browser
 
-- [ ] 5.1 Build the shared report dialog (categories from the API, required text for "Other", character counter, success / already-reported states) using design-system tokens and `textContent`; verify manually
-- [ ] 5.2 Add "Report" to other users' profiles, party details of parties not hosted by the user, and gallery photos not uploaded by the user; verify it is hidden on own content
-- [ ] 5.3 After reporting a user, offer "Block too?" and call the existing block endpoint only on confirmation; verify both choices in the browser
-- [ ] 5.4 Add the "Reports" tab to `/admin` with queue, filters, target detail, "Start review" and "Resolve" with note; verify with the dev `admin` account
+- [x] 5.1 Build the shared report dialog (categories from the API, required text for "Other", character counter, success / already-reported states) using design-system tokens and `textContent`; verify manually
+- [x] 5.2 Add "Report" to other users' profiles, party details of parties not hosted by the user, and gallery photos not uploaded by the user; verify it is hidden on own content
+- [x] 5.3 After reporting a user, offer "Block too?" and call the existing block endpoint only on confirmation; verify both choices in the browser
+- [x] 5.4 Add the "Reports" tab to `/admin` with queue, filters, target detail, "Start review" and "Resolve" with note; verify with the dev `admin` account
 
 ## 6. Docs, contract and verification
 
-- [ ] 6.1 Add `api/reports.http` (user and admin endpoints, incl. 401/403/404/409/429 cases); verify with `./run-http-tests.sh`
+- [x] 6.1 Add `api/reports.http` (user and admin endpoints, incl. 401/403/404/409/429 cases); verify with `./run-http-tests.sh`
 - [x] 6.2 Update `docs/openspec-baseline/api-contract-matrix.md` and check `/q/openapi`
-- [ ] 6.3 Run `./mvnw clean test`, the Node tests and a real Keycloak flow: demo user reports, `admin` resolves, reporter sees the PartyHub notification; all pass
+- [x] 6.3 Run `./mvnw clean test`, the Node tests and a real Keycloak flow: demo user reports, `admin` resolves, reporter sees the PartyHub notification; all pass

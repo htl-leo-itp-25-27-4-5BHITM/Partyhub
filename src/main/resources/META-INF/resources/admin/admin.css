@@ -252,3 +252,7 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--bg-tertiary, #2a2344); }
 .admin-audit { list-style: none; padding: 4px 16px; }
 .admin-photo-form { padding: 8px; border: 1px solid var(--admin-border); border-radius: 10px; }
+/* Labels directly in a detail card (e.g. the report note) start on their own line. */
+.admin-detail > label { display: block; margin-top: 12px; font-size: .85rem; color: var(--admin-muted); }
+/* A single reported photo in the report detail stays compact. */
+.admin-detail > .admin-photo { max-width: 320px; }

@@ -16,7 +16,7 @@
 
 - [x] 3.1 Implement `GET /api/admin/stats/overview?range=` (totals, public/private split, parties and joins series); verify with tests for the default range, an invalid range (400) and join de-duplication
 - [x] 3.2 Implement `GET /api/admin/rankings/hosts`, `/parties` and `/followed` with `range` and `limit` (1–50, default 10); verify with tests for ordering, the party tie-breakers and limit validation
-- [ ] 3.3 Check that the ranking and overview queries use indexes on `party.created_at`, `attendance_event` and `favorite`; add a Flyway migration with the next free number only if an index is missing, and verify with `EXPLAIN` on the seeded dev DB
+- [x] 3.3 Check that the ranking and overview queries use indexes on `party.created_at`, `attendance_event` and `favorite`; add a Flyway migration with the next free number only if an index is missing, and verify with `EXPLAIN` on the seeded dev DB
 
 ## 4. Search and detail views
 
@@ -25,13 +25,13 @@
 
 ## 5. Browser admin area
 
-- [ ] 5.1 Add `hasRealmRole(role)` to `auth-service.js` and `requireAdmin()` to `route-guard.js`; redirect admins to `/admin/admin.html` after login without calling `/api/users/me`; verify in the browser with the dev `admin` login and a demo user login
-- [ ] 5.2 Build `admin/admin.html`, `admin.css`, `admin.js` with overview tiles and series, range picker, the three rankings, user and party search and detail views and a logout, using `design-system.css` tokens and `textContent` for all data; verify manually with the dev `admin` account
-- [ ] 5.3 Verify that an ordinary user opening `/admin/admin.html` is redirected to `/index.html` without admin content flashing
+- [x] 5.1 Add `hasRealmRole(role)` to `auth-service.js` and `requireAdmin()` to `route-guard.js`; redirect admins to `/admin/admin.html` after login without calling `/api/users/me`; verify in the browser with the dev `admin` login and a demo user login
+- [x] 5.2 Build `admin/admin.html`, `admin.css`, `admin.js` with overview tiles and series, range picker, the three rankings, user and party search and detail views and a logout, using `design-system.css` tokens and `textContent` for all data; verify manually with the dev `admin` account
+- [x] 5.3 Verify that an ordinary user opening `/admin/admin.html` is redirected to `/index.html` without admin content flashing
 
 ## 6. Docs, contract and verification
 
-- [ ] 6.1 Add `api/admin.http` covering every admin endpoint for admin, ordinary user and anonymous; verify with `./run-http-tests.sh`
+- [x] 6.1 Add `api/admin.http` covering every admin endpoint for admin, ordinary user and anonymous; verify with `./run-http-tests.sh`
 - [x] 6.2 Add the admin endpoints to `docs/openspec-baseline/api-contract-matrix.md` and check they appear in `/q/openapi`
 - [x] 6.3 Document production admin setup (dedicated account, realm role `admin`, required OTP, no dev password) in the `docs/` deployment notes
-- [ ] 6.4 Run `./mvnw clean test` and a real Keycloak login with the dev `admin` account and a demo user; all tests pass and both logins behave as specified
+- [x] 6.4 Run `./mvnw clean test` and a real Keycloak login with the dev `admin` account and a demo user; all tests pass and both logins behave as specified
