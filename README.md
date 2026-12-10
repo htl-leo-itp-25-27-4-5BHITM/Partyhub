@@ -103,6 +103,11 @@ under **Users → admin → Role mapping → Assign role → Filter by clients �
 realm-management / realm-admin**. Restarting Keycloak does not update an existing
 realm.
 
+The PartyHub admin dashboard (`/admin/admin.html`) uses a separate account: `partyhub-admin` with password
+`Demo-partyhub-admin-2026!` and the realm role `admin`, without Keycloak administration rights. It exists only in the
+local dev realm. In deployed realms the role is assigned by hand in the Admin Console to an account with its own
+password and OTP (see `docs/admin-dashboard.md`).
+
 The other demo users in fresh realm imports use passwords `Demo-<username>-2026!`, for example:
 
 ```text
