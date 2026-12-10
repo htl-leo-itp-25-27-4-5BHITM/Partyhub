@@ -77,5 +77,34 @@ function harness(initial={}, responder) {
  const partyUser=harness({'partyhub_keycloak_session':JSON.stringify({accessToken:jwt({realm_access:{roles:['offline_access']}}),expiresAt:Date.now()+300000}),'partyhub_current_user':JSON.stringify({id:1})});
  assert.equal(await partyUser.auth.init(),true);
  assert.equal(partyUser.auth.isAdmin(),false);assert.equal(partyUser.auth.hasRealmRole('admin'),false);assert.equal(partyUser.navigations.length,0);
+ // Suspended accounts: a 403 ACCOUNT_SUSPENDED keeps the session and leads to the suspension page; other 403s sign out.
+ const refusal=(body)=>({ok:false,status:403,clone(){return this},json:async()=>body});
+ for (const [body, suspended] of [[{error:'ACCOUNT_SUSPENDED',durationLabel:'7 days'}, true], [{error:'forbidden'}, false]]) {
+  const transaction={state:'s',nonce:'n',codeVerifier:'v',redirectTo:'/profile/profile.html',createdAt:Date.now()};
+  const login=harness({'partyhub_oidc_transaction':JSON.stringify(transaction)}, async (url) => url.endsWith('/token')
+   ? {ok:true,json:async()=>({access_token:jwt({realm_access:{roles:[]}}),expires_in:300,id_token:jwt({nonce:'n'})})}
+   : refusal(body));
+  login.window.location.pathname='/auth/callback.html';
+  login.window.location.search='?code=c&state=s';
+  await login.auth.handleCallback();
+  if (suspended) {
+   assert.equal(login.navigations.at(-1),'/suspended/suspended.html');
+   assert.equal(login.auth.isLoggedIn(),true,'the suspension page needs the session');
+  } else {
+   assert.equal(login.auth.isLoggedIn(),false);
+   assert.ok(!login.navigations.includes('/suspended/suspended.html'));
+  }
+ }
+ const session={'partyhub_keycloak_session':JSON.stringify({accessToken:jwt({realm_access:{roles:[]}}),expiresAt:Date.now()+300000}),'partyhub_current_user':JSON.stringify({id:1})};
+ const onApp=harness(session, async () => refusal({error:'ACCOUNT_SUSPENDED'}));
+ await onApp.auth.init();
+ const answer=await onApp.auth.apiCall('/api/parties');
+ assert.equal(answer.status,403);
+ assert.deepEqual(onApp.navigations,['/suspended/suspended.html']);
+ const onSuspendedPage=harness(session, async () => refusal({error:'ACCOUNT_SUSPENDED'}));
+ onSuspendedPage.window.location.pathname='/suspended/suspended.html';
+ await onSuspendedPage.auth.init();
+ await onSuspendedPage.auth.apiCall('/api/parties');
+ assert.equal(onSuspendedPage.navigations.length,0,'no redirect loop on the suspension page');
  console.log('PASS: refresh rotation, stale init recheck, logout, single registration redirect, correct callback URI, foreign-tab callback recovery, second-tab expired login retry, history-restored login');
 })().catch(e=>{console.error(e);process.exitCode=1});
