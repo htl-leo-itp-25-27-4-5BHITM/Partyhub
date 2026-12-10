@@ -8,9 +8,10 @@ queue (`content-reports`), and moderation with an audit log (`admin-moderation`)
 An account is a PartyHub admin when its token carries the **realm role `admin`** (`realm_access.roles`).
 The backend checks it on every `/api/admin/**` request; the browser only uses it to decide where to send the user.
 
-- The team decided that the realm's `admin` user is both the Keycloak management account (client role
-  `realm-management` → `realm-admin`, from PR #264) and the PartyHub admin (realm role `admin`).
-  `realm-admin` alone does **not** open the admin area.
+- Keycloak administration and the PartyHub dashboard use **separate accounts**: the realm's `admin` user manages
+  Keycloak (client role `realm-management` → `realm-admin`, from PR #264) and has no dashboard access; a separate
+  account holds the realm role `admin`. `realm-admin` alone does **not** open the admin area, and the dashboard
+  admin cannot change Keycloak.
 - Admin accounts are not party users. They get no PartyHub profile, are refused (403) by every endpoint that needs
   one (for example `/api/users/me`), and never appear in statistics, rankings or search.
 - Never give the realm role `admin` to an account someone uses for parties: that person can then no longer use the
@@ -18,20 +19,22 @@ The backend checks it on every `/api/admin/**` request; the browser only uses it
 
 ## Local development
 
-`keycloak/realm-dev.json` gives the `admin` user the realm role on a fresh realm import. Keycloak imports a realm only
-when it does not exist yet; for an existing local realm assign the role in the Admin Console
-(http://localhost:8000, realm `partyhub` → Users → `admin` → Role mapping → Assign role → realm role `admin`).
-Sign in at http://localhost:8080 with that account; the app opens the admin area.
+`keycloak/realm-dev.json` contains the dashboard admin `partyhub-admin` (password `Demo-partyhub-admin-2026!`) with
+the realm role `admin` (added together with PR #264). Keycloak imports a realm only when it does not exist yet; for an
+existing local realm create such a user in the Admin Console (http://localhost:8000, realm `partyhub` → Users → Add
+user, then Role mapping → Assign role → realm role `admin`). Sign in at http://localhost:8080 with that account; the
+app opens the admin area. `realm-staging.json` deliberately contains no dashboard admin, so no deployed realm gets one
+with a password from the repository.
 
 ## Production
 
 The production realm already exists, so changes to `realm-staging.json` do not reach it. In the Keycloak Admin
 Console of the deployed realm:
 
-1. Open Users → `admin`.
-2. Role mapping → Assign role → realm role `admin` (keep `realm-admin`).
-3. Required user actions → **Configure OTP**. This account can change Keycloak and see every user's e-mail
-   address, so a second factor is mandatory.
+1. Users → Add user: a dedicated dashboard account (not `admin`, not anyone's party account).
+2. Role mapping → Assign role → realm role `admin`. Do not give it `realm-admin`.
+3. Required user actions → **Configure OTP**. This account sees every user's e-mail address and can suspend users,
+   so a second factor is mandatory.
 4. Set a strong, unique password. Never use a dev or demo password.
 5. Sign in once at the app and check that the admin area opens and the normal app is not available to the account.
 

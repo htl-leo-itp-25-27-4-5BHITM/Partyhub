@@ -5,7 +5,7 @@
 - [x] 1.1 Make `CurrentUserResolver` reject tokens with the realm role `admin` (403) before any lookup or provisioning; verify with a test that an admin token on `/api/users/me` returns 403 and creates no `users` row
 - [x] 1.2 Confirm the `X-User-Id` dev filter never grants the `admin` role; verify with a test that `X-User-Id` alone on an admin endpoint is rejected
 - [x] 1.3 Check whether the dev `admin` Keycloak user is linked to a `users` row in the local DB or dev seed and, if so, unlink it in `src/main/resources/db/dev-seed/afterMigrate.sql`; verify with a query after `./mvnw quarkus:dev`
-- [ ] 1.4 After PR #264 is merged into `main`: rebase this branch and add `"realmRoles": ["admin"]` to the `admin` user in `realm-dev.json` and `realm-staging.json`, keeping its `realm-admin` client role (design D4b); verify the JSON still imports and that the token of `admin` carries `realm_access.roles` = `admin`
+- [ ] 1.4 Add the separate dashboard account `partyhub-admin` (realm role `admin` only, no `realm-admin`) to `realm-dev.json` on top of PR #264, keep `realm-staging.json` without a dashboard admin, and enforce both in the realm fixture test (design D4b); verify with the Node tests and that `partyhub-admin` signs in to the admin area
 
 ## 2. Admin API skeleton
 
