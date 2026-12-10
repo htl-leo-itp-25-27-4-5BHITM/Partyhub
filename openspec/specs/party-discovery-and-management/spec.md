@@ -74,7 +74,7 @@ The system SHALL expose public parties to anonymous and authenticated viewers an
 - **THEN** the system SHALL apply the same public/private viewer predicate before returning results
 
 ### Requirement: Users can create and manage parties
-The system SHALL allow an authenticated user to create a party and SHALL allow only the party's stored host to update or delete it. The authenticated creator SHALL become the host, and lifecycle requests SHALL NOT transfer host ownership.
+The system SHALL allow an authenticated user to create a party and SHALL allow only the party's stored host to update or delete it. An admin MAY additionally cancel any party according to the admin moderation rules. The authenticated creator SHALL become the host, and lifecycle requests SHALL NOT transfer host ownership.
 
 #### Scenario: Host creates a party
 - **WHEN** an authenticated user submits valid party data
@@ -107,6 +107,10 @@ The system SHALL allow an authenticated user to create a party and SHALL allow o
 #### Scenario: Non-host attempts to delete a party
 - **WHEN** an authenticated user other than the stored host attempts to delete the party
 - **THEN** the system SHALL deny the deletion and preserve the party
+
+#### Scenario: Admin cancels a party
+- **WHEN** an admin cancels a party through the admin moderation actions
+- **THEN** the system SHALL remove the party and notify according to the admin moderation rules instead of the host deletion notifications
 
 #### Scenario: Lifecycle mutation targets a missing party
 - **WHEN** an authenticated user attempts to update or delete a party that does not exist
@@ -559,3 +563,14 @@ While a logged-in user who may see a party has its detail page open, the browser
 #### Scenario: User without access opens the live notice
 - **WHEN** a logged-in user who may not see a private party opens its live stream
 - **THEN** the system SHALL respond as not found
+
+### Requirement: Parties of suspended hosts are not visible to others
+While a party's host is suspended, the party SHALL be excluded from every other viewer's eligible party set, from party details, galleries and joins, as if it did not exist. The host's suspension SHALL NOT be revealed. When the suspension ends, the party SHALL become visible again under the normal visibility rules.
+
+#### Scenario: Viewer queries parties while the host is suspended
+- **WHEN** any user lists, searches or opens a party whose host is currently suspended
+- **THEN** the party SHALL NOT be returned and opening it directly SHALL respond as not found
+
+#### Scenario: Suspension ended
+- **WHEN** the host's suspension ends
+- **THEN** their remaining parties SHALL be visible again to the users allowed to see them

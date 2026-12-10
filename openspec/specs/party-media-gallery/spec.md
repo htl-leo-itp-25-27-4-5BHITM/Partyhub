@@ -119,7 +119,7 @@ The system SHALL allow an authenticated user to upload valid gallery images at a
 - **THEN** it SHALL report failure and SHALL NOT expose a gallery item whose backing image is unavailable because of that failed upload
 
 ### Requirement: Gallery items can be deleted by their uploader or the party host
-The system SHALL allow an authenticated user to delete a gallery item when that user uploaded the item or hosts the item's party. A successful deletion SHALL remove the media record and its stored image so the item is no longer listed or served. Every other caller SHALL be refused without changing media or storage state, and a refusal for an item whose gallery the caller may not view SHALL NOT reveal whether the item exists. The uploader's right to delete SHALL NOT depend on still having gallery access.
+The system SHALL allow an authenticated user to delete a gallery item when that user uploaded the item or hosts the item's party. An admin SHALL additionally be able to delete any gallery item according to the admin moderation rules. A successful deletion SHALL remove the media record and its stored image so the item is no longer listed or served. Every other caller SHALL be refused without changing media or storage state, and a refusal for an item whose gallery the caller may not view SHALL NOT reveal whether the item exists. The uploader's right to delete SHALL NOT depend on still having gallery access.
 
 #### Scenario: Uploader deletes their own photo
 - **WHEN** the authenticated user who uploaded a gallery item deletes it
@@ -132,6 +132,10 @@ The system SHALL allow an authenticated user to delete a gallery item when that 
 #### Scenario: Party host deletes another user's photo
 - **WHEN** the authenticated host of a party deletes a gallery item another user uploaded to that party
 - **THEN** the system SHALL remove the item and its stored image
+
+#### Scenario: Admin deletes a photo
+- **WHEN** an admin deletes any gallery item through the admin moderation actions
+- **THEN** the system SHALL remove the item and its stored image and notify the uploader according to the admin moderation rules
 
 #### Scenario: Other viewer tries to delete a photo
 - **WHEN** an authenticated user who can view the party, but neither uploaded the item nor hosts the party, tries to delete it
