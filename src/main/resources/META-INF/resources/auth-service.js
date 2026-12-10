@@ -9,6 +9,8 @@
   const ADMIN_ROLE = "admin";
   const ADMIN_AREA = "/admin/";
   const ADMIN_HOME = "/admin/admin.html";
+  const SUSPENDED_PAGE = "/suspended/suspended.html";
+  let suspensionDetected = false;
 
   const config = {
     realm: "partyhub",
@@ -355,6 +357,10 @@
       return;
     }
     await loadCurrentUser({ redirect: false });
+    if (suspensionDetected) {
+      window.location.replace(SUSPENDED_PAGE);
+      return;
+    }
     if (needsProfileConfirmation()) {
       window.location.replace("/settings/confirm-name.html");
       return;
@@ -502,7 +508,8 @@
 
     const response = await apiCall("/api/users/me", { authRequired: true });
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
+      // A suspended account keeps its session for the suspension page; any other refusal signs out.
+      if ((response.status === 401 || response.status === 403) && !suspensionDetected) {
         clearAuthState();
       }
       return null;
@@ -547,10 +554,25 @@
       return new Response(null, { status: 401 });
     }
 
-    return fetch(url, {
+    const response = await fetch(url, {
       ...fetchOptions,
       headers,
     });
+    if (response.status === 403 && (await isSuspensionResponse(response))) {
+      // A suspended account can only see the suspension page; the session stays so it can show the details.
+      suspensionDetected = true;
+      if (window.location.pathname !== SUSPENDED_PAGE) window.location.replace(SUSPENDED_PAGE);
+    }
+    return response;
+  }
+
+  async function isSuspensionResponse(response) {
+    try {
+      const body = await response.clone().json();
+      return body?.error === "ACCOUNT_SUSPENDED";
+    } catch (error) {
+      return false;
+    }
   }
 
   function logout() {

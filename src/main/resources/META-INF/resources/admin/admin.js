@@ -12,6 +12,15 @@
   };
 
   const reports = { page: 0, selected: null };
+  const audit = { page: 0 };
+  const DURATIONS = [
+    ["DAYS_7", "7 days"], ["MONTH_1", "1 month"], ["MONTHS_6", "6 months"], ["YEAR_1", "1 year"], ["PERMANENT", "Permanent"],
+  ];
+  const ACTION_LABELS = {
+    SUSPEND_USER: "Suspended user", CHANGE_SUSPENSION: "Changed suspension", LIFT_SUSPENSION: "Lifted suspension",
+    CANCEL_PARTY: "Canceled party", DELETE_MEDIA: "Removed photo", START_REPORT_REVIEW: "Started report review",
+    RESOLVE_REPORTS: "Resolved reports",
+  };
   const TARGET_LABELS = { USER: "User", PARTY: "Party", MEDIA: "Photo" };
 
   const $ = (id) => document.getElementById(id);
@@ -40,6 +49,10 @@
       event.preventDefault();
       loadReports(0);
     });
+    $("auditFilters").addEventListener("submit", (event) => {
+      event.preventDefault();
+      loadAudit(0);
+    });
 
     loadOverview();
   });
@@ -58,6 +71,7 @@
     if (tab.id === "tab-users" && !$("userResults").childElementCount) runSearch("users", "", 0);
     if (tab.id === "tab-parties" && !$("partyResults").childElementCount) runSearch("parties", "", 0);
     if (tab.id === "tab-reports") loadReports(reports.page);
+    if (tab.id === "tab-audit") loadAudit(audit.page);
   }
 
   function selectRange(button) {
@@ -137,6 +151,10 @@
       const detail = await getJson(`/api/admin/${kind}/${id}`);
       if (search[kind].selected !== id) return;
       target.replaceChildren(...(kind === "users" ? userDetail(detail) : partyDetail(detail)));
+      const tools = el("section", "admin-moderation");
+      target.append(tools);
+      if (kind === "users") await userModeration(tools, detail);
+      else await partyModeration(tools, detail);
     } catch (error) {
       target.replaceChildren(el("p", "admin-card-note", error.message));
     }
@@ -228,6 +246,7 @@
 
     const open = viewLink(d);
     if (open) nodes.push(open);
+    if (d.targetType === "MEDIA" && d.targetExists) nodes.push(photoCard(d.targetId, () => showReportDetail(d.targetType, d.targetId)));
 
     if (d.pending > 0) {
       const noteLabel = el("label", null, "Internal note (never shown to users)");
@@ -303,6 +322,255 @@
     }
     await loadReports(reports.page);
     await showReportDetail(d.targetType, d.targetId);
+  }
+
+  // ---------- moderation ----------
+
+  let categoriesPromise = null;
+  function categoriesFor(targetType) {
+    categoriesPromise ??= getJson("/api/reports/categories").catch((error) => {
+      categoriesPromise = null;
+      throw error;
+    });
+    return categoriesPromise.then((all) => all[targetType] || []);
+  }
+
+  /** POST/PATCH with the server's own error message on failure. */
+  async function send(method, url, body) {
+    const response = await window.authService.apiCall(url, {
+      method,
+      authRequired: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body ?? {}),
+    });
+    let data = null;
+    try { data = await response.json(); } catch (error) { /* empty body */ }
+    if (!response.ok) throw new Error(data?.message || `Request failed (${response.status}).`);
+    return data;
+  }
+
+  function select(id, label, options) {
+    const wrap = el("div", "admin-field");
+    const labelEl = el("label", null, label);
+    labelEl.htmlFor = id;
+    const input = el("select", "admin-select");
+    input.id = id;
+    options.forEach(([value, text]) => {
+      const option = el("option", null, text);
+      option.value = value;
+      input.append(option);
+    });
+    wrap.append(labelEl, input);
+    return { wrap, input };
+  }
+
+  function textarea(id, label, max) {
+    const wrap = el("div", "admin-field");
+    const labelEl = el("label", null, label);
+    labelEl.htmlFor = id;
+    const input = el("textarea", "admin-note-input");
+    input.id = id;
+    input.rows = 2;
+    input.maxLength = max;
+    wrap.append(labelEl, input);
+    return { wrap, input };
+  }
+
+  function button(text, primary, onClick) {
+    const node = el("button", primary ? "admin-button admin-button-primary" : "admin-button", text);
+    node.type = "button";
+    node.addEventListener("click", async () => {
+      node.disabled = true;
+      try { await onClick(); } finally { node.disabled = false; }
+    });
+    return node;
+  }
+
+  function optional(value) {
+    return value && value.trim() ? value.trim() : undefined;
+  }
+
+  async function userModeration(container, user) {
+    const history = await getJson(`/api/admin/users/${user.id}/suspensions`);
+    const active = history.find((s) => s.active);
+    container.append(el("h3", null, "Moderation"));
+
+    if (active) {
+      container.append(el("p", "admin-chip admin-chip-warning",
+        `Suspended for ${active.durationLabel} · ${active.endsAt ? `until ${formatDateTime(active.endsAt)}` : "no end date"}`));
+      const duration = select(`changeDuration${user.id}`, "Change length (counted from the start)", DURATIONS);
+      duration.input.value = active.duration;
+      const note = textarea(`liftNote${user.id}`, "Internal note", 1000);
+      const actions = el("div", "admin-report-actions");
+      actions.append(
+        button("Change length", false, async () => {
+          const value = duration.input.value;
+          const preview = await getJson(`/api/admin/users/${user.id}/suspension-preview?duration=${value}`);
+          if (!window.confirm(`Change the suspension to ${labelOf(value)}?\n\n${previewText(preview)}`)) return;
+          await moderate(() => send("PATCH", `/api/admin/users/${user.id}/suspensions/active`,
+            { duration: value, internalNote: optional(note.input.value) }), "users", user.id);
+        }),
+        button("Lift suspension", true, async () => {
+          if (!window.confirm("Lift the suspension now? Canceled parties stay canceled.")) return;
+          await moderate(() => send("POST", `/api/admin/users/${user.id}/suspensions/active/lift`,
+            { internalNote: optional(note.input.value) }), "users", user.id);
+        }));
+      container.append(duration.wrap, note.wrap, actions);
+    } else {
+      const categories = await categoriesFor("USER");
+      const duration = select(`suspendDuration${user.id}`, "Length", DURATIONS);
+      const category = select(`suspendCategory${user.id}`, "Reason", categories.map((c) => [c.value, c.label]));
+      const message = textarea(`suspendMessage${user.id}`, "Message to the user (shown on their suspension page)", 500);
+      const note = textarea(`suspendNote${user.id}`, "Internal note (never shown to users)", 1000);
+      const suspend = button("Suspend user", true, async () => {
+        const value = duration.input.value;
+        const preview = await getJson(`/api/admin/users/${user.id}/suspension-preview?duration=${value}`);
+        const name = decode(user.displayName);
+        if (!window.confirm(`Suspend ${name} for ${labelOf(value)}?\n\n${previewText(preview)}`
+            + `${value === "PERMANENT" ? "\nThe Keycloak account will also be disabled." : ""}`)) return;
+        await moderate(() => send("POST", `/api/admin/users/${user.id}/suspensions`, {
+          duration: value, category: category.input.value,
+          userMessage: optional(message.input.value), internalNote: optional(note.input.value),
+        }), "users", user.id);
+      });
+      const actions = el("div", "admin-report-actions");
+      actions.append(suspend);
+      container.append(duration.wrap, category.wrap, message.wrap, note.wrap, actions);
+    }
+
+    if (history.length) {
+      container.append(el("h3", null, "Suspension history"));
+      const list = el("ul", "admin-rank");
+      history.forEach((s) => {
+        const item = el("li");
+        item.append(el("span", null, `${s.durationLabel} · ${s.categoryLabel}${s.active ? " · active" : ""}`), document.createElement("br"),
+          el("span", "admin-meta", `${formatDateTime(s.startsAt)} by ${decode(s.createdBy)}`
+            + `${s.liftedAt ? ` · lifted ${formatDateTime(s.liftedAt)} by ${decode(s.liftedBy)}` : ""}`));
+        if (s.internalNote) item.append(el("p", "admin-report-text", `Note: ${decode(s.internalNote)}`));
+        list.append(item);
+      });
+      container.append(list);
+    }
+  }
+
+  function labelOf(duration) {
+    return (DURATIONS.find(([value]) => value === duration)?.[1] ?? duration).toLowerCase();
+  }
+
+  function previewText(preview) {
+    if (!preview.parties) return "No upcoming parties of this user are affected.";
+    return `${preview.parties} ${plural(preview.parties, "party", "parties")} during the suspension will be canceled `
+      + `and ${preview.people} ${plural(preview.people, "person", "people")} notified (without the reason).`;
+  }
+
+  async function partyModeration(container, party) {
+    const categories = await categoriesFor("PARTY");
+    container.append(el("h3", null, "Moderation"));
+    const category = select(`cancelCategory${party.id}`, "Reason", categories.map((c) => [c.value, c.label]));
+    const message = textarea(`cancelMessage${party.id}`, "Message to the host and guests", 500);
+    const note = textarea(`cancelNote${party.id}`, "Internal note (never shown to users)", 1000);
+    const actions = el("div", "admin-report-actions");
+    actions.append(button("Cancel party", true, async () => {
+      const preview = await getJson(`/api/admin/parties/${party.id}/cancel-preview`);
+      if (!window.confirm(`Cancel "${decode(party.title)}"?\n\nThe party and its gallery will be deleted and `
+          + `${preview.people} ${plural(preview.people, "person", "people")} notified, including the host.`)) return;
+      try {
+        await send("POST", `/api/admin/parties/${party.id}/cancel`, {
+          category: category.input.value, userMessage: optional(message.input.value), internalNote: optional(note.input.value),
+        });
+        setStatus("Party canceled.");
+        $("partyDetail").replaceChildren(el("p", "admin-card-note", "This party was canceled."));
+        runSearch("parties", search.parties.query, search.parties.page);
+      } catch (error) {
+        setStatus(error.message);
+      }
+    }));
+    container.append(category.wrap, message.wrap, note.wrap, actions);
+
+    const photos = await getJson(`/api/admin/parties/${party.id}/media`);
+    container.append(el("h3", null, `Photos (${photos.length})`));
+    const grid = el("div", "admin-photos");
+    photos.forEach((photo) => grid.append(photoCard(photo.id, () => showDetail("parties", party.id), photo)));
+    container.append(grid);
+  }
+
+  /** A photo with its uploader and a "Remove" action; the image is loaded with the admin's token. */
+  function photoCard(mediaId, onRemoved, info) {
+    const card = el("figure", "admin-photo");
+    const img = el("img");
+    img.alt = "Party photo";
+    window.authService.apiCall(`/api/admin/media/${mediaId}/image`, { authRequired: true, headers: { Accept: "image/*" } })
+      .then((response) => (response.ok ? response.blob() : Promise.reject()))
+      .then((blob) => { img.src = URL.createObjectURL(blob); })
+      .catch(() => { img.alt = "Image unavailable"; });
+    const caption = el("figcaption", "admin-meta", info?.uploaderHandle ? `@${decode(info.uploaderHandle)}` : "");
+    const remove = button("Remove photo", false, async () => {
+      const categories = await categoriesFor("MEDIA");
+      const choice = window.prompt(`Reason for removing this photo?\n\n${categories.map((c, i) => `${i + 1}. ${c.label}`).join("\n")}`
+        + "\n\nEnter the number:");
+      const picked = categories[Number(choice) - 1];
+      if (!picked) return;
+      if (!window.confirm(`Remove this photo (${picked.label})? The uploader will be notified. This cannot be undone.`)) return;
+      try {
+        await send("POST", `/api/admin/media/${mediaId}/remove`, { category: picked.value });
+        setStatus("Photo removed.");
+        onRemoved();
+      } catch (error) {
+        setStatus(error.message);
+      }
+    });
+    card.append(img, caption, remove);
+    return card;
+  }
+
+  async function moderate(request, kind, id) {
+    try {
+      const result = await request();
+      const parts = ["Saved."];
+      if (result?.canceledParties?.length) parts.push(`${result.canceledParties.length} ${plural(result.canceledParties.length, "party", "parties")} canceled.`);
+      if (result?.keycloak === "FAILED") parts.push("Keycloak could not be updated: the suspension still applies in PartyHub. Check the account in the Keycloak Admin Console.");
+      setStatus(parts.join(" "));
+    } catch (error) {
+      setStatus(error.message);
+    }
+    await showDetail(kind, id);
+  }
+
+  // ---------- audit log ----------
+
+  async function loadAudit(page) {
+    audit.page = page;
+    const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
+    if ($("auditAction").value) params.set("action", $("auditAction").value);
+    if ($("auditTarget").value) params.set("targetType", $("auditTarget").value);
+    setStatus("Loading audit log…");
+    try {
+      const result = await getJson(`/api/admin/audit?${params}`);
+      $("auditList").replaceChildren(...(result.items.length ? result.items.map(auditItem)
+        : [el("li", "admin-meta", "No admin actions yet.")]));
+      renderPagerFor($("auditPager"), result, (next) => loadAudit(next));
+      setStatus("");
+    } catch (error) {
+      setStatus(error.message);
+    }
+  }
+
+  function auditItem(a) {
+    const item = el("li", "admin-report-item");
+    const snapshot = a.snapshot || {};
+    const target = snapshot.title || snapshot.partyTitle || snapshot.handle || snapshot.label || `#${a.targetId}`;
+    item.append(el("strong", null, `${ACTION_LABELS[a.action] || a.action}: ${TARGET_LABELS[a.targetType]} ${decode(String(target))}`),
+      el("span", "admin-meta", ` · ${formatDateTime(a.createdAt)} · ${decode(a.admin)}${a.category ? ` · ${a.category}` : ""}`));
+    const affected = a.affected || {};
+    const details = [];
+    if (affected.canceledParties?.length) details.push(`${affected.canceledParties.length} parties canceled`);
+    if (affected.resolvedReports) details.push(`${affected.resolvedReports} reports resolved`);
+    if (affected.notified) details.push(`${affected.notified} people notified`);
+    if (affected.keycloak && affected.keycloak !== "NOT_NEEDED") details.push(`Keycloak: ${affected.keycloak}`);
+    if (details.length) item.append(el("p", "admin-meta", details.join(" · ")));
+    if (a.userMessage) item.append(el("p", "admin-report-text", `Message: ${decode(a.userMessage)}`));
+    if (a.internalNote) item.append(el("p", "admin-report-text", `Note: ${decode(a.internalNote)}`));
+    return item;
   }
 
   // ---------- rendering ----------

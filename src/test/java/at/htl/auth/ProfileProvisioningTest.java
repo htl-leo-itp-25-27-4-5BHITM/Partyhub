@@ -27,6 +27,7 @@ class ProfileProvisioningTest {
         resolver.notificationSettingsRepository = mock(UserNotificationSettingsRepository.class);
         resolver.welcomeEmailService = mock(WelcomeEmailService.class);
         resolver.keycloakAccounts = mock(KeycloakAccountService.class);
+        resolver.suspensions = mock(at.htl.moderation.SuspensionRepository.class);
         resolver.validator = Validation.buildDefaultValidatorFactory().getValidator();
         when(jwt.getRawToken()).thenReturn("access-token");
         when(jwt.getClaim("sub")).thenReturn("google-subject");

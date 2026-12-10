@@ -1,0 +1,91 @@
+@host = http://localhost:8080
+@admin = {{host}}/api/admin
+
+# Moderation needs a Keycloak admin token; the dev header X-User-Id never grants it, so only the refusals and
+# the suspension endpoint of an unsuspended user are checked here. The moderation itself is covered by
+# src/test/java/at/htl/moderation/ModerationTest.java and ModerationResourceTest.java.
+
+###
+### An unsuspended user reads their suspension state
+###
+GET {{host}}/api/account/suspension
+X-User-Id: 1
+
+?? status == 200
+?? body suspended == false
+
+
+###
+### Anonymous: suspension state needs a login
+###
+GET {{host}}/api/account/suspension
+
+?? status == 401
+
+
+###
+### Anonymous: suspending is unauthenticated
+###
+POST {{admin}}/users/2/suspensions
+Content-Type: application/json
+
+{ "duration": "DAYS_7", "category": "SPAM" }
+
+?? status == 401
+
+
+###
+### Party user: suspending is forbidden
+###
+POST {{admin}}/users/2/suspensions
+X-User-Id: 1
+Content-Type: application/json
+
+{ "duration": "DAYS_7", "category": "SPAM" }
+
+?? status == 403
+
+
+###
+### Party user: lifting is forbidden
+###
+POST {{admin}}/users/2/suspensions/active/lift
+X-User-Id: 1
+Content-Type: application/json
+
+{}
+
+?? status == 403
+
+
+###
+### Party user: canceling a party is forbidden
+###
+POST {{admin}}/parties/1/cancel
+X-User-Id: 2
+Content-Type: application/json
+
+{ "category": "SCAM_PARTY" }
+
+?? status == 403
+
+
+###
+### Party user: removing a photo is forbidden
+###
+POST {{admin}}/media/1/remove
+X-User-Id: 2
+Content-Type: application/json
+
+{ "category": "PRIVACY_VIOLATION" }
+
+?? status == 403
+
+
+###
+### Party user: the audit log is forbidden
+###
+GET {{admin}}/audit
+X-User-Id: 1
+
+?? status == 403

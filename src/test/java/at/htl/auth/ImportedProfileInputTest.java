@@ -22,6 +22,7 @@ class ImportedProfileInputTest {
             resolver.notificationSettingsRepository = mock(UserNotificationSettingsRepository.class);
             resolver.welcomeEmailService = mock(WelcomeEmailService.class);
             resolver.keycloakAccounts = mock(KeycloakAccountService.class);
+            resolver.suspensions = mock(at.htl.moderation.SuspensionRepository.class);
             resolver.securityIdentity = mock(SecurityIdentity.class);
             when(resolver.securityIdentity.getPrincipal()).thenReturn(() -> "subject-unchanged");
             resolver.jwt = mock(JsonWebToken.class);

@@ -106,9 +106,11 @@ public class MediaRepository {
     /** The media item, if it exists and the caller (null = anonymous) may see its party's gallery. */
     public Optional<Media> findVisibleMedia(long mediaId, Long callerId) {
         return entityManager.createQuery(
-                        "SELECT m FROM Media m JOIN m.party p WHERE m.id = :mediaId AND " + GALLERY_ACCESS_PREDICATE,
+                        "SELECT m FROM Media m JOIN m.party p WHERE m.id = :mediaId AND " + GALLERY_ACCESS_PREDICATE
+                                + " AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED,
                         Media.class)
                 .setParameter("mediaId", mediaId)
+                .setParameter("suspensionNow", java.time.LocalDateTime.now())
                 .setParameter("callerId", callerId == null ? -1L : callerId)
                 .getResultStream()
                 .findFirst();
@@ -144,6 +146,16 @@ public class MediaRepository {
             return error(Response.Status.FORBIDDEN, "Only the uploader or the party host can delete this photo");
         }
 
+        remove(media);
+        logger.infof("Deleted gallery media %d by user %d", mediaId, callerId);
+        return Response.noContent().build();
+    }
+
+    /**
+     * Removes the media row inside the caller's transaction and its file only after commit, so a rollback never
+     * leaves a listed item without its image. Used by the uploader/host deletion and by admins.
+     */
+    public void remove(Media media) {
         Optional<Path> file = storedFilePath(media);
         // Party.media cascades ALL and is loaded eagerly; without this the flush would re-persist the item
         media.getParty().getMedia().remove(media);
@@ -161,8 +173,6 @@ public class MediaRepository {
                 }
             }
         }));
-        logger.infof("Deleted gallery media %d by user %d", mediaId, callerId);
-        return Response.noContent().build();
     }
 
     /** The stored image behind a media item, if the file exists inside the upload directory and is a valid image. */

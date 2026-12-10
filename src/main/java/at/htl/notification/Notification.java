@@ -40,7 +40,7 @@ public class Notification {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;
 
-    @Column(name = "message", nullable = false)
+    @Column(name = "message", nullable = false, length = 1000)
     private String message;
 
     public Notification() {

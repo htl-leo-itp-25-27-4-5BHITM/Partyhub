@@ -242,3 +242,12 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-report-item:last-child { border-bottom: none; }
 .admin-report-text { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin-chip-warning { border-color: var(--admin-accent); color: var(--admin-accent); }
+
+/* Moderation */
+.admin-moderation { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--admin-border); }
+.admin-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.admin-field label { font-size: .85rem; color: var(--admin-muted); }
+.admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.admin-photo { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.admin-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--bg-tertiary, #2a2344); }
+.admin-audit { list-style: none; padding: 4px 16px; }

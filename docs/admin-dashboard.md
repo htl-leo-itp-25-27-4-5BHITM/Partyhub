@@ -1,8 +1,7 @@
 # Admin dashboard
 
-The admin area at `/admin/admin.html` shows platform statistics, rankings and a read-only search over users and
-parties (OpenSpec change `admin-foundation`). Reporting and moderation follow in `content-reports` and
-`admin-moderation`.
+The admin area at `/admin/admin.html` shows platform statistics, rankings and search (`admin-foundation`), the report
+queue (`content-reports`), and moderation with an audit log (`admin-moderation`).
 
 ## Who is an admin
 
@@ -39,6 +38,30 @@ Console of the deployed realm:
 To remove someone's admin access, remove the realm role `admin` from their account; it takes effect when their
 current access token expires (a few minutes).
 
+## Moderation
+
+- **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year or permanently, with a reason,
+  an optional message to the user and an internal note. The preview shows how many parties will be canceled.
+  - The user can still sign in but only sees `/suspended/suspended.html` with the duration, reason, end date and message.
+    Every other request is refused (403 `ACCOUNT_SUSPENDED`). They get one e-mail; other e-mails stop.
+  - Their parties that are running or start before the suspension ends are canceled; guests and pending invitees are
+    told only "The party … was canceled." Later parties are hidden until the suspension ends.
+  - Others see their profile as unavailable; they disappear from search, follower and guest lists.
+  - **Permanent** suspensions also disable the Keycloak account and end its sessions. If Keycloak cannot be reached the
+    suspension still applies in PartyHub; the audit entry says `Keycloak: FAILED` — fix the account in the Admin Console.
+  - Changing the length counts from the original start; extending cancels again, shortening and lifting restore nothing.
+- **Cancel a party** (party detail → Moderation): deletes it like a host deletion and notifies host, guests and pending
+  invitees from "PartyHub" with the reason and message.
+- **Remove a photo** (party detail → Photos, or a reported photo in Reports): the uploader is notified.
+- Every action resolves the target's open reports as "action taken" (reporters get their feedback) and is recorded in
+  the **Audit log** tab. The app has no way to change or delete audit entries.
+
+### Rollback note
+
+If a deployment with `admin-moderation` is rolled back, suspensions are no longer enforced by the backend, but permanently
+suspended accounts stay **disabled in Keycloak**. Re-enable them by hand in the Admin Console (Users → user → Enabled)
+if that is intended.
+
 ## Endpoints
 
-See rows 78–85 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).
+See rows 78–103 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).

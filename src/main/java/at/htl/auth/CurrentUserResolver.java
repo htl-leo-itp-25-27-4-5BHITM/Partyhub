@@ -40,11 +40,26 @@ public class CurrentUserResolver {
     @Inject
     jakarta.validation.Validator validator;
 
+    @Inject
+    at.htl.moderation.SuspensionRepository suspensions;
+
     /** Keycloak realm role of platform admins. Admin accounts are never PartyHub users. */
     public static final String ADMIN_ROLE = "admin";
 
+    /** The acting party user. Suspended accounts are refused with their suspension details. */
     @Transactional
     public User requireCurrentUser() {
+        User user = requireCurrentUserEvenIfSuspended();
+        refuseIfSuspended(user);
+        return user;
+    }
+
+    /**
+     * The acting party user without the suspension check. Only for the endpoints a suspended user may still use,
+     * such as reading their own suspension.
+     */
+    @Transactional
+    public User requireCurrentUserEvenIfSuspended() {
         String subject = currentSubject()
                 .filter(value -> !value.isBlank())
                 .orElseThrow(() -> new NotAuthorizedException("Bearer token required"));
@@ -109,7 +124,17 @@ public class CurrentUserResolver {
                     return userRepository.findByKeycloakId(subject)
                             .map(this::syncEmailFromToken)
                             .orElseGet(() -> linkOrCreateUser(subject));
+                })
+                .map(user -> {
+                    refuseIfSuspended(user);
+                    return user;
                 });
+    }
+
+    private void refuseIfSuspended(User user) {
+        suspensions.active(user.getId(), java.time.LocalDateTime.now()).ifPresent(suspension -> {
+            throw new at.htl.moderation.AccountSuspendedException(suspension);
+        });
     }
 
     public Long requireCurrentUserId() {

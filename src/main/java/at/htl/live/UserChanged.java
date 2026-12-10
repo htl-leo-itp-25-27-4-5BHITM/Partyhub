@@ -10,4 +10,6 @@ public record UserChanged(Long userId, String kind) {
     public static final String NOTIFICATIONS = "notifications";
     public static final String FOLLOWS = "follows";
     public static final String ATTENDANCE = "attendance";
+    /** The user was suspended: the client reloads, gets the suspension response, and the stream is closed. */
+    public static final String SUSPENDED = "suspended";
 }

@@ -36,6 +36,17 @@ final class SseHub<K> {
                 send(key, subscriber, subscriber.sse().newEventBuilder().comment("ping").build())));
     }
 
+    /** Ends every stream of the key, e.g. of a user who was just suspended. */
+    void close(K key) {
+        Set<Subscriber> group = subscribers.remove(key);
+        if (group == null) return;
+        group.forEach(subscriber -> {
+            synchronized (subscriber.sink()) {
+                if (!subscriber.sink().isClosed()) subscriber.sink().close();
+            }
+        });
+    }
+
     int count(K key) {
         Set<Subscriber> group = subscribers.get(key);
         return group == null ? 0 : (int) group.stream().filter(s -> !s.sink().isClosed()).count();

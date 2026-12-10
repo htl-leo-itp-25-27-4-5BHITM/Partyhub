@@ -57,6 +57,22 @@ Columns: `id`, `admin_sub`, `admin_username`, `action`, `target_type`, `target_i
 - `GET /api/account/suspension` (suspended user).
 All request DTOs are records with `@Valid`, `@TextInput`, `@Size` and messages; categories validated against the target type (reuse `ReportCategory`).
 
+## Implementation notes
+
+Decided while implementing; the specs are unchanged.
+
+- **Audit JSON as text (D7):** `snapshot` and `affected` are `text` columns holding JSON written by the audit log itself.
+  Quarkus refuses Hibernate JSON columns here because the app customises its REST `ObjectMapper`.
+- **Keycloak inside the transaction (D2):** the Keycloak call is the last step of the action, not an after-commit hook, so
+  its result (`DISABLED`, `ENABLED`, `FAILED`, `NO_ACCOUNT`) can be stored in the audit entry and shown to the admin. A
+  Keycloak failure never rolls back the suspension. Only the suspension e-mail is sent after commit.
+- **Endpoints (D8):** party cancellation and photo removal are `POST …/cancel` and `POST …/remove` with a body, as allowed
+  by D8. Admins see photos through `GET /api/admin/parties/{id}/media` and `GET /api/admin/media/{id}/image`.
+- **Notification text length:** `notification.message` is widened to 1000 characters in `V24`, since moderation notices
+  carry the party title, the reason and the admin's message.
+- **Live updates:** a suspension sends the user's open streams a `suspended` event and closes them; the browser then
+  reloads, gets `ACCOUNT_SUSPENDED` and shows the suspension page.
+
 ## Risks / Trade-offs
 
 - [A party read path is missed and shows a hidden party] → shared predicate plus an endpoint-enumerating test (D4).

@@ -6,5 +6,11 @@ package at.htl.notification;
  */
 public enum SystemNotificationType {
     /** A report the recipient made was reviewed by an admin. */
-    REPORT_REVIEWED
+    REPORT_REVIEWED,
+    /** An admin canceled a party the recipient hosted, joined or was invited to. */
+    PARTY_CANCELED_BY_ADMIN,
+    /** A party was canceled because its host can no longer hold it; deliberately names no reason. */
+    PARTY_CANCELED_HOST_UNAVAILABLE,
+    /** An admin removed a photo the recipient uploaded. */
+    MEDIA_REMOVED_BY_ADMIN
 }

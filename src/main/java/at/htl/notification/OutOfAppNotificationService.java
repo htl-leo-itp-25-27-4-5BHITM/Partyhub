@@ -16,6 +16,9 @@ import org.jboss.logging.Logger;
 public class OutOfAppNotificationService {
 
     @Inject
+    at.htl.moderation.SuspensionRepository suspensions;
+
+    @Inject
     at.htl.validation.MailInput mailInput;
 
     @Inject
@@ -67,7 +70,19 @@ public class OutOfAppNotificationService {
             logger.debugf("Skipping email for user %s: email notifications disabled globally", recipient != null ? recipient.getId() : null);
             return;
         }
+        if (recipient.getId() != null && suspensions.isSuspended(recipient.getId())) {
+            logger.debugf("Skipping email for user %s: account suspended", recipient.getId());
+            return;
+        }
 
+        sendEmail(recipient, subject, message);
+    }
+
+    /** The one e-mail a suspended user still receives: the notice of their suspension. Never throws. */
+    public void sendSuspensionNotice(User recipient, String subject, String message) {
+        if (recipient == null || !emailEnabled) {
+            return;
+        }
         sendEmail(recipient, subject, message);
     }
 

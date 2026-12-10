@@ -92,9 +92,20 @@ public class UserResource {
                 ? userRepository.getUsersByDistinctNameSearch(query)
                 : userRepository.getUsers();
         // Users who block the searcher or are blocked by them do not appear.
-        java.util.Set<Long> hidden = blockRepository.blockedEitherWayIds(currentUserResolver.requireCurrentUserId());
+        java.util.Set<Long> hidden = hiddenFromCaller();
         return Response.ok(users.stream().filter(u -> !hidden.contains(u.getId()))
                 .map(u -> ProfileDto.from(u, false)).toList()).build();
+    }
+
+    @Inject
+    at.htl.moderation.SuspensionRepository suspensions;
+
+    /** Users the caller must not see in lists: blocked either way, or currently suspended. */
+    private java.util.Set<Long> hiddenFromCaller() {
+        java.util.Set<Long> hidden = new java.util.HashSet<>(
+                blockRepository.blockedEitherWayIds(currentUserResolver.requireCurrentUserId()));
+        hidden.addAll(suspensions.suspendedUserIds());
+        return hidden;
     }
 
     /** The profile as the caller may see it, or 404 if it is missing or blocked either way. */
@@ -476,7 +487,7 @@ public class UserResource {
         if (denied != null) {
             return denied;
         }
-        java.util.Set<Long> hidden = blockRepository.blockedEitherWayIds(currentUserResolver.requireCurrentUserId());
+        java.util.Set<Long> hidden = hiddenFromCaller();
         List<User> followers = followRepository.getFollowers(id);
         return Response.ok(followers.stream().filter(u -> !hidden.contains(u.getId()))
                 .map(u -> ProfileDto.from(u, false)).toList()).build();
@@ -491,7 +502,7 @@ public class UserResource {
         if (denied != null) {
             return denied;
         }
-        java.util.Set<Long> hidden = blockRepository.blockedEitherWayIds(currentUserResolver.requireCurrentUserId());
+        java.util.Set<Long> hidden = hiddenFromCaller();
         List<User> following = followRepository.getFollowing(id);
         return Response.ok(following.stream().filter(u -> !hidden.contains(u.getId()))
                 .map(u -> ProfileDto.from(u, false)).toList()).build();

@@ -98,6 +98,20 @@ public class ReportReviewService {
                 targetExists(type, targetId), pending, reports.stream().map(ReportReviewService::view).toList()));
     }
 
+    /** The reported target's display data from its newest report, unencoded, for the audit log. */
+    public Map<String, Object> snapshot(ReportTargetType type, long targetId) {
+        Map<String, Object> snapshot = new java.util.LinkedHashMap<>();
+        em.createQuery("SELECT r FROM ContentReport r WHERE r.targetType = :type AND r.targetId = :target "
+                        + "ORDER BY r.createdAt DESC, r.id DESC", ContentReport.class)
+                .setParameter("type", type).setParameter("target", targetId)
+                .setMaxResults(1).getResultStream().findFirst()
+                .ifPresent(r -> {
+                    snapshot.put("label", r.getSnapshotLabel());
+                    snapshot.put("context", r.getSnapshotContext());
+                });
+        return snapshot;
+    }
+
     // ---------- review ----------
 
     /** Moves the target's open reports to IN_REVIEW. Returns the number of reports now in review, 0 if none pending. */

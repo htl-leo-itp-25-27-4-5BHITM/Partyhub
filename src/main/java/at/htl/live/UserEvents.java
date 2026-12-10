@@ -26,6 +26,9 @@ public class UserEvents {
         if (event.userId() == null) return;
         hub.broadcast(event.userId(), "changed",
                 "{\"kind\":\"" + event.kind() + "\",\"at\":\"" + Instant.now() + "\"}");
+        if (UserChanged.SUSPENDED.equals(event.kind())) {
+            hub.close(event.userId());
+        }
     }
 
     @Scheduled(every = "25s")

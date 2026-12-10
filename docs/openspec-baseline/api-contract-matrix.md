@@ -132,6 +132,27 @@ Reporters stay anonymous: no endpoint used by the reported person exposes report
 
 `NotificationDto` (rows of `/api/notifications`) gains `type` (`null`, or `REPORT_REVIEWED` for system notifications); system notifications have `senderId: null` and no party. `?type=REPORT_REVIEWED` filters by the stored type.
 
+### Moderation (`admin-moderation`)
+
+Admin rows follow the admin API rules above. Every admin write records an `admin_action` audit entry in the same transaction. Any endpoint that needs an acting party user answers a suspended account with **403** `{error: ACCOUNT_SUSPENDED, permanent, duration, durationLabel, startsAt, endsAt, category, categoryLabel, message}` (never the internal note or the admin). Parties of suspended hosts answer like missing parties (404) and are left out of every list; suspended users are left out of search, follower/following and guest lists, and their profiles answer 404.
+
+| # | Method path | Request / validation | Observed statuses | Response body | Callers | Compatibility disposition |
+|---|---|---|---|---|---|---|
+| 92 | GET `/api/account/suspension` | bearer; the one party-user endpoint a suspended account may use | 200, 401 | `{suspended: false}` or the suspension details plus `canceledParties[{title, startsAt}]` | B `suspended/suspended.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 93 | GET `/api/admin/users/{id}/suspensions` | admin | 200, 401, 403, 404 | suspension history, newest first, incl. internal notes | B `admin/admin.js` | Added by `admin-moderation`. |
+| 94 | GET `/api/admin/users/{id}/suspension-preview?duration=` | admin; duration `DAYS_7`, `MONTH_1`, `MONTHS_6`, `YEAR_1`, `PERMANENT` | 200, 400, 401, 403, 404 | `{parties, people, partyTitles}` that would be canceled | B `admin/admin.js` | Added by `admin-moderation`. |
+| 95 | POST `/api/admin/users/{id}/suspensions` | admin; `@Valid` `{duration, category (user categories), userMessage ≤ 500, internalNote ≤ 1000}` | 201, 400, 401, 403, 404, 409 (already suspended) | `SuspensionResult` (end, canceled parties, resolved reports, Keycloak result) | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 96 | PATCH `/api/admin/users/{id}/suspensions/active` | admin; `{duration, internalNote}`; counted from the original start; extending cancels again | 200, 400, 401, 403, 404, 409 (not suspended) | `SuspensionResult` | B `admin/admin.js` | Added by `admin-moderation`. |
+| 97 | POST `/api/admin/users/{id}/suspensions/active/lift` | admin; `{internalNote}` | 200, 400, 401, 403, 404, 409 | `SuspensionResult` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 98 | GET `/api/admin/parties/{id}/cancel-preview` | admin | 200, 401, 403, 404 | `{parties: 1, people}` incl. the host | B `admin/admin.js` | Added by `admin-moderation`. |
+| 99 | POST `/api/admin/parties/{id}/cancel` | admin; `{category (party categories), userMessage ≤ 500, internalNote ≤ 1000}`; removes the party like a host deletion | 200, 400, 401, 403, 404 | `{notified, resolvedReports}` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 100 | GET `/api/admin/parties/{id}/media` | admin | 200, 401, 403, 404 | `[{id, uploaderHandle, uploadedAt}]` | B `admin/admin.js` | Added by `admin-moderation`. |
+| 101 | GET `/api/admin/media/{id}/image` | admin | 200 (image, `no-store`), 401, 403, 404 | image bytes | B `admin/admin.js` | Added by `admin-moderation`. |
+| 102 | POST `/api/admin/media/{id}/remove` | admin; `{category (photo categories), internalNote ≤ 1000}` | 200, 400, 401, 403, 404 | `{uploaderNotified, resolvedReports}` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 103 | GET `/api/admin/audit?action=&targetType=&targetId=&admin=&page=&size=` | admin; `size` 1–50 | 200, 400, 401, 403 | page of audit entries, newest first (snapshot, category, messages, affected) | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+
+New `NotificationDto.type` values: `PARTY_CANCELED_BY_ADMIN`, `PARTY_CANCELED_HOST_UNAVAILABLE` (no reason given), `MEDIA_REMOVED_BY_ADMIN`; all without sender and party link.
+
 ## Client calls without a matching endpoint
 
 | Client call site | Call | Nearest backend contract | Disposition |

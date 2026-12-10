@@ -2,6 +2,8 @@ package at.htl.report;
 
 import at.htl.admin.AdminIdentity;
 import at.htl.auth.CurrentUserResolver;
+import at.htl.moderation.AdminAction;
+import at.htl.moderation.AdminAuditLog;
 import at.htl.validation.StrictTextDeserializer;
 import at.htl.validation.TextInput;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -54,6 +56,9 @@ public class AdminReportResource {
     @Inject
     AdminIdentity admin;
 
+    @Inject
+    AdminAuditLog audit;
+
     @GET
     public Response queue(@QueryParam("targetType") String targetType,
                           @QueryParam("status") String status,
@@ -92,8 +97,14 @@ public class AdminReportResource {
         if (type.isEmpty()) {
             return invalid("targetType must be USER, PARTY or MEDIA");
         }
-        int inReview = reviewService.startReview(type.get(), targetId, admin.subject(), admin.username(), LocalDateTime.now());
-        return inReview == 0 ? nothingPending() : ok(Map.of("inReview", inReview));
+        LocalDateTime now = LocalDateTime.now();
+        int inReview = reviewService.startReview(type.get(), targetId, admin.subject(), admin.username(), now);
+        if (inReview == 0) {
+            return nothingPending();
+        }
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.START_REPORT_REVIEW, type.get(), targetId,
+                reviewService.snapshot(type.get(), targetId), null, null, null, Map.of("reports", inReview)), now);
+        return ok(Map.of("inReview", inReview));
     }
 
     @POST
@@ -108,9 +119,16 @@ public class AdminReportResource {
             return invalid("targetType must be USER, PARTY or MEDIA");
         }
         String note = request.note() == null || request.note().isBlank() ? null : request.note().strip();
+        LocalDateTime now = LocalDateTime.now();
         int resolved = reviewService.resolve(type.get(), targetId, ReportStatus.valueOf(request.outcome().name()), note,
-                admin.subject(), admin.username(), LocalDateTime.now());
-        return resolved == 0 ? nothingPending() : ok(Map.of("resolved", resolved));
+                admin.subject(), admin.username(), now);
+        if (resolved == 0) {
+            return nothingPending();
+        }
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.RESOLVE_REPORTS, type.get(), targetId,
+                reviewService.snapshot(type.get(), targetId), null, null, note,
+                Map.of("reports", resolved, "outcome", request.outcome().name())), now);
+        return ok(Map.of("resolved", resolved));
     }
 
     private static <E extends Enum<E>> Optional<E> parse(Class<E> type, String value) {
