@@ -504,22 +504,49 @@
       .then((blob) => { img.src = URL.createObjectURL(blob); })
       .catch(() => { img.alt = "Image unavailable"; });
     const caption = el("figcaption", "admin-meta", info?.uploaderHandle ? `@${decode(info.uploaderHandle)}` : "");
-    const remove = button("Remove photo", false, async () => {
-      const categories = await categoriesFor("MEDIA");
-      const choice = window.prompt(`Reason for removing this photo?\n\n${categories.map((c, i) => `${i + 1}. ${c.label}`).join("\n")}`
-        + "\n\nEnter the number:");
-      const picked = categories[Number(choice) - 1];
-      if (!picked) return;
-      if (!window.confirm(`Remove this photo (${picked.label})? The uploader will be notified. This cannot be undone.`)) return;
-      try {
-        await send("POST", `/api/admin/media/${mediaId}/remove`, { category: picked.value });
-        setStatus("Photo removed.");
-        onRemoved();
-      } catch (error) {
-        setStatus(error.message);
+    // Removing opens an inline form: reason, internal note, then an explicit confirmation.
+    const form = el("div", "admin-photo-form");
+    form.hidden = true;
+    const toggle = button("Remove photo…", false, async () => {
+      if (!form.hidden) {
+        form.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        return;
       }
+      if (!form.childElementCount) await buildRemoveForm();
+      form.hidden = false;
+      toggle.setAttribute("aria-expanded", "true");
+      form.querySelector("select")?.focus();
     });
-    card.append(img, caption, remove);
+    toggle.setAttribute("aria-expanded", "false");
+
+    async function buildRemoveForm() {
+      const categories = await categoriesFor("MEDIA");
+      const category = select(`removeCategory${mediaId}`, "Reason", categories.map((c) => [c.value, c.label]));
+      const note = textarea(`removeNote${mediaId}`, "Internal note (never shown to users)", 1000);
+      const actions = el("div", "admin-report-actions");
+      actions.append(
+        button("Cancel", false, async () => {
+          form.hidden = true;
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.focus();
+        }),
+        button("Remove photo", true, async () => {
+          const label = category.input.selectedOptions[0]?.textContent ?? "";
+          if (!window.confirm(`Remove this photo (${label})? The uploader will be notified. This cannot be undone.`)) return;
+          try {
+            await send("POST", `/api/admin/media/${mediaId}/remove`,
+              { category: category.input.value, internalNote: optional(note.input.value) });
+            setStatus("Photo removed.");
+            onRemoved();
+          } catch (error) {
+            setStatus(error.message);
+          }
+        }));
+      form.append(category.wrap, note.wrap, actions);
+    }
+
+    card.append(img, caption, toggle, form);
     return card;
   }
 
