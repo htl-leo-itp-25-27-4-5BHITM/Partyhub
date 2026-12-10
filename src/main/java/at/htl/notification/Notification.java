@@ -19,9 +19,15 @@ public class Notification {
     @JoinColumn(name = "recipient_id", nullable = false)
     private User recipient;
 
+    /** Null for system notifications, which come from PartyHub itself (see {@link #type}). */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sender_id", nullable = false)
+    @JoinColumn(name = "sender_id")
     private User sender;
+
+    /** Set only for system notifications; notifications caused by a user have no type. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", length = 32)
+    private SystemNotificationType type;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id")
@@ -38,6 +44,17 @@ public class Notification {
     private String message;
 
     public Notification() {
+    }
+
+    /** A notification from PartyHub without a user as sender and without a party link. */
+    public static Notification system(User recipient, SystemNotificationType type, String message) {
+        Notification notification = new Notification(recipient, null, null, message);
+        notification.type = type;
+        return notification;
+    }
+
+    public SystemNotificationType getType() {
+        return type;
     }
 
     public Notification(User recipient, User sender, Party party, String message) {

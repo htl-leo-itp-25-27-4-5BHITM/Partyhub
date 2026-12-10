@@ -117,6 +117,21 @@ All rows: bearer with the Keycloak realm role `admin` (class-level `@RolesAllowe
 | 84 | GET `/api/admin/parties?q=&page=&size=` | as row 82, matched against the title | 200, 400, 401, 403 | `Page<PartySummary>`; includes private parties | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
 | 85 | GET `/api/admin/parties/{id}` | `id` positive | 200, 400, 401, 403, 404 | `PartyDetail` (no guest list, invitations, location or media) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
 
+### Content reports (`content-reports`)
+
+Reporters stay anonymous: no endpoint used by the reported person exposes reports. Admin rows follow the admin API rules above (401/403, `no-store`, HTML-encoded text).
+
+| # | Method path | Request / validation | Observed statuses | Response body | Callers | Compatibility disposition |
+|---|---|---|---|---|---|---|
+| 86 | POST `/api/reports` | bearer (party user; admin tokens 403); `@Valid` `ReportRequest` `{targetType: USER\|PARTY\|MEDIA, targetId > 0, category, text ≤ 500}`; category must fit the target; `OTHER` needs text | 201 `{status: REPORTED}`, 200 `{status: ALREADY_REPORTED}`, 400 (invalid or `own_content`), 401, 403, 404 (missing or not visible, same body), 429 (20 reports in 24 h) | status map | B `report-dialog.js`; H `reports.http` | Added by `content-reports`. |
+| 87 | GET `/api/reports/categories` | bearer | 200, 401 | map target type → `[{value, label, requiresText}]` | B `report-dialog.js`; H `reports.http` | Added by `content-reports`. |
+| 88 | GET `/api/admin/reports?targetType=&status=&page=&size=` | admin; `targetType` optional; `status` `OPEN`/`IN_REVIEW` (default both); `size` 1–50 | 200, 400, 401, 403 | `QueuePage` grouped by target: snapshot, `targetExists`, report count, counts per category, oldest/newest | B `admin/admin.js`; H `reports.http` | Added by `content-reports`. |
+| 89 | GET `/api/admin/reports/{targetType}/{targetId}` | admin | 200, 400, 401, 403, 404 | `TargetDetail` with all reports (category, text, reporter handle, status, reviewer, resolution, note) | B `admin/admin.js` | Added by `content-reports`. |
+| 90 | POST `/api/admin/reports/{targetType}/{targetId}/review` | admin; no body | 200 `{inReview}`, 400, 401, 403, 409 (nothing pending) | count | B `admin/admin.js` | Added by `content-reports`. |
+| 91 | POST `/api/admin/reports/{targetType}/{targetId}/resolve` | admin; `@Valid` `{outcome: DISMISSED\|ACTION_TAKEN, note ≤ 1000}` | 200 `{resolved}`, 400, 401, 403, 409 (nothing pending) | count; each reporter gets one `REPORT_REVIEWED` system notification | B `admin/admin.js`; H `reports.http` | Added by `content-reports`. |
+
+`NotificationDto` (rows of `/api/notifications`) gains `type` (`null`, or `REPORT_REVIEWED` for system notifications); system notifications have `senderId: null` and no party. `?type=REPORT_REVIEWED` filters by the stored type.
+
 ## Client calls without a matching endpoint
 
 | Client call site | Call | Nearest backend contract | Disposition |

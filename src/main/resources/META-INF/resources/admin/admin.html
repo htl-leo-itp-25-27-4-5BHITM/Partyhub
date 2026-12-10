@@ -12,18 +12,18 @@
     <link rel="stylesheet" href="../global.css" />
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./admin.css?v=20261209-admin" />
+    <link rel="stylesheet" href="./admin.css?v=20261210-reports" />
 
     <script src="../auth-service.js?v=20261209-admin" defer></script>
     <script src="../route-guard.js?v=20261209-admin" defer></script>
-    <script src="./admin.js?v=20261209-admin" defer></script>
+    <script src="./admin.js?v=20261210-reports" defer></script>
   </head>
 
   <body class="admin-page" data-admin-required>
     <header class="admin-top">
       <div>
         <h1 class="admin-title">PartyHub Admin</h1>
-        <p class="admin-subtitle">Platform overview. Read-only.</p>
+        <p class="admin-subtitle">Platform overview and reports.</p>
       </div>
       <button type="button" class="admin-button" id="logoutButton">Log out</button>
     </header>
@@ -32,6 +32,7 @@
       <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
       <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1">Users</button>
       <button type="button" role="tab" id="tab-parties" aria-controls="panel-parties" aria-selected="false" tabindex="-1">Parties</button>
+      <button type="button" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1">Reports</button>
     </nav>
 
     <main class="admin-main">
@@ -105,6 +106,34 @@
           </div>
           <article class="admin-card admin-detail" id="partyDetail" aria-live="polite">
             <p class="admin-card-note">Select a party to see details.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+        <form class="admin-search admin-filters" id="reportFilters">
+          <label for="reportType">Type</label>
+          <select id="reportType" class="admin-select">
+            <option value="">All</option>
+            <option value="USER">Users</option>
+            <option value="PARTY">Parties</option>
+            <option value="MEDIA">Photos</option>
+          </select>
+          <label for="reportStatus">Status</label>
+          <select id="reportStatus" class="admin-select">
+            <option value="">Open and in review</option>
+            <option value="OPEN">Open</option>
+            <option value="IN_REVIEW">In review</option>
+          </select>
+          <button type="submit" class="admin-button">Apply</button>
+        </form>
+        <div class="admin-split">
+          <div>
+            <ul class="admin-results" id="reportResults"></ul>
+            <div class="admin-pager" id="reportPager"></div>
+          </div>
+          <article class="admin-card admin-detail" id="reportDetail" aria-live="polite">
+            <p class="admin-card-note">Select a reported item to review it.</p>
           </article>
         </div>
       </section>

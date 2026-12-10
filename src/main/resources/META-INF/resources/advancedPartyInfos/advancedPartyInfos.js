@@ -138,6 +138,7 @@ async function loadPartyDetails(partyId) {
     window.partyOnboarding?.openedParty();
     await loadPartyMembers(partyId, party);
 
+    setupReportParty(party);
     await checkAttendanceStatus(partyId, party);
   } catch (error) {
     console.error("Error loading party details:", error);
@@ -148,6 +149,21 @@ async function loadPartyDetails(partyId) {
       titleElement.textContent = "Error loading party";
     }
   }
+}
+
+/** "Report party" for signed-in users who don't host the party. */
+function setupReportParty(party) {
+  const button = document.getElementById("reportPartyBtn");
+  if (!button || !party?.id) return;
+  const userId = getCurrentUserIdSafe();
+  const hostId = party.host_user?.id ?? party.hostUserId ?? null;
+  button.hidden = !userId || String(hostId) === String(userId);
+  if (button.dataset.bound) return;
+  button.dataset.bound = "true";
+  button.addEventListener("click", () => {
+    window.openReportDialog({ targetType: "PARTY", targetId: Number(currentParty?.id ?? party.id),
+      targetName: currentParty?.title ?? party.title ?? "" });
+  });
 }
 
 async function checkAttendanceStatus(partyId, party = null) {

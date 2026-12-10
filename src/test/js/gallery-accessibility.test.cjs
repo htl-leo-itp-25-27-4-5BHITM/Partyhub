@@ -36,8 +36,9 @@ function fixture() {
     querySelectorAll() { return Object.values(controls); }
   }
   const controls = Object.fromEntries([
-    '.modal-close', '.modal-delete', '.modal-prev', '.modal-next', '.modal-image',
+    '.modal-close', '.modal-delete', '.modal-report', '.modal-prev', '.modal-next', '.modal-image',
   ].map(selector => [selector, new Element()]));
+  controls['.modal-report'].hidden = true; // signed out: no "Report photo"
   // The image is not returned by a real focusable selector.
   const modal = new Element('div');
   modal.querySelectorAll = () => Object.entries(controls).filter(([s]) => s !== '.modal-image').map(([, el]) => el);

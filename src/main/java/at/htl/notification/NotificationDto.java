@@ -19,7 +19,10 @@ public record NotificationDto(
 
         String status,
 
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+
+        /** Null for notifications caused by a user; set for system notifications, which have no sender. */
+        String type
 ) {
     public static NotificationDto from(Notification notification) {
         Long recipientId = notification.getRecipient() != null
@@ -44,7 +47,8 @@ public record NotificationDto(
             partyTitle,
             notification.getMessage(),
             notification.getStatus(),
-            notification.getCreated_at()
+            notification.getCreated_at(),
+            notification.getType() != null ? notification.getType().name() : null
         );
     }
 }

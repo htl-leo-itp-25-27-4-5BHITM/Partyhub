@@ -1,4 +1,4 @@
-// Admin area: platform statistics, rankings and read-only search. All data is inserted as text only.
+// Admin area: platform statistics, rankings, read-only search and the report queue. All data is inserted as text only.
 (function () {
   const PAGE_SIZE = 20;
   const RANKING_LIMIT = 10;
@@ -10,6 +10,9 @@
     users: { query: "", page: 0, selected: null },
     parties: { query: "", page: 0, selected: null },
   };
+
+  const reports = { page: 0, selected: null };
+  const TARGET_LABELS = { USER: "User", PARTY: "Party", MEDIA: "Photo" };
 
   const $ = (id) => document.getElementById(id);
 
@@ -33,6 +36,10 @@
       event.preventDefault();
       runSearch("parties", $("partyQuery").value, 0);
     });
+    $("reportFilters").addEventListener("submit", (event) => {
+      event.preventDefault();
+      loadReports(0);
+    });
 
     loadOverview();
   });
@@ -50,6 +57,7 @@
     setStatus("");
     if (tab.id === "tab-users" && !$("userResults").childElementCount) runSearch("users", "", 0);
     if (tab.id === "tab-parties" && !$("partyResults").childElementCount) runSearch("parties", "", 0);
+    if (tab.id === "tab-reports") loadReports(reports.page);
   }
 
   function selectRange(button) {
@@ -132,6 +140,169 @@
     } catch (error) {
       target.replaceChildren(el("p", "admin-card-note", error.message));
     }
+  }
+
+  // ---------- reports ----------
+
+  async function postJson(url, body) {
+    const response = await window.authService.apiCall(url, {
+      method: "POST",
+      authRequired: true,
+      headers: { "Content-Type": "application/json" },
+      body: body == null ? undefined : JSON.stringify(body),
+    });
+    if (response.status === 409) throw new Error("These reports were already resolved. The list has been refreshed.");
+    if (!response.ok) throw new Error(`Request failed (${response.status}).`);
+    return response.json();
+  }
+
+  async function loadReports(page) {
+    reports.page = page;
+    const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
+    if ($("reportType").value) params.set("targetType", $("reportType").value);
+    if ($("reportStatus").value) params.set("status", $("reportStatus").value);
+    setStatus("Loading reports…");
+    try {
+      const result = await getJson(`/api/admin/reports?${params}`);
+      renderReportResults(result);
+      setStatus(result.total === 0 ? "No open reports." : "");
+    } catch (error) {
+      setStatus(error.message);
+    }
+  }
+
+  function reportKey(type, id) {
+    return `${type}:${id}`;
+  }
+
+  function renderReportResults(result) {
+    $("reportResults").replaceChildren(...result.items.map((item) => {
+      const li = el("li");
+      const button = el("button");
+      button.type = "button";
+      button.dataset.key = reportKey(item.targetType, item.targetId);
+      button.setAttribute("aria-current", String(reports.selected === button.dataset.key));
+      const reasons = Object.entries(item.categories).map(([category, count]) => `${categoryLabel(category)} ×${count}`).join(", ");
+      const head = el("span", null, `${TARGET_LABELS[item.targetType]}: ${describeTarget(item)}`);
+      const meta = el("span", "admin-meta",
+        `${item.reports} ${plural(item.reports, "report", "reports")} · ${reasons}${item.inReview ? " · in review" : ""}`
+        + `${item.targetExists ? "" : " · no longer exists"}`);
+      button.append(head, document.createElement("br"), meta);
+      button.addEventListener("click", () => showReportDetail(item.targetType, item.targetId));
+      li.append(button);
+      return li;
+    }));
+    renderPagerFor($("reportPager"), result, (page) => loadReports(page));
+  }
+
+  function describeTarget(item) {
+    const label = decode(item.label);
+    if (item.targetType === "USER") return `@${label}${item.context ? ` (${decode(item.context)})` : ""}`;
+    if (item.targetType === "PARTY") return `${label}${item.context ? ` · host @${decode(item.context)}` : ""}`;
+    return `photo in ${label}${item.context ? ` · by @${decode(item.context)}` : ""}`;
+  }
+
+  function categoryLabel(category) {
+    return String(category).toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+  }
+
+  async function showReportDetail(type, id) {
+    const key = reportKey(type, id);
+    reports.selected = key;
+    $("reportResults").querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.key === key)));
+    try {
+      const detail = await getJson(`/api/admin/reports/${encodeURIComponent(type)}/${encodeURIComponent(id)}`);
+      if (reports.selected !== key) return;
+      $("reportDetail").replaceChildren(...reportDetail(detail));
+    } catch (error) {
+      $("reportDetail").replaceChildren(el("p", "admin-card-note", error.message));
+    }
+  }
+
+  function reportDetail(d) {
+    const nodes = [
+      el("h2", "admin-card-title", `${TARGET_LABELS[d.targetType]}: ${describeTarget(d)}`),
+    ];
+    if (!d.targetExists) nodes.push(el("span", "admin-chip admin-chip-warning", "No longer exists"));
+    nodes.push(el("p", "admin-meta", `${d.pending} pending · ${d.reports.length} in total`));
+
+    const open = viewLink(d);
+    if (open) nodes.push(open);
+
+    if (d.pending > 0) {
+      const noteLabel = el("label", null, "Internal note (never shown to users)");
+      noteLabel.htmlFor = "resolutionNote";
+      const note = el("textarea", "admin-note-input");
+      note.id = "resolutionNote";
+      note.rows = 3;
+      note.maxLength = 1000;
+      const actions = el("div", "admin-report-actions");
+      const review = el("button", "admin-button", "Start review");
+      const dismiss = el("button", "admin-button", "No violation");
+      const action = el("button", "admin-button admin-button-primary", "Action taken");
+      [review, dismiss, action].forEach((b) => { b.type = "button"; });
+      review.disabled = d.reports.every((r) => r.status !== "OPEN");
+      review.addEventListener("click", () => act(d, () =>
+        postJson(`/api/admin/reports/${d.targetType}/${d.targetId}/review`)));
+      dismiss.addEventListener("click", () => resolve(d, "DISMISSED", note.value));
+      action.addEventListener("click", () => resolve(d, "ACTION_TAKEN", note.value));
+      actions.append(review, dismiss, action);
+      nodes.push(noteLabel, note, actions);
+    }
+
+    const list = el("div");
+    d.reports.forEach((r) => {
+      const item = el("div", "admin-report-item");
+      item.append(
+        el("strong", null, r.categoryLabel),
+        el("span", "admin-meta", ` · @${decode(r.reporterHandle)} · ${formatDateTime(r.createdAt)} · ${statusLabel(r.status)}`));
+      if (r.text) item.append(el("p", "admin-report-text", decode(r.text)));
+      if (r.reviewStartedBy && r.status === "IN_REVIEW") item.append(el("p", "admin-meta", `In review by ${decode(r.reviewStartedBy)}`));
+      if (r.resolvedAt) {
+        item.append(el("p", "admin-meta", `${statusLabel(r.status)} by ${decode(r.resolvedBy)} on ${formatDateTime(r.resolvedAt)}`));
+        if (r.resolutionNote) item.append(el("p", "admin-report-text", `Note: ${decode(r.resolutionNote)}`));
+      }
+      list.append(item);
+    });
+    nodes.push(el("h3", null, "Reports"), list);
+    return nodes;
+  }
+
+  /** Link to the reported content in the admin views, where it still exists. */
+  function viewLink(d) {
+    if (!d.targetExists || d.targetType === "MEDIA") return null;
+    const button = el("button", "admin-button", d.targetType === "USER" ? "Open user details" : "Open party details");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      const kind = d.targetType === "USER" ? "users" : "parties";
+      selectTab($(d.targetType === "USER" ? "tab-users" : "tab-parties"));
+      showDetail(kind, d.targetId);
+    });
+    return button;
+  }
+
+  function statusLabel(status) {
+    return { OPEN: "Open", IN_REVIEW: "In review", DISMISSED: "No violation", ACTION_TAKEN: "Action taken" }[status] || status;
+  }
+
+  async function resolve(d, outcome, note) {
+    const what = outcome === "ACTION_TAKEN" ? "action was taken" : "no violation was found";
+    if (!window.confirm(`Resolve ${d.pending} ${plural(d.pending, "report", "reports")}?\n\n`
+        + `Each reporter will be told that ${what}. The internal note is not shared.`)) return;
+    const body = { outcome };
+    if (note && note.trim()) body.note = note.trim();
+    await act(d, () => postJson(`/api/admin/reports/${d.targetType}/${d.targetId}/resolve`, body));
+  }
+
+  async function act(d, request) {
+    try {
+      await request();
+      setStatus("Saved.");
+    } catch (error) {
+      setStatus(error.message);
+    }
+    await loadReports(reports.page);
+    await showReportDetail(d.targetType, d.targetId);
   }
 
   // ---------- rendering ----------
@@ -224,14 +395,18 @@
 
   function renderPager(kind, result) {
     const pager = kind === "users" ? $("userPager") : $("partyPager");
+    renderPagerFor(pager, result, (page) => runSearch(kind, search[kind].query, page));
+  }
+
+  function renderPagerFor(pager, result, go) {
     const pages = Math.max(1, Math.ceil(result.total / result.size));
     const previous = el("button", "admin-button", "Previous");
     const next = el("button", "admin-button", "Next");
     previous.type = next.type = "button";
     previous.disabled = result.page <= 0;
     next.disabled = result.page + 1 >= pages;
-    previous.addEventListener("click", () => runSearch(kind, search[kind].query, result.page - 1));
-    next.addEventListener("click", () => runSearch(kind, search[kind].query, result.page + 1));
+    previous.addEventListener("click", () => go(result.page - 1));
+    next.addEventListener("click", () => go(result.page + 1));
     pager.replaceChildren(previous, el("span", null, `Page ${result.page + 1} of ${pages} · ${result.total} total`), next);
   }
 

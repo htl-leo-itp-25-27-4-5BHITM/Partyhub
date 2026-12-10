@@ -293,6 +293,7 @@ function setupModal() {
       <button class="modal-nav modal-next" aria-label="Next image">&rarr;</button>
       <p class="modal-details">
         <a class="modal-uploader"></a><span class="modal-uploaded-at"></span>
+        <button type="button" class="report-link modal-report" hidden>Report photo</button>
       </p>
     </div>
   `;
@@ -312,6 +313,7 @@ function setupModal() {
   // Keyboard navigation
   document.addEventListener('keydown', (e) => {
     if (!modal.classList.contains('active')) return;
+    if (document.querySelector('dialog.report-dialog[open]')) return;
 
     switch (e.key) {
       case 'Tab':
@@ -336,6 +338,13 @@ function setupModal() {
 
   prevBtn.addEventListener('click', () => navigateModal(-1));
   nextBtn.addEventListener('click', () => navigateModal(1));
+
+  modal.querySelector('.modal-report').addEventListener('click', () => {
+    const media = currentMediaList[currentIndex];
+    if (!media) return;
+    const who = media.uploaderHandle ? ` by @${media.uploaderHandle}` : '';
+    window.openReportDialog({ targetType: 'MEDIA', targetId: Number(media.id), targetName: `Photo${who}` });
+  });
 
   modal.querySelector('.modal-delete').addEventListener('click', () => {
     const media = currentMediaList[currentIndex];
@@ -421,6 +430,13 @@ function showModalDetails(media) {
 
   const time = media?.uploadedAt ? new Date(media.uploadedAt) : null;
   uploadedAt.textContent = time && !isNaN(time) ? ` · ${UPLOAD_TIME_FORMAT.format(time)}` : '';
+
+  // Signed-in viewers may report photos they did not upload.
+  const report = document.querySelector('.image-modal .modal-report');
+  const viewerId = window.authService?.getCurrentUserId?.();
+  if (report) {
+    report.hidden = viewerId == null || (media?.uploaderId != null && String(media.uploaderId) === String(viewerId));
+  }
 }
 
 function isVisibleFocusTarget(element) {

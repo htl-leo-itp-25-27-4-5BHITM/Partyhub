@@ -1226,7 +1226,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     summary.prepend(gear);
   }
 
-  /** "…" menu on another user's profile with "Block" behind a confirmation. */
+  /** "…" menu on another user's profile: "Report", and "Block" behind a confirmation. */
   function createProfileMoreMenu(profileUserId) {
     const wrap = document.createElement("div");
     wrap.className = "profile-more";
@@ -1241,12 +1241,17 @@ document.addEventListener("DOMContentLoaded", async function () {
     menu.className = "profile-more-menu";
     menu.setAttribute("role", "menu");
     menu.hidden = true;
+    const report = document.createElement("button");
+    report.type = "button";
+    report.setAttribute("role", "menuitem");
+    report.className = "profile-more-item";
+    report.textContent = "Report";
     const block = document.createElement("button");
     block.type = "button";
     block.setAttribute("role", "menuitem");
     block.className = "profile-more-item danger";
     block.textContent = "Block";
-    menu.appendChild(block);
+    menu.append(report, block);
     wrap.append(button, menu);
 
     const close = () => {
@@ -1257,7 +1262,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       event.stopPropagation();
       menu.hidden = !menu.hidden;
       button.setAttribute("aria-expanded", String(!menu.hidden));
-      if (!menu.hidden) block.focus();
+      if (!menu.hidden) report.focus();
     });
     document.addEventListener("click", close);
     menu.addEventListener("keydown", (event) => {
@@ -1267,6 +1272,15 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
     });
 
+    const blockUser = async () => {
+      const response = await window.authService.apiCall(`/api/me/blocks/${encodeURIComponent(profileUserId)}`, { method: "PUT" });
+      if (!response.ok) {
+        window.alert("Blocking failed. Please try again.");
+        return;
+      }
+      window.location.replace("/settings/blocked.html");
+    };
+
     block.addEventListener("click", async (event) => {
       event.stopPropagation();
       close();
@@ -1274,12 +1288,18 @@ document.addEventListener("DOMContentLoaded", async function () {
       const confirmed = window.confirm(
         `Block ${name}?\n\nYou will unfollow each other and neither of you can see the other's profile or parties. ${name} won't be told.`);
       if (!confirmed) return;
-      const response = await window.authService.apiCall(`/api/me/blocks/${encodeURIComponent(profileUserId)}`, { method: "PUT" });
-      if (!response.ok) {
-        window.alert("Blocking failed. Please try again.");
-        return;
-      }
-      window.location.replace("/settings/blocked.html");
+      await blockUser();
+    });
+
+    report.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      close();
+      const handle = viewedUser?.distinctName ? `@${viewedUser.distinctName}` : "";
+      const name = [viewedUser?.displayName, handle].filter(Boolean).join(" · ");
+      // The dialog explains blocking before the user chooses "Block too", so no second confirmation.
+      const result = await window.openReportDialog({
+        targetType: "USER", targetId: Number(profileUserId), targetName: name, offerBlock: true });
+      if (result.block) await blockUser();
     });
     return wrap;
   }
