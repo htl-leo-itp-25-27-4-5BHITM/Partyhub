@@ -89,16 +89,28 @@ Requirements:
 
 Keycloak runs at http://localhost:8000 and imports the `partyhub` realm from
 `keycloak/realm-dev.json` (`keycloak/realm-staging.json` is the realm baked into
-the deployment image). Keycloak admin console: bootstrap user `admin` / `admin`.
+the deployment image). Keycloak admin console: bootstrap user `admin` / `admin`
+in the `master` realm (or the configured `KEYCLOAK_ADMIN_PASSWORD`).
 
-Fresh realm imports use demo passwords `Demo-<username>-2026!`, for example:
+The local `partyhub` realm also has an `admin` user with password `admin`.
+The dev realm permits four-character passwords for this local demo account;
+the staging password policy is unchanged.
+Open http://localhost:8000/admin/partyhub/console/ to sign in with that account.
+It has the `realm-management` client role
+`realm-admin`, allowing administration of PartyHub users, clients, and realm
+settings. Existing local realms need the role assigned in the Admin Console
+under **Users → admin → Role mapping → Assign role → Filter by clients →
+realm-management / realm-admin**. Restarting Keycloak does not update an existing
+realm.
+
+The other demo users in fresh realm imports use passwords `Demo-<username>-2026!`, for example:
 
 ```text
 Username: viki_vej
 Password: Demo-viki_vej-2026!
 ```
 
-Existing realms retain their current passwords; these values apply to fresh imports and satisfy the realm’s `notUsername` policy.
+Existing realms retain their current passwords; these values apply to fresh imports and satisfy each realm’s password policy.
 
 Each demo user matches exactly one seeded PartyHub user (seed users are stored
 without a Keycloak ID) and is linked on first login. If the `frontend` client
@@ -139,6 +151,11 @@ deployments keep application data, Keycloak accounts and uploaded files.
   the `partyhub` realm does not exist yet, so realm changes after that are made in
   the Admin Console (`/keycloak/admin`) or by a deliberate, documented re-import;
   a redeploy never overwrites the realm or its users.
+- The staging import recreates the `admin` account with the `realm-admin` client
+  role. The import stores its requested demo password as a precomputed
+  credential so the realm password policy still applies to password changes
+  and to other users. Use the PartyHub realm's Admin Console at
+  `/keycloak/admin/partyhub/console/`.
 - The one-time cut-over to this setup is described in
   [`docs/deployment-cutover.md`](docs/deployment-cutover.md). There are no scheduled
   database backups yet (see gaps.md).

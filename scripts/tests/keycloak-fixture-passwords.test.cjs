@@ -1,6 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {pbkdf2Sync}=require('node:crypto');
 const path=require('node:path');
 for(const file of ['realm-dev.json','realm-staging.json']) {
   test(`${file} fixtures can be imported under the configured password policy`,()=>{
@@ -13,3 +14,23 @@ for(const file of ['realm-dev.json','realm-staging.json']) {
     }
   });
 }
+
+test('realm imports reserve realm administration for the human admin fixture',()=>{
+  for(const file of ['realm-dev.json','realm-staging.json']) {
+    const realm=JSON.parse(fs.readFileSync(path.join(__dirname,'../../keycloak',file),'utf8'));
+    const admins=realm.users.filter(user=>
+      user.clientRoles?.['realm-management']?.includes('realm-admin'));
+    assert.deepEqual(admins.map(user=>user.username),['admin'],file);
+    assert.equal(admins[0].enabled,true);
+    assert.ok(!admins[0].realmRoles?.includes('admin'));
+    assert.equal(admins[0].serviceAccountClientId,undefined);
+    if(file==='realm-staging.json') {
+      const [credential]=admins[0].credentials;
+      const {algorithm,hashIterations}=JSON.parse(credential.credentialData);
+      const {salt,value}=JSON.parse(credential.secretData);
+      assert.equal(algorithm,'pbkdf2-sha256');
+      assert.equal(pbkdf2Sync('admin',Buffer.from(salt,'base64'),hashIterations,32,'sha256').toString('base64'),value);
+      assert.match(realm.passwordPolicy,/length\(8\).*notUsername/);
+    }
+  }
+});
