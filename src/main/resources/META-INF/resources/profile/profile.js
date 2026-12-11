@@ -1809,73 +1809,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       String(loggedInUserId) === String(viewedUserId);
 
     parties.forEach((party) => {
-      const node = template.content.cloneNode(true);
-
-      const article = node.querySelector(".party-card");
-      const link = node.querySelector(".party-open-link");
-      link.textContent = party.title || party.name || "Party";
-      link.title = link.textContent;
-
-      if (party.id != null) {
-        article.dataset.id = party.id;
-        link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(party.id)}`;
-      }
-
-      if (party.hasCoverPhoto && party.id != null) {
-        const preview = document.createElement("img");
-        preview.alt = "";
-        window.authService.apiCall(`/api/parties/${encodeURIComponent(party.id)}/cover`, {
-          authRequired: false,
-        }).then(async response => {
-          if (!response.ok) return;
-          const blob = await response.blob();
-          if (!article.isConnected) return;
-          const url = URL.createObjectURL(blob);
-          preview.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
-          preview.addEventListener("error", () => {
-            URL.revokeObjectURL(url);
-            preview.remove();
-          }, { once: true });
-          preview.src = url;
-          article.querySelector(".party-preview").append(preview);
-        }).catch(() => {});
-      }
-
-      const infoValues = node.querySelectorAll(".info-value");
-      const startDate = getPartyDate(party);
-
-      if (infoValues[0]) {
-        infoValues[0].textContent = formatDate(startDate);
-      }
-
-      if (infoValues[1]) {
-        infoValues[1].textContent = getPartyTimeRange(party);
-      }
-
-      if (infoValues[2]) {
-        infoValues[2].textContent = getPartyLocation(party);
-      }
-
-      const extra = node.querySelector(".party-extra");
-      const detailsGrid = node.querySelector(".party-detail-grid");
-      const detailsBtn = node.querySelector(".details-btn");
-
-      if (detailsGrid) {
-        detailsGrid.innerHTML = buildPartyDetailsHtml(party);
-      }
-
-      if (detailsBtn && extra) {
-        detailsBtn.onclick = (event) => {
-          event.stopPropagation();
-
-          const hidden = extra.classList.contains("hidden");
-
-          extra.classList.toggle("hidden", !hidden);
-          extra.setAttribute("aria-hidden", String(!hidden));
-          detailsBtn.setAttribute("aria-expanded", String(hidden));
-        };
-      }
-
+      const node = createProfilePartyCard(template, party);
       const deleteBtn = node.querySelector(".delete-btn");
 
       if (deleteBtn) {
@@ -1932,9 +1866,80 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
+  function createProfilePartyCard(template, party) {
+    const node = template.content.cloneNode(true);
+
+    const article = node.querySelector(".party-card");
+    const link = node.querySelector(".party-open-link");
+    link.textContent = party.title || party.name || "Party";
+    link.title = link.textContent;
+
+    if (party.id != null) {
+      article.dataset.id = party.id;
+      link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(party.id)}`;
+    }
+
+    if (party.hasCoverPhoto && party.id != null) {
+      const preview = document.createElement("img");
+      preview.alt = "";
+      window.authService.apiCall(`/api/parties/${encodeURIComponent(party.id)}/cover`, {
+        authRequired: false,
+      }).then(async response => {
+        if (!response.ok) return;
+        const blob = await response.blob();
+        if (!article.isConnected) return;
+        const url = URL.createObjectURL(blob);
+        preview.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+        preview.addEventListener("error", () => {
+          URL.revokeObjectURL(url);
+          preview.remove();
+        }, { once: true });
+        preview.src = url;
+        article.querySelector(".party-preview").append(preview);
+      }).catch(() => {});
+    }
+
+    const infoValues = node.querySelectorAll(".info-value");
+    const startDate = getPartyDate(party);
+
+    if (infoValues[0]) {
+      infoValues[0].textContent = formatDate(startDate);
+    }
+
+    if (infoValues[1]) {
+      infoValues[1].textContent = getPartyTimeRange(party);
+    }
+
+    if (infoValues[2]) {
+      infoValues[2].textContent = getPartyLocation(party);
+    }
+
+    const extra = node.querySelector(".party-extra");
+    const detailsGrid = node.querySelector(".party-detail-grid");
+    const detailsBtn = node.querySelector(".details-btn");
+
+    if (detailsGrid) {
+      detailsGrid.innerHTML = buildPartyDetailsHtml(party);
+    }
+
+    if (detailsBtn && extra) {
+      detailsBtn.onclick = (event) => {
+        event.stopPropagation();
+
+        const hidden = extra.classList.contains("hidden");
+
+        extra.classList.toggle("hidden", !hidden);
+        extra.setAttribute("aria-hidden", String(!hidden));
+        detailsBtn.setAttribute("aria-expanded", String(hidden));
+      };
+    }
+
+    return node;
+  }
+
   async function loadFavorites() {
     const container = document.getElementById("favoritesContainer");
-    const template = document.getElementById("favorite-template");
+    const template = document.getElementById("party-template");
     const message = document.querySelector(".no-favorites");
     const requestedUser = viewedUserId;
     if (!container || !template || !message) return;
@@ -1954,15 +1959,11 @@ document.addEventListener("DOMContentLoaded", async function () {
       message.textContent = "No favorites yet. Save a party from its detail page.";
       message.style.display = parties.length ? "none" : "block";
       for (const party of parties) {
-        const node = template.content.cloneNode(true);
-        node.querySelector(".favorite-card").dataset.id = party.id;
-        const link = node.querySelector(".favorite-link");
-        link.textContent = party.title || "Party";
-        link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(party.id)}`;
-        node.querySelector(".favorite-meta").textContent = [
-          formatDate(getPartyDate(party)), party.location?.address
-        ].filter(Boolean).join(" · ");
+        const node = createProfilePartyCard(template, party);
+        node.querySelector(".edit-btn").remove();
         const remove = node.querySelector(".delete-btn");
+        remove.setAttribute("aria-label", "Remove from favorites");
+        remove.title = "Remove from favorites";
         remove.addEventListener("click", async () => {
           remove.disabled = true;
           try {

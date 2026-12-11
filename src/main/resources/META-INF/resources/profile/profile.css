@@ -1335,7 +1335,7 @@ body.bg-light.profile-page .app-shell > .container {
   width: 100%;
 }
 
-#partiesContainer > .party-card {
+:is(#partiesContainer, #favoritesContainer) > .party-card {
   position: relative;
   isolation: isolate;
   min-width: 0;
@@ -1384,37 +1384,37 @@ body.bg-light.profile-page .app-shell > .container {
   font-size: .85rem;
 }
 
-#partiesContainer > .party-card[data-id]:not([data-id=""]):is(:hover, :active),
-#partiesContainer > .party-card:has(.party-open-link:focus-visible) {
+:is(#partiesContainer, #favoritesContainer) > .party-card[data-id]:not([data-id=""]):is(:hover, :active),
+:is(#partiesContainer, #favoritesContainer) > .party-card:has(.party-open-link:focus-visible) {
   background-color: color-mix(in srgb, var(--bg-surface), white 13%);
 }
 
-#partiesContainer .party-open-link:any-link::after {
+:is(#partiesContainer, #favoritesContainer) .party-open-link:any-link::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-#partiesContainer :is(.party-actions, .party-extra) {
+:is(#partiesContainer, #favoritesContainer) :is(.party-actions, .party-extra) {
   position: relative;
   z-index: 1;
 }
 
-#partiesContainer .party-header {
+:is(#partiesContainer, #favoritesContainer) .party-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
 
-#partiesContainer .party-name {
+:is(#partiesContainer, #favoritesContainer) .party-name {
   flex: 1;
   min-width: 0;
   line-height: 1.25;
 }
 
-#partiesContainer .party-open-link {
+:is(#partiesContainer, #favoritesContainer) .party-open-link {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1712,18 +1712,18 @@ body.bg-light.profile-page .app-shell > .container {
     margin-bottom: 4px;
   }
 
-  #partiesContainer {
+  :is(#partiesContainer, #favoritesContainer) {
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 10px;
     margin-top: 4px;
   }
 
-  #partiesContainer > .party-card {
+  :is(#partiesContainer, #favoritesContainer) > .party-card {
     gap: 4px;
     padding: 10px;
   }
 
-  #partiesContainer .party-preview {
+  :is(#partiesContainer, #favoritesContainer) .party-preview {
     max-height: 112px;
     margin-bottom: 0;
   }
