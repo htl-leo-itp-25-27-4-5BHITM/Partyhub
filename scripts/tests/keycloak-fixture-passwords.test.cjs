@@ -34,3 +34,14 @@ test('realm imports reserve realm administration for the human admin fixture',()
     }
   }
 });
+
+test('the PartyHub dashboard admin is a separate account without Keycloak administration',()=>{
+  const read=file=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../keycloak',file),'utf8'));
+  const dashboardAdmins=realm=>realm.users.filter(user=>user.realmRoles?.includes('admin'));
+  const dev=dashboardAdmins(read('realm-dev.json'));
+  assert.deepEqual(dev.map(user=>user.username),['partyhub-admin']);
+  assert.equal(dev[0].clientRoles,undefined,'no Keycloak administration for the dashboard admin');
+  // Deployed realms must not ship a dashboard admin with a password from the repository:
+  // the role is assigned by hand to an account with its own password and OTP.
+  assert.deepEqual(dashboardAdmins(read('realm-staging.json')),[]);
+});
