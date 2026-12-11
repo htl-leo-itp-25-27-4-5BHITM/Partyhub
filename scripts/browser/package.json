@@ -4,7 +4,8 @@
   "scripts": {
     "test": "node input-validation.cjs",
     "test:login-theme": "node login-theme.cjs",
-    "test:login-theme-actions": "node login-theme-actions.cjs"
+    "test:login-theme-actions": "node login-theme-actions.cjs",
+    "test:admin-dashboard": "node admin-dashboard.cjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

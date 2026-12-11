@@ -102,6 +102,57 @@ Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`Pa
 | 76 | GET `/api/users/{id}/parties` | bearer; private accounts only for the owner and accepted followers | 200, 403, 404 (blocked) | `Party` list hosted by `{id}` visible to the caller | B `profile.js`; H `user.http` | Added by `add-settings-page`; replaces the profile's client-side filter of row 14. |
 | 77 | DELETE `/api/users/{id}/profile-picture` | bearer; own profile only | 204, 403 | empty | B `settings/profile.js`; H `profilePicture.http` | Added by `add-settings-page`. |
 
+### Admin API (`admin-foundation`)
+
+All rows: bearer with the Keycloak realm role `admin` (class-level `@RolesAllowed`); anonymous 401, any other caller 403, also with `X-User-Id`. Read-only; responses carry `Cache-Control: private, no-store`; user-supplied text is HTML-encoded. Admin tokens are refused (403) by every endpoint that needs an acting PartyHub user, e.g. `GET /api/users/me`.
+
+| # | Method path | Request / validation | Observed statuses | Response body | Callers | Compatibility disposition |
+|---|---|---|---|---|---|---|
+| 78 | GET `/api/admin/stats/overview?range=` | `range` one of `7d`, `30d` (default), `3m`, `6m` | 200, 400 `{error}`, 401, 403 | `Overview` (totals, parties created and joins in range, daily/weekly series) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 79 | GET `/api/admin/rankings/hosts?range=&limit=` | `range` as above; `limit` 1–50, default 10 | 200, 400, 401, 403 | `Ranking<HostRank>` | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 80 | GET `/api/admin/rankings/parties?range=&limit=` | as row 79; order: guests, favorites, newest | 200, 400, 401, 403 | `Ranking<PartyRank>` | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 81 | GET `/api/admin/rankings/followed?limit=` | `limit` 1–50, default 10; accepted follows, no range | 200, 400, 401, 403 | `Ranking<FollowedRank>` (`range` null) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 82 | GET `/api/admin/users?q=&page=&size=` | `q` ≤ 100, no control characters, `%`/`_` literal; `page` ≥ 0; `size` 1–50, default 20 | 200, 400, 401, 403 | `Page<UserSummary>`; includes private accounts, ignores blocks | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 83 | GET `/api/admin/users/{id}` | `id` positive | 200, 400, 401, 403, 404 | `UserDetail` (handle, display name, e-mail, privacy, counts, up to 50 hosted parties; no phone, birth date or location) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 84 | GET `/api/admin/parties?q=&page=&size=` | as row 82, matched against the title | 200, 400, 401, 403 | `Page<PartySummary>`; includes private parties | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+| 85 | GET `/api/admin/parties/{id}` | `id` positive | 200, 400, 401, 403, 404 | `PartyDetail` (no guest list, invitations, location or media) | B `admin/admin.js`; H `admin.http` | Added by `admin-foundation`. |
+
+### Content reports (`content-reports`)
+
+Reporters stay anonymous: no endpoint used by the reported person exposes reports. Admin rows follow the admin API rules above (401/403, `no-store`, HTML-encoded text).
+
+| # | Method path | Request / validation | Observed statuses | Response body | Callers | Compatibility disposition |
+|---|---|---|---|---|---|---|
+| 86 | POST `/api/reports` | bearer (party user; admin tokens 403); `@Valid` `ReportRequest` `{targetType: USER\|PARTY\|MEDIA, targetId > 0, category, text ≤ 500}`; category must fit the target; `OTHER` needs text | 201 `{status: REPORTED}`, 200 `{status: ALREADY_REPORTED}`, 400 (invalid or `own_content`), 401, 403, 404 (missing or not visible, same body), 429 (20 reports in 24 h) | status map | B `report-dialog.js`; H `reports.http` | Added by `content-reports`. |
+| 87 | GET `/api/reports/categories` | bearer | 200, 401 | map target type → `[{value, label, requiresText}]` | B `report-dialog.js`; H `reports.http` | Added by `content-reports`. |
+| 88 | GET `/api/admin/reports?targetType=&status=&page=&size=` | admin; `targetType` optional; `status` `OPEN`/`IN_REVIEW` (default both); `size` 1–50 | 200, 400, 401, 403 | `QueuePage` grouped by target: snapshot, `targetExists`, report count, counts per category, oldest/newest | B `admin/admin.js`; H `reports.http` | Added by `content-reports`. |
+| 89 | GET `/api/admin/reports/{targetType}/{targetId}` | admin | 200, 400, 401, 403, 404 | `TargetDetail` with all reports (category, text, reporter handle, status, reviewer, resolution, note) | B `admin/admin.js` | Added by `content-reports`. |
+| 90 | POST `/api/admin/reports/{targetType}/{targetId}/review` | admin; no body | 200 `{inReview}`, 400, 401, 403, 409 (nothing pending) | count | B `admin/admin.js` | Added by `content-reports`. |
+| 91 | POST `/api/admin/reports/{targetType}/{targetId}/resolve` | admin; `@Valid` `{outcome: DISMISSED\|ACTION_TAKEN, note ≤ 1000}` | 200 `{resolved}`, 400, 401, 403, 409 (nothing pending) | count; each reporter gets one `REPORT_REVIEWED` system notification | B `admin/admin.js`; H `reports.http` | Added by `content-reports`. |
+
+`NotificationDto` (rows of `/api/notifications`) gains `type` (`null`, or `REPORT_REVIEWED` for system notifications); system notifications have `senderId: null` and no party. `?type=REPORT_REVIEWED` filters by the stored type.
+
+### Moderation (`admin-moderation`)
+
+Admin rows follow the admin API rules above. Every admin write records an `admin_action` audit entry in the same transaction. Any endpoint that needs an acting party user answers a suspended account with **403** `{error: ACCOUNT_SUSPENDED, permanent, duration, durationLabel, startsAt, endsAt, category, categoryLabel, message}` (never the internal note or the admin). Parties of suspended hosts answer like missing parties (404) and are left out of every list; suspended users are left out of search, follower/following and guest lists, and their profiles answer 404.
+
+| # | Method path | Request / validation | Observed statuses | Response body | Callers | Compatibility disposition |
+|---|---|---|---|---|---|---|
+| 92 | GET `/api/account/suspension` | bearer; the one party-user endpoint a suspended account may use | 200, 401 | `{suspended: false}` or the suspension details plus `canceledParties[{title, startsAt}]` | B `suspended/suspended.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 93 | GET `/api/admin/users/{id}/suspensions` | admin | 200, 401, 403, 404 | suspension history, newest first, incl. internal notes | B `admin/admin.js` | Added by `admin-moderation`. |
+| 94 | GET `/api/admin/users/{id}/suspension-preview?duration=` | admin; duration `DAYS_7`, `MONTH_1`, `MONTHS_6`, `YEAR_1`, `PERMANENT` | 200, 400, 401, 403, 404 | `{parties, people, partyTitles}` that would be canceled | B `admin/admin.js` | Added by `admin-moderation`. |
+| 95 | POST `/api/admin/users/{id}/suspensions` | admin; `@Valid` `{duration, category (user categories), userMessage ≤ 500, internalNote ≤ 1000}` | 201, 400, 401, 403, 404, 409 (already suspended) | `SuspensionResult` (end, canceled parties, resolved reports, Keycloak result) | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 96 | PATCH `/api/admin/users/{id}/suspensions/active` | admin; `{duration, internalNote}`; counted from the original start; extending cancels again | 200, 400, 401, 403, 404, 409 (not suspended) | `SuspensionResult` | B `admin/admin.js` | Added by `admin-moderation`. |
+| 97 | POST `/api/admin/users/{id}/suspensions/active/lift` | admin; `{internalNote}` | 200, 400, 401, 403, 404, 409 | `SuspensionResult` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 98 | GET `/api/admin/parties/{id}/cancel-preview` | admin | 200, 401, 403, 404 | `{parties: 1, people}` incl. the host | B `admin/admin.js` | Added by `admin-moderation`. |
+| 99 | POST `/api/admin/parties/{id}/cancel` | admin; `{category (party categories), userMessage ≤ 500, internalNote ≤ 1000}`; removes the party like a host deletion | 200, 400, 401, 403, 404 | `{notified, resolvedReports}` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 100 | GET `/api/admin/parties/{id}/media` | admin | 200, 401, 403, 404 | `[{id, uploaderHandle, uploadedAt}]` | B `admin/admin.js` | Added by `admin-moderation`. |
+| 101 | GET `/api/admin/media/{id}/image` | admin | 200 (image, `no-store`), 401, 403, 404 | image bytes | B `admin/admin.js` | Added by `admin-moderation`. |
+| 102 | POST `/api/admin/media/{id}/remove` | admin; `{category (photo categories), internalNote ≤ 1000}` | 200, 400, 401, 403, 404 | `{uploaderNotified, resolvedReports}` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 103 | GET `/api/admin/audit?action=&targetType=&targetId=&admin=&page=&size=` | admin; `size` 1–50 | 200, 400, 401, 403 | page of audit entries, newest first (snapshot, category, messages, affected) | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+
+New `NotificationDto.type` values: `PARTY_CANCELED_BY_ADMIN`, `PARTY_CANCELED_HOST_UNAVAILABLE` (no reason given), `MEDIA_REMOVED_BY_ADMIN`; all without sender and party link.
+
 ## Client calls without a matching endpoint
 
 | Client call site | Call | Nearest backend contract | Disposition |

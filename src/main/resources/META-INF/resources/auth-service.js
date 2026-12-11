@@ -6,6 +6,11 @@
   // default from window.location.origin so deployments that serve the
   // frontend and Keycloak under the same host work out of the box.
   const DEFAULT_ISSUER = `${window.location.origin}/keycloak/realms/partyhub`;
+  const ADMIN_ROLE = "admin";
+  const ADMIN_AREA = "/admin/";
+  const ADMIN_HOME = "/admin/admin.html";
+  const SUSPENDED_PAGE = "/suspended/suspended.html";
+  let suspensionDetected = false;
 
   const config = {
     realm: "partyhub",
@@ -345,7 +350,17 @@
 
     storeTokenResponse(tokenResponse);
     sessionStorage.removeItem(LOGIN_TRANSACTION_KEY);
+    if (isAdmin()) {
+      // Admin accounts are not party users: they go straight to the admin area.
+      const target = safeReturnPath(transaction.redirectTo);
+      window.location.replace(target.startsWith(ADMIN_AREA) ? target : ADMIN_HOME);
+      return;
+    }
     await loadCurrentUser({ redirect: false });
+    if (suspensionDetected) {
+      window.location.replace(SUSPENDED_PAGE);
+      return;
+    }
     if (needsProfileConfirmation()) {
       window.location.replace("/settings/confirm-name.html");
       return;
@@ -432,6 +447,12 @@
     }
 
     try { await initPromise; } finally { initPromise = null; }
+    if (isLoggedIn() && isAdmin() && !window.location.pathname.startsWith(ADMIN_AREA)
+        && !window.location.pathname.startsWith("/auth/")) {
+      // The party app is not for admin accounts; the backend refuses them there anyway.
+      window.location.replace(ADMIN_HOME);
+      return false;
+    }
     if (isLoggedIn() && needsProfileConfirmation() && !window.location.pathname.startsWith("/settings/")) {
       window.location.replace("/settings/confirm-name.html");
       return false;
@@ -452,6 +473,19 @@
     return tokenSession?.accessToken || null;
   }
 
+  /**
+   * Realm roles of the signed-in account, read from the access token. Only used to choose what to show:
+   * the backend checks the role on every admin request.
+   */
+  function hasRealmRole(role) {
+    const roles = decodeJwtPayload(getAccessToken())?.realm_access?.roles;
+    return Array.isArray(roles) && roles.includes(role);
+  }
+
+  function isAdmin() {
+    return isLoggedIn() && hasRealmRole(ADMIN_ROLE);
+  }
+
   function getUserInfo() {
     return currentUser;
   }
@@ -465,7 +499,8 @@
   }
 
   async function loadCurrentUser({ redirect = true } = {}) {
-    if (!tokenSession?.accessToken) {
+    if (!tokenSession?.accessToken || isAdmin()) {
+      // Admins have no PartyHub profile; asking for one would be refused and end the session.
       currentUser = null;
       sessionStorage.removeItem(CURRENT_USER_KEY);
       return null;
@@ -473,7 +508,8 @@
 
     const response = await apiCall("/api/users/me", { authRequired: true });
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
+      // A suspended account keeps its session for the suspension page; any other refusal signs out.
+      if ((response.status === 401 || response.status === 403) && !suspensionDetected) {
         clearAuthState();
       }
       return null;
@@ -518,10 +554,25 @@
       return new Response(null, { status: 401 });
     }
 
-    return fetch(url, {
+    const response = await fetch(url, {
       ...fetchOptions,
       headers,
     });
+    if (response.status === 403 && (await isSuspensionResponse(response))) {
+      // A suspended account can only see the suspension page; the session stays so it can show the details.
+      suspensionDetected = true;
+      if (window.location.pathname !== SUSPENDED_PAGE) window.location.replace(SUSPENDED_PAGE);
+    }
+    return response;
+  }
+
+  async function isSuspensionResponse(response) {
+    try {
+      const body = await response.clone().json();
+      return body?.error === "ACCOUNT_SUSPENDED";
+    } catch (error) {
+      return false;
+    }
   }
 
   function logout() {
@@ -567,6 +618,8 @@
     logout,
     isLoggedIn,
     getAccessToken,
+    hasRealmRole,
+    isAdmin,
     getUserInfo,
     getCurrentUser,
     getCurrentUserId,

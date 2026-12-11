@@ -49,6 +49,9 @@ public class PartyRepository {
     EntityManager entityManager;
 
     @Inject
+    at.htl.moderation.SuspensionRepository suspensions;
+
+    @Inject
     LocationRepository locationRepository;
 
     @Inject
@@ -151,6 +154,43 @@ public class PartyRepository {
                     .build();
         }
         notifyCancellationRecipients(party);
+        deleteParty(party);
+        return Response.noContent().build();
+    }
+
+    /**
+     * Removes a party on behalf of PartyHub (admin cancellation or a suspended host) the same way a host's deletion
+     * does, but notifies with a system notification from PartyHub instead of the host. Joined guests and pending
+     * invitees are notified once each; the host never through this path. Returns the number notified.
+     * Must run inside a transaction.
+     */
+    public int removeAsPartyHub(Party party, at.htl.notification.SystemNotificationType type, String guestMessage) {
+        Set<User> recipients = cancellationRecipients(party);
+        recipients.forEach(recipient -> notificationRepository.createSystemNotification(recipient, type, guestMessage));
+        deleteParty(party);
+        return recipients.size();
+    }
+
+    /** Joined guests and pending invitees of the party, without the host. */
+    public Set<User> cancellationRecipients(Party party) {
+        Map<Long, User> recipients = new LinkedHashMap<>();
+        if (party.getInvitations() != null) {
+            party.getInvitations().stream()
+                    .filter(invitation -> "PENDING".equalsIgnoreCase(invitation.getStatus()))
+                    .map(Invitation::getRecipient)
+                    .filter(Objects::nonNull)
+                    .forEach(user -> recipients.putIfAbsent(user.getId(), user));
+        }
+        if (party.getUsers() != null) {
+            party.getUsers().forEach(user -> recipients.putIfAbsent(user.getId(), user));
+        }
+        if (party.getHost_user() != null) {
+            recipients.remove(party.getHost_user().getId());
+        }
+        return new java.util.LinkedHashSet<>(recipients.values());
+    }
+
+    private void deleteParty(Party party) {
         List<Notification> notifications = entityManager.createQuery(
                         "SELECT n FROM Notification n WHERE n.party.id = :partyId",
                         Notification.class)
@@ -159,7 +199,6 @@ public class PartyRepository {
         notifications.forEach(entityManager::remove);
         entityManager.remove(party);
         bringAlongChanged.fire(new BringAlongChanged(party.getId()));
-        return Response.noContent().build();
     }
 
     public Response updateParty(Long id, PartyCreateDto partyCreateDto, Long userId) {
@@ -491,6 +530,10 @@ public class PartyRepository {
         if (party == null) {
             return null;
         }
+        // While the host is suspended the party answers like a missing one, without revealing why.
+        if (party.getHost_user() != null && suspensions.isSuspended(party.getHost_user().getId())) {
+            return null;
+        }
 
         if ("PUBLIC".equalsIgnoreCase(party.getVisibility())) {
             return party;
@@ -571,7 +614,10 @@ public class PartyRepository {
                 .setParameter("partyId", partyId)
                 .getResultList();
 
+        // Suspended guests stay joined but are not shown to others until their suspension ends.
+        Set<Long> suspended = suspensions.suspendedUserIds();
         List<InvitedMemberDto> joinedMembers = attendees.stream()
+                .filter(user -> !suspended.contains(user.getId()))
                 .map(user -> new InvitedMemberDto(
                         user.getId(),
                         user.getUsername(),
@@ -879,7 +925,9 @@ public class PartyRepository {
                         "SELECT DISTINCT p FROM Party p LEFT JOIN p.invitations i LEFT JOIN p.users pu " +
                                 "WHERE p.host_user.id = :hostId AND (p.visibility = :publicVisibility " +
                                 "OR p.host_user.id = :viewerId OR i.recipient.id = :viewerId OR pu.id = :viewerId) " +
+                                "AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED + " " +
                                 "ORDER BY p.time_start DESC, p.id ASC", Party.class)
+                .setParameter("suspensionNow", LocalDateTime.now())
                 .setParameter("hostId", hostId)
                 .setParameter("viewerId", viewerId != null ? viewerId : -1L)
                 .setParameter("publicVisibility", "PUBLIC")
@@ -909,7 +957,9 @@ public class PartyRepository {
             "   OR pu.id = :userId) " +
             // Parties of hosts who block the viewer, or whom the viewer blocked, are not shown.
             "AND NOT EXISTS (SELECT b FROM UserBlock b WHERE (b.blockerId = :userId AND b.blockedId = p.host_user.id) " +
-            "   OR (b.blockedId = :userId AND b.blockerId = p.host_user.id)) "
+            "   OR (b.blockedId = :userId AND b.blockerId = p.host_user.id)) " +
+            // Parties of suspended hosts are hidden until the suspension ends.
+            "AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED + " "
         );
 
         if (!includePast) {
@@ -954,6 +1004,7 @@ public class PartyRepository {
 
         var query = entityManager.createQuery(jpql.toString(), Party.class);
         query.setParameter("userId", userId != null ? userId : -1L);
+        query.setParameter("suspensionNow", now);
         if (!includePast) query.setParameter("now", now);
         if (from != null) query.setParameter("dateFrom", from);
         if (to != null) query.setParameter("dateTo", to);

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-boot.js?v=20261125-settings"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Account suspended · PartyHub</title>
+    <meta name="theme-color" content="#1a1040" />
+    <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+
+    <link rel="stylesheet" href="../global.css" />
+    <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
+    <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
+    <link rel="stylesheet" href="./suspended.css?v=20261210-hidden-fix" />
+
+    <script src="../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="./suspended.js?v=20261210-moderation" defer></script>
+  </head>
+
+  <body class="suspended-page">
+    <main class="suspended-card" aria-labelledby="suspendedTitle">
+      <div class="suspended-icon" aria-hidden="true">🚫</div>
+      <h1 id="suspendedTitle">Account suspended</h1>
+      <p id="suspendedLead" class="suspended-lead">Loading…</p>
+
+      <dl id="suspendedDetails" class="suspended-details" hidden>
+        <dt>Reason</dt>
+        <dd id="suspendedReason"></dd>
+        <dt>Until</dt>
+        <dd id="suspendedUntil"></dd>
+      </dl>
+
+      <section id="suspendedMessageBox" class="suspended-message" hidden>
+        <h2>Message from the PartyHub team</h2>
+        <p id="suspendedMessage"></p>
+      </section>
+
+      <section id="suspendedParties" class="suspended-parties" hidden>
+        <h2>Canceled parties</h2>
+        <p class="suspended-note">These parties of yours took place during the suspension and were canceled. Your guests were told the party was canceled, not why.</p>
+        <ul id="suspendedPartyList"></ul>
+      </section>
+
+      <div class="suspended-actions">
+        <a id="backToApp" class="suspended-button" href="/index.html" hidden>Back to PartyHub</a>
+        <button id="logoutButton" class="suspended-button" type="button">Log out</button>
+      </div>
+    </main>
+  </body>
+</html>

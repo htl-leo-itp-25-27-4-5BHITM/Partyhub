@@ -24,6 +24,21 @@
     }
     return checkPromise;
   };
+  /**
+   * Admin pages: sign in if needed, then show the page only to accounts with the admin role.
+   * Everyone else is sent to the party app. The backend enforces the role on every admin request.
+   */
+  window.requireAdmin = async function () {
+    document.body.removeAttribute("data-admin-ready");
+    const authenticated = await window.requireAuth();
+    if (!authenticated) return false;
+    if (!window.authService.isAdmin()) {
+      window.location.replace("/index.html");
+      return false;
+    }
+    document.body.setAttribute("data-admin-ready", "true");
+    return true;
+  };
   window.requireLogout = async function () {
     await window.authService.init();
     if (window.authService.isLoggedIn()) { window.location.replace("/index.html"); return false; }

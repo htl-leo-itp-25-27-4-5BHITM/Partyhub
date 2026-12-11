@@ -840,6 +840,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         const sender = sid != null ? userMap[String(sid)] : null;
+        // System notifications (e.g. report feedback) come from PartyHub itself: no sender, no profile link.
+        const fromPartyHub = notification.type != null && sid == null;
 
         nextData.push({
           id: `notification-${notificationId ?? `${sid ?? "x"}-${rid ?? "x"}-${partyId ?? "x"}`}`,
@@ -849,10 +851,15 @@ document.addEventListener("DOMContentLoaded", async () => {
           text: message,
           createdAt: readCreatedAt(notification),
           quickDismiss: isQuickDismissMessage(message),
-          actorAvatar: sender?.id
+          fromPartyHub,
+          actorAvatar: fromPartyHub
+            ? "/icons/icon-192.png"
+            : sender?.id
             ? `/api/users/${sender.id}/profile-picture`
             : "/images/default_profile-picture.svg",
-          actorProfile: sender?.distinctName
+          actorProfile: fromPartyHub
+            ? null
+            : sender?.distinctName
             ? `/profile/profile.html?handle=${sender.distinctName}`
             : "#",
           _raw: notification
@@ -953,7 +960,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       const link = clone.querySelector(".avatar-link");
-      if (link) link.href = item.actorProfile || "#";
+      if (link && item.fromPartyHub) {
+        // Not a person: show the PartyHub icon without a profile link.
+        if (img) img.alt = "PartyHub";
+        link.replaceWith(...link.childNodes);
+      } else if (link) {
+        link.href = item.actorProfile || "#";
+      }
 
       const messageEl = clone.querySelector(".notif-message");
       if (messageEl) messageEl.textContent = item.text;

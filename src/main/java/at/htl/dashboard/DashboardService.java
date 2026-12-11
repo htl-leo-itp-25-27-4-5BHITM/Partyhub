@@ -166,11 +166,7 @@ public class DashboardService {
 
     /** Each guest counts at most once per party: their first join in the range. */
     static List<JoinRow> firstJoinPerGuestAndParty(List<JoinRow> rows) {
-        Map<String, JoinRow> first = new LinkedHashMap<>();
-        rows.stream()
-                .sorted(Comparator.comparing(JoinRow::occurredAt))
-                .forEach(row -> first.putIfAbsent(row.partyId() + ":" + row.userId(), row));
-        return List.copyOf(first.values());
+        return RangeBuckets.firstPerKey(rows, row -> row.partyId() + ":" + row.userId(), JoinRow::occurredAt);
     }
 
     private List<User> distinctGuests(long hostId, LocalDateTime from, LocalDateTime to) {
@@ -288,37 +284,28 @@ public class DashboardService {
 
     Timeline timeline(DashboardRange range, LocalDate firstDay, LocalDate today,
                       List<FollowRow> follows, List<JoinRow> joins) {
-        boolean weekly = range.bucket() == DashboardRange.Bucket.WEEK;
-        LocalDate first = weekly ? firstDay.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) : firstDay;
-        LocalDate last = weekly ? today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) : today;
-        int step = weekly ? 7 : 1;
-
-        int size = (int) (ChronoUnit.DAYS.between(first, last) / step) + 1;
+        RangeBuckets buckets = RangeBuckets.of(range, firstDay, today);
+        int size = buckets.size();
         long[] gained = new long[size];
         long[] lost = new long[size];
         long[] joined = new long[size];
 
         for (FollowRow follow : follows) {
-            int index = bucketIndex(first, follow.occurredAt().toLocalDate(), step, size);
+            int index = buckets.index(follow.occurredAt().toLocalDate());
             if (index < 0) continue;
             if (follow.type() == FollowEventType.FOLLOWED) gained[index]++;
             else lost[index]++;
         }
         for (JoinRow join : joins) {
-            int index = bucketIndex(first, join.occurredAt().toLocalDate(), step, size);
+            int index = buckets.index(join.occurredAt().toLocalDate());
             if (index >= 0) joined[index]++;
         }
 
         List<TimelinePoint> points = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            points.add(new TimelinePoint(first.plusDays((long) i * step), gained[i], lost[i], joined[i]));
+            points.add(new TimelinePoint(buckets.start(i), gained[i], lost[i], joined[i]));
         }
         return new Timeline(range.bucket(), points);
-    }
-
-    private static int bucketIndex(LocalDate first, LocalDate day, int step, int size) {
-        long index = ChronoUnit.DAYS.between(first, day) / step;
-        return index < 0 || index >= size ? -1 : (int) index;
     }
 
     private static double round(double value) {

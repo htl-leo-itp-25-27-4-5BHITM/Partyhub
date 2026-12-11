@@ -1,0 +1,72 @@
+.suspended-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--bg-primary, #151128);
+  color: var(--text-primary, #f7f5fc);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.suspended-card {
+  width: min(480px, 100%);
+  padding: 28px 24px;
+  border: 1px solid var(--border-soft, rgba(216, 204, 245, .14));
+  border-radius: var(--ui-radius, 16px);
+  background: var(--bg-surface, #211b38);
+  box-shadow: var(--shadow-soft, 0 8px 24px rgba(8, 5, 20, .16));
+  text-align: center;
+}
+
+.suspended-icon { font-size: 2.4rem; }
+.suspended-card h1 { margin: 8px 0; font-size: 1.5rem; }
+.suspended-card h2 { margin: 0 0 6px; font-size: 1rem; }
+.suspended-lead { margin: 0 0 16px; color: var(--text-secondary, #c6bfd7); }
+
+.suspended-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+  text-align: left;
+}
+
+.suspended-details dt { color: var(--text-muted, #aaa1bd); }
+.suspended-details dd { margin: 0; }
+
+.suspended-message,
+.suspended-parties {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-tertiary, #2a2344);
+  text-align: left;
+}
+
+.suspended-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.suspended-note { margin: 0 0 8px; font-size: .85rem; color: var(--text-muted, #aaa1bd); }
+.suspended-parties ul { margin: 0; padding-left: 1.2em; }
+
+.suspended-actions { display: flex; justify-content: center; gap: 8px; }
+
+.suspended-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent-color, #ff2e63);
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.suspended-button:focus-visible { outline: 2px solid var(--text-primary, #fff); outline-offset: 2px; }
+
+/* display: inline-flex above would otherwise override the hidden attribute. */
+.suspended-page [hidden] { display: none; }

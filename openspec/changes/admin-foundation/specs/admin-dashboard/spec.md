@@ -1,0 +1,85 @@
+# Spec Delta
+
+## Purpose
+
+Gives the people who run PartyHub a separate, protected admin area with read-only platform statistics, rankings and search, as the base for later reporting and moderation features.
+
+## ADDED Requirements
+
+### Requirement: Admin accounts are separate from party users
+An admin account SHALL be a Keycloak account that holds the realm role `admin`. An admin account SHALL be a dedicated account for managing the platform and SHALL NOT act as a party user: it SHALL have no PartyHub profile, SHALL NOT host, join, favorite or follow, and SHALL NOT appear in user search, profiles, follower lists, rankings or statistics. The role SHALL only be given to dedicated accounts, never to an account someone already uses as a party user.
+
+#### Scenario: Admin signs in
+- **WHEN** an admin account completes the Keycloak login in the browser
+- **THEN** the browser SHALL take the admin to the admin area instead of the normal app
+
+#### Scenario: Admin is not counted
+- **WHEN** an admin requests user statistics, rankings or user search results
+- **THEN** no admin account SHALL appear in or be counted by them
+
+### Requirement: Admin API requires the admin role
+Every admin endpoint SHALL require a validated access token that carries the realm role `admin`. A caller without a valid token SHALL be rejected as unauthenticated; an authenticated caller without the role SHALL be rejected as forbidden and SHALL receive no admin data. The dev-only `X-User-Id` header SHALL NOT grant the admin role. Admin endpoints in this capability SHALL be read-only and SHALL NOT change any stored state.
+
+#### Scenario: Anonymous caller requests admin data
+- **WHEN** a caller without a valid access token calls an admin endpoint
+- **THEN** the system SHALL reject the request as unauthenticated
+
+#### Scenario: Ordinary user requests admin data
+- **WHEN** an authenticated party user without the `admin` role calls an admin endpoint
+- **THEN** the system SHALL reject the request as forbidden without any admin data
+
+#### Scenario: Dev header used to reach the admin API
+- **WHEN** a caller in a dev environment sends only an `X-User-Id` header to an admin endpoint
+- **THEN** the system SHALL NOT treat the caller as an admin
+
+### Requirement: Admin area in the browser is only available to admins
+The browser app SHALL provide an admin area that shows its content only after it has confirmed that the signed-in account holds the `admin` role. Ordinary users SHALL see no navigation entry to it; an ordinary user who opens it directly SHALL be sent to the normal app without seeing admin content. The admin area SHALL offer the admin a logout.
+
+#### Scenario: Ordinary user opens the admin area
+- **WHEN** a signed-in party user opens the admin area's address directly
+- **THEN** the browser SHALL redirect them to the normal app without showing admin content
+
+#### Scenario: Anonymous visitor opens the admin area
+- **WHEN** a visitor who is not signed in opens the admin area
+- **THEN** the browser SHALL start the Keycloak login and show the admin area only if the account holds the `admin` role
+
+### Requirement: Admin statistics overview
+The admin area SHALL show platform totals: the number of party users, the number of parties (split into public and private) and the number of party joins. For a selected time range it SHALL show the parties created and the joins recorded in that range, as a series over time. The time ranges SHALL be the host dashboard's presets (7 days, 30 days, 3 months, 6 months) with the same start rules and the same daily or weekly grouping; 30 days SHALL be the default and any other range SHALL be rejected as invalid input. Joins SHALL be counted from recorded join history, counting each guest at most once per party and range.
+
+#### Scenario: Admin opens the overview
+- **WHEN** an admin opens the overview without choosing a range
+- **THEN** the system SHALL return the totals and the 30-day series of parties created and joins
+
+#### Scenario: Unsupported range
+- **WHEN** an admin requests the overview with a range outside the four presets
+- **THEN** the system SHALL reject the request with a validation error
+
+### Requirement: Admin rankings
+The admin area SHALL show these rankings for the selected time range, each limited to the top 10 by default and to at most 50: users by number of parties they created in the range; parties created in the range by joined guests, ties broken by favorites and then by the more recent creation time; and users by current number of accepted followers. Rankings SHALL include private parties and private accounts, and SHALL show for each user only the handle, display name and the ranked figure, and for each party only its title, visibility, host handle, start time and the ranked figures.
+
+#### Scenario: Top hosts
+- **WHEN** an admin requests the host ranking for 30 days
+- **THEN** the system SHALL list the users with the most parties created in that range, most first, with handle, display name and party count
+
+#### Scenario: Ties in the party ranking
+- **WHEN** two parties in the range have the same number of joined guests
+- **THEN** the party with more favorites SHALL rank higher, and with equal favorites the more recently created one
+
+#### Scenario: Limit out of bounds
+- **WHEN** an admin requests a ranking with a limit below 1 or above 50
+- **THEN** the system SHALL reject the request with a validation error
+
+### Requirement: Admin search and detail views
+Admins SHALL be able to search party users by handle or display name and parties by title, including private accounts and private parties, with paged results of at most 50 entries per page. Blocks between users SHALL NOT hide results from an admin. A user detail view SHALL show handle, display name, e-mail, whether the account is private, the numbers of parties hosted, parties joined, followers and following, and the user's hosted parties. A party detail view SHALL show title, visibility, host, start and end time, creation time, capacity, number of joined guests and number of favorites. Detail views SHALL NOT show guest lists, invitations, locations of users, phone numbers, birth dates or media.
+
+#### Scenario: Search finds a private account
+- **WHEN** an admin searches for the handle of a private account
+- **THEN** the result SHALL include that account
+
+#### Scenario: Detail view of a user
+- **WHEN** an admin opens a user's detail view
+- **THEN** the system SHALL show the listed profile fields and counts and SHALL NOT show the user's phone number or birth date
+
+#### Scenario: Unknown user or party
+- **WHEN** an admin requests the detail view of an ID that does not exist
+- **THEN** the system SHALL respond with not found

@@ -107,6 +107,24 @@ public class KeycloakAccountService {
         }
     }
 
+    /** Enables or disables the Keycloak account, e.g. for a permanent suspension and when it is lifted. */
+    public void setEnabled(String keycloakId, boolean enabled) {
+        try {
+            String body = objectMapper.writeValueAsString(Map.of("enabled", enabled));
+            send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + keycloakId))
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(body)), enabled ? "enable account" : "disable account");
+        } catch (IOException e) {
+            throw new KeycloakUnavailableException("Could not build Keycloak request");
+        }
+    }
+
+    /** Ends every session of the account, so no refresh token keeps it signed in. */
+    public void logoutSessions(String keycloakId) {
+        send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + keycloakId + "/logout"))
+                .POST(HttpRequest.BodyPublishers.noBody()), "end sessions");
+    }
+
     /** Keycloak's own "forgot password" page, used as the target of "This wasn't me" links. */
     public String passwordResetUrl() {
         return issuer + "/login-actions/reset-credentials?client_id=frontend";

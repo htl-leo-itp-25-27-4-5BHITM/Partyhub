@@ -1,0 +1,84 @@
+@host = http://localhost:8080
+@baseUrl = {{host}}/api/admin
+
+# Admin endpoints need a Keycloak token with the realm role "admin". The dev header X-User-Id never
+# grants it, so these tests cover the refusals. The admin responses themselves are covered by
+# src/test/java/at/htl/admin/AdminResourceTest.java and a manual login with the dev "admin" account.
+
+###
+### Anonymous: overview is unauthenticated
+###
+GET {{baseUrl}}/stats/overview
+
+?? status == 401
+
+
+###
+### Anonymous: user search is unauthenticated
+###
+GET {{baseUrl}}/users?q=viki
+
+?? status == 401
+
+
+###
+### Party user (dev header): overview is forbidden
+###
+GET {{baseUrl}}/stats/overview?range=7d
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Party user (dev header): rankings are forbidden
+###
+GET {{baseUrl}}/rankings/hosts
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Party user (dev header): followed ranking is forbidden
+###
+GET {{baseUrl}}/rankings/followed
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Party user (dev header): party ranking is forbidden
+###
+GET {{baseUrl}}/rankings/parties
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Party user (dev header): user search and detail are forbidden
+###
+GET {{baseUrl}}/users/1
+X-User-Id: 2
+
+?? status == 403
+
+
+###
+### Party user (dev header): party search is forbidden
+###
+GET {{baseUrl}}/parties?q=party
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Party user (dev header): party detail is forbidden
+###
+GET {{baseUrl}}/parties/1
+X-User-Id: 1
+
+?? status == 403

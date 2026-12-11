@@ -1,0 +1,131 @@
+@host = http://localhost:8080
+@baseUrl = {{host}}/api/reports
+
+# Users report users, parties and photos. Repeated runs answer ALREADY_REPORTED (200) instead of REPORTED (201),
+# so the success checks accept both. The admin queue needs a Keycloak admin token; it is covered by
+# src/test/java/at/htl/report/ReportResourceTest.java, here only the refusals are checked.
+
+###
+### Categories per target type
+###
+GET {{baseUrl}}/categories
+X-User-Id: 1
+
+?? status == 200
+?? js response.parsedBody.MEDIA.some(c => c.value === "PRIVACY_VIOLATION") == true
+?? js response.parsedBody.USER.some(c => c.value === "PRIVACY_VIOLATION") == false
+
+
+###
+### Seed: Victoria reports Carla
+###
+POST {{baseUrl}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "targetType": "USER", "targetId": 2, "category": "SPAM", "text": "Sends advertising to everyone" }
+
+?? status < 300
+?? js ["REPORTED", "ALREADY_REPORTED"].includes(response.parsedBody.status) == true
+
+
+###
+### Reporting the same user again creates no second report
+###
+POST {{baseUrl}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "targetType": "USER", "targetId": 2, "category": "HARASSMENT" }
+
+?? status == 200
+?? body status == ALREADY_REPORTED
+
+
+###
+### Nobody can report themselves
+###
+POST {{baseUrl}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "targetType": "USER", "targetId": 1, "category": "SPAM" }
+
+?? status == 400
+?? body error == own_content
+
+
+###
+### A missing party is not found (private parties the caller cannot see answer the same)
+###
+POST {{baseUrl}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "targetType": "PARTY", "targetId": 999999999, "category": "SCAM_PARTY" }
+
+?? status == 404
+
+
+###
+### A category that does not fit the target is rejected
+###
+POST {{baseUrl}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "targetType": "MEDIA", "targetId": 1, "category": "FAKE_PROFILE" }
+
+?? status == 400
+
+
+###
+### "Other" needs a text
+###
+POST {{baseUrl}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "targetType": "USER", "targetId": 3, "category": "OTHER", "text": "  " }
+
+?? status == 400
+
+
+###
+### Anonymous callers cannot report
+###
+POST {{baseUrl}}
+Content-Type: application/json
+
+{ "targetType": "USER", "targetId": 2, "category": "SPAM" }
+
+?? status == 401
+
+
+###
+### Admin queue: anonymous is unauthenticated
+###
+GET {{host}}/api/admin/reports
+
+?? status == 401
+
+
+###
+### Admin queue: party users are forbidden
+###
+GET {{host}}/api/admin/reports
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Admin resolve: party users are forbidden
+###
+POST {{host}}/api/admin/reports/USER/2/resolve
+X-User-Id: 1
+Content-Type: application/json
+
+{ "outcome": "DISMISSED" }
+
+?? status == 403

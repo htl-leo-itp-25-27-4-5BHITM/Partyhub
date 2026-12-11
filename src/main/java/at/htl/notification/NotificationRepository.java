@@ -1,6 +1,7 @@
 package at.htl.notification;
 
 import java.util.List;
+import at.htl.user.User;
 
 import at.htl.notificationsettings.NotificationCategory;
 import at.htl.notificationsettings.UserNotificationSettings;
@@ -63,6 +64,7 @@ public class NotificationRepository {
                 case "UPDATE" -> jpql.append(" AND LOWER(n.message) LIKE '%was updated%'");
                 case "CANCELLATION" -> jpql.append(" AND (LOWER(n.message) LIKE '%was canceled%' OR LOWER(n.message) LIKE '%was cancelled%')");
                 case "UNFOLLOW" -> jpql.append(" AND LOWER(n.message) LIKE '%unfollowed you%'");
+                case "REPORT_REVIEWED" -> jpql.append(" AND n.type = at.htl.notification.SystemNotificationType.REPORT_REVIEWED");
                 case "FOLLOW" -> jpql.append(" AND (LOWER(n.message) LIKE '%accepted your follow request%' OR LOWER(n.message) LIKE '%just followed you%' OR LOWER(n.message) LIKE '%follows you now%')");
             }
         }
@@ -185,6 +187,18 @@ public class NotificationRepository {
         if (UserNotificationSettings.allows(settings, category, true)) {
             outOfAppNotificationService.sendNotification(notification);
         }
+    }
+
+    /**
+     * Stores a system notification from PartyHub in the recipient's notification center. System notifications are
+     * shown in the app only, independent of the recipient's push and e-mail settings. Must run inside a transaction.
+     */
+    public void createSystemNotification(User recipient, SystemNotificationType type, String message) {
+        if (recipient == null || recipient.getId() == null || type == null) {
+            return;
+        }
+        entityManager.persist(Notification.system(recipient, type, message));
+        notificationsChanged(recipient.getId());
     }
 
     public int deleteByPartyId(Long partyId) {

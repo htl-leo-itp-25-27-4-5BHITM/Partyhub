@@ -1,0 +1,81 @@
+# Admin dashboard
+
+The admin area at `/admin/admin.html` shows platform statistics, rankings and search (`admin-foundation`), the report
+queue (`content-reports`), and moderation with an audit log (`admin-moderation`).
+
+## Who is an admin
+
+An account is a PartyHub admin when its token carries the **realm role `admin`** (`realm_access.roles`).
+The backend checks it on every `/api/admin/**` request; the browser only uses it to decide where to send the user.
+
+- Keycloak administration and the PartyHub dashboard use **separate accounts**: the realm's `admin` user manages
+  Keycloak (client role `realm-management` → `realm-admin`, from PR #264) and has no dashboard access; a separate
+  account holds the realm role `admin`. `realm-admin` alone does **not** open the admin area, and the dashboard
+  admin cannot change Keycloak.
+- Admin accounts are not party users. They get no PartyHub profile, are refused (403) by every endpoint that needs
+  one (for example `/api/users/me`), and never appear in statistics, rankings or search.
+- Never give the realm role `admin` to an account someone uses for parties: that person can then no longer use the
+  party app with it.
+
+## Local development
+
+`keycloak/realm-dev.json` contains the dashboard admin `partyhub-admin` (password `Demo-partyhub-admin-2026!`) with
+the realm role `admin` (added together with PR #264). Keycloak imports a realm only when it does not exist yet; for an
+existing local realm create such a user in the Admin Console (http://localhost:8000, realm `partyhub` → Users → Add
+user, then Role mapping → Assign role → realm role `admin`). Sign in at http://localhost:8080 with that account; the
+app opens the admin area. `realm-staging.json` deliberately contains no dashboard admin, so no deployed realm gets one
+with a password from the repository.
+
+## Production
+
+The production realm already exists, so changes to `realm-staging.json` do not reach it. In the Keycloak Admin
+Console of the deployed realm:
+
+1. Users → Add user: a dedicated dashboard account (not `admin`, not anyone's party account).
+2. Role mapping → Assign role → realm role `admin`. Do not give it `realm-admin`.
+3. Required user actions → **Configure OTP**. This account sees every user's e-mail address and can suspend users,
+   so a second factor is mandatory.
+4. Set a strong, unique password. Never use a dev or demo password.
+5. Sign in once at the app and check that the admin area opens and the normal app is not available to the account.
+
+To remove someone's admin access, remove the realm role `admin` from their account; it takes effect when their
+current access token expires (a few minutes).
+
+## Moderation
+
+- **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year or permanently, with a reason,
+  an optional message to the user and an internal note. The preview shows how many parties will be canceled.
+  - The user can still sign in but only sees `/suspended/suspended.html` with the duration, reason, end date and message.
+    Every other request is refused (403 `ACCOUNT_SUSPENDED`). They get one e-mail; other e-mails stop.
+  - Their parties that are running or start before the suspension ends are canceled; guests and pending invitees are
+    told only "The party … was canceled." Later parties are hidden until the suspension ends.
+  - Others see their profile as unavailable; they disappear from search, follower and guest lists.
+  - **Permanent** suspensions also disable the Keycloak account and end its sessions. If Keycloak cannot be reached the
+    suspension still applies in PartyHub; the audit entry says `Keycloak: FAILED` — fix the account in the Admin Console.
+  - Changing the length counts from the original start; extending cancels again, shortening and lifting restore nothing.
+- **Cancel a party** (party detail → Moderation): deletes it like a host deletion and notifies host, guests and pending
+  invitees from "PartyHub" with the reason and message.
+- **Remove a photo** (party detail → Photos, or a reported photo in Reports): the uploader is notified.
+- Every action resolves the target's open reports as "action taken" (reporters get their feedback) and is recorded in
+  the **Audit log** tab. The app has no way to change or delete audit entries.
+
+### Rollback note
+
+If a deployment with `admin-moderation` is rolled back, suspensions are no longer enforced by the backend, but permanently
+suspended accounts stay **disabled in Keycloak**. Re-enable them by hand in the Admin Console (Users → user → Enabled)
+if that is intended.
+
+## Testing
+
+- Backend: `src/test/java/at/htl/admin`, `…/report` and `…/moderation` (part of `./mvnw clean test`).
+- HTTP: `api/admin.http`, `api/reports.http`, `api/moderation.http` (refusals and the unsuspended account state).
+- Browser, with real Keycloak logins: `npm --prefix scripts/browser run test:admin-dashboard`. It needs a disposable
+  local server with the dev seed and the local realm (see `docs/security-hardening.md` for the Playwright setup).
+  It creates its own party and photo, reports, removes and cancels them, suspends `michael_wagner` (also permanently,
+  which disables the Keycloak account) and lifts the suspension again; reports and audit entries stay in the
+  database. Set `PARTYHUB_TEST_URL` for another port and `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your
+  local realm's dashboard admin is not `partyhub-admin`.
+
+## Endpoints
+
+See rows 78–103 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).
