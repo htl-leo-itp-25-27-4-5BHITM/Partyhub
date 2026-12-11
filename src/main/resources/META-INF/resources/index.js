@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   tiles.on("load", () => { tileFailures = 0; });
   function closeSelection(restoreFocus = false) {
     selection.hidden = true;
-    selectionContent.replaceChildren();
+    selectionContent.textContent = "";
     selectedMarker?.getElement()?.classList.remove("is-selected");
     selectedMarker?.getElement()?.setAttribute("aria-expanded", "false");
     if (restoreFocus) selectedMarker?.getElement()?.focus();
