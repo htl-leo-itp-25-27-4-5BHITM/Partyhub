@@ -27,7 +27,7 @@ Out of scope: the moderation actions themselves (suspend, cancel party, delete p
 
 ## Impact
 
-- **Database**: Flyway migration `V23__content_reports.sql` — new `content_report` table; `notification.sender_id` becomes nullable; new nullable `notification.type` column. No data is deleted or rewritten.
+- **Database**: Flyway migration `V24__content_reports.sql` — new `content_report` table; `notification.sender_id` becomes nullable; new nullable `notification.type` column. No data is deleted or rewritten.
 - **Backend**: new `at.htl.report` package (user endpoint `POST /api/reports`), admin endpoints under `/api/admin/reports` (from `admin-foundation`'s admin API), notification creation without a sender.
 - **Frontend**: report dialog on the profile page, party details page and gallery photo viewer; "block too?" offer; notification list renders "PartyHub" as sender; report queue in the `/admin` area.
 - **Dependencies**: requires `admin-foundation` (admin role, admin API, `/admin` page).

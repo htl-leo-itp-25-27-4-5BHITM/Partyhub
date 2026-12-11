@@ -68,7 +68,7 @@ Decided while implementing; the specs are unchanged.
   Keycloak failure never rolls back the suspension. Only the suspension e-mail is sent after commit.
 - **Endpoints (D8):** party cancellation and photo removal are `POST …/cancel` and `POST …/remove` with a body, as allowed
   by D8. Admins see photos through `GET /api/admin/parties/{id}/media` and `GET /api/admin/media/{id}/image`.
-- **Notification text length:** `notification.message` is widened to 1000 characters in `V24`, since moderation notices
+- **Notification text length:** `notification.message` is widened to 1000 characters in `V25`, since moderation notices
   carry the party title, the reason and the admin's message.
 - **Live updates:** a suspension sends the user's open streams a `suspended` event and closes them; the browser then
   reloads, gets `ACCOUNT_SUSPENDED` and shows the suspension page.
@@ -79,11 +79,11 @@ Decided while implementing; the specs are unchanged.
 - [Long transaction when a host with many parties and guests is suspended] → bounded by the host's not-ended parties; notifications are inserted in batch; push delivery is already asynchronous.
 - [Keycloak unavailable during a permanent suspension] → backend enforcement holds regardless; admin sees a warning and can retry; audit records the result.
 - [Hard deletion loses guest photos as evidence] → snapshot in the audit log keeps text evidence; admins should review photos before canceling (preview shows the gallery count).
-- [Changing the notification check constraint] → drop and recreate in `V24`; noted in the PR.
+- [Changing the notification check constraint] → drop and recreate in `V25`; noted in the PR.
 - [iOS shows a generic error for `ACCOUNT_SUSPENDED`] → acceptable for now; follow-up issue for a native suspension screen.
 
 ## Migration Plan
 
-1. `V24__admin_moderation.sql`: create `user_suspension` and `admin_action` with indexes; drop and recreate the `notification.type` check with the new values. No existing data changes.
+1. `V25__admin_moderation.sql`: create `user_suspension` and `admin_action` with indexes; drop and recreate the `notification.type` check with the new values. No existing data changes.
 2. Deploy backend and frontend together (the suspension redirect must exist before the first suspension).
 3. Rollback: revert deployment. Active suspensions are no longer enforced after rollback; permanent ones stay disabled in Keycloak and must be re-enabled by hand if needed (documented).

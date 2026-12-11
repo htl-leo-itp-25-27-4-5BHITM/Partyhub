@@ -17,14 +17,15 @@
 
     <link href="../global.css" rel="stylesheet" />
     <link href="../index.css" rel="stylesheet" />
-    <link href="./advancedPartyInfos.css?v=20261123-gallery-members" rel="stylesheet" />
+    <link href="./advancedPartyInfos.css?v=20261209-cover-layout" rel="stylesheet" />
 
     <script src="../user-utils.js" defer></script>
     <script src="../auth-service.js?v=20261210-moderation" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
+    <script src="/party-cover.js?v=20261209-cover-view" defer></script>
     <script src="/report-dialog.js?v=20261210-reports" defer></script>
-    <script src="./advancedPartyInfos.js?v=20261210-reports" defer></script>
+    <script src="./advancedPartyInfos.js?v=20261211-cover-reports" defer></script>
     <script src="./bringAlong.js?v=bring-along-public" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/report-dialog.css?v=20261210-reports" />
@@ -45,26 +46,31 @@
 
             </header>
 
-            <p class="party-host" id="party-host" hidden>
-              Hosted by <a class="party-host-link" id="party-host-link"></a>
-            </p>
+            <div class="party-overview">
+              <img class="party-cover" id="party-cover" alt="" hidden />
+              <div class="party-overview-info">
+                <p class="party-host" id="party-host" hidden>
+                  Hosted by <a class="party-host-link" id="party-host-link"></a>
+                </p>
 
-            <div class="meta-row">
-              <span class="meta-chip" id="media-count"></span>
-              <span class="meta-chip" id="location-display"></span>
-              <span class="meta-chip" id="party-date"></span>
-              <span class="meta-chip visibility-chip" id="visibility-display" aria-label="Party visibility"></span>
+                <div class="meta-row">
+                  <span class="meta-chip" id="media-count"></span>
+                  <span class="meta-chip" id="location-display"></span>
+                  <span class="meta-chip" id="party-date"></span>
+                  <span class="meta-chip visibility-chip" id="visibility-display" aria-label="Party visibility"></span>
+                </div>
+
+                <p class="description" id="party-description"></p>
+
+                <a
+                  class="website"
+                  id="party-website"
+                  target="_blank"
+                  rel="noopener"
+                  style="display: none;"
+                ></a>
+              </div>
             </div>
-
-            <p class="description" id="party-description"></p>
-
-            <a
-              class="website"
-              id="party-website"
-              target="_blank"
-              rel="noopener"
-              style="display: none;"
-            ></a>
 
             <section class="details-card">
               <div class="details-grid">

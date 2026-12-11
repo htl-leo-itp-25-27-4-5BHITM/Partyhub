@@ -44,6 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   tiles.on("load", () => { tileFailures = 0; });
   function closeSelection(restoreFocus = false) {
     selection.hidden = true;
+    selectionContent.textContent = "";
     selectedMarker?.getElement()?.classList.remove("is-selected");
     selectedMarker?.getElement()?.setAttribute("aria-expanded", "false");
     if (restoreFocus) selectedMarker?.getElement()?.focus();
@@ -142,6 +143,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     return p.title ?? p.name ?? `Party #${p.id ?? "?"}`;
   }
 
+  function showSelection(parties) {
+    selectionContent.innerHTML = parties.map(partyPopupHtml).join("");
+    selectionContent.querySelectorAll(".map-event__cover").forEach((image, index) => {
+      window.loadPartyCover(image, parties[index]);
+    });
+    selection.hidden = false;
+    document.getElementById("closeMapSelection").focus({ preventScroll: true });
+  }
+
   function partyPopupHtml(p) {
     const title = escapeHtml(partyTitle(p));
     const description = escapeHtml(p.description ?? "");
@@ -162,6 +172,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return `
       <article class="map-event">
         <h3 class="map-event__title">${title}</h3>
+        <img class="map-event__cover" alt="" hidden>
         <div class="map-event__meta">
           ${date ? `<div class="map-event__row">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16"/></svg>
@@ -337,9 +348,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           else {
             closeSelection();
             selectedMarker = cluster;
-            selectionContent.innerHTML = group.map(partyPopupHtml).join("");
-            selection.hidden = false;
-            document.getElementById("closeMapSelection").focus({preventScroll:true});
+            showSelection(group);
           }
         });
         continue;
@@ -373,9 +382,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         markerEl?.classList.add("is-selected");
         markerEl?.setAttribute("aria-expanded", "true");
         marker.setZIndexOffset(1000);
-        selectionContent.innerHTML = partyPopupHtml(party);
-        selection.hidden = false;
-        document.getElementById("closeMapSelection").focus({preventScroll:true});
+        showSelection([party]);
       });
       bounds.push([ll.lat, ll.lng]);
     }

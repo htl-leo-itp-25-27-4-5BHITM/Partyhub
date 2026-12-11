@@ -72,13 +72,15 @@
       "credentials": [
         {
           "type": "password",
-          "value": "password",
+          "value": "admin",
           "temporary": false
         }
       ],
-      "realmRoles": [
-        "admin"
-      ]
+      "clientRoles": {
+        "realm-management": [
+          "realm-admin"
+        ]
+      }
     },
     {
       "username": "viki_vej",
@@ -248,7 +250,7 @@
     "from": "noreply.partyhub@gmail.com",
     "fromDisplayName": "PartyHub"
   },
-  "passwordPolicy": "length(8) and passwordHistory(1)",
+  "passwordPolicy": "length(4) and passwordHistory(1)",
   "eventsEnabled": true,
   "eventsListeners": [
     "jboss-logging",

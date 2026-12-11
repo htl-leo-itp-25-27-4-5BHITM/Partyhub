@@ -20,10 +20,10 @@
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
     <script src="./index.js?v=20261125-settings" defer></script>
-    <script src="./google-calendar.js" defer></script>
+    <script src="./calendar.js?v=calendar-dialog-copy" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./settings.css?v=20261125-settings">
+    <link rel="stylesheet" href="./settings.css?v=calendar-mobile">
 </head>
 <body class="settings-page" data-auth-required>
     <div class="app-shell">
@@ -71,12 +71,30 @@
         </a>
           </nav>
         </section>
-        <section class="settings-section" id="google-calendar" aria-labelledby="sec-calendar" hidden>
-          <h2 id="sec-calendar">Google Calendar</h2>
-          <div class="settings-card padded">
-            <p class="field-hint" id="google-calendar-status" role="status"></p>
-            <div class="settings-actions">
-              <button type="button" class="settings-btn" id="google-calendar-action" hidden></button>
+        <section class="settings-section" aria-labelledby="sec-calendar">
+          <h2 id="sec-calendar">Party calendar</h2>
+          <div class="settings-card padded settings-form calendar-settings">
+            <p class="field-hint" id="calendar-status" role="status">Loading…</p>
+            <div class="form-group" id="calendar-link-field" hidden>
+              <label for="calendar-link">Subscription link</label>
+              <div class="calendar-link-controls">
+                <input type="text" id="calendar-link" readonly autocomplete="off" spellcheck="false" aria-describedby="calendar-privacy">
+                <button type="button" class="settings-btn primary" id="calendar-copy">Copy link</button>
+              </div>
+              <p class="field-hint" id="calendar-privacy">Anyone with this link can see your events.</p>
+              <details class="calendar-setup" id="calendar-setup">
+                <summary>How to subscribe</summary>
+                <p class="calendar-setup-heading" aria-hidden="true">How to subscribe</p>
+                <nav aria-label="Calendar subscription guides">
+                  <a class="text-link" href="https://support.google.com/calendar/answer/37100?hl=en" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+                  <a class="text-link" href="https://support.apple.com/en-us/102301" target="_blank" rel="noopener noreferrer">Apple Calendar</a>
+                  <a class="text-link" href="https://support.microsoft.com/en-us/outlook/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web" target="_blank" rel="noopener noreferrer">Outlook</a>
+                </nav>
+              </details>
+            </div>
+            <div class="settings-actions calendar-actions" id="calendar-actions" hidden>
+              <button type="button" class="settings-btn primary" id="calendar-manage">Create link</button>
+              <button type="button" class="settings-btn" id="calendar-disable" hidden>Disable link</button>
             </div>
           </div>
         </section>

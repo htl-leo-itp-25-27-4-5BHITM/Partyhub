@@ -92,6 +92,42 @@ body {
   max-width: 75%;
 }
 
+.party-cover:not([hidden]) {
+  display: block;
+  width: min(100%, 20rem);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  margin: 0 auto 1rem;
+}
+
+@media (min-width: 700px) {
+  .party-overview:has(.party-cover:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .party-overview:has(.party-cover:not([hidden])) .party-cover {
+    width: 100%;
+    margin: 0;
+  }
+
+  .party-overview:has(.party-cover:not([hidden])) .party-host {
+    margin-top: 0;
+    text-align: left;
+  }
+
+  .party-overview:has(.party-cover:not([hidden])) .meta-row {
+    justify-content: flex-start;
+  }
+
+  .party-overview:has(.party-cover:not([hidden])) .website {
+    margin-inline: 0;
+  }
+}
+
 .meta-row {
   display: flex;
   flex-wrap: wrap;

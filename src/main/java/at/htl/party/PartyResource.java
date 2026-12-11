@@ -1,17 +1,20 @@
 package at.htl.party;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 
 import at.htl.auth.CurrentUserResolver;
 import at.htl.media.FileUploadInput;
-import at.htl.media.Media;
+import at.htl.media.ImageType;
 import at.htl.media.MediaRepository;
 import io.quarkus.security.Authenticated;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -24,6 +27,10 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.PartType;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 @ApplicationScoped
 @Path("/api/parties")
@@ -270,32 +277,93 @@ public class PartyResource {
         )).build();
     }
 
-    @PUT
-    @Path("/{id}/preview/{mediaId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    @Authenticated
+    @POST
+    @Path("")
     @Transactional
-    public Response selectPreview(@PathParam("id") @jakarta.validation.constraints.Positive long partyId,
-                                  @PathParam("mediaId") @jakarta.validation.constraints.Positive long mediaId) {
+    @Authenticated
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response createPartyWithCover(
+            @RestForm("party") @PartType(MediaType.APPLICATION_JSON)
+            @jakarta.validation.constraints.NotNull @Valid
+            @jakarta.validation.groups.ConvertGroup(to = at.htl.validation.OnCreate.class) PartyCreateDto party,
+            @RestForm("cover") FileUpload cover) {
+        return savePartyWithCover(null, party, cover);
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Transactional
+    @Authenticated
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updatePartyWithCover(
+            @PathParam("id") @jakarta.validation.constraints.Positive Long id,
+            @RestForm("party") @PartType(MediaType.APPLICATION_JSON)
+            @jakarta.validation.constraints.NotNull @Valid PartyCreateDto party,
+            @RestForm("cover") FileUpload cover) {
+        return savePartyWithCover(id, party, cover);
+    }
+
+    private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover) {
+        if (cover == null || cover.size() == 0 || cover.size() > ImageType.MAX_FILE_SIZE) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Choose an image up to 5 MiB.")).build();
+        }
+        PartyCoverPhoto photo = new PartyCoverPhoto();
+        try {
+            var type = ImageType.detect(cover.uploadedFile());
+            if (type.isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity(Map.of("error", "Choose a valid JPEG, PNG, GIF or WebP image.")).build();
+            }
+            photo.contentType = type.get().mediaType();
+            photo.imageBytes = Files.readAllBytes(cover.uploadedFile());
+        } catch (IOException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "The uploaded image could not be read.")).build();
+        }
+
         Long callerId = currentUserResolver.requireCurrentUserId();
-        Party party = partyRepository.getPartyByIdIfVisible(partyId, callerId);
-        if (party == null) {
+        Response response = id == null
+                ? partyRepository.addParty(party, callerId)
+                : partyRepository.updateParty(id, party, callerId);
+        if (response.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+            return response;
+        }
+
+        if (id == null) {
+            String location = response.getLocation().getPath();
+            photo.partyId = Long.valueOf(location.substring(location.lastIndexOf('/') + 1));
+        } else {
+            // Serialize replacements even when the update leaves the party fields unchanged.
+            em.find(Party.class, id, LockModeType.PESSIMISTIC_WRITE);
+            photo.partyId = id;
+        }
+        em.merge(photo);
+        if (id != null) {
+            em.flush();
+            em.refresh((Party) response.getEntity());
+        }
+        return response;
+    }
+
+    @GET
+    @Path("/{id}/cover")
+    @Transactional
+    public Response getPartyCover(@PathParam("id") @jakarta.validation.constraints.Positive long id) {
+        Long callerId = currentUserResolver.currentUserIdIfAuthenticated().orElse(null);
+        if (partyRepository.getPartyByIdIfVisible(id, callerId) == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        if (party.getHost_user() == null || !callerId.equals(party.getHost_user().getId())) {
-            return Response.status(Response.Status.FORBIDDEN).build();
-        }
-        if (!party.isPast()) {
-            return Response.status(Response.Status.CONFLICT)
-                    .entity(Map.of("error", "Choose a preview after the party ends")).build();
-        }
-        Media media = em.find(Media.class, mediaId);
-        if (media == null || !party.getId().equals(media.getParty().getId())
-                || mediaRepository.resolveStoredImage(media).isEmpty()) {
+        PartyCoverPhoto photo = em.find(PartyCoverPhoto.class, id);
+        if (photo == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        party.setPreviewMediaId(mediaId);
-        return Response.noContent().build();
+        return Response.ok(photo.imageBytes, photo.contentType)
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "private, no-store")
+                .build();
     }
 
     @GET

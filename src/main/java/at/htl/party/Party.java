@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -33,8 +34,8 @@ public class Party {
     private String theme;
     private LocalDateTime time_start;
     private LocalDateTime time_end;
-    @Column(name = "preview_media_id")
-    private Long previewMediaId;
+    @org.hibernate.annotations.Formula("exists (select 1 from party_cover_photo cover where cover.party_id = id)")
+    private boolean hasCoverPhoto;
     private Integer max_people;
     private Integer min_age;
     private Integer max_age;
@@ -46,6 +47,10 @@ public class Party {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;
+    @JsonIgnore
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private Instant updatedAt;
     @OneToMany(mappedBy = "party",
             cascade = CascadeType.ALL,
             orphanRemoval = true,
@@ -142,12 +147,8 @@ public class Party {
     }
 
     @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
-    public Long getPreviewMediaId() {
-        return isPast() ? previewMediaId : null;
-    }
-
-    public void setPreviewMediaId(Long previewMediaId) {
-        this.previewMediaId = previewMediaId;
+    public boolean getHasCoverPhoto() {
+        return hasCoverPhoto;
     }
 
     public Integer getMax_people() { return max_people; }

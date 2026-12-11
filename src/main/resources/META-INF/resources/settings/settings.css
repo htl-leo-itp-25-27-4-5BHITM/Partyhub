@@ -238,6 +238,46 @@ a.settings-row:hover, button.settings-row:hover { background: var(--bg-tertiary)
   margin-top: 6px;
 }
 
+.calendar-settings [role="status"]:empty { display: none; }
+.calendar-settings .calendar-actions { justify-content: flex-start; margin: 0; }
+
+.calendar-link-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.calendar-setup {
+  margin-top: 6px;
+  color: var(--text-secondary);
+}
+
+.calendar-setup summary { width: fit-content; cursor: pointer; }
+.calendar-setup summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.calendar-setup nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 2px; }
+.calendar-setup .text-link { color: inherit; text-decoration: underline; }
+
+.calendar-setup-heading { display: none; }
+
+@media (max-width: 600px) {
+  .calendar-setup summary { display: none; }
+  .calendar-setup-heading { display: block; margin: 0; font-weight: 600; }
+  .calendar-setup nav { display: grid; gap: 0; margin-bottom: 0; }
+  .calendar-setup .text-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .calendar-setup .text-link:last-child { border-bottom: 0; }
+}
+
+@media (max-width: 420px) {
+  .calendar-link-controls { grid-template-columns: minmax(0, 1fr); }
+  .calendar-link-controls .settings-btn { justify-self: start; }
+}
+
 .settings-btn {
   display: inline-flex;
   align-items: center;

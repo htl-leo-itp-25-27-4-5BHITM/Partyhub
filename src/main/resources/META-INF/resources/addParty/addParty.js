@@ -11,6 +11,31 @@ document.addEventListener("DOMContentLoaded", async () => {
   const backArrow = document.querySelector(".back-arrow");
   const partyFeedback = document.getElementById("partyFeedback");
 
+  const coverInput = document.getElementById("partyCover");
+  const coverPreview = document.getElementById("partyCoverPreview");
+  const maxCoverSize = 5 * 1024 * 1024;
+  let existingCover;
+  let coverPreviewUrl;
+
+  function showCoverPreview(file) {
+    if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+    coverPreviewUrl = file ? URL.createObjectURL(file) : null;
+    coverPreview.hidden = !coverPreviewUrl;
+    if (coverPreviewUrl) coverPreview.src = coverPreviewUrl;
+    else coverPreview.removeAttribute("src");
+  }
+
+  coverInput.addEventListener("change", () => {
+    const file = coverInput.files[0];
+    if (file && (file.size === 0 || file.size > maxCoverSize)) {
+      coverInput.value = "";
+      showFeedback("Choose an image up to 5 MiB.", "error");
+    } else {
+      clearFeedback();
+    }
+    showCoverPreview(coverInput.files[0] ?? existingCover);
+  });
+
   const addressInput = document.getElementById("location_address");
   const addressSuggestions = document.getElementById("addressSuggestions");
 
@@ -185,19 +210,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    const earliestDate = isEditMode ? undefined : "today";
+
     fpStart = flatpickr("#time_start", {
       enableTime: true,
       dateFormat: "d.m.Y H:i",
       time_24hr: true,
-      minDate: "today",
+      minDate: earliestDate,
       onChange: function (selectedDates) {
-        if (selectedDates.length > 0) {
-          state.time_start = selectedDates[0];
-
-          if (fpEnd) {
-            fpEnd.set("minDate", selectedDates[0]);
-          }
-        }
+        state.time_start = selectedDates[0] ?? null;
+        fpEnd?.set("minDate", state.time_start ?? earliestDate);
       },
     });
 
@@ -205,7 +227,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       enableTime: true,
       dateFormat: "d.m.Y H:i",
       time_24hr: true,
-      minDate: "today",
+      minDate: earliestDate,
       onChange: function (selectedDates) {
         if (selectedDates.length > 0) {
           state.time_end = selectedDates[0];
@@ -647,6 +669,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.log("Address location:", party.location);
 
       fillFormWithParty(party);
+      if (party.hasCoverPhoto) {
+        window.authService.apiCall(`${partyUrl}/cover`)
+          .then(async (coverResponse) => {
+            if (!coverResponse.ok) return;
+            existingCover = await coverResponse.blob();
+            if (!coverInput.files.length) showCoverPreview(existingCover);
+          })
+          .catch(() => {});
+      }
       await loadExistingInvitesForEdit(id, currentUserId);
     } catch (error) {
       console.error("Error loading party:", error);
@@ -1270,6 +1301,16 @@ function parseBackendDate(value) {
     }, 150);
   }
 
+  function selectedInviteesToSend() {
+    if (visibility !== "private") return [];
+
+    // Existing invitations stay on the party. Only new or explicitly renewed ones need validation.
+    return selectedUsers.map(String).filter((id) => {
+      const existing = invitedUsersById.get(id);
+      return !existing || !isActiveInvitationStatus(existing.status);
+    });
+  }
+
   async function saveParty() {
   for (const step of [1, 3, 4]) {
     if (!validateStep(step)) {
@@ -1302,7 +1343,7 @@ function parseBackendDate(value) {
     longitude: state.longitude,
 
     visibility: state.visibility,
-    selectedUsers: visibility === "private" ? selectedUsers : [],
+    selectedUsers: selectedInviteesToSend(),
 
     entry_costs: state.entry_costs,
     fee: state.entry_costs,
@@ -1328,13 +1369,17 @@ function parseBackendDate(value) {
     console.log("SAVE URL:", url);
     console.log("SAVE METHOD:", method);
 
-    const response = await window.authService.apiCall(url, {
-      method: method,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload),
-    });
+    const cover = coverInput.files[0];
+    const request = { method };
+    if (cover) {
+      request.body = new FormData();
+      request.body.append("party", new Blob([JSON.stringify(payload)], { type: "application/json" }));
+      request.body.append("cover", cover);
+    } else {
+      request.headers = { "Content-Type": "application/json" };
+      request.body = JSON.stringify(payload);
+    }
+    const response = await window.authService.apiCall(url, request);
 
     const responseText = await response.text();
 
@@ -1343,6 +1388,21 @@ function parseBackendDate(value) {
 
     if (!response.ok) {
       console.error("Backend error:", responseText);
+      let message;
+      try {
+        const problem = JSON.parse(responseText);
+        message = problem.message || problem.error;
+      } catch {}
+      if (cover && response.status === 413) message = "Choose an image up to 5 MiB.";
+      if (message) {
+        if (cover) {
+          currentStep = 1;
+          showStep(currentStep, false);
+        }
+        showFeedback(message, "error");
+        setSavingState(false);
+        return;
+      }
       throw new Error(`Saving failed. Status: ${response.status}`);
     }
 

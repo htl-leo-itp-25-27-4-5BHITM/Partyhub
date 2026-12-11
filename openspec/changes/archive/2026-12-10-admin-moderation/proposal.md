@@ -29,7 +29,7 @@ Out of scope: appeals, suspending admins (admins are Keycloak-only accounts and 
 
 ## Impact
 
-- **Database**: migration `V24__admin_moderation.sql` — tables `user_suspension` and `admin_action`; extends the `notification.type` check from `content-reports` with new system types (drops and recreates the check constraint: needs a PR note).
+- **Database**: migration `V25__admin_moderation.sql` — tables `user_suspension` and `admin_action`; extends the `notification.type` check from `content-reports` with new system types (drops and recreates the check constraint: needs a PR note).
 - **Backend**: new `at.htl.moderation` package; `CurrentUserResolver` refuses suspended users with a structured `403`; visible-party queries, user search and profile reads exclude suspended users and their hidden parties; party deletion and media deletion get admin paths reusing the existing flows; `KeycloakAccountService` gains enable/disable and session logout.
 - **Keycloak**: the backend service account already has `manage-users`; no realm change.
 - **Frontend**: suspension page and a global handler for the suspension response; admin area gains user actions, party cancellation, photo deletion and the audit log.

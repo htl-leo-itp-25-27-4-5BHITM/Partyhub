@@ -31,6 +31,32 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
       if (process.env.EXPECT_AUTH_BYPASS_DISABLED !== 'false')
         assert.equal((await api.get(base + '/api/users/me', {headers:{'X-User-Id':'1'}})).status(),401);
     });
+    await check('Calendar settings create and revoke a private subscription', async () => {
+      const endpoint = base + '/api/calendar/subscription';
+      assert.equal((await api.get(endpoint)).status(), 401);
+      assert.equal((await api.delete(endpoint, {headers})).status(), 204);
+      try {
+        await page.goto(base + '/settings/index.html');
+        await page.getByRole('button', {name:'Create link', exact:true}).click();
+        const field = page.getByRole('textbox', {name:'Subscription link'});
+        await field.waitFor();
+        const url = new URL(await field.inputValue());
+        assert.equal(url.origin, new URL(base).origin);
+        assert.match(url.pathname, /^\/api\/calendar\/feed\/[A-Za-z0-9_-]{43}\.ics$/);
+        const feed = await api.get(url.href);
+        assert.equal(feed.status(), 200);
+        assert.match(feed.headers()['content-type'], /^text\/calendar/);
+        assert.match(await feed.text(), /^BEGIN:VCALENDAR\r\n/);
+
+        await page.getByRole('button', {name:'Disable link', exact:true}).click();
+        await page.getByRole('dialog').getByRole('button', {name:'Disable link', exact:true}).click();
+        await field.waitFor({state:'hidden'});
+        assert.equal((await api.get(url.href)).status(), 404);
+      } finally {
+        await api.delete(endpoint, {headers});
+        await page.goto(base + '/profile/profile.html');
+      }
+    });
     const stamp = Date.now(); const handle = `validation_audit_${stamp}`;
     const displayName = '<img src="/validation-missing-image" onerror="window.__validationXss=true">';
     await check('Stored profile names render as text in search and username dropdown', async () => {
