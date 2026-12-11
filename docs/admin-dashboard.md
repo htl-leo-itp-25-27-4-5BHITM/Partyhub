@@ -65,6 +65,17 @@ If a deployment with `admin-moderation` is rolled back, suspensions are no longe
 suspended accounts stay **disabled in Keycloak**. Re-enable them by hand in the Admin Console (Users → user → Enabled)
 if that is intended.
 
+## Testing
+
+- Backend: `src/test/java/at/htl/admin`, `…/report` and `…/moderation` (part of `./mvnw clean test`).
+- HTTP: `api/admin.http`, `api/reports.http`, `api/moderation.http` (refusals and the unsuspended account state).
+- Browser, with real Keycloak logins: `npm --prefix scripts/browser run test:admin-dashboard`. It needs a disposable
+  local server with the dev seed and the local realm (see `docs/security-hardening.md` for the Playwright setup).
+  It creates its own party and photo, reports, removes and cancels them, suspends `michael_wagner` (also permanently,
+  which disables the Keycloak account) and lifts the suspension again; reports and audit entries stay in the
+  database. Set `PARTYHUB_TEST_URL` for another port and `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your
+  local realm's dashboard admin is not `partyhub-admin`.
+
 ## Endpoints
 
 See rows 78–103 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).
