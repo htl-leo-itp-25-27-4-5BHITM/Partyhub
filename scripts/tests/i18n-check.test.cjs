@@ -178,6 +178,23 @@ test('Keycloak bundles use the registry Keycloak code with Java naming', () => {
   assert.deepEqual(messages(r), []);
 });
 
+test('the server bundle uses app codes and named placeholders', () => {
+  const root = fixture({ 'pt-PT': { catalog: de(), keycloak: 'pt', kc: KC_DE } }, { allowlist: { values: ['PartyHub'] } });
+  try {
+    const server = path.join(root, 'src/main/resources/i18n/server');
+    fs.mkdirSync(server, { recursive: true });
+    fs.writeFileSync(path.join(server, 'messages_en.properties'), 'mail.partyDeleted.body=The party "{party}" was deleted.\n');
+    fs.writeFileSync(path.join(server, 'messages_pt-PT.properties'), 'mail.partyDeleted.body=A festa foi apagada.\n');
+    const r = spawnSync(process.execPath, [script, '--json'], { env: { ...process.env, PARTYHUB_I18N_ROOT: root }, encoding: 'utf8' });
+    const findings = JSON.parse(r.stdout);
+    assert.equal(r.status, 1);
+    assert.deepEqual(findings.filter(f => f.file.startsWith('server/')).map(f => `${f.file} ${f.key}: ${f.message}`),
+      ['server/messages_pt-PT.properties mail.partyDeleted.body: missing placeholder {party}']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('a complete language without a recorded review fails', () => {
   const root = fixture({ de: { catalog: de(), kc: KC_DE } }, { allowlist: { values: ['PartyHub'] } });
   try {

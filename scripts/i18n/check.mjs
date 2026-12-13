@@ -14,15 +14,20 @@ const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 const COUNT_OPTIONAL = new Set(['zero', 'one', 'two']);
 const MARKER = /\b(TODO|FIXME|TBD|XXX)\b|lorem ipsum|\[(MT|machine translat\w*)\]/i;
 const JSON_PLACEHOLDER = /\{\{\s*(?:-\s*)?([\w.]+)(?:\s*,[^}]*)?\s*\}\}/g;
-const PROPS_PLACEHOLDER = /\{(\d+)(?:,[^}]*)?\}/g;
+// Keycloak uses {0}, the server bundle named {party} placeholders.
+const PROPS_PLACEHOLDER = /\{(\w+)(?:,[^}]*)?\}/g;
 // Keys the generator writes identically into every bundle (language endonyms).
 const GENERATED_PROPERTY = /^locale_/;
 
-/** Keycloak bundles, checked against their messages_en.properties. Keycloak names them like Java locales (zh_CN). */
-const kcBundleFile = code => `messages_${code.replace('-', '_')}.properties`;
+/**
+ * .properties bundles, each checked against its messages_en.properties. Keycloak names its files
+ * like Java locales with the Keycloak code (zh_CN); the server bundle uses the app code (zh-Hans).
+ */
+const kcBundleFile = lang => `messages_${kcCode(lang).replace('-', '_')}.properties`;
 export const PROPERTY_BUNDLES = [
   { name: 'keycloak-login', dir: path.join(KC_THEME, 'login/messages'), file: kcBundleFile },
   { name: 'keycloak-email', dir: path.join(KC_THEME, 'email/messages'), file: kcBundleFile },
+  { name: 'server', dir: path.join(ROOT, 'src/main/resources/i18n/server'), file: lang => `messages_${lang.code}.properties` },
 ];
 
 export function validate({ registry = readRegistry(), web = WEB, bundles = PROPERTY_BUNDLES } = {}) {
@@ -80,14 +85,15 @@ export function validate({ registry = readRegistry(), web = WEB, bundles = PROPE
 
   // --- Properties bundles --------------------------------------------------------------------------
   for (const bundle of bundles) {
-    const enFile = path.join(bundle.dir, bundle.file('en'));
+    const english = { code: registry.defaultLocale };
+    const enFile = path.join(bundle.dir, bundle.file(english));
     if (!fs.existsSync(enFile)) continue;
     const en = parseProperties(fs.readFileSync(enFile, 'utf8'));
-    const enRel = `${bundle.name}/${bundle.file('en')}`;
+    const enRel = `${bundle.name}/${bundle.file(english)}`;
     for (const [key, value] of en) checkValue('en', enRel, key, value, add);
     for (const lang of registry.languages) {
       if (lang.code === registry.defaultLocale) continue;
-      const fileName = bundle.file(kcCode(lang));
+      const fileName = bundle.file(lang);
       const rel = `${bundle.name}/${fileName}`;
       const file = path.join(bundle.dir, fileName);
       if (!fs.existsSync(file)) { add(lang.code, rel, null, 'bundle file missing'); continue; }

@@ -1,14 +1,14 @@
-Welcome to PartyHub!
+{t.get('mail.welcome.title')}
 
-Hi {displayName},
+{t.get('mail.greeting')}
 
-Welcome to PartyHub! You're all set to discover amazing parties and events in your area.
+{t.get('mail.welcome.intro')}
 
-Open the PartyHub app on your iPhone to get started:
+{t.get('mail.welcome.openAppText')}
 partyhub://login?userId={userId}
 
-Or continue on the web:
+{t.get('mail.welcome.web')}
 {siteUrl}
 
 ---
-PartyHub - Discover and share amazing parties and events in your area.
+{t.get('mail.signature')}

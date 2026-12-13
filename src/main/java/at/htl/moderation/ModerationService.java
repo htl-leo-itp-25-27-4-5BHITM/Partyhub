@@ -43,7 +43,6 @@ import java.util.Map;
 public class ModerationService {
 
     private static final Logger LOG = Logger.getLogger(ModerationService.class);
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm");
 
     /** A party without an end time counts as running for this long after its start. */
     static final int ASSUMED_PARTY_HOURS = 12;
@@ -61,6 +60,7 @@ public class ModerationService {
     @Inject MediaRepository mediaRepository;
     @Inject NotificationRepository notificationRepository;
     @Inject OutOfAppNotificationService mail;
+    @Inject at.htl.i18n.ServerMessages messages;
     @Inject ReportReviewService reports;
     @Inject AdminAuditLog audit;
     @Inject AdminIdentity admin;
@@ -85,7 +85,8 @@ public class ModerationService {
         List<CanceledParty> canceled = cancelPartiesDuring(user, suspension.getEndsAt(), now);
         int resolved = resolveReports(ReportTargetType.USER, userId, now);
         userChanged.fire(new UserChanged(userId, UserChanged.SUSPENDED));
-        afterCommit(() -> mail.sendSuspensionNotice(user, "Your PartyHub account was suspended", suspensionMail(suspension)));
+        at.htl.i18n.ServerMessages.Texts texts = messages.forUser(user, Map.of());
+        afterCommit(() -> mail.sendSuspensionNotice(user, texts.get("mail.suspension.subject"), suspensionMail(texts, suspension)));
         String keycloakResult = request.duration().isPermanent() ? disableInKeycloak(user) : "NOT_NEEDED";
 
         audit.record(new AdminAuditLog.Entry(AdminAction.Type.SUSPEND_USER, ReportTargetType.USER, userId, userSnapshot(user),
@@ -330,14 +331,22 @@ public class ModerationService {
         });
     }
 
-    static String suspensionMail(UserSuspension s) {
-        StringBuilder text = new StringBuilder("An admin suspended your PartyHub account for ")
-                .append(s.getDuration().label()).append(".\n\nReason: ").append(s.getCategory().label()).append('\n');
+    /** The suspension notice in the language of `t`; the end date uses that language's format. */
+    static String suspensionMail(at.htl.i18n.ServerMessages.Texts t, UserSuspension s) {
+        StringBuilder text = new StringBuilder(t.format("mail.suspension.intro",
+                Map.of("duration", t.label("enum.suspensionDuration", s.getDuration()))))
+                .append("\n\n").append(t.format("mail.suspension.reason",
+                        Map.of("category", t.label("enum.reportCategory", s.getCategory())))).append('\n');
         if (s.getUserMessage() != null) {
-            text.append("Message from the PartyHub team: ").append(s.getUserMessage()).append('\n');
+            text.append(t.format("mail.suspension.adminMessage", Map.of("message", s.getUserMessage()))).append('\n');
         }
-        text.append(s.getEndsAt() == null ? "The suspension has no end date.\n"
-                : "Your account can be used again from " + DATE.format(s.getEndsAt()) + ".\n");
+        if (s.getEndsAt() == null) {
+            text.append(t.get("mail.suspension.noEnd")).append('\n');
+        } else {
+            DateTimeFormatter format = DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,
+                    java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.forLanguageTag(t.getLocale()));
+            text.append(t.format("mail.suspension.endsAt", Map.of("endsAt", format.format(s.getEndsAt())))).append('\n');
+        }
         return text.toString();
     }
 

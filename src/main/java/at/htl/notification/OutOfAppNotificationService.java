@@ -30,6 +30,9 @@ public class OutOfAppNotificationService {
     @Inject
     UserNotificationSettingsRepository settingsRepository;
 
+    @Inject
+    at.htl.i18n.ServerMessages messages;
+
     @ConfigProperty(name = "partyhub.notifications.email.from", defaultValue = "noreply@partyhub.at")
     String emailFrom;
     @ConfigProperty(name = "partyhub.notifications.email.enabled", defaultValue = "true")
@@ -40,9 +43,27 @@ public class OutOfAppNotificationService {
             return;
         }
 
+        // In the recipient's language: keyed notifications are rendered from the server texts,
+        // notifications stored before keys existed keep their English message.
         Party party = notification.getParty();
-        String partyTitle = party != null ? party.getTitle() : "Party";
-        send(notification.getRecipient(), "PartyHub: " + partyTitle, notification.getMessage());
+        at.htl.i18n.ServerMessages.Texts t = messages.forUser(notification.getRecipient(), java.util.Map.of());
+        String subject = party != null
+                ? t.format("mail.notification.subject", java.util.Map.of("party", party.getTitle()))
+                : t.get("mail.notification.subjectNoParty");
+        String body = notification.getMessageKey() != null
+                ? t.format(notification.getMessageKey(), notification.getMessageParams())
+                : notification.getMessage();
+        send(notification.getRecipient(), subject, body);
+    }
+
+    /** A notification e-mail built from server texts in the recipient's language. */
+    public void sendLocalized(User recipient, String subjectKey, String bodyKey, java.util.Map<String, ?> params,
+                              NotificationCategory category) {
+        if (recipient == null) {
+            return;
+        }
+        at.htl.i18n.ServerMessages.Texts t = messages.forUser(recipient, params);
+        send(recipient, t.get(subjectKey), t.get(bodyKey), category);
     }
 
     /** Sends a notification e-mail if the recipient's settings allow this category by e-mail. */

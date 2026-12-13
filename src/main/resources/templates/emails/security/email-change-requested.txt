@@ -1,20 +1,20 @@
-Someone asked to change your e-mail
+{t.get('mail.security.changeRequested.title')}
 
-Hi {displayName},
+{t.get('mail.greeting')}
 
-A change of the e-mail address of your PartyHub account was requested.
+{t.get('mail.security.changeRequested.intro')}
 
-New address: {maskedNewEmail}
-Requested:   {requestedAt}
-Device:      {device}
+{t.get('mail.security.changeRequested.newAddress')}: {maskedNewEmail}
+{t.get('mail.security.changeRequested.requested')}: {requestedAt}
+{t.get('mail.security.changeRequested.device')}: {device}
 
-Your current address stays active until the new one is confirmed.
+{t.get('mail.security.changeRequested.stillActive')}
 
-If this wasn't you, stop the change and choose a new password right away:
+{t.get('mail.security.changeRequested.warning')}
 {notMeUrl}
 
-Questions? Write to {supportEmail}.
+{t.get('mail.security.changeRequested.questions')}
 
 ---
-This is a security message about your PartyHub account. It is sent even if you turned notifications off.
-PartyHub never asks for your password by e-mail.
+{t.get('mail.security.footer')}
+{t.get('mail.security.noPassword')}

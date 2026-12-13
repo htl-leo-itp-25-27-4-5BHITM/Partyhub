@@ -441,10 +441,9 @@ public class PartyRepository {
     }
 
     private void notifyPartyDeleted(Party party) {
-        String message = "The party \"" + party.getTitle() + "\" was deleted.";
         for (User recipient : collectPartyRecipients(party).values()) {
-            outOfAppNotificationService.send(recipient, "PartyHub: Party deleted", message,
-                    NotificationCategory.PARTY_CANCELLATIONS);
+            outOfAppNotificationService.sendLocalized(recipient, "mail.partyDeleted.subject", "mail.partyDeleted.body",
+                    Map.of("party", party.getTitle()), NotificationCategory.PARTY_CANCELLATIONS);
         }
     }
 
