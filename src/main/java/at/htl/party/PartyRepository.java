@@ -164,9 +164,11 @@ public class PartyRepository {
      * invitees are notified once each; the host never through this path. Returns the number notified.
      * Must run inside a transaction.
      */
-    public int removeAsPartyHub(Party party, at.htl.notification.SystemNotificationType type, String guestMessage) {
+    public int removeAsPartyHub(Party party, at.htl.notification.SystemNotificationType type, String guestMessage,
+                                String messageKey, Map<String, String> messageParams) {
         Set<User> recipients = cancellationRecipients(party);
-        recipients.forEach(recipient -> notificationRepository.createSystemNotification(recipient, type, guestMessage));
+        recipients.forEach(recipient -> notificationRepository.createSystemNotification(recipient, type, guestMessage,
+                messageKey, messageParams));
         deleteParty(party);
         return recipients.size();
     }
@@ -374,7 +376,8 @@ public class PartyRepository {
         );
         String hostName = displayName(host);
         String message = hostName + " invited you to the party \"" + party.getTitle() + "\"";
-        Notification notification = new Notification(recipient, host, party, message);
+        Notification notification = new Notification(recipient, host, party, message)
+                .keyed("notifications.invitation.received", Notification.params("actor", hostName, "party", party.getTitle()));
         notificationRepository.createNotification(notification, NotificationCategory.PARTY_INVITES);
     }
 
@@ -419,7 +422,8 @@ public class PartyRepository {
         }
 
         String message = "The party \"" + party.getTitle() + "\" was canceled.";
-        Notification notification = new Notification(recipient, host, null, message);
+        Notification notification = new Notification(recipient, host, null, message)
+                .keyed("notifications.party.canceled", Notification.params("party", party.getTitle()));
         notificationRepository.createNotification(notification, NotificationCategory.PARTY_CANCELLATIONS);
     }
 
@@ -429,7 +433,8 @@ public class PartyRepository {
             if (recipient.getId() != null &&
                     !recipient.getId().equals(actorUserId) &&
                     (skippedUserIds == null || !skippedUserIds.contains(recipient.getId()))) {
-                notificationRepository.createNotification(new Notification(recipient, sender, party, message),
+                notificationRepository.createNotification(new Notification(recipient, sender, party, message)
+                                .keyed("notifications.party.updated", Notification.params("party", party.getTitle())),
                         NotificationCategory.PARTY_UPDATES);
             }
         }
@@ -686,7 +691,9 @@ public class PartyRepository {
                         ? invitation.get().getSender().getId()
                         : null;
                 notificationRepository.deleteInvitationNotifications(party.getId(), senderId, user.getId());
-                notifyHost(party, user, displayName(user) + " accepted your invitation to the party \"" + party.getTitle() + "\".");
+                notifyHost(party, user, displayName(user) + " accepted your invitation to the party \"" + party.getTitle() + "\".",
+                        "notifications.invitation.accepted",
+                        Notification.params("actor", displayName(user), "party", party.getTitle()));
             }
         }
 
@@ -726,7 +733,8 @@ public class PartyRepository {
                 invitation.get().setStatus(INVITATION_DECLINED);
                 entityManager.merge(invitation.get());
             }
-            notifyHost(party, user, displayName(user) + " left the party \"" + party.getTitle() + "\".");
+            notifyHost(party, user, displayName(user) + " left the party \"" + party.getTitle() + "\".",
+                    "notifications.party.guestLeft", Notification.params("actor", displayName(user), "party", party.getTitle()));
             entityManager.merge(party);
             return Response.ok(party).build();
         }
@@ -886,10 +894,13 @@ public class PartyRepository {
         String message = quantity == 0
                 ? name + " will no longer bring " + item + "."
                 : name + " will bring " + amount + " of " + item + ".";
-        notifyHost(party, guest, message);
+        String key = quantity == 0 ? "notifications.bringAlong.withdrawn"
+                : unit == null ? "notifications.bringAlong.pledged" : "notifications.bringAlong.pledgedWithUnit";
+        notifyHost(party, guest, message, key, Notification.params("actor", name, "item", item,
+                "count", quantity == 0 ? null : Integer.toString(quantity), "unit", quantity == 0 ? null : unit));
     }
 
-    private void notifyHost(Party party, User actor, String message) {
+    private void notifyHost(Party party, User actor, String message, String key, Map<String, String> params) {
         User host = party.getHost_user();
         if (host == null || actor == null) {
             return;
@@ -899,7 +910,7 @@ public class PartyRepository {
             return;
         }
 
-        Notification notification = new Notification(host, actor, party, message);
+        Notification notification = new Notification(host, actor, party, message).keyed(key, params);
         notificationRepository.createNotification(notification, NotificationCategory.INVITATION_RESPONSES);
     }
 

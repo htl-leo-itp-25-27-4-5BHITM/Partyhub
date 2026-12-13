@@ -193,11 +193,12 @@ public class NotificationRepository {
      * Stores a system notification from PartyHub in the recipient's notification center. System notifications are
      * shown in the app only, independent of the recipient's push and e-mail settings. Must run inside a transaction.
      */
-    public void createSystemNotification(User recipient, SystemNotificationType type, String message) {
+    public void createSystemNotification(User recipient, SystemNotificationType type, String message,
+                                         String messageKey, java.util.Map<String, String> messageParams) {
         if (recipient == null || recipient.getId() == null || type == null) {
             return;
         }
-        entityManager.persist(Notification.system(recipient, type, message));
+        entityManager.persist(Notification.system(recipient, type, message).keyed(messageKey, messageParams));
         notificationsChanged(recipient.getId());
     }
 

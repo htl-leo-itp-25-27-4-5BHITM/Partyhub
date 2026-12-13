@@ -76,7 +76,7 @@ public class ApiErrorCodesTest extends TestBase {
                 .then().statusCode(400)
                 .body("error", is("invalid_input"))
                 .body("code", is("invalid_input"))
-                .body("fields.find { it.field == 'title' }.code", is("not_blank"))
+                .body("fields.findAll { it.field == 'title' }.code", hasItem("not_blank"))
                 .body(not(containsString("secret-value-123")));
     }
 

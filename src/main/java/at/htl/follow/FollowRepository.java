@@ -169,7 +169,8 @@ public class FollowRepository {
             followsChanged(user1Id, user2Id);
             User follower = entityManager.find(User.class, user1Id);
             notificationRepository.createNotification(
-                    new Notification(target, follower, null, displayName(follower) + " follows you now."),
+                    new Notification(target, follower, null, displayName(follower) + " follows you now.")
+                            .keyed("notifications.follow.followsYou", Notification.params("actor", displayName(follower))),
                     NotificationCategory.FOLLOW_EVENTS);
             return Response.status(Response.Status.CREATED)
                     .entity("{\"message\": \"Following\", \"status\": \"following\"}").build();
@@ -257,9 +258,11 @@ private void notifyFollowAccepted(long followerId, long acceptedById) {
 
     String acceptedMessage = displayName(acceptedBy) + " accepted your follow request.";
     String followsNowMessage = displayName(follower) + " follows you now.";
-    notificationRepository.createNotification(new Notification(follower, acceptedBy, null, acceptedMessage),
+    notificationRepository.createNotification(new Notification(follower, acceptedBy, null, acceptedMessage)
+                    .keyed("notifications.follow.requestAccepted", Notification.params("actor", displayName(acceptedBy))),
             NotificationCategory.FOLLOW_EVENTS);
-    notificationRepository.createNotification(new Notification(acceptedBy, follower, null, followsNowMessage),
+    notificationRepository.createNotification(new Notification(acceptedBy, follower, null, followsNowMessage)
+                    .keyed("notifications.follow.followsYou", Notification.params("actor", displayName(follower))),
             NotificationCategory.FOLLOW_EVENTS);
 }
 
@@ -315,7 +318,8 @@ public Response removeFollow(long user1Id, long user2Id, boolean byFollower) {
             User followed = entityManager.find(User.class, user2Id);
             if (follower != null && followed != null) {
                 notificationRepository.createNotification(
-                        new Notification(followed, follower, null, displayName(follower) + " unfollowed you."),
+                        new Notification(followed, follower, null, displayName(follower) + " unfollowed you.")
+                                .keyed("notifications.follow.unfollowed", Notification.params("actor", displayName(follower))),
                         NotificationCategory.UNFOLLOWS);
             }
         }

@@ -166,7 +166,8 @@ public class ModerationService {
             resolveReports(ReportTargetType.PARTY, id, now);
             // Guests are not told why: the host's suspension stays private.
             int notified = partyRepository.removeAsPartyHub(party, SystemNotificationType.PARTY_CANCELED_HOST_UNAVAILABLE,
-                    "The party \"" + title + "\" was canceled.");
+                    "The party \"" + title + "\" was canceled.", "notifications.system.partyCanceledHostUnavailable",
+                    at.htl.notification.Notification.params("party", title));
             canceled.add(new CanceledParty(id, title, startsAt, notified));
         }
         em.flush();
@@ -187,11 +188,16 @@ public class ModerationService {
         int resolved = resolveReports(ReportTargetType.PARTY, partyId, now);
         User host = party.getHost_user();
         if (host != null) {
+            // The admin's message is user text: shown as is after the translated sentence.
             notificationRepository.createSystemNotification(host, SystemNotificationType.PARTY_CANCELED_BY_ADMIN,
-                    "PartyHub canceled your party \"" + party.getTitle() + "\"." + reason);
+                    "PartyHub canceled your party \"" + party.getTitle() + "\"." + reason,
+                    "notifications.system.partyCanceledByAdmin.host", at.htl.notification.Notification.params(
+                            "party", party.getTitle(), "category", request.category().name(), "adminMessage", message));
         }
         int notified = partyRepository.removeAsPartyHub(party, SystemNotificationType.PARTY_CANCELED_BY_ADMIN,
-                "The party \"" + party.getTitle() + "\" was canceled by PartyHub." + reason);
+                "The party \"" + party.getTitle() + "\" was canceled by PartyHub." + reason,
+                "notifications.system.partyCanceledByAdmin.guest", at.htl.notification.Notification.params(
+                        "party", party.getTitle(), "category", request.category().name(), "adminMessage", message));
         em.flush();
 
         Map<String, Object> affected = new LinkedHashMap<>();
@@ -231,7 +237,9 @@ public class ModerationService {
         mediaRepository.remove(media);
         if (uploader != null) {
             notificationRepository.createSystemNotification(uploader, SystemNotificationType.MEDIA_REMOVED_BY_ADMIN,
-                    "An admin removed your photo in \"" + partyTitle + "\". Reason: " + request.category().label() + ".");
+                    "An admin removed your photo in \"" + partyTitle + "\". Reason: " + request.category().label() + ".",
+                    "notifications.system.mediaRemoved", at.htl.notification.Notification.params(
+                            "party", partyTitle, "category", request.category().name()));
         }
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("uploaderNotified", uploader != null);

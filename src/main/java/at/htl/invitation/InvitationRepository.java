@@ -246,7 +246,9 @@ public class InvitationRepository {
             String displayName = user.getDisplayName() != null ? user.getDisplayName() : user.getUsername();
             String message = displayName + " accepted your invitation to the party \"" + party.getTitle() + "\"";
             notificationRepository.createNotification(
-                new Notification(invitation.getSender(), user, party, message), NotificationCategory.INVITATION_RESPONSES);
+                new Notification(invitation.getSender(), user, party, message)
+                        .keyed("notifications.invitation.accepted", Notification.params("actor", displayName, "party", party.getTitle())),
+                NotificationCategory.INVITATION_RESPONSES);
         }
 
         return Response.ok().build();
@@ -283,7 +285,9 @@ public class InvitationRepository {
             String displayName = user != null && user.getDisplayName() != null ? user.getDisplayName() : String.valueOf(userId);
             String message = displayName + " declined your invitation to the party \"" + party.getTitle() + "\"";
             notificationRepository.createNotification(
-                new Notification(invitation.getSender(), user, party, message), NotificationCategory.INVITATION_RESPONSES);
+                new Notification(invitation.getSender(), user, party, message)
+                        .keyed("notifications.invitation.declined", Notification.params("actor", displayName, "party", party.getTitle())),
+                NotificationCategory.INVITATION_RESPONSES);
         }
 
         return Response.ok().build();
@@ -333,7 +337,8 @@ public class InvitationRepository {
         );
         String hostName = sender.getDisplayName() != null ? sender.getDisplayName() : sender.getUsername();
         String message = hostName + " invited you to the party \"" + party.getTitle() + "\"";
-        notificationRepository.createNotification(new Notification(recipient, sender, party, message),
+        notificationRepository.createNotification(new Notification(recipient, sender, party, message)
+                        .keyed("notifications.invitation.received", Notification.params("actor", hostName, "party", party.getTitle())),
                 NotificationCategory.PARTY_INVITES);
     }
 }
