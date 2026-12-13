@@ -1,0 +1,14 @@
+{
+  "$comment": "Test registry: like META-INF/resources/i18n/registry.json, with more complete languages.",
+  "defaultLocale": "en",
+  "languages": [
+    { "code": "en", "dir": "ltr", "status": "complete" },
+    { "code": "de", "dir": "ltr", "status": "complete" },
+    { "code": "fr", "dir": "ltr", "status": "complete" },
+    { "code": "it", "dir": "ltr", "status": "complete" },
+    { "code": "es", "dir": "ltr", "status": "complete" },
+    { "code": "nb", "dir": "ltr", "keycloak": "no", "status": "complete" },
+    { "code": "zh-Hans", "dir": "ltr", "keycloak": "zh-CN", "status": "complete" },
+    { "code": "ko", "dir": "ltr", "status": "incomplete" }
+  ]
+}
