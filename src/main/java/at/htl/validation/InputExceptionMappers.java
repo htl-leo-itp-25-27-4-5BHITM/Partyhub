@@ -65,6 +65,19 @@ public class InputExceptionMappers {
     })
     public Response invalidRequest() { return invalid(); }
 
+    /**
+     * Body-less 400s raised by the framework (e.g. truncated JSON) get the generic code; every
+     * other WebApplicationException keeps its own response, including those that carry an ApiError.
+     */
+    @ServerExceptionMapper(jakarta.ws.rs.WebApplicationException.class)
+    public Response bareBadRequest(jakarta.ws.rs.WebApplicationException exception) {
+        Response response = exception.getResponse();
+        if (response != null && response.getStatus() == 400 && !response.hasEntity()) {
+            return invalid();
+        }
+        return response;
+    }
+
     /** The request-body property that failed, or null for the body or a method parameter itself. */
     static String propertyName(Path path) {
         String name = null;

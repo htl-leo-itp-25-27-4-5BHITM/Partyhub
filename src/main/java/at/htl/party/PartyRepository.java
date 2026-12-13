@@ -108,14 +108,14 @@ public class PartyRepository {
     public Response addParty(PartyCreateDto partyCreateDto, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         User host = entityManager.find(User.class, userId);
         if (host == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -140,7 +140,7 @@ public class PartyRepository {
     public Response removeParty(Long id, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
@@ -150,7 +150,7 @@ public class PartyRepository {
         }
         if (party.getHost_user() == null || !Objects.equals(party.getHost_user().getId(), userId)) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(java.util.Map.of("error", "Only the party host can delete this party"))
+                    .entity(at.htl.validation.ApiError.legacy("host_only", "Only the party host can delete this party"))
                     .build();
         }
         notifyCancellationRecipients(party);
@@ -204,7 +204,7 @@ public class PartyRepository {
     public Response updateParty(Long id, PartyCreateDto partyCreateDto, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
@@ -220,7 +220,7 @@ public class PartyRepository {
         User host = entityManager.find(User.class, userId);
         if (host == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -649,27 +649,27 @@ public class PartyRepository {
     public Response attendParty(Long partyId, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         Party party = getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party not found"))
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
                     .build();
         }
 
         if (party.getHost_user() != null && Objects.equals(party.getHost_user().getId(), userId)) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(Map.of("error", "Hosts cannot join their own party"))
+                    .entity(at.htl.validation.ApiError.legacy("host_cannot_join", "Hosts cannot join their own party"))
                     .build();
         }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -696,21 +696,21 @@ public class PartyRepository {
     public Response leaveParty(Long partyId, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         Party party = getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party not found"))
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
                     .build();
         }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -736,21 +736,21 @@ public class PartyRepository {
     public Response attendStatus(Long partyId, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         Party party = getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party not found"))
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
                     .build();
         }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 

@@ -370,6 +370,6 @@ public class ModerationService {
 
     static WebApplicationException fail(Response.Status status, String code, String message) {
         return new WebApplicationException(Response.status(status).type(MediaType.APPLICATION_JSON_TYPE)
-                .entity(Map.of("error", code, "message", message)).build());
+                .entity(at.htl.validation.ApiError.of(code, message)).build());
     }
 }

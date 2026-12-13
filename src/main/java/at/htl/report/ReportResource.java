@@ -44,12 +44,12 @@ public class ReportResource {
             case CREATED -> Response.status(Response.Status.CREATED).entity(Map.of("status", "REPORTED")).build();
             case ALREADY_REPORTED -> Response.ok(Map.of("status", "ALREADY_REPORTED")).build();
             case NOT_FOUND -> Response.status(Response.Status.NOT_FOUND)
-                    .entity(Map.of("error", "not_found", "message", "This content is not available")).build();
+                    .entity(at.htl.validation.ApiError.of("not_found", "This content is not available")).build();
             case OWN_CONTENT -> Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "own_content", "message", "You cannot report yourself or your own content"))
+                    .entity(at.htl.validation.ApiError.of("own_content", "You cannot report yourself or your own content"))
                     .build();
             case TOO_MANY -> Response.status(429)
-                    .entity(Map.of("error", "too_many_reports", "message", "You have sent too many reports today"))
+                    .entity(at.htl.validation.ApiError.of("too_many_reports", "You have sent too many reports today"))
                     .build();
         };
     }

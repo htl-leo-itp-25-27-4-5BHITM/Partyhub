@@ -18,6 +18,17 @@ Accepted requirements are intentionally wire-agnostic: they say rejected, denied
 
 Observed application error bodies vary: a JSON string `{"error": "..."}` built by concatenation, a JSON map, plain text, or an empty body (G062).
 
+Since `add-internationalization`, application and validation errors share one envelope: `{error, code, message}` plus `fields: [{field, code}]` for validation errors. `code` is stable and translated by the browser (`error.<code>`); `error` keeps its previous value (an English sentence on older endpoints, otherwise the same code) for the iOS app. Rejected values are never echoed. Field codes are constraint names in snake case (`not_blank`, `pattern`, `supported_locale`). Framework 400s without a body now return `invalid_input`.
+
+| Code | Meaning |
+|---|---|
+| `invalid_input` | Validation failed or malformed JSON (see `fields`) |
+| `user_id_required`, `user_not_found`, `party_not_found`, `media_not_found`, `bring_along_item_not_found`, `invitation_target_not_found` | Missing caller or target |
+| `host_only`, `host_cannot_join`, `forbidden_other_user`, `media_delete_forbidden`, `invitation_delete_forbidden`, `gallery_members_only`, `bring_along_members_only`, `identity_managed_by_keycloak` | Not allowed |
+| `image_required`, `image_empty`, `image_too_large`, `image_type_unsupported`, `image_unreadable`, `image_store_failed`, `gallery_upload_closed` | Uploads |
+| `location_longitude_required`, `location_latitude_required`, `location_required_for_distance`, `distance_invalid`, `range_invalid`, `payload_missing` | Query parameters |
+| `qr_unavailable`, `request_too_large`, `not_found`, `own_content`, `too_many_reports`, `nothing_pending` | Other (existing codes kept) |
+
 ## Endpoint rows
 
 Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`PartyHubiOS/PartyHubiOS/`), **H** HTTPYac (`api/`). "No client" means neither browser nor iOS source calls it.
@@ -150,6 +161,8 @@ Admin rows follow the admin API rules above. Every admin write records an `admin
 | 101 | GET `/api/admin/media/{id}/image` | admin | 200 (image, `no-store`), 401, 403, 404 | image bytes | B `admin/admin.js` | Added by `admin-moderation`. |
 | 102 | POST `/api/admin/media/{id}/remove` | admin; `{category (photo categories), internalNote ≤ 1000}` | 200, 400, 401, 403, 404 | `{uploaderNotified, resolvedReports}` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
 | 103 | GET `/api/admin/audit?action=&targetType=&targetId=&admin=&page=&size=` | admin; `size` 1–50 | 200, 400, 401, 403 | page of audit entries, newest first (snapshot, category, messages, affected) | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 104 | GET/PUT `/api/me/settings/language-region` | bearer; JSON `LanguageRegionDto` `{locale, formatRegion, dateFormat: DMY\|MDY\|ISO, timeFormat: H12\|H24, numberRegion, weekStart: MON\|SAT\|SUN}`, every field nullable (= Automatic), PUT replaces all six; `locale` `@SupportedLocale` (complete registry language), regions `[A-Z]{2}` | 200, 400 `invalid_input` with `fields[{field, code}]` (e.g. `locale`/`supported_locale`), 401 | the six fields; a stored language that is no longer complete reads as `null` | H `language-region.http` (browser caller follows in task 6.2) | Added by `add-internationalization`. After a successful PUT the backend mirrors `locale` to the Keycloak user attribute (Keycloak code, e.g. `nb`→`no`); a mirror failure does not fail the request. |
+| 105 | POST `/api/me/settings/language-region/sync` | bearer; JSON `{guestLocale?}` (≤ 35 chars; unknown or incomplete values ignored) | 200, 400, 401 | `LanguageRegionDto` (effective settings) | H `language-region.http` (browser caller follows in task 6.5) | Added by `add-internationalization`. Order: stored language → token `locale` claim → `guestLocale`; adopts only while the account has no language; resets Keycloak when the claim differs. |
 
 New `NotificationDto.type` values: `PARTY_CANCELED_BY_ADMIN`, `PARTY_CANCELED_HOST_UNAVAILABLE` (no reason given), `MEDIA_REMOVED_BY_ADMIN`; all without sender and party link.
 

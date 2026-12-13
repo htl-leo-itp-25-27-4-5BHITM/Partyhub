@@ -111,7 +111,7 @@ public class AdminResource {
         Optional<DashboardRange> parsed = DashboardRange.parse(range);
         if (parsed.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "range must be one of 7d, 30d, 3m, 6m"))
+                    .entity(at.htl.validation.ApiError.legacy("range_invalid", "range must be one of 7d, 30d, 3m, 6m"))
                     .build();
         }
         return ok(body.apply(parsed.get()));

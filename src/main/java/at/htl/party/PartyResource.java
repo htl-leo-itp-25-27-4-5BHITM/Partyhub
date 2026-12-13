@@ -74,16 +74,16 @@ public class PartyResource {
         Long actualUserId = currentUserResolver.currentUserIdIfAuthenticated().orElse(null);
 
         if (userLatitude != null && userLongitude == null) {
-            return Response.status(400).entity(java.util.Map.of("error", "user_longitude is required when user_latitude is provided")).build();
+            return Response.status(400).entity(at.htl.validation.ApiError.legacy("location_longitude_required", "user_longitude is required when user_latitude is provided")).build();
         }
         if (userLongitude != null && userLatitude == null) {
-            return Response.status(400).entity(java.util.Map.of("error", "user_latitude is required when user_longitude is provided")).build();
+            return Response.status(400).entity(at.htl.validation.ApiError.legacy("location_latitude_required", "user_latitude is required when user_longitude is provided")).build();
         }
         if (distanceKm != null && distanceKm < 0) {
-            return Response.status(400).entity(java.util.Map.of("error", "distance must be a positive number")).build();
+            return Response.status(400).entity(at.htl.validation.ApiError.legacy("distance_invalid", "distance must be a positive number")).build();
         }
         if (distanceKm != null && (userLatitude == null || userLongitude == null)) {
-            return Response.status(400).entity(java.util.Map.of("error", "user_latitude and user_longitude are required for distance filter")).build();
+            return Response.status(400).entity(at.htl.validation.ApiError.legacy("location_required_for_distance", "user_latitude and user_longitude are required for distance filter")).build();
         }
 
         try {
@@ -143,7 +143,7 @@ public class PartyResource {
                                    @jakarta.validation.constraints.NotNull @Valid PartyCreateDto partyCreateDto) {
         if (partyCreateDto == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "Payload missing"))
+                    .entity(at.htl.validation.ApiError.legacy("payload_missing", "Payload missing"))
                     .build();
         }
         
@@ -240,7 +240,7 @@ public class PartyResource {
 
         if (actualUserId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
         return mediaRepository.upload(input, partyId, actualUserId);
@@ -255,14 +255,14 @@ public class PartyResource {
 
         if (actualUserId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         Party party = partyRepository.getPartyByIdIfVisible(partyId, actualUserId);
         if (party == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(Map.of("error", "Party not found"))
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
                     .build();
         }
 
@@ -308,20 +308,20 @@ public class PartyResource {
     private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover) {
         if (cover == null || cover.size() == 0 || cover.size() > ImageType.MAX_FILE_SIZE) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "Choose an image up to 5 MiB.")).build();
+                    .entity(at.htl.validation.ApiError.legacy("image_too_large", "Choose an image up to 5 MiB.")).build();
         }
         PartyCoverPhoto photo = new PartyCoverPhoto();
         try {
             var type = ImageType.detect(cover.uploadedFile());
             if (type.isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity(Map.of("error", "Choose a valid JPEG, PNG, GIF or WebP image.")).build();
+                        .entity(at.htl.validation.ApiError.legacy("image_type_unsupported", "Choose a valid JPEG, PNG, GIF or WebP image.")).build();
             }
             photo.contentType = type.get().mediaType();
             photo.imageBytes = Files.readAllBytes(cover.uploadedFile());
         } catch (IOException e) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "The uploaded image could not be read.")).build();
+                    .entity(at.htl.validation.ApiError.legacy("image_unreadable", "The uploaded image could not be read.")).build();
         }
 
         Long callerId = currentUserResolver.requireCurrentUserId();
@@ -378,7 +378,7 @@ public class PartyResource {
         }
         if (!mediaRepository.hasGalleryAccess(party, callerId)) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(Map.of("error", "Join the party to see the gallery"))
+                    .entity(at.htl.validation.ApiError.legacy("gallery_members_only", "Join the party to see the gallery"))
                     .build();
         }
         return Response.ok().entity(mediaRepository.getMediaByParty(partyId, callerId)).build();

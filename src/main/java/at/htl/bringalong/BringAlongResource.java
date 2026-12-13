@@ -189,10 +189,10 @@ public class BringAlongResource {
     private Member requireMember(Long partyId) {
         Long userId = currentUser.requireCurrentUserId();
         Party party = parties.getPartyByIdIfVisible(partyId, userId);
-        if (party == null) throw error(Response.Status.NOT_FOUND, "Party not found");
+        if (party == null) throw error(Response.Status.NOT_FOUND, "party_not_found", "Party not found");
         boolean host = party.getHost_user() != null && party.getHost_user().getId().equals(userId);
         boolean attendee = isAttendee(partyId, userId);
-        if (!host && !attendee) throw error(Response.Status.FORBIDDEN, "Join the party to use the bring-along list");
+        if (!host && !attendee) throw error(Response.Status.FORBIDDEN, "bring_along_members_only", "Join the party to use the bring-along list");
         return new Member(party, userId, host);
     }
 
@@ -203,13 +203,13 @@ public class BringAlongResource {
     private Reader resolveReader(Long partyId) {
         Long userId = currentUser.currentUserIdIfAuthenticated().orElse(null);
         Party party = parties.getPartyByIdIfVisible(partyId, userId);
-        if (party == null) throw error(Response.Status.NOT_FOUND, "Party not found");
+        if (party == null) throw error(Response.Status.NOT_FOUND, "party_not_found", "Party not found");
         if (userId != null) {
             boolean host = party.getHost_user() != null && party.getHost_user().getId().equals(userId);
             if (host || isAttendee(partyId, userId)) return new Reader(party, true);
         }
         if (!"PUBLIC".equalsIgnoreCase(party.getVisibility())) {
-            throw error(Response.Status.FORBIDDEN, "Join the party to use the bring-along list");
+            throw error(Response.Status.FORBIDDEN, "bring_along_members_only", "Join the party to use the bring-along list");
         }
         return new Reader(party, false);
     }
@@ -222,18 +222,18 @@ public class BringAlongResource {
 
     private Member requireHost(Long partyId) {
         Member member = requireMember(partyId);
-        if (!member.host()) throw error(Response.Status.FORBIDDEN, "Only the host can manage bring-along items");
+        if (!member.host()) throw error(Response.Status.FORBIDDEN, "host_only", "Only the host can manage bring-along items");
         return member;
     }
 
     private BringAlongItem requireItem(Long partyId, Long itemId, LockModeType lock) {
         BringAlongItem item = em.find(BringAlongItem.class, itemId, lock);
-        if (item == null || !item.party.getId().equals(partyId)) throw error(Response.Status.NOT_FOUND, "Item not found");
+        if (item == null || !item.party.getId().equals(partyId)) throw error(Response.Status.NOT_FOUND, "bring_along_item_not_found", "Item not found");
         return item;
     }
 
-    private static WebApplicationException error(Response.Status status, String message) {
+    private static WebApplicationException error(Response.Status status, String code, String message) {
         return new WebApplicationException(Response.status(status)
-                .type(MediaType.APPLICATION_JSON).entity(Map.of("error", message)).build());
+                .type(MediaType.APPLICATION_JSON).entity(at.htl.validation.ApiError.legacy(code, message)).build());
     }
 }

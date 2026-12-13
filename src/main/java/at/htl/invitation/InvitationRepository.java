@@ -49,7 +49,7 @@ public class InvitationRepository {
         User sender = entityManager.find(User.class, senderId);
         if (sender == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Sender user not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "Sender user not found"))
                     .build();
         }
 
@@ -58,7 +58,7 @@ public class InvitationRepository {
 
         if (party == null || recipient == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party or recipient user not found"))
+                    .entity(at.htl.validation.ApiError.legacy("invitation_target_not_found", "Party or recipient user not found"))
                     .build();
         }
 
@@ -144,7 +144,7 @@ public class InvitationRepository {
     public Response deleteInvite(Long id, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
@@ -161,7 +161,7 @@ public class InvitationRepository {
 
         if (!isSender && !isRecipient) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(java.util.Map.of("error", "Not authorized to delete this invitation"))
+                    .entity(at.htl.validation.ApiError.legacy("invitation_delete_forbidden", "Not authorized to delete this invitation"))
                     .build();
         }
 

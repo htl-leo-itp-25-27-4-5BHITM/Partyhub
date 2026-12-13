@@ -58,7 +58,7 @@ public class QrResource {
                 put("imageUrl", "/api/qr/image/user/" + user.getId());
             }}).build();
         } catch (Exception e) {
-            return Response.status(500).entity(java.util.Map.of("error", "Unable to process QR request")).build();
+            return Response.status(500).entity(at.htl.validation.ApiError.legacy("qr_unavailable", "Unable to process QR request")).build();
         }
     }
 
@@ -92,7 +92,7 @@ public class QrResource {
             byte[] bytes = baos.toByteArray();
             return Response.ok(bytes).build();
         } catch (com.google.zxing.WriterException | java.io.IOException e) {
-            return Response.serverError().entity(java.util.Map.of("error", "Unable to process QR request")).build();
+            return Response.serverError().entity(at.htl.validation.ApiError.legacy("qr_unavailable", "Unable to process QR request")).build();
         }
     }
 
@@ -114,7 +114,7 @@ public class QrResource {
             byte[] bytes = baos.toByteArray();
             return Response.ok(bytes).build();
         } catch (com.google.zxing.WriterException | java.io.IOException e) {
-            return Response.serverError().entity(java.util.Map.of("error", "Unable to process QR request")).build();
+            return Response.serverError().entity(at.htl.validation.ApiError.legacy("qr_unavailable", "Unable to process QR request")).build();
         }
     }
 
@@ -173,7 +173,7 @@ public class QrResource {
             // success: return user id and optionally a JWT for mobile to use as Bearer
             return Response.ok(java.util.Map.of("userId", Long.toString(subInt))).build();
         } catch (java.security.GeneralSecurityException e) {
-            return Response.serverError().entity(java.util.Map.of("error", "Unable to process QR request")).build();
+            return Response.serverError().entity(at.htl.validation.ApiError.legacy("qr_unavailable", "Unable to process QR request")).build();
         } catch (Exception e) {
             return at.htl.validation.InputExceptionMappers.invalid();
         }
