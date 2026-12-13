@@ -1,0 +1,235 @@
+{
+  "$comment": "Single source of truth for PartyHub languages. Edit here, then run npm run i18n:generate. See docs/i18n.md.",
+  "defaultLocale": "en",
+  "languages": [
+    {
+      "code": "en",
+      "endonym": "English",
+      "englishName": "English",
+      "flag": "gb",
+      "dir": "ltr",
+      "status": "complete"
+    },
+    {
+      "code": "de",
+      "endonym": "Deutsch",
+      "englishName": "German",
+      "flag": "de",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "fr",
+      "endonym": "Français",
+      "englishName": "French",
+      "flag": "fr",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "es",
+      "endonym": "Español",
+      "englishName": "Spanish",
+      "flag": "es",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "it",
+      "endonym": "Italiano",
+      "englishName": "Italian",
+      "flag": "it",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "pt-PT",
+      "endonym": "Português (Portugal)",
+      "englishName": "Portuguese (Portugal)",
+      "flag": "pt",
+      "dir": "ltr",
+      "keycloak": "pt",
+      "aliases": [
+        "pt"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "code": "nl",
+      "endonym": "Nederlands",
+      "englishName": "Dutch",
+      "flag": "nl",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "pl",
+      "endonym": "Polski",
+      "englishName": "Polish",
+      "flag": "pl",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "cs",
+      "endonym": "Čeština",
+      "englishName": "Czech",
+      "flag": "cz",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "sk",
+      "endonym": "Slovenčina",
+      "englishName": "Slovak",
+      "flag": "sk",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "hu",
+      "endonym": "Magyar",
+      "englishName": "Hungarian",
+      "flag": "hu",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "ro",
+      "endonym": "Română",
+      "englishName": "Romanian",
+      "flag": "ro",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "bg",
+      "endonym": "Български",
+      "englishName": "Bulgarian",
+      "flag": "bg",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "el",
+      "endonym": "Ελληνικά",
+      "englishName": "Greek",
+      "flag": "gr",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "tr",
+      "endonym": "Türkçe",
+      "englishName": "Turkish",
+      "flag": "tr",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "uk",
+      "endonym": "Українська",
+      "englishName": "Ukrainian",
+      "flag": "ua",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "ru",
+      "endonym": "Русский",
+      "englishName": "Russian",
+      "flag": "ru",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "ar",
+      "endonym": "العربية",
+      "englishName": "Arabic",
+      "flag": "sa",
+      "dir": "rtl",
+      "status": "incomplete"
+    },
+    {
+      "code": "he",
+      "endonym": "עברית",
+      "englishName": "Hebrew",
+      "flag": "il",
+      "dir": "rtl",
+      "status": "incomplete"
+    },
+    {
+      "code": "zh-Hans",
+      "endonym": "简体中文",
+      "englishName": "Chinese (Simplified)",
+      "flag": "cn",
+      "dir": "ltr",
+      "keycloak": "zh-CN",
+      "aliases": [
+        "zh"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "code": "ja",
+      "endonym": "日本語",
+      "englishName": "Japanese",
+      "flag": "jp",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "ko",
+      "endonym": "한국어",
+      "englishName": "Korean",
+      "flag": "kr",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "hi",
+      "endonym": "हिन्दी",
+      "englishName": "Hindi",
+      "flag": "in",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "sv",
+      "endonym": "Svenska",
+      "englishName": "Swedish",
+      "flag": "se",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "da",
+      "endonym": "Dansk",
+      "englishName": "Danish",
+      "flag": "dk",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "nb",
+      "endonym": "Norsk bokmål",
+      "englishName": "Norwegian Bokmål",
+      "flag": "no",
+      "dir": "ltr",
+      "keycloak": "no",
+      "aliases": [
+        "no",
+        "nn"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "code": "fi",
+      "endonym": "Suomi",
+      "englishName": "Finnish",
+      "flag": "fi",
+      "dir": "ltr",
+      "status": "incomplete"
+    }
+  ]
+}

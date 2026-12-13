@@ -1,0 +1,248 @@
+// Translation validator (translation-quality spec). Usage: npm run i18n:check
+//
+// Checks app catalogs (i18n/locales/<code>/<namespace>.json) and the Keycloak .properties
+// bundles of every registry language against English. Findings for `complete` languages
+// fail the run; findings for `incomplete` languages are only reported.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ROOT, WEB, KC_THEME, readRegistry, kcCode, listFiles } from './lib.mjs';
+
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+// Plural forms other than these may drop {{count}} ("eine Party", Arabic dual).
+const COUNT_OPTIONAL = new Set(['zero', 'one', 'two']);
+const MARKER = /\b(TODO|FIXME|TBD|XXX)\b|lorem ipsum|\[(MT|machine translat\w*)\]/i;
+const JSON_PLACEHOLDER = /\{\{\s*(?:-\s*)?([\w.]+)(?:\s*,[^}]*)?\s*\}\}/g;
+const PROPS_PLACEHOLDER = /\{(\d+)(?:,[^}]*)?\}/g;
+// Keys the generator writes identically into every bundle (language endonyms).
+const GENERATED_PROPERTY = /^locale_/;
+
+/** Keycloak bundles, checked against their messages_en.properties. Keycloak names them like Java locales (zh_CN). */
+const kcBundleFile = code => `messages_${code.replace('-', '_')}.properties`;
+export const PROPERTY_BUNDLES = [
+  { name: 'keycloak-login', dir: path.join(KC_THEME, 'login/messages'), file: kcBundleFile },
+  { name: 'keycloak-email', dir: path.join(KC_THEME, 'email/messages'), file: kcBundleFile },
+];
+
+export function validate({ registry = readRegistry(), web = WEB, bundles = PROPERTY_BUNDLES } = {}) {
+  const findings = [];
+  const add = (locale, file, key, message) => findings.push({ locale, file, key, message });
+  const allowlist = readJson(path.join(web, 'i18n/untranslated-allowlist.json')) ?? {};
+  const allowedValues = new Set(allowlist.values ?? []);
+  const allowedKeys = locale => new Set(allowlist.keys?.[locale] ?? []);
+
+  // Registry status rules.
+  for (const lang of registry.languages) {
+    if (!['complete', 'incomplete'].includes(lang.status)) add(lang.code, 'registry.json', null, `invalid status "${lang.status}"`);
+    if (lang.status === 'complete' && lang.code !== registry.defaultLocale && !(lang.review?.by && lang.review?.date)) {
+      add(lang.code, 'registry.json', null, 'complete without a recorded review {by, date}');
+    }
+  }
+
+  // --- App catalogs ------------------------------------------------------------------------------
+  const localesDir = path.join(web, 'i18n/locales');
+  const codes = new Set(registry.languages.map(l => l.code));
+  if (fs.existsSync(localesDir)) {
+    for (const dir of fs.readdirSync(localesDir)) {
+      if (!codes.has(dir)) add(dir, `locales/${dir}`, null, 'catalog folder for a language that is not in the registry');
+    }
+  }
+  const sourceDir = path.join(localesDir, registry.defaultLocale);
+  const source = {};
+  for (const file of jsonFiles(sourceDir)) {
+    const ns = path.basename(file, '.json');
+    const parsed = parseJson(file, registry.defaultLocale, add);
+    if (parsed === undefined) continue;
+    source[ns] = flatten(parsed, registry.defaultLocale, `${ns}.json`, add);
+    for (const [key, value] of source[ns]) checkValue(registry.defaultLocale, `${ns}.json`, key, value, add);
+  }
+
+  for (const lang of registry.languages) {
+    if (lang.code === registry.defaultLocale) continue;
+    const dir = path.join(localesDir, lang.code);
+    const categories = new Set(new Intl.PluralRules(lang.code).resolvedOptions().pluralCategories);
+    for (const file of jsonFiles(dir)) {
+      if (!source[path.basename(file, '.json')]) add(lang.code, path.basename(file), null, 'namespace does not exist in English');
+    }
+    for (const [ns, en] of Object.entries(source)) {
+      const fileName = `${ns}.json`;
+      const file = path.join(dir, fileName);
+      if (!fs.existsSync(file)) { add(lang.code, fileName, null, 'catalog file missing'); continue; }
+      const parsed = parseJson(file, lang.code, add);
+      if (parsed === undefined) continue;
+      const target = flatten(parsed, lang.code, fileName, add);
+      compareCatalog({ code: lang.code, fileName, en, target, categories, allowedValues, allowedKeys: allowedKeys(lang.code), add });
+    }
+  }
+
+  // --- Properties bundles --------------------------------------------------------------------------
+  for (const bundle of bundles) {
+    const enFile = path.join(bundle.dir, bundle.file('en'));
+    if (!fs.existsSync(enFile)) continue;
+    const en = parseProperties(fs.readFileSync(enFile, 'utf8'));
+    const enRel = `${bundle.name}/${bundle.file('en')}`;
+    for (const [key, value] of en) checkValue('en', enRel, key, value, add);
+    for (const lang of registry.languages) {
+      if (lang.code === registry.defaultLocale) continue;
+      const fileName = bundle.file(kcCode(lang));
+      const rel = `${bundle.name}/${fileName}`;
+      const file = path.join(bundle.dir, fileName);
+      if (!fs.existsSync(file)) { add(lang.code, rel, null, 'bundle file missing'); continue; }
+      const target = parseProperties(fs.readFileSync(file, 'utf8'));
+      for (const [key, enValue] of en) {
+        if (!target.has(key)) { add(lang.code, rel, key, 'missing key'); continue; }
+        const value = target.get(key);
+        if (checkValue(lang.code, rel, key, value, add)) continue;
+        comparePlaceholders(lang.code, rel, key, placeholders(enValue, PROPS_PLACEHOLDER), placeholders(value, PROPS_PLACEHOLDER), add);
+        if (!GENERATED_PROPERTY.test(key) && isEnglishCopy(value, enValue, key, allowedValues, allowedKeys(lang.code))) {
+          add(lang.code, rel, key, 'untranslated (identical to English)');
+        }
+      }
+      for (const key of target.keys()) if (!en.has(key)) add(lang.code, rel, key, 'key does not exist in English');
+    }
+  }
+  return findings;
+}
+
+function compareCatalog({ code, fileName, en, target, categories, allowedValues, allowedKeys, add }) {
+  // English plural groups: base -> placeholders of its `_other` form.
+  const pluralBases = new Map();
+  for (const [key, value] of en) {
+    const m = key.match(PLURAL_SUFFIX);
+    if (m && en.has(key.replace(PLURAL_SUFFIX, '_other'))) {
+      const base = key.replace(PLURAL_SUFFIX, '');
+      if (!pluralBases.has(base)) pluralBases.set(base, placeholders(en.get(`${base}_other`), JSON_PLACEHOLDER));
+    } else if (!target.has(key)) {
+      add(code, fileName, key, 'missing key');
+    } else {
+      compareEntry(key, value, placeholders(value, JSON_PLACEHOLDER), false);
+    }
+  }
+  for (const [base, enPlaceholders] of pluralBases) {
+    const missing = [...categories].filter(c => !target.has(`${base}_${c}`));
+    if (missing.length) add(code, fileName, base, `missing plural categories: ${missing.join(', ')}`);
+    for (const c of categories) {
+      const key = `${base}_${c}`;
+      if (target.has(key)) compareEntry(key, en.get(key) ?? en.get(`${base}_other`), enPlaceholders, COUNT_OPTIONAL.has(c));
+    }
+  }
+  for (const key of target.keys()) {
+    const m = key.match(PLURAL_SUFFIX);
+    const base = m && key.replace(PLURAL_SUFFIX, '');
+    if (m && pluralBases.has(base)) {
+      if (!categories.has(m[1])) add(code, fileName, key, `plural category "${m[1]}" does not exist in ${code}`);
+    } else if (!en.has(key)) {
+      add(code, fileName, key, 'key does not exist in English');
+    }
+  }
+
+  function compareEntry(key, enValue, enPlaceholders, countOptional) {
+    const value = target.get(key);
+    if (typeof enValue !== typeof value) { add(code, fileName, key, 'type differs from English'); return; }
+    if (checkValue(code, fileName, key, value, add)) return;
+    const expected = new Set(enPlaceholders);
+    const actual = placeholders(value, JSON_PLACEHOLDER);
+    if (countOptional && !actual.has('count')) expected.delete('count');
+    comparePlaceholders(code, fileName, key, expected, actual, add);
+    if (isEnglishCopy(value, enValue, key, allowedValues, allowedKeys)) add(code, fileName, key, 'untranslated (identical to English)');
+  }
+}
+
+/** Empty values and placeholder markers. Returns true when the value is unusable. */
+function checkValue(code, file, key, value, add) {
+  if (typeof value !== 'string' || !value.trim()) { add(code, file, key, 'empty value'); return true; }
+  if (MARKER.test(value)) { add(code, file, key, 'placeholder marker (TODO/FIXME/TBD/XXX/lorem ipsum/machine marker)'); return true; }
+  return false;
+}
+
+function comparePlaceholders(code, file, key, expected, actual, add) {
+  const missing = [...expected].filter(p => !actual.has(p));
+  const extra = [...actual].filter(p => !expected.has(p));
+  if (missing.length) add(code, file, key, `missing placeholder ${missing.map(wrap(file)).join(', ')}`);
+  if (extra.length) add(code, file, key, `unknown placeholder ${extra.map(wrap(file)).join(', ')}`);
+}
+const wrap = file => p => (file.endsWith('.properties') ? `{${p}}` : `{{${p}}}`);
+
+function isEnglishCopy(value, enValue, key, allowedValues, allowedKeys) {
+  if (value !== enValue || allowedKeys.has(key) || allowedValues.has(value)) return false;
+  // Values without letters (numbers, symbols, bare placeholders) are language-neutral.
+  const letters = value.replace(JSON_PLACEHOLDER, '').replace(PROPS_PLACEHOLDER, '');
+  return /\p{L}/u.test(letters);
+}
+
+function placeholders(value, pattern) {
+  return new Set(typeof value === 'string' ? [...value.matchAll(pattern)].map(m => m[1]) : []);
+}
+
+/** Flattens nested catalogs to dotted keys; arrays and non-string leaves are structural errors. */
+function flatten(object, code, file, add, prefix = '', out = new Map()) {
+  for (const [key, value] of Object.entries(object)) {
+    const full = prefix ? `${prefix}.${key}` : key;
+    if (value && typeof value === 'object' && !Array.isArray(value)) flatten(value, code, file, add, full, out);
+    else if (typeof value === 'string') out.set(full, value);
+    else { add(code, file, full, 'value must be a string or an object'); out.set(full, value); }
+  }
+  return out;
+}
+
+function parseJson(file, code, add) {
+  try {
+    const value = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+    add(code, path.basename(file), null, 'catalog must be a JSON object');
+  } catch (error) {
+    add(code, path.basename(file), null, `invalid JSON: ${error.message}`);
+  }
+  return undefined;
+}
+
+function readJson(file) {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+const jsonFiles = dir => listFiles(dir).filter(f => f.endsWith('.json') && path.dirname(f) === dir).sort();
+
+/** Minimal java.util.Properties reader: comments, `=`/`:` separators, continuations, \uXXXX. */
+export function parseProperties(text) {
+  const out = new Map();
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].replace(/^\s+/, '');
+    if (!line || line.startsWith('#') || line.startsWith('!')) continue;
+    while (/(^|[^\\])(\\\\)*\\$/.test(line) && i + 1 < lines.length) {
+      line = line.slice(0, -1) + lines[++i].replace(/^\s+/, '');
+    }
+    const m = line.match(/^((?:\\.|[^=:\s\\])+)\s*[=:\s]\s*(.*)$/) ?? [null, line, ''];
+    out.set(unescape(m[1]), unescape(m[2]));
+  }
+  return out;
+}
+const unescape = s => s.replace(/\\u([0-9a-fA-F]{4})|\\(.)/g, (_, hex, ch) =>
+  hex ? String.fromCharCode(parseInt(hex, 16)) : ({ t: '\t', n: '\n', r: '\r', f: '\f' }[ch] ?? ch));
+
+// --- CLI -----------------------------------------------------------------------------------------------
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const registry = readRegistry();
+  const status = new Map(registry.languages.map(l => [l.code, l.status]));
+  const findings = validate({ registry });
+  const blockingCount = findings.filter(f => status.get(f.locale) !== 'incomplete').length;
+  if (process.argv.includes('--json')) {
+    console.log(JSON.stringify(findings.map(f => ({ ...f, blocking: status.get(f.locale) !== 'incomplete' })), null, 2));
+    process.exit(blockingCount ? 1 : 0);
+  }
+  const byLocale = Map.groupBy(findings, f => f.locale);
+  let failing = 0;
+  for (const [locale, list] of byLocale) {
+    const blocking = status.get(locale) === 'complete' || !status.has(locale);
+    if (blocking) failing += list.length;
+    console.log(`\n${blocking ? 'FAIL' : 'report'} ${locale} (${status.get(locale) ?? 'not registered'}): ${list.length} finding(s)`);
+    for (const f of list.slice(0, blocking ? Infinity : 5)) {
+      console.log(`  ${f.file}${f.key ? `  ${f.key}` : ''}: ${f.message}`);
+    }
+    if (!blocking && list.length > 5) console.log(`  ... ${list.length - 5} more (npm run i18n:check -- --json)`);
+  }
+  console.log(failing
+    ? `\ni18n:check failed: ${failing} finding(s) in complete languages.`
+    : `\ni18n:check passed${findings.length ? ` (${findings.length} finding(s) in incomplete languages reported)` : ''}.`);
+  process.exit(failing ? 1 : 0);
+}

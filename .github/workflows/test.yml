@@ -15,6 +15,9 @@ on:
       - 'scripts/**'
       - 'deploy-local.sh'
       - 'sync-import.sh'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
       - '.github/workflows/**'
   workflow_dispatch:
 jobs:
@@ -30,6 +33,24 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
           cache: 'maven'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install i18n tooling
+        run: npm ci
+
+      - name: Vendored i18n libraries match package-lock.json
+        run: npm run vendor -- --check
+
+      - name: Generated language lists match the registry
+        run: npm run i18n:generate -- --check
+
+      - name: Translation validator
+        run: npm run i18n:check
 
       - name: Browser regression tests
         run: node --test scripts/tests/*.test.cjs src/test/js/*.test.cjs

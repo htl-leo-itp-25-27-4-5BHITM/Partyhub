@@ -62,3 +62,6 @@ xcuserdata/
 # Local browser regression dependencies and evidence
 /scripts/browser/node_modules/
 /scripts/browser/test-results/
+
+# Root i18n tooling dependencies
+/node_modules/
