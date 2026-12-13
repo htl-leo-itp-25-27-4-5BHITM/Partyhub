@@ -18,7 +18,9 @@ public record InvitationDetailsDto(
     Double partyFee,
     String partyVisibility,
     Long hostId,
-    String hostDisplayName
+    String hostDisplayName,
+    /** ISO 4217 code of partyFee (additive field). */
+    String partyFeeCurrency
 ) {
     public static InvitationDetailsDto from(Invitation invitation, Party party, User host) {
         return new InvitationDetailsDto(
@@ -33,7 +35,8 @@ public record InvitationDetailsDto(
             party.getFee(),
             party.getVisibility(),
             host.getId(),
-            host.getDisplayName() != null ? host.getDisplayName() : host.getUsername()
+            host.getDisplayName() != null ? host.getDisplayName() : host.getUsername(),
+            party.getFeeCurrency()
         );
     }
 }

@@ -232,6 +232,10 @@ public class PartyRepository {
         party.setTitle(partyCreateDto.title());
         party.setDescription(partyCreateDto.description());
         party.setFee(partyCreateDto.fee());
+        // Clients without currency support (the iOS app) keep the stored currency.
+        if (partyCreateDto.feeCurrency() != null) {
+            party.setFeeCurrency(partyCreateDto.feeCurrency());
+        }
         party.setTime_start(partyCreateDto.time_start());
         party.setTime_end(partyCreateDto.time_end());
         party.setWebsite(partyCreateDto.website());
@@ -474,7 +478,7 @@ public class PartyRepository {
     private String partyUpdateSignature(Party party) {
         return Objects.toString(party.getTitle(), "") + "|" +
                 Objects.toString(party.getDescription(), "") + "|" +
-                Objects.toString(party.getFee(), "") + "|" +
+                Objects.toString(party.getFee(), "") + "|" + party.getFeeCurrency() + "|" +
                 Objects.toString(party.getTime_start(), "") + "|" +
                 Objects.toString(party.getTime_end(), "") + "|" +
                 Objects.toString(party.getWebsite(), "") + "|" +
@@ -819,6 +823,7 @@ public class PartyRepository {
         party.setTitle(dto.title());
         party.setDescription(dto.description());
         party.setFee(dto.fee());
+        party.setFeeCurrency(dto.feeCurrency() == null ? "EUR" : dto.feeCurrency());
         party.setTime_start(dto.time_start());
         party.setTime_end(dto.time_end());
         party.setWebsite(dto.website());
