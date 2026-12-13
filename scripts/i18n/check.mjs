@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, WEB, KC_THEME, readRegistry, kcCode, listFiles } from './lib.mjs';
 
+const CLDR_ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 // Plural forms other than these may drop {{count}} ("eine Party", Arabic dual).
 const COUNT_OPTIONAL = new Set(['zero', 'one', 'two']);
@@ -60,7 +61,9 @@ export function validate({ registry = readRegistry(), web = WEB, bundles = PROPE
   for (const lang of registry.languages) {
     if (lang.code === registry.defaultLocale) continue;
     const dir = path.join(localesDir, lang.code);
-    const categories = new Set(new Intl.PluralRules(lang.code).resolvedOptions().pluralCategories);
+    // Node versions return the categories in different orders; report them in CLDR order.
+    const available = new Intl.PluralRules(lang.code).resolvedOptions().pluralCategories;
+    const categories = new Set(CLDR_ORDER.filter(c => available.includes(c)));
     for (const file of jsonFiles(dir)) {
       if (!source[path.basename(file, '.json')]) add(lang.code, path.basename(file), null, 'namespace does not exist in English');
     }
