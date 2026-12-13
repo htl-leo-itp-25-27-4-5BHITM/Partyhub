@@ -127,6 +127,26 @@ body {
   padding: 6px 0;
 }
 
+/* Fee amount and its currency side by side. */
+.fee-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+}
+
+.fee-row .select-wrap {
+  position: relative;
+}
+
+.fee-row .party-select {
+  width: 100%;
+  min-height: 44px;
+  padding-block: 11px;
+  padding-inline: 13px 38px;
+  font-size: .9375rem;
+  appearance: none;
+}
+
 .field-name input {
   text-align: center;
   font-size: 20px;

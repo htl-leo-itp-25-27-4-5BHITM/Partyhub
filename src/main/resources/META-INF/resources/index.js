@@ -165,7 +165,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }).format(start)) : "";
     const fee = p.fee == null ? null : toNumber(p.fee);
     const price = fee === null ? "" : fee === 0 ? "Free entry" : escapeHtml(
-      new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR" }).format(fee)
+      window.partyhubFormat.currency(fee, p.feeCurrency)
     );
     const detailsUrl = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(String(p.id ?? ""))}`;
 

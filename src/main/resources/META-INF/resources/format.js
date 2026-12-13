@@ -145,9 +145,38 @@
       }
     }
 
+    /** Decimal places of a currency (0 for JPY, 2 for EUR, 3 for KWD). */
+    function fractionDigits(currencyCode) {
+      try {
+        return cached(Intl.NumberFormat, "en", { style: "currency", currency: currencyCode })
+          .resolvedOptions().maximumFractionDigits;
+      } catch {
+        return 2;
+      }
+    }
+
+    /**
+     * Currencies for a selector: `pinned` first in the given order, then every other currency the
+     * browser knows, sorted by its name in the current language. [{ code, name }]
+     */
+    function currencies(pinned = []) {
+      let all = [];
+      try {
+        all = Intl.supportedValuesOf("currency");
+      } catch {
+        all = [];
+      }
+      const pinnedSet = new Set(pinned);
+      const collator = cached(Intl.Collator, localeTag(), { sensitivity: "base" });
+      const named = (code) => ({ code, name: displayName(code, "currency") });
+      const rest = all.filter((code) => !pinnedSet.has(code)).map(named)
+        .sort((a, b) => collator.compare(a.name, b.name));
+      return [...pinned.map(named), ...rest];
+    }
+
     return {
       date, time, dateTime, numericDate, number, percent, currency, relative, list, plural,
-      weekStart, displayName, locale: localeTag, cacheSize: () => cache.size,
+      weekStart, displayName, fractionDigits, currencies, locale: localeTag, cacheSize: () => cache.size,
     };
   }
 

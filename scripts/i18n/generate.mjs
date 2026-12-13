@@ -59,6 +59,7 @@ const scriptVersions = [
   ['/i18n/boot.generated.js', shortHash(bootBundle)],
   ['/i18n/i18n.js', shortHash(source('i18n.js'))],
   ['/vendor/i18next/i18next.min.js', shortHash(fs.readFileSync(path.join(WEB, 'vendor/i18next/i18next.min.js')))],
+  ['/format.js', shortHash(fs.readFileSync(path.join(WEB, 'format.js')))],
 ];
 for (const page of listFiles(WEB).filter(f => f.endsWith('.html') && !f.includes(`${path.sep}vendor${path.sep}`))) {
   const html = fs.readFileSync(page, 'utf8');

@@ -1009,17 +1009,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     return String(party?.visibility || "PUBLIC").toUpperCase();
   }
 
-  function formatFee(fee) {
+  function formatFee(fee, currency) {
     const value = Number(fee || 0);
     if (!Number.isFinite(value) || value <= 0) {
       return "Free";
     }
 
-    return new Intl.NumberFormat("de-AT", {
-      style: "currency",
-      currency: "EUR",
-      maximumFractionDigits: value % 1 === 0 ? 0 : 2,
-    }).format(value);
+    // Whole amounts without decimals; the party's own currency, the viewer's number format.
+    return window.partyhubFormat.currency(value, currency,
+      value % 1 === 0 ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : undefined);
   }
 
   function getAgeRange(party) {
@@ -1076,7 +1074,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       ${detailItem("Location", getPartyLocation(party))}
       ${detailItem("Guests", party?.max_people ? `up to ${party.max_people}` : "Unlimited")}
       ${detailItem("Age", getAgeRange(party))}
-      ${detailItem("Fee", formatFee(party?.fee))}
+      ${detailItem("Fee", formatFee(party?.fee, party?.feeCurrency))}
       <div class="party-detail-item">
         <span class="party-detail-label">Website</span>
         ${website}

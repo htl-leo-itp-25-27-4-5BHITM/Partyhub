@@ -11,7 +11,7 @@ const web = 'src/main/resources/META-INF/resources';
 /** Copies the generator's inputs and outputs into a temporary repo root. */
 function fixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-i18n-gen-'));
-  for (const rel of [`${web}/i18n`, `${web}/vendor`, 'keycloak/themes/partyhub/login/theme.properties',
+  for (const rel of [`${web}/i18n`, `${web}/vendor`, `${web}/format.js`, 'keycloak/themes/partyhub/login/theme.properties',
     'keycloak/themes/partyhub/email/theme.properties', 'keycloak/themes/partyhub/login/messages',
     'keycloak/themes/partyhub/login/resources/flags', 'keycloak/realm-dev.json', 'keycloak/realm-staging.json']) {
     fs.cpSync(path.join(root, rel), path.join(dir, rel), { recursive: true });

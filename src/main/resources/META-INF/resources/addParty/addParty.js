@@ -1,6 +1,11 @@
 /* addParty.js */
 
 document.addEventListener("DOMContentLoaded", async () => {
+  // New parties and parties stored before currencies existed use euros (the backend does the same).
+  const DEFAULT_CURRENCY = "EUR";
+  // Currencies most hosts need come first; the rest follow by name in the viewer's language.
+  const PINNED_CURRENCIES = [DEFAULT_CURRENCY, "USD", "GBP", "CHF", "PLN", "CZK", "HUF", "RON", "BGN", "SEK", "DKK",
+    "NOK", "TRY", "UAH", "JPY", "CNY", "KRW", "INR", "ILS", "SAR"];
   if (window.requireAuth && !(await window.requireAuth())) {
     return;
   }
@@ -75,6 +80,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     longitude: null,
     visibility: "private",
     entry_costs: null,
+    fee_currency: DEFAULT_CURRENCY,
     theme: null,
     min_age: 18,
     max_age: null,
@@ -105,6 +111,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   init();
 
   async function init() {
+    setupCurrencySelect();
     setupFlatpickr();
     setupStepButtons();
     setupVisibilityButtons();
@@ -120,6 +127,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadUsers();
 
     showStep(currentStep, false);
+  }
+
+  function setupCurrencySelect() {
+    const select = document.getElementById("feeCurrency");
+    if (!select || !window.partyhubFormat) return;
+    const fill = () => {
+      const selected = select.value || state.fee_currency || DEFAULT_CURRENCY;
+      select.replaceChildren(...window.partyhubFormat.currencies(PINNED_CURRENCIES).map(({ code, name }) => {
+        const option = document.createElement("option");
+        option.value = code;
+        // Code first: on narrow screens a cut-off hides part of the name, never the code.
+        option.textContent = name === code ? code : `${code} · ${name}`;
+        return option;
+      }));
+      select.value = selected;
+      updateFeeStep();
+    };
+    fill();
+    select.addEventListener("change", updateFeeStep);
+    // Currency names follow the app language.
+    window.addEventListener("partyhub:languagechange", fill);
+  }
+
+  /** The fee input accepts exactly the decimals the currency has (none for JPY). */
+  function updateFeeStep() {
+    const select = document.getElementById("feeCurrency");
+    const input = form?.elements?.entry_costs;
+    if (!select || !input || !window.partyhubFormat) return;
+    const digits = window.partyhubFormat.fractionDigits(select.value || DEFAULT_CURRENCY);
+    input.step = digits === 0 ? "1" : (1 / 10 ** digits).toFixed(digits);
   }
 
   // A new editor is always independent of previously saved drafts.
@@ -197,6 +234,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     visibility = saved.visibility === "public" ? "public" : "private";
     selectedUsers = saved.selectedUsers || [];
     setVisibilityFromParty();
+    // Drafts saved before currencies existed have no fee_currency and stay EUR.
+    if (!Object.hasOwn(saved.fields, "fee_currency")) setInputValue("fee_currency", DEFAULT_CURRENCY);
+    updateFeeStep();
     fpStart?.setDate(saved.fields.time_start || null, false, "d.m.Y H:i");
     fpEnd?.setDate(saved.fields.time_end || null, false, "d.m.Y H:i");
     readFormIntoState();
@@ -831,6 +871,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   setInputValue("entry_costs", state.entry_costs);
+  state.fee_currency = party.feeCurrency || DEFAULT_CURRENCY;
+  setInputValue("fee_currency", state.fee_currency);
+  updateFeeStep();
   setInputValue("theme", state.theme);
   setInputValue("min_age", state.min_age);
   setInputValue("max_age", state.max_age);
@@ -1135,6 +1178,7 @@ function parseBackendDate(value) {
     state.visibility = visibility;
 
     state.entry_costs = getNumberValue("entry_costs");
+    state.fee_currency = getInputValue("fee_currency") || DEFAULT_CURRENCY;
     state.theme = emptyToNull(getInputValue("theme"));
     state.min_age = getNumberValue("min_age");
     state.max_age = getNumberValue("max_age");
@@ -1347,6 +1391,7 @@ function parseBackendDate(value) {
 
     entry_costs: state.entry_costs,
     fee: state.entry_costs,
+    feeCurrency: state.fee_currency,
 
     theme: state.theme,
     min_age: state.min_age,

@@ -92,3 +92,17 @@ test('invalid input does not throw', () => {
   assert.equal(format('de').date('not a date'), '');
   assert.equal(n(format('../../x', 'ZZZ').time(party)), '8:00 PM', 'invalid language falls back to en');
 });
+
+test('currency selector helpers: decimals and pinned-first localized list', () => {
+  const de = format('de', 'AT');
+  assert.equal(de.fractionDigits('JPY'), 0);
+  assert.equal(de.fractionDigits('EUR'), 2);
+  assert.equal(de.fractionDigits('KWD'), 3);
+  const list = de.currencies(['EUR', 'USD', 'CHF']);
+  assert.deepEqual(list.slice(0, 3).map(c => c.code), ['EUR', 'USD', 'CHF']);
+  assert.equal(list[0].name, 'Euro');
+  assert.equal(list.filter(c => c.code === 'EUR').length, 1, 'pinned codes are not repeated');
+  const rest = list.slice(3).map(c => c.name);
+  assert.deepEqual(rest, [...rest].sort(new Intl.Collator('de', { sensitivity: 'base' }).compare));
+  assert.ok(list.length > 100);
+});
