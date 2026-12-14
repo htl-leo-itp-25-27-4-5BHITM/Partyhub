@@ -126,8 +126,22 @@ async function assertKeycloakLinks(page) {
       assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
       const box = await page.locator('.ph-locale').boundingBox();
       assert.ok(box.x < 640, `rtl switcher at ${box.x}`);
+      // Inputs and text align right; a Latin username keeps its own direction.
+      const username = page.locator('#username');
+      assert.equal(await username.evaluate((el) => getComputedStyle(el).direction), 'rtl');
+      assert.equal(await username.evaluate((el) => getComputedStyle(el).unicodeBidi), 'plaintext');
+      const link = await page.locator('#kc-form-options a').boundingBox();
+      const card = await page.locator('#kc-form').boundingBox();
+      assert.ok(link.x + link.width / 2 > card.x + card.width / 2 - 2, 'links centred or right');
+      await username.fill('dana@example.com');
       await page.screenshot({ path: `${evidence}/ar-1280.png` });
-      passed.push('rtl switcher top left');
+      await page.locator('#kc-registration a').click();
+      await page.locator('#kc-register-form').waitFor();
+      assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+      assert.equal(await page.locator('#email').evaluate((el) => getComputedStyle(el).unicodeBidi), 'plaintext');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rtl overflow');
+      await page.screenshot({ path: `${evidence}/ar-register-1280.png`, fullPage: true });
+      passed.push('rtl switcher top left, form right-aligned, Latin input isolated');
       await context.close();
     }
 

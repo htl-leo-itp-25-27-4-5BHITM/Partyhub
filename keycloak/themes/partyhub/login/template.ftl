@@ -1,7 +1,8 @@
 <#--
   PartyHub override of Keycloak 26.5.0 theme/base/login/template.ftl.
   Changes (marked "PartyHub"): the base locale dropdown is replaced by the language switcher
-  below, rendered before the card so it can sit at the top inline-end corner of the page.
+  below, rendered before the card so it can sit at the top inline-end corner of the page, and
+  the attempted username is wrapped in <bdi> so it keeps its own direction in RTL pages.
   After a Keycloak upgrade, diff the new base template against 26.5.0 and carry the changes over.
 -->
 <#import "footer.ftl" as loginFooter>
@@ -147,7 +148,7 @@
                     <div class="col-md-10">
                         <#nested "show-username">
                         <div id="kc-username" class="${properties.kcFormGroupClass!}">
-                            <label id="kc-attempted-username">${auth.attemptedUsername}</label>
+                            <label id="kc-attempted-username"><bdi>${auth.attemptedUsername}</bdi></label>
                             <a id="reset-login" href="${url.loginRestartFlowUrl}" aria-label="${msg("restartLoginTooltip")}">
                                 <div class="kc-login-tooltip">
                                     <i class="${properties.kcResetFlowIcon!}"></i>
@@ -160,7 +161,7 @@
             <#else>
                 <#nested "show-username">
                 <div id="kc-username" class="${properties.kcFormGroupClass!}">
-                    <label id="kc-attempted-username">${auth.attemptedUsername}</label>
+                    <label id="kc-attempted-username"><bdi>${auth.attemptedUsername}</bdi></label>
                     <a id="reset-login" href="${url.loginRestartFlowUrl}" aria-label="${msg("restartLoginTooltip")}">
                         <div class="kc-login-tooltip">
                             <i class="${properties.kcResetFlowIcon!}"></i>
