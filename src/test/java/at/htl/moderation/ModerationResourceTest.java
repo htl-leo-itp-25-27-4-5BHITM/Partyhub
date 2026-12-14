@@ -55,11 +55,17 @@ class ModerationResourceTest extends TestBase {
         QuarkusMock.installMockForType(Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
     }
 
-    @AfterAll
-    void cleanUp() {
+    @AfterEach
+    void resetModeration() {
         QuarkusTransaction.requiringNew().run(() -> {
             em.createQuery("DELETE FROM UserSuspension s WHERE s.user.id = :id").setParameter("id", user).executeUpdate();
             em.createQuery("DELETE FROM AdminAction a").executeUpdate();
+        });
+    }
+
+    @AfterAll
+    void cleanUp() {
+        QuarkusTransaction.requiringNew().run(() -> {
             TestCleanup.removeUsers(em, List.of(user));
         });
     }
@@ -129,5 +135,50 @@ class ModerationResourceTest extends TestBase {
                 .post("/api/admin/users/" + user + "/suspensions/active/lift").then().statusCode(200);
         given().get("/api/admin/audit?targetType=USER&targetId=" + user).then().statusCode(200)
                 .body("items.action", contains("LIFT_SUSPENSION", "CHANGE_SUSPENSION", "SUSPEND_USER"));
+    }
+
+    @Test
+    @TestSecurity(user = "modres-admin", roles = "admin")
+    void invalidCustomLengthsAreRejectedAndChangeNothing() {
+        String suspend = "/api/admin/users/" + user + "/suspensions";
+        for (String length : List.of(
+                "\"duration\":\"CUSTOM\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":5",
+                "\"duration\":\"CUSTOM\",\"customUnit\":\"MINUTES\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":0,\"customUnit\":\"MINUTES\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":-5,\"customUnit\":\"MINUTES\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":1.5,\"customUnit\":\"HOURS\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":\"5\",\"customUnit\":\"HOURS\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":99999999999,\"customUnit\":\"MINUTES\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":2147483647,\"customUnit\":\"MONTHS\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":61,\"customUnit\":\"MONTHS\"",
+                "\"duration\":\"CUSTOM\",\"customAmount\":5,\"customUnit\":\"SECONDS\"",
+                "\"duration\":\"DAYS_7\",\"customAmount\":5,\"customUnit\":\"MINUTES\"")) {
+            given().contentType("application/json").body("{" + length + ",\"category\":\"SPAM\"}")
+                    .post(suspend).then().statusCode(400);
+        }
+        String preview = "/api/admin/users/" + user + "/suspension-preview?duration=CUSTOM";
+        for (String query : List.of("", "&customAmount=5", "&customAmount=1.5&customUnit=HOURS", "&customAmount=x&customUnit=HOURS",
+                "&customAmount=0&customUnit=HOURS", "&customAmount=5&customUnit=SECONDS", "&customAmount=61&customUnit=MONTHS")) {
+            given().get(preview + query).then().statusCode(400);
+        }
+        given().get(preview + "&customAmount=5&customUnit=MINUTES").then().statusCode(200).body("parties", is(0));
+        given().get("/api/admin/users/" + user + "/suspensions").then().statusCode(200).body("findAll { it.active }", hasSize(0));
+    }
+
+    @Test
+    @TestSecurity(user = "modres-admin", roles = "admin")
+    void customLengthOverHttpIsListedAndAudited() {
+        String suspensions = "/api/admin/users/" + user + "/suspensions";
+        given().contentType("application/json").body(Map.of("duration", "CUSTOM", "customAmount", 5, "customUnit", "MINUTES", "category", "SPAM"))
+                .post(suspensions).then().statusCode(201).body("duration", is("CUSTOM")).body("durationLabel", is("5 minutes"));
+        given().contentType("application/json").body(Map.of("duration", "CUSTOM", "customAmount", 1, "customUnit", "HOURS"))
+                .patch(suspensions + "/active").then().statusCode(200).body("durationLabel", is("1 hour"));
+        given().get(suspensions).then().statusCode(200)
+                .body("[0].customAmount", is(1)).body("[0].customUnit", is("HOURS")).body("[0].durationLabel", is("1 hour"));
+        given().get("/api/admin/audit?action=CHANGE_SUSPENSION&targetType=USER&targetId=" + user).then().statusCode(200)
+                .body("items[0].affected.customAmount", is(1)).body("items[0].affected.customUnit", is("HOURS"))
+                .body("items[0].affected.previousCustomAmount", is(5)).body("items[0].affected.previousCustomUnit", is("MINUTES"));
+        given().contentType("application/json").body(Map.of()).post(suspensions + "/active/lift").then().statusCode(200);
     }
 }

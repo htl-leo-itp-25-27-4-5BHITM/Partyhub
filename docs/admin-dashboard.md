@@ -44,8 +44,8 @@ current access token expires (a few minutes).
 
 ## Moderation
 
-- **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year or permanently, with a reason,
-  an optional message to the user and an internal note. The preview shows how many parties will be canceled.
+- **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year, a custom length
+  (a whole number of minutes, hours, days or months; 1 minute to 5 years) or permanently, with a reason, an optional message to the user and an internal note. The preview shows how many parties will be canceled.
   - The user can still sign in but only sees `/suspended/suspended.html` with the duration, reason, end date and message.
     Every other request is refused (403 `ACCOUNT_SUSPENDED`). They get one e-mail; other e-mails stop.
   - Their parties that are running or start before the suspension ends are canceled; guests and pending invitees are
@@ -54,6 +54,9 @@ current access token expires (a few minutes).
   - **Permanent** suspensions also disable the Keycloak account and end its sessions. If Keycloak cannot be reached the
     suspension still applies in PartyHub; the audit entry says `Keycloak: FAILED` — fix the account in the Admin Console.
   - Changing the length counts from the original start; extending cancels again, shortening and lifting restore nothing.
+    A length that would already be over is refused; lift the suspension instead.
+  - Short suspensions cancel parties too: every party that is running or starts before the end is gone for good.
+  - The open suspension page notices by itself when the suspension ends.
 - **Cancel a party** (party detail → Moderation): deletes it like a host deletion and notifies host, guests and pending
   invitees from "PartyHub" with the reason and message.
 - **Remove a photo** (party detail → Photos, or a reported photo in Reports): the uploader is notified.
@@ -61,6 +64,9 @@ current access token expires (a few minutes).
   the **Audit log** tab. The app has no way to change or delete audit entries.
 
 ### Rollback note
+
+Versions before `custom-suspension-duration` cannot read suspensions with a custom length. Before rolling back, lift them
+and convert their rows in `user_suspension` (also ended ones) to a preset. Without custom suspensions nothing is needed.
 
 If a deployment with `admin-moderation` is rolled back, suspensions are no longer enforced by the backend, but permanently
 suspended accounts stay **disabled in Keycloak**. Re-enable them by hand in the Admin Console (Users → user → Enabled)

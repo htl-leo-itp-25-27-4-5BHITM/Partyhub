@@ -78,7 +78,8 @@
       "MONTH_1": "1 month",
       "MONTHS_6": "6 months",
       "YEAR_1": "1 year",
-      "PERMANENT": "Permanent"
+      "PERMANENT": "Permanent",
+      "CUSTOM": "Custom length…"
     },
     "actions": {
       "SUSPEND_USER": "Suspended user",
@@ -179,14 +180,19 @@
       "imageUnavailable": "Image unavailable",
       "removePhotoOpen": "Remove photo…",
       "removePhoto": "Remove photo",
-      "confirmRemovePhoto": "Remove this photo ({{reason}})? The uploader will be notified. This cannot be undone."
+      "confirmRemovePhoto": "Remove this photo ({{reason}})? The uploader will be notified. This cannot be undone.",
+      "customAmount": "Custom length: number",
+      "customUnit": "Custom length: unit",
+      "customInvalid": "Enter a whole number of at least 1."
     },
     "audit": {
       "empty": "No admin actions yet.",
       "line": "{{action}}: {{type}} {{target}}",
       "reportsResolved": "{{reports}} resolved",
       "notified": "{{people}} notified",
-      "keycloak": "Keycloak: {{result}}"
+      "keycloak": "Keycloak: {{result}}",
+      "length": "Length: {{duration}}",
+      "lengthChanged": "Length: {{before}} → {{now}}"
     },
     "tiles": {
       "users": "Users",
@@ -229,6 +235,12 @@
       "noLimit": "No limit",
       "guests": "Guests",
       "favorites": "Favorites"
+    },
+    "customUnits": {
+      "MINUTES": "minutes",
+      "HOURS": "hours",
+      "DAYS": "days",
+      "MONTHS": "months"
     }
   }
 }

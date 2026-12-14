@@ -250,6 +250,11 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-moderation { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--admin-border); }
 .admin-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
 .admin-field label { font-size: .85rem; color: var(--admin-muted); }
+.admin-length { display: flex; gap: 8px; margin-top: 4px; }
+.admin-length[hidden] { display: none; }
+.admin-length-amount { box-sizing: border-box; width: 7rem; }
+.admin-field-error { margin: 0; color: var(--admin-ink); font-size: .85rem; }
+.admin-field-error:not(:empty)::before { content: "⚠ "; }
 .admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .admin-photo { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .admin-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--bg-tertiary, #2a2344); }
