@@ -160,6 +160,73 @@ public class KeycloakAccountService {
                 .POST(HttpRequest.BodyPublishers.noBody()), "end sessions");
     }
 
+    /** One signed-in browser of an account. Device data comes from the browser's User-Agent. */
+    public record AccountSession(String id, String device, String os, String browser, String ipAddress,
+                                 java.time.Instant startedAt, java.time.Instant lastAccessAt, boolean current) {}
+
+    /** A registered authenticator app; never contains its secret. */
+    public record Authenticator(String id, String name, java.time.Instant createdAt) {}
+
+    /** The sessions of the account that owns {@code accessToken}, current one first, then the latest activity. */
+    public java.util.List<AccountSession> sessions(String accessToken) {
+        if (accessToken == null || accessToken.isBlank()) {
+            throw new KeycloakUnavailableException("Missing Keycloak access token");
+        }
+        JsonNode devices = sendAs(accessToken, HttpRequest.newBuilder(URI.create(issuer + "/account/sessions/devices"))
+                .header("Accept", "application/json").GET(), "list sessions");
+        java.util.List<AccountSession> result = new java.util.ArrayList<>();
+        for (JsonNode device : devices) {
+            for (JsonNode session : device.path("sessions")) {
+                result.add(new AccountSession(session.path("id").asText(), known(device.path("device")), known(device.path("os")),
+                        known(session.path("browser")), known(session.path("ipAddress")),
+                        java.time.Instant.ofEpochSecond(session.path("started").asLong()),
+                        java.time.Instant.ofEpochSecond(session.path("lastAccess").asLong()),
+                        session.path("current").asBoolean()));
+            }
+        }
+        result.sort(java.util.Comparator.comparing(AccountSession::current).thenComparing(AccountSession::lastAccessAt).reversed());
+        return result;
+    }
+
+    /** Ends one session. The caller checks that it belongs to the acting account. */
+    public void endSession(String sessionId) {
+        send(HttpRequest.newBuilder(URI.create(adminUrl() + "/sessions/" + pathSegment(sessionId))).DELETE(), "end session");
+    }
+
+    /** The account's authenticator apps, oldest first. */
+    public java.util.List<Authenticator> authenticators(String keycloakId) {
+        JsonNode credentials = send(HttpRequest.newBuilder(URI.create(credentialsUrl(keycloakId))).GET(), "list credentials");
+        java.util.List<Authenticator> result = new java.util.ArrayList<>();
+        for (JsonNode credential : credentials) {
+            if ("otp".equals(credential.path("type").asText())) {
+                result.add(new Authenticator(credential.path("id").asText(), known(credential.path("userLabel")),
+                        java.time.Instant.ofEpochMilli(credential.path("createdDate").asLong())));
+            }
+        }
+        result.sort(java.util.Comparator.comparing(Authenticator::createdAt));
+        return result;
+    }
+
+    /** Removes one credential. The caller checks that it is an authenticator of the acting account. */
+    public void removeCredential(String keycloakId, String credentialId) {
+        send(HttpRequest.newBuilder(URI.create(credentialsUrl(keycloakId) + "/" + pathSegment(credentialId))).DELETE(),
+                "remove credential");
+    }
+
+    private String credentialsUrl(String keycloakId) {
+        return adminUrl() + "/users/" + pathSegment(keycloakId) + "/credentials";
+    }
+
+    private static String pathSegment(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    /** Null for values Keycloak does not know. */
+    private static String known(JsonNode value) {
+        String text = value.asText("").strip();
+        return text.isEmpty() || "Other".equals(text) || "Unknown".equals(text) ? null : text;
+    }
+
     /** Keycloak's own "forgot password" page, used as the target of "This wasn't me" links. */
     public String passwordResetUrl() {
         return issuer + "/login-actions/reset-credentials?client_id=frontend";
@@ -172,9 +239,14 @@ public class KeycloakAccountService {
     }
 
     private JsonNode send(HttpRequest.Builder request, String action) {
+        return sendAs(null, request, action);
+    }
+
+    /** Calls Keycloak with the given user token, or as the service account when it is null. */
+    private JsonNode sendAs(String userToken, HttpRequest.Builder request, String action) {
         try {
             HttpResponse<String> response = http.send(
-                    request.header("Authorization", "Bearer " + serviceAccountToken())
+                    request.header("Authorization", "Bearer " + (userToken != null ? userToken : serviceAccountToken()))
                             .timeout(Duration.ofSeconds(10)).build(),
                     HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 300) {

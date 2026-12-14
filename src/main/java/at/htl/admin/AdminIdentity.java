@@ -22,6 +22,11 @@ public class AdminIdentity {
         return securityIdentity.getPrincipal().getName();
     }
 
+    /** The admin's access token, for reading their own account at Keycloak; null without a token login. */
+    public String accessToken() {
+        return securityIdentity.getPrincipal() instanceof JsonWebToken token ? token.getRawToken() : null;
+    }
+
     public String username() {
         if (securityIdentity.getPrincipal() instanceof JsonWebToken token) {
             Object username = token.getClaim("preferred_username");

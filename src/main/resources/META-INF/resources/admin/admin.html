@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=6834a4054f"></script>
+    <script src="/i18n/boot.generated.js?v=50ec0f0898"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -16,11 +16,12 @@
     <link rel="stylesheet" href="../global.css" />
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./admin.css?v=20261214-priorities" />
+    <link rel="stylesheet" href="./admin.css?v=20261214-devices" />
 
-    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
+    <script src="../auth-service.js?v=20261214-admin-action" defer></script>
     <script src="../route-guard.js?v=20261209-admin" defer></script>
-    <script src="./admin.js?v=20261214-priorities" defer></script>
+    <script src="./account-settings.js?v=20261214-devices" defer></script>
+    <script src="./admin.js?v=20261214-devices" defer></script>
   </head>
 
   <body class="admin-page" data-admin-required>
@@ -38,6 +39,7 @@
       <button type="button" role="tab" id="tab-parties" aria-controls="panel-parties" aria-selected="false" tabindex="-1" data-i18n="common.nav.parties">Parties</button>
       <button type="button" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1" data-i18n="admin.page.reports">Reports</button>
       <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1" data-i18n="admin.page.auditLog">Audit log</button>
+      <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-i18n="admin.account.tab">Settings</button>
     </nav>
 
     <main class="admin-main">
@@ -175,6 +177,31 @@
         </form>
         <ul class="admin-card admin-audit" id="auditList"></ul>
         <div class="admin-pager" id="auditPager"></div>
+      </section>
+
+      <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <p class="admin-meta" id="accountName"></p>
+        <div class="admin-card admin-account-card">
+          <h2 class="admin-card-title" data-i18n="admin.account.sessionsTitle">Signed-in devices</h2>
+          <p class="admin-card-note" data-i18n="admin.account.sessionsHint">A signed-out device can keep access for a few minutes.</p>
+          <ul class="admin-account-list" id="accountSessions"></ul>
+          <div class="admin-report-actions" id="accountSessionActions"></div>
+        </div>
+        <div class="admin-card admin-account-card">
+          <h2 class="admin-card-title" data-i18n="admin.account.authenticatorsTitle">Allowed devices</h2>
+          <p class="admin-card-note" data-i18n="admin.account.authenticatorsHint">Signing in needs the password and a code from one of these devices. Adding a device asks you to sign in again; then the new person scans the code with their phone.</p>
+          <ul class="admin-account-list" id="accountAuthenticators"></ul>
+          <div class="admin-report-actions">
+            <button type="button" class="admin-button admin-button-primary" id="addAuthenticator" data-i18n="admin.account.add">Add device</button>
+          </div>
+        </div>
+        <div class="admin-card admin-account-card">
+          <h2 class="admin-card-title" data-i18n="admin.account.passwordTitle">Password</h2>
+          <p class="admin-card-note" data-i18n="admin.account.passwordHint">Change it when someone who knows it leaves the team, then sign out all other devices.</p>
+          <div class="admin-report-actions">
+            <button type="button" class="admin-button" id="changeAdminPassword" data-i18n="admin.account.changePassword">Change password</button>
+          </div>
+        </div>
       </section>
     </main>
   </body>
