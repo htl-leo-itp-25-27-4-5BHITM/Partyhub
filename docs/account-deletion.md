@@ -21,3 +21,13 @@ Proposed product decision: return 409 while the user hosts upcoming or ongoing p
 - Replay an old token against /api/users/me and optional-auth discovery. Neither may restore the profile. Old calendar and email links stop working.
 - Test concurrent requests, Keycloak outages, database rollback and storage retries. Preserve other users' accounts and unrelated parties.
 - Verify Google and password login, cancellation and re-registration with the same email against a disposable realm. A new identity must never inherit the deleted profile.
+
+## Settings layout and interaction
+
+Place a standard navigational “Delete account” row after Password in the account group. Keep Log out in its existing separate section. Use the same row height, chevron, back navigation, typography and theme tokens as the other settings pages. Opening the row never changes account state.
+
+On a dedicated, single-column page, show the signed-in handle, then the consequences and actions. Explain that a linked Google account stays intact. Follow [Meetup’s organizer prerequisite](https://help.meetup.com/hc/en-us/articles/15702706691341-Delete-your-account-and-request-permanent-data-erasure) and [Eventbrite’s upcoming-event check](https://www.eventbrite.com/help/en-us/articles/783059/how-to-use-the-eventbrite-iphone-app/) as interaction references. PartyHub checks hosted events only.
+
+- If blocked, lead with “You’re still hosting parties”. List each affected title and date with a direct management link. Recheck on return. Leave the delete action out until the list is clear.
+- Otherwise offer “Continue” and “Keep my account”. After fresh sign-in, show the handle again and require an explicit “Permanently delete account” action. Never submit automatically on return from sign-in. Give initial focus to the safe choice.
+- Distinguish pending, completed and failed requests. Keep actions above mobile navigation, stack buttons on narrow screens, and check translated labels, keyboard focus and both themes. Reserve destructive button styling for the final action.
