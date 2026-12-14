@@ -2,7 +2,8 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const context={window:{},document:{addEventListener(){}}};
+const {englishI18n}=require('./i18n-test-helper.cjs');
+const context={window:{partyhubI18n:englishI18n()},document:{addEventListener(){}}};
 vm.runInNewContext(fs.readFileSync('src/main/resources/META-INF/resources/party-social.js','utf8'),context);
 const social=context.window.partySocial;
 test('names are encoded and unsafe profile IDs never become links or avatar URLs',()=>{

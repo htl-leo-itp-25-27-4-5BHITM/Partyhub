@@ -87,7 +87,7 @@
         } catch (error) {
           input.checked = !value;
           input.dispatchEvent(new Event("rollback"));
-          toast(error?.message || "Could not save. Please try again.", { error: true });
+          toast(window.partyhubI18n.errorText(error, "settings.common.saveFailed"), { error: true });
         }
       });
     });

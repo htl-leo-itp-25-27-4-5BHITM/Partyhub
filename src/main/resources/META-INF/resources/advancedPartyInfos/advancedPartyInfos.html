@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="party onboarding">
   <head>
     <script src="/input-safety.js" defer></script>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
+    <script src="/format.js?v=e1220e0635" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Party Info</title>
+    <title data-i18n="party.details.pageTitle">Party Info</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -41,11 +42,11 @@
     <div class="app-shell">
       <div class="container py-4">
         <main class="party-info-root">
-          <section data-onboarding="party" aria-label="Getting started" hidden></section>
+          <section data-onboarding="party" aria-label="Getting started" hidden data-i18n-attr="aria-label:common.ui.gettingStarted"></section>
           <section class="party-card">
             <header class="card-header">
-              <button class="back-btn" aria-label="Back">‹</button>
-              <h1 class="party-title" tabindex="-1">Loading party...</h1>
+              <button class="back-btn" aria-label="Back" data-i18n-attr="aria-label:common.ui.back">‹</button>
+              <h1 class="party-title" tabindex="-1" data-i18n="party.details.loadingParty">Loading party...</h1>
 
             </header>
 
@@ -53,14 +54,14 @@
               <img class="party-cover" id="party-cover" alt="" hidden />
               <div class="party-overview-info">
                 <p class="party-host" id="party-host" hidden>
-                  Hosted by <a class="party-host-link" id="party-host-link"></a>
+                  <span data-i18n="party.details.hostedBy">Hosted by</span> <a class="party-host-link" id="party-host-link"></a>
                 </p>
 
                 <div class="meta-row">
                   <span class="meta-chip" id="media-count"></span>
                   <span class="meta-chip" id="location-display"></span>
                   <span class="meta-chip" id="party-date"></span>
-                  <span class="meta-chip visibility-chip" id="visibility-display" aria-label="Party visibility"></span>
+                  <span class="meta-chip visibility-chip" id="visibility-display" aria-label="Party visibility" data-i18n-attr="aria-label:party.details.partyVisibility"></span>
                 </div>
 
                 <p class="description" id="party-description"></p>
@@ -78,23 +79,23 @@
             <section class="details-card">
               <div class="details-grid">
                 <div class="info-item">
-                  <span class="label">Host</span>
+                  <span class="label" data-i18n="party.details.host">Host</span>
                   <a class="value host-link" id="party-host"></a>
                 </div>
                 <div class="info-item">
-                  <span class="label">Theme</span>
+                  <span class="label" data-i18n="party.details.theme">Theme</span>
                   <span class="value" id="party-category"></span>
                 </div>
                 <div class="info-item">
-                  <span class="label">When</span>
+                  <span class="label" data-i18n="party.details.when">When</span>
                   <span class="value" id="party-time"></span>
                 </div>
                 <div class="info-item">
-                  <span class="label">Age restriction</span>
+                  <span class="label" data-i18n="party.details.ageRestriction">Age restriction</span>
                   <span class="value" id="age-restriction"></span>
                 </div>
                 <div class="info-item">
-                  <span class="label">Max attendees</span>
+                  <span class="label" data-i18n="party.details.maxAttendees">Max attendees</span>
                   <span class="value" id="max-attendees"></span>
                 </div>
               </div>
@@ -103,24 +104,24 @@
             <div class="action-group">
               <div class="party-primary-actions">
               <button class="join-party-btn" id="joinPartyBtn" style="display: none;">
-                <span class="btn-text">Join Party</span>
+                <span class="btn-text" data-i18n="party.details.joinParty">Join Party</span>
                 <span class="btn-icon">
                   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
                   </svg>
                 </span>
               </button>
-              <button class="favorite-toggle" id="favoritePartyBtn" type="button" aria-label="Add to favorites" title="Add to favorites" aria-pressed="false" disabled>
+              <button class="favorite-toggle" id="favoritePartyBtn" type="button" aria-label="Add to favorites" title="Add to favorites" aria-pressed="false" disabled data-i18n-attr="aria-label:party.details.addToFavorites;title:party.details.addToFavorites">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </button>
               </div>
 
               <p id="favoriteFeedback" class="favorite-feedback" role="status" aria-live="polite"></p>
 
-              <button type="button" class="report-link" id="reportPartyBtn" hidden>Report party</button>
+              <button type="button" class="report-link" id="reportPartyBtn" hidden data-i18n="party.details.reportParty">Report party</button>
 
               <button class="secondary-btn photos-btn">
-                <span>View Gallery</span>
+                <span data-i18n="party.details.viewGallery">View Gallery</span>
                 <span class="arrow">
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                     <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -131,27 +132,27 @@
 
             <button class="secondary-btn ba-toggle" id="bring-along-toggle" type="button"
                     aria-expanded="false" aria-controls="bring-along-section">
-              <span>Bring-along list</span>
+              <span data-i18n="party.details.bringAlongList">Bring-along list</span>
               <span class="arrow" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </button>
             <section class="details-card bring-along" id="bring-along-section" aria-labelledby="bring-along-toggle" hidden>
               <p class="ba-live" id="bring-along-live" role="status" hidden></p>
-              <p class="ba-hint" id="bring-along-hint">Loading…</p>
+              <p class="ba-hint" id="bring-along-hint" data-i18n="common.ui.loading">Loading…</p>
               <ul class="ba-list" id="bring-along-list" aria-live="polite"></ul>
               <form class="ba-add" id="bring-along-add" novalidate hidden>
-                <input class="ba-input" name="name" type="text" maxlength="100" placeholder="e.g. Chips" aria-label="Item" required />
-                <input class="ba-input ba-input-qty" name="quantity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="1" aria-label="Quantity" required />
-                <input class="ba-input ba-input-unit" name="unit" type="text" maxlength="30" placeholder="Unit" aria-label="Unit (optional)" />
-                <button class="ba-btn ba-btn-primary" type="submit">Add</button>
+                <input class="ba-input" name="name" type="text" maxlength="100" placeholder="e.g. Chips" aria-label="Item" required data-i18n-attr="aria-label:party.details.item;placeholder:party.details.itemPlaceholder" />
+                <input class="ba-input ba-input-qty" name="quantity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="1" aria-label="Quantity" required data-i18n-attr="aria-label:party.details.quantity" />
+                <input class="ba-input ba-input-unit" name="unit" type="text" maxlength="30" placeholder="Unit" aria-label="Unit (optional)" data-i18n-attr="aria-label:party.details.unitOptional;placeholder:party.details.unit" />
+                <button class="ba-btn ba-btn-primary" type="submit" data-i18n="party.details.add">Add</button>
                 <p class="ba-error" id="bring-along-add-error" role="alert"></p>
               </form>
             </section>
 
             <section class="invited-section">
               <button class="secondary-btn invited-toggle">
-                <span>Members</span>
+                <span data-i18n="party.details.members">Members</span>
                 <span class="arrow">
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                     <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -160,24 +161,24 @@
               </button>
 
               <ul class="invited-list" aria-hidden="true">
-                <li class="invited-empty">Loading members...</li>
+                <li class="invited-empty" data-i18n="party.details.loadingMembers">Loading members...</li>
               </ul>
             </section>
           </section>
         </main>
       </div>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
         </a>
-        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="List Parties">
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="List Parties" data-i18n-attr="aria-label:common.ui.listParties">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><path d="M21 21l-6-6-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Notifications">
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Notifications" data-i18n-attr="aria-label:common.ui.notifications">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z" fill="currentColor"/><path d="M18 8a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2V8z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile">
+        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </nav>

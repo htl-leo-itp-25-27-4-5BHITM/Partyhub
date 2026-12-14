@@ -137,6 +137,22 @@ test('Arabic selects all six CLDR plural forms', async () => {
   assert.deepEqual(forms, ['zero', 'one', 'two', 'few', 'many', 'other']);
 });
 
+test('bind() keeps script-rendered text bound across language switches', async () => {
+  const count = element();
+  const button = element({ 'data-i18n-attr': 'title:nav.inbox' });
+  const page = await load({ locale: 'en', elements: [count, button] });
+  page.api.bind(count, 'party.card.guests', { count: 3 });
+  page.api.bindAttr(button, 'aria-label', 'nav.search');
+  page.api.bindAttr(button, 'onclick', 'nav.search');
+  assert.equal(count.textContent, '3 guests');
+  assert.equal(button.getAttribute('aria-label'), 'Search parties');
+  assert.equal(button.getAttribute('data-i18n-attr'), 'title:nav.inbox;aria-label:nav.search');
+  assert.equal(button.getAttribute('onclick'), null);
+  await page.api.setLanguage('de');
+  assert.equal(count.textContent, '3 Gäste');
+  assert.equal(button.getAttribute('aria-label'), 'Partys suchen');
+});
+
 test('non-whitelisted attributes are ignored', async () => {
   const el = element({ 'data-i18n-attr': 'onclick:nav.inbox;href:nav.inbox;title:nav.inbox' });
   await load({ elements: [el] });

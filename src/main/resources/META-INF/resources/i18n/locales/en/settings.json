@@ -1,7 +1,40 @@
 {
   "settings": {
     "overview": {
-      "languageRegion": "Language & Region"
+      "languageRegion": "Language & Region",
+      "pageTitle": "Settings - PartyHub",
+      "backToProfile": "Back to profile",
+      "settings": "Settings",
+      "account": "Account",
+      "accountSettings": "Account settings",
+      "editProfile": "Edit profile",
+      "pictureNameUsernameBio": "Picture, name, username, bio",
+      "eMailAddress": "E-mail address",
+      "password": "Password",
+      "changeYourPassword": "Change your password",
+      "app": "App",
+      "appSettings": "App settings",
+      "appearance": "Appearance",
+      "chooseWhatPartyhubTells": "Choose what PartyHub tells you",
+      "partyCalendar": "Party calendar",
+      "subscriptionLink": "Subscription link",
+      "copyLink": "Copy link",
+      "anyoneWithThisLink": "Anyone with this link can see your events.",
+      "howToSubscribe": "How to subscribe",
+      "calendarSubscriptionGuides": "Calendar subscription guides",
+      "googleCalendar": "Google Calendar",
+      "appleCalendar": "Apple Calendar",
+      "outlook": "Outlook",
+      "createLink": "Create link",
+      "disableLink": "Disable link",
+      "privacy": "Privacy",
+      "privacySettings": "Privacy settings",
+      "accountPrivacy": "Account privacy",
+      "blockedAccounts": "Blocked accounts",
+      "shareProfile": "Share profile",
+      "more": "More",
+      "dashboard": "Dashboard",
+      "statisticsForTheParties": "Statistics for the parties you host"
     },
     "language": {
       "pageTitle": "Language & Region - PartyHub",
@@ -36,6 +69,119 @@
         "dateMDY": "MM/DD/YYYY",
         "dateISO": "YYYY-MM-DD (ISO)"
       }
+    },
+    "appearance": {
+      "pageTitle": "Appearance - PartyHub",
+      "appearance": "Appearance",
+      "appAppearance": "App appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "followsYourDeviceSetting": "Follows your device setting",
+      "yourChoiceIsSaved": "Your choice is saved to your account and used on every device."
+    },
+    "blocked": {
+      "pageTitle": "Blocked accounts - PartyHub",
+      "blockedAccounts": "Blocked accounts",
+      "blockedPeopleCantFind": "Blocked people can't find you, see your profile or parties, follow you or invite you. They are not told that you blocked them. To block someone, open their profile and use the … menu."
+    },
+    "confirmName": {
+      "pageTitle": "Choose your profile - PartyHub",
+      "chooseYourProfile": "Choose your profile",
+      "chooseHowPeopleSee": "Choose how people see you on PartyHub. Your e-mail stays private.",
+      "firstNameOrChosen": "First name or chosen name",
+      "lastNameOptional": "Last name (optional)",
+      "username": "Username",
+      "n330LettersNumbers": "3–30 letters, numbers, dots or underscores. Your username is public.",
+      "youCanChangeYour": "You can change your public name and username in Edit profile anytime.",
+      "saveProfile": "Save profile",
+      "usePartyhubMemberFor": "Use PartyHub member for now"
+    },
+    "emailConfirm": {
+      "pageTitle": "E-mail confirmation - PartyHub",
+      "partyhubHome": "PartyHub home",
+      "eMailConfirmation": "E-mail confirmation",
+      "checkingYourLink": "Checking your link…",
+      "requestANewLink": "Request a new link",
+      "openPartyhub": "Open PartyHub"
+    },
+    "email": {
+      "pageTitle": "E-mail address - PartyHub",
+      "eMailAddress": "E-mail address",
+      "currentAddress": "Current address",
+      "changePending": "Change pending",
+      "weSentAConfirmation": "We sent a confirmation link to",
+      "yourCurrentAddressStays": "Your current address stays active until you confirm the new one.",
+      "cancelChange": "Cancel change",
+      "resendLink": "Resend link",
+      "newAddress": "New address",
+      "newEMailAddress": "New e-mail address",
+      "toProtectYourAccount": "To protect your account you will enter your current password at the PartyHub login first.",
+      "sendConfirmationLink": "Send confirmation link"
+    },
+    "notifications": {
+      "pageTitle": "Notifications - PartyHub",
+      "where": "Where",
+      "what": "What",
+      "openInvitationsAndFollow": "Open invitations and follow requests always stay in your inbox so you can answer them.",
+      "securityEMailsPassword": "Security e-mails (password and e-mail changes, confirmation links) are always sent, even when notifications are off."
+    },
+    "password": {
+      "pageTitle": "Password - PartyHub",
+      "password": "Password",
+      "yourPasswordIsManaged": "Your password is managed by the PartyHub login. You will enter your current password, then the new one twice.",
+      "atLeast8Characters": "At least 8 characters",
+      "notYourUsername": "Not your username",
+      "differentFromYourCurrent": "Different from your current password",
+      "youStayLoggedIn": "You stay logged in on this device. We send you an e-mail when your password changes.",
+      "changePassword": "Change password",
+      "forgotYourPassword": "Forgot your password?"
+    },
+    "privacy": {
+      "pageTitle": "Account privacy - PartyHub",
+      "accountPrivacy": "Account privacy",
+      "privateAccount": "Private account",
+      "onlyPeopleYouApprove": "Only people you approve can follow you and see your parties, followers and following.",
+      "acceptOrDeclineThem": "Accept or decline them in your inbox",
+      "publicAnyoneCanSee": "Public: anyone can see your profile and follow you directly. Private: people who don't follow you only see your picture, name, bio and counts. Switching to private keeps your current followers."
+    },
+    "profile": {
+      "pageTitle": "Edit profile - PartyHub",
+      "editProfile": "Edit profile",
+      "profilePicture": "Profile picture",
+      "yourProfilePicture": "Your profile picture",
+      "changePicture": "Change picture",
+      "remove": "Remove",
+      "personalInformation": "Personal information",
+      "ifAnEarlierSign": "If an earlier sign-in used your e-mail as your public name or username, replace it here. Changes are saved only when you choose Save changes.",
+      "displayName": "Display name",
+      "username": "Username",
+      "n330CharactersLetters": "3–30 characters: letters, digits, dots and underscores.",
+      "eMail": "E-mail",
+      "changeEMailAddress": "Change e-mail address",
+      "phoneNumber": "Phone number",
+      "optional": "(optional)",
+      "biography": "Biography",
+      "aboutYou": "About you",
+      "onlyYouCanSee": "Only you can see these. Hosts only see anonymous percentages once at least 5 guests shared them.",
+      "gender": "Gender",
+      "notSet": "Not set",
+      "female": "Female",
+      "male": "Male",
+      "diverse": "Diverse",
+      "preferNotToSay": "Prefer not to say",
+      "dateOfBirth": "Date of birth",
+      "saveChanges": "Save changes"
+    },
+    "share": {
+      "pageTitle": "Share profile - PartyHub",
+      "shareProfile": "Share profile",
+      "yourProfileLink": "Your profile link",
+      "copyLink": "Copy link",
+      "peopleWhoOpenThe": "People who open the link log in to PartyHub and then see your profile as your privacy setting allows."
+    },
+    "common": {
+      "saveFailed": "Could not save. Please try again."
     }
   }
 }

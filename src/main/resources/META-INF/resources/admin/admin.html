@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="admin">
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
+    <script src="/format.js?v=e1220e0635" defer></script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>PartyHub Admin</title>
+    <title data-i18n="admin.page.pageTitle">PartyHub Admin</title>
     <meta name="theme-color" content="#1a1040" />
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
 
@@ -25,56 +26,56 @@
   <body class="admin-page" data-admin-required>
     <header class="admin-top">
       <div>
-        <h1 class="admin-title">PartyHub Admin</h1>
-        <p class="admin-subtitle">Platform overview, reports and moderation.</p>
+        <h1 class="admin-title" data-i18n="admin.page.pageTitle">PartyHub Admin</h1>
+        <p class="admin-subtitle" data-i18n="admin.page.subtitle">Platform overview, reports and moderation.</p>
       </div>
-      <button type="button" class="admin-button" id="logoutButton">Log out</button>
+      <button type="button" class="admin-button" id="logoutButton" data-i18n="common.ui.logOut">Log out</button>
     </header>
 
-    <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
-      <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
-      <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1">Users</button>
-      <button type="button" role="tab" id="tab-parties" aria-controls="panel-parties" aria-selected="false" tabindex="-1">Parties</button>
-      <button type="button" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1">Reports</button>
-      <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1">Audit log</button>
+    <nav class="admin-tabs" role="tablist" aria-label="Admin sections" data-i18n-attr="aria-label:admin.page.adminSections">
+      <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-i18n="admin.page.overview">Overview</button>
+      <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1" data-i18n="admin.page.users">Users</button>
+      <button type="button" role="tab" id="tab-parties" aria-controls="panel-parties" aria-selected="false" tabindex="-1" data-i18n="common.nav.parties">Parties</button>
+      <button type="button" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1" data-i18n="admin.page.reports">Reports</button>
+      <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1" data-i18n="admin.page.auditLog">Audit log</button>
     </nav>
 
     <main class="admin-main">
       <p class="admin-status" id="status" role="status" aria-live="polite"></p>
 
       <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
-        <div class="admin-range" role="radiogroup" aria-label="Time range">
-          <button type="button" role="radio" data-range="7d" aria-checked="false">7 days</button>
-          <button type="button" role="radio" data-range="30d" aria-checked="true">30 days</button>
-          <button type="button" role="radio" data-range="3m" aria-checked="false">3 months</button>
-          <button type="button" role="radio" data-range="6m" aria-checked="false">6 months</button>
+        <div class="admin-range" role="radiogroup" aria-label="Time range" data-i18n-attr="aria-label:admin.page.timeRange">
+          <button type="button" role="radio" data-range="7d" aria-checked="false" data-i18n="admin.page.n7Days">7 days</button>
+          <button type="button" role="radio" data-range="30d" aria-checked="true" data-i18n="admin.page.n30Days">30 days</button>
+          <button type="button" role="radio" data-range="3m" aria-checked="false" data-i18n="admin.page.n3Months">3 months</button>
+          <button type="button" role="radio" data-range="6m" aria-checked="false" data-i18n="admin.page.n6Months">6 months</button>
         </div>
 
-        <div class="admin-tiles" id="tiles" aria-label="Key figures"></div>
+        <div class="admin-tiles" id="tiles" aria-label="Key figures" data-i18n-attr="aria-label:admin.page.keyFigures"></div>
 
         <section class="admin-card" aria-labelledby="seriesTitle">
-          <h2 class="admin-card-title" id="seriesTitle">Parties created and joins</h2>
+          <h2 class="admin-card-title" id="seriesTitle" data-i18n="admin.page.partiesCreatedAndJoins">Parties created and joins</h2>
           <div class="admin-legend">
-            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-parties"></span>Parties created</span>
-            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-joins"></span>Joins</span>
+            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-parties"></span><span data-i18n="admin.page.partiesCreated">Parties created</span></span>
+            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-joins"></span><span data-i18n="admin.page.joins">Joins</span></span>
           </div>
-          <div class="admin-series" id="series" role="img" aria-label="Parties created and joins over time"></div>
+          <div class="admin-series" id="series" role="img" aria-label="Parties created and joins over time" data-i18n-attr="aria-label:admin.page.partiesOverTime"></div>
         </section>
 
         <div class="admin-rankings">
           <section class="admin-card" aria-labelledby="hostsTitle">
-            <h2 class="admin-card-title" id="hostsTitle">Top hosts</h2>
-            <p class="admin-card-note">Parties created in the range</p>
+            <h2 class="admin-card-title" id="hostsTitle" data-i18n="admin.page.topHosts">Top hosts</h2>
+            <p class="admin-card-note" data-i18n="admin.page.topHostsHint">Parties created in the range</p>
             <ol class="admin-rank" id="rankHosts"></ol>
           </section>
           <section class="admin-card" aria-labelledby="partiesTitle">
-            <h2 class="admin-card-title" id="partiesTitle">Most popular parties</h2>
-            <p class="admin-card-note">Created in the range, by guests, then favorites</p>
+            <h2 class="admin-card-title" id="partiesTitle" data-i18n="admin.page.mostPopularParties">Most popular parties</h2>
+            <p class="admin-card-note" data-i18n="admin.page.popularHint">Created in the range, by guests, then favorites</p>
             <ol class="admin-rank" id="rankParties"></ol>
           </section>
           <section class="admin-card" aria-labelledby="followedTitle">
-            <h2 class="admin-card-title" id="followedTitle">Most followed</h2>
-            <p class="admin-card-note">Current followers</p>
+            <h2 class="admin-card-title" id="followedTitle" data-i18n="admin.page.mostFollowed">Most followed</h2>
+            <p class="admin-card-note" data-i18n="admin.page.currentFollowers">Current followers</p>
             <ol class="admin-rank" id="rankFollowed"></ol>
           </section>
         </div>
@@ -82,9 +83,9 @@
 
       <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
         <form class="admin-search" id="userSearch" role="search">
-          <label class="admin-visually-hidden" for="userQuery">Search users</label>
-          <input id="userQuery" type="search" maxlength="100" placeholder="Handle or name" autocomplete="off" />
-          <button type="submit" class="admin-button">Search</button>
+          <label class="admin-visually-hidden" for="userQuery" data-i18n="admin.page.searchUsers">Search users</label>
+          <input id="userQuery" type="search" maxlength="100" placeholder="Handle or name" autocomplete="off" data-i18n-attr="placeholder:admin.page.handleOrName" />
+          <button type="submit" class="admin-button" data-i18n="admin.page.search">Search</button>
         </form>
         <div class="admin-split">
           <div>
@@ -92,16 +93,16 @@
             <div class="admin-pager" id="userPager"></div>
           </div>
           <article class="admin-card admin-detail" id="userDetail" aria-live="polite">
-            <p class="admin-card-note">Select a user to see details.</p>
+            <p class="admin-card-note" data-i18n="admin.page.selectAUserTo">Select a user to see details.</p>
           </article>
         </div>
       </section>
 
       <section id="panel-parties" role="tabpanel" aria-labelledby="tab-parties" hidden>
         <form class="admin-search" id="partySearch" role="search">
-          <label class="admin-visually-hidden" for="partyQuery">Search parties</label>
-          <input id="partyQuery" type="search" maxlength="100" placeholder="Party title" autocomplete="off" />
-          <button type="submit" class="admin-button">Search</button>
+          <label class="admin-visually-hidden" for="partyQuery" data-i18n="common.ui.searchParties">Search parties</label>
+          <input id="partyQuery" type="search" maxlength="100" placeholder="Party title" autocomplete="off" data-i18n-attr="placeholder:admin.page.partyTitle" />
+          <button type="submit" class="admin-button" data-i18n="admin.page.search">Search</button>
         </form>
         <div class="admin-split">
           <div>
@@ -109,27 +110,27 @@
             <div class="admin-pager" id="partyPager"></div>
           </div>
           <article class="admin-card admin-detail" id="partyDetail" aria-live="polite">
-            <p class="admin-card-note">Select a party to see details.</p>
+            <p class="admin-card-note" data-i18n="admin.page.selectAPartyTo">Select a party to see details.</p>
           </article>
         </div>
       </section>
 
       <section id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
         <form class="admin-search admin-filters" id="reportFilters">
-          <label for="reportType">Type</label>
+          <label for="reportType" data-i18n="admin.page.type">Type</label>
           <select id="reportType" class="admin-select">
-            <option value="">All</option>
-            <option value="USER">Users</option>
-            <option value="PARTY">Parties</option>
-            <option value="MEDIA">Photos</option>
+            <option value="" data-i18n="admin.page.all">All</option>
+            <option value="USER" data-i18n="admin.page.users">Users</option>
+            <option value="PARTY" data-i18n="common.nav.parties">Parties</option>
+            <option value="MEDIA" data-i18n="admin.page.photos">Photos</option>
           </select>
-          <label for="reportStatus">Status</label>
+          <label for="reportStatus" data-i18n="admin.page.status">Status</label>
           <select id="reportStatus" class="admin-select">
-            <option value="">Open and in review</option>
-            <option value="OPEN">Open</option>
-            <option value="IN_REVIEW">In review</option>
+            <option value="" data-i18n="admin.page.openAndInReview">Open and in review</option>
+            <option value="OPEN" data-i18n="admin.page.open">Open</option>
+            <option value="IN_REVIEW" data-i18n="admin.page.inReview">In review</option>
           </select>
-          <button type="submit" class="admin-button">Apply</button>
+          <button type="submit" class="admin-button" data-i18n="admin.page.apply">Apply</button>
         </form>
         <div class="admin-split">
           <div>
@@ -137,32 +138,32 @@
             <div class="admin-pager" id="reportPager"></div>
           </div>
           <article class="admin-card admin-detail" id="reportDetail" aria-live="polite">
-            <p class="admin-card-note">Select a reported item to review it.</p>
+            <p class="admin-card-note" data-i18n="admin.page.selectAReportedItem">Select a reported item to review it.</p>
           </article>
         </div>
       </section>
 
       <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
         <form class="admin-search admin-filters" id="auditFilters">
-          <label for="auditAction">Action</label>
+          <label for="auditAction" data-i18n="admin.page.action">Action</label>
           <select id="auditAction" class="admin-select">
-            <option value="">All</option>
-            <option value="SUSPEND_USER">Suspended user</option>
-            <option value="CHANGE_SUSPENSION">Changed suspension</option>
-            <option value="LIFT_SUSPENSION">Lifted suspension</option>
-            <option value="CANCEL_PARTY">Canceled party</option>
-            <option value="DELETE_MEDIA">Removed photo</option>
-            <option value="START_REPORT_REVIEW">Started report review</option>
-            <option value="RESOLVE_REPORTS">Resolved reports</option>
+            <option value="" data-i18n="admin.page.all">All</option>
+            <option value="SUSPEND_USER" data-i18n="admin.page.suspendedUser">Suspended user</option>
+            <option value="CHANGE_SUSPENSION" data-i18n="admin.page.changedSuspension">Changed suspension</option>
+            <option value="LIFT_SUSPENSION" data-i18n="admin.page.liftedSuspension">Lifted suspension</option>
+            <option value="CANCEL_PARTY" data-i18n="admin.page.canceledParty">Canceled party</option>
+            <option value="DELETE_MEDIA" data-i18n="admin.page.removedPhoto">Removed photo</option>
+            <option value="START_REPORT_REVIEW" data-i18n="admin.page.startedReportReview">Started report review</option>
+            <option value="RESOLVE_REPORTS" data-i18n="admin.page.resolvedReports">Resolved reports</option>
           </select>
-          <label for="auditTarget">Target</label>
+          <label for="auditTarget" data-i18n="admin.page.target">Target</label>
           <select id="auditTarget" class="admin-select">
-            <option value="">All</option>
-            <option value="USER">Users</option>
-            <option value="PARTY">Parties</option>
-            <option value="MEDIA">Photos</option>
+            <option value="" data-i18n="admin.page.all">All</option>
+            <option value="USER" data-i18n="admin.page.users">Users</option>
+            <option value="PARTY" data-i18n="common.nav.parties">Parties</option>
+            <option value="MEDIA" data-i18n="admin.page.photos">Photos</option>
           </select>
-          <button type="submit" class="admin-button">Apply</button>
+          <button type="submit" class="admin-button" data-i18n="admin.page.apply">Apply</button>
         </form>
         <ul class="admin-card admin-audit" id="auditList"></ul>
         <div class="admin-pager" id="auditPager"></div>

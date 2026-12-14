@@ -1,0 +1,25 @@
+{
+  "dashboard": {
+    "page": {
+      "pageTitle": "Dashboard",
+      "backToProfile": "Back to profile",
+      "profile": "← Profile",
+      "timeRange": "Time range",
+      "n7Days": "7 days",
+      "n30Days": "30 days",
+      "n3Months": "3 months",
+      "n6Months": "6 months",
+      "keyFigures": "Key figures",
+      "show": "Show",
+      "followersJoinsOverTime": "Followers & joins over time",
+      "privateVsPublic": "Private vs. public",
+      "invitationResponses": "Invitation responses",
+      "capacityPerParty": "Capacity per party",
+      "guestsByGender": "Guests by gender",
+      "guestsByAge": "Guests by age",
+      "showAsTable": "Show as table",
+      "dataNote": "Earlier follows, accepted invitations and guests leaving are taken from your notifications. Unfollows and joins to public parties without an invitation are only counted since the dashboard went live. Gender and age are only shown as percentages once at least 5 guests shared them.",
+      "subtitle": "How your parties and your profile are doing"
+    }
+  }
+}

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="profile">
   <head>
     <script src="/input-safety.js" defer></script>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Profile</title>
+    <title data-i18n="common.nav.profile">Profile</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -72,18 +72,18 @@
               type="text"
               id="searchInput"
               placeholder="Search usernames..."
-              aria-label="Search usernames"
+              aria-label="Search usernames" data-i18n-attr="aria-label:profile.page.searchUsernames;placeholder:profile.page.searchPlaceholder"
             />
           </div>
 
-          <div id="searchDropdown" class="hidden" role="listbox" aria-label="Search results">
+          <div id="searchDropdown" class="hidden" role="listbox" aria-label="Search results" data-i18n-attr="aria-label:profile.page.searchResults">
             <div id="searchResults" class="search-results-list"></div>
           </div>
         </section>
 
         <section id="profileContainer">
           <div class="profile-summary">
-          <button type="button" id="backToOwnProfile" class="profile-back-btn" aria-label="Back to my profile" title="Back to my profile" hidden>
+          <button type="button" id="backToOwnProfile" class="profile-back-btn" aria-label="Back to my profile" title="Back to my profile" hidden data-i18n-attr="aria-label:profile.page.backToMyProfile;title:profile.page.backToMyProfile">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
               <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -92,18 +92,18 @@
             <img
               id="profileImg"
               src="/images/default_profile-picture.svg"
-              alt="Profile Picture"
+              alt="Profile Picture" data-i18n-attr="alt:profile.page.profilePicture"
             />
           </div>
 
           <div id="username" class="username-display">
-            <span id="distinctName" class="distinct-name">@partyMausViki</span>
+            <span id="distinctName" class="distinct-name" translate="no"></span>
           </div>
 
           <div id="profileDetails">
-            <div id="followingCount" aria-label="Following count"></div>
-            <div id="followersCount" aria-label="Followers count"></div>
-            <div id="postsCount" aria-label="Posts count"></div>
+            <div id="followingCount" aria-label="Following count" data-i18n-attr="aria-label:profile.page.followingCount"></div>
+            <div id="followersCount" aria-label="Followers count" data-i18n-attr="aria-label:profile.page.followersCount"></div>
+            <div id="postsCount" aria-label="Posts count" data-i18n-attr="aria-label:profile.page.postsCount"></div>
           </div>
 
           <div id="actionButton">
@@ -114,7 +114,7 @@
 
           <div id="profileTabs">
             <div class="tab-buttons">
-              <button id="tabParties" class="tab-btn" type="button" aria-label="Parties">
+              <button id="tabParties" class="tab-btn" type="button" aria-label="Parties" data-i18n-attr="aria-label:common.nav.parties">
                 <span class="tab-icon">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -167,7 +167,7 @@
                 </span>
               </button>
 
-              <button id="tabPosts" class="tab-btn active" type="button" aria-label="Posts">
+              <button id="tabPosts" class="tab-btn active" type="button" aria-label="Posts" data-i18n-attr="aria-label:profile.page.posts">
                 <span class="tab-icon">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="2" fill="none" />
@@ -178,7 +178,7 @@
                 </span>
               </button>
 
-              <button id="tabFavorites" class="tab-btn" type="button" aria-label="Favorites">
+              <button id="tabFavorites" class="tab-btn" type="button" aria-label="Favorites" data-i18n-attr="aria-label:profile.page.favorites">
                 <span class="tab-icon">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -197,29 +197,29 @@
             <div class="tab-content">
               <section id="tabContentParties" class="tab-section" style="display:none;">
                 <label class="party-period-filter">
-                  <span>Show</span>
+                  <span data-i18n="profile.page.show">Show</span>
                   <select id="partyPeriod">
-                    <option value="all">All parties</option>
-                    <option value="past">Past parties</option>
-                    <option value="upcoming">Upcoming parties</option>
+                    <option value="all" data-i18n="profile.page.allParties">All parties</option>
+                    <option value="past" data-i18n="profile.page.pastParties">Past parties</option>
+                    <option value="upcoming" data-i18n="profile.page.upcomingParties">Upcoming parties</option>
                   </select>
                 </label>
-                <p class="muted no-parties">No parties available</p>
+                <p class="muted no-parties" data-i18n="profile.page.noPartiesAvailable">No parties available</p>
 
                 <template id="party-template">
                   <article class="party-card" data-id="">
                     <div class="party-preview"></div>
                     <header class="party-header">
-                      <h4 class="party-name"><a class="party-open-link">Party Name</a></h4>
+                      <h4 class="party-name"><a class="party-open-link" data-i18n="profile.page.partyName">Party Name</a></h4>
                       <div class="party-actions">
-                        <button class="icon-btn edit-btn" aria-label="Edit party" title="Edit">
+                        <button class="icon-btn edit-btn" aria-label="Edit party" title="Edit" data-i18n-attr="aria-label:profile.page.editParty;title:profile.page.edit">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                             <path d="M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>
                             <path d="m15 5 4 4"/>
                           </svg>
                         </button>
 
-                        <button class="icon-btn delete-btn" aria-label="Delete party" title="Delete">
+                        <button class="icon-btn delete-btn" aria-label="Delete party" title="Delete" data-i18n-attr="aria-label:profile.page.deleteParty;title:profile.page.delete">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                             <path d="M3 6h18"/>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
@@ -228,7 +228,7 @@
                           </svg>
                         </button>
 
-                        <button class="icon-btn details-btn" aria-expanded="false" aria-label="Show details" title="Details">
+                        <button class="icon-btn details-btn" aria-expanded="false" aria-label="Show details" title="Details" data-i18n-attr="aria-label:profile.page.showDetails;title:profile.page.details">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                             <path d="M12 5v14M5 12h14"/>
                           </svg>
@@ -238,16 +238,16 @@
 
                     <div class="party-body">
                       <div class="info-box">
-                        <div class="info-value">Date</div>
-                        <div class="info-label">Date</div>
+                        <div class="info-value" data-i18n="profile.page.date">Date</div>
+                        <div class="info-label" data-i18n="profile.page.date">Date</div>
                       </div>
                       <div class="info-box">
-                        <div class="info-value">Time</div>
-                        <div class="info-label">Time</div>
+                        <div class="info-value" data-i18n="profile.page.time">Time</div>
+                        <div class="info-label" data-i18n="profile.page.time">Time</div>
                       </div>
                       <div class="info-box">
-                        <div class="info-value">Location</div>
-                        <div class="info-label">Location</div>
+                        <div class="info-value" data-i18n="profile.page.location">Location</div>
+                        <div class="info-label" data-i18n="profile.page.location">Location</div>
                       </div>
                     </div>
 
@@ -262,21 +262,21 @@
               </section>
 
               <section id="tabContentPosts" class="tab-section" style="display:block;">
-                <p class="muted no-posts">No posts available</p>
+                <p class="muted no-posts" data-i18n="profile.page.noPostsAvailable">No posts available</p>
 
                 <template id="post-template">
                   <article class="post-card" data-id="">
                     <header class="post-header">
-                      <h4 class="post-title">Post title</h4>
+                      <h4 class="post-title" data-i18n="profile.page.postTitle">Post title</h4>
                       <div class="post-actions">
-                        <button class="icon-btn edit-btn" aria-label="Edit post" title="Edit">
+                        <button class="icon-btn edit-btn" aria-label="Edit post" title="Edit" data-i18n-attr="aria-label:profile.page.editPost;title:profile.page.edit">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                             <path d="M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>
                             <path d="m15 5 4 4"/>
                           </svg>
                         </button>
 
-                        <button class="icon-btn delete-btn" aria-label="Delete post" title="Delete">
+                        <button class="icon-btn delete-btn" aria-label="Delete post" title="Delete" data-i18n-attr="aria-label:profile.page.deletePost;title:profile.page.delete">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                             <path d="M3 6h18"/>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
@@ -288,14 +288,14 @@
                     </header>
 
                     <div class="post-body">
-                      <div class="content-placeholder">Post content</div>
+                      <div class="content-placeholder" data-i18n="profile.page.postContent">Post content</div>
                     </div>
                   </article>
                 </template>
               </section>
 
               <section id="tabContentFavorites" class="tab-section" style="display:none;">
-                <p class="muted no-favorites">No favorites available</p>
+                <p class="muted no-favorites" data-i18n="profile.page.noFavoritesAvailable">No favorites available</p>
 
                 <div id="favoritesContainer" class="party-grid" aria-live="polite"></div>
               </section>
@@ -304,37 +304,37 @@
         </section>
       </main>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
           </svg>
-          <span class="nav-label">Home</span>
+          <span class="nav-label" data-i18n="common.nav.home">Home</span>
         </a>
 
-        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties">
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties" data-i18n-attr="aria-label:common.nav.parties">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6"/>
             <circle cx="8.5" cy="8.5" r="1.8" fill="currentColor" />
             <path d="M21 21l-6-6-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span class="nav-label">Parties</span>
+          <span class="nav-label" data-i18n="common.nav.parties">Parties</span>
         </a>
 
-        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox">
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox" data-i18n-attr="aria-label:common.nav.inbox">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z" fill="currentColor"/>
             <path d="M18 8a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2V8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span class="nav-label">Inbox</span>
+          <span class="nav-label" data-i18n="common.nav.inbox">Inbox</span>
         </a>
 
-        <a class="nav-btn active" href="/profile/profile.html" aria-label="Profile" aria-current="page">
+        <a class="nav-btn active" href="/profile/profile.html" aria-label="Profile" aria-current="page" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="12" cy="8.5" r="3" stroke="currentColor" stroke-width="1.6"/>
             <path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span class="nav-label">Profile</span>
+          <span class="nav-label" data-i18n="common.nav.profile">Profile</span>
         </a>
       </nav>
     </div>

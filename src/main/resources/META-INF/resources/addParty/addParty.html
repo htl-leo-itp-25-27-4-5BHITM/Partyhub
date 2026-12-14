@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-i18n-ns="addParty onboarding">
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Create Party</title>
+    <title data-i18n="addParty.form.pageTitle">Create Party</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -61,66 +61,66 @@
       <section class="party-card">
         <div class="card-top">
           <span class="back-arrow">‹</span>
-          <span class="step-title" id="stepTitle" tabindex="-1">Add new Party</span>
-          <a class="editor-drafts-link" href="/partyDrafts/partyDrafts.html">Drafts</a>
+          <span class="step-title" id="stepTitle" tabindex="-1" data-i18n="addParty.form.addNewParty">Add new Party</span>
+          <a class="editor-drafts-link" href="/partyDrafts/partyDrafts.html" data-i18n="common.ui.drafts">Drafts</a>
         </div>
 
-        <section data-onboarding="host" aria-label="Getting started" hidden></section>
+        <section data-onboarding="host" aria-label="Getting started" hidden data-i18n-attr="aria-label:common.ui.gettingStarted"></section>
 
-        <ol class="wizard-progress" aria-label="Party creation progress">
+        <ol class="wizard-progress" aria-label="Party creation progress" data-i18n-attr="aria-label:addParty.form.partyCreationProgress">
           <li class="wizard-step active" data-step-indicator="1" aria-current="step">
-            <button type="button" class="wizard-number" aria-label="Step 1: Basics" aria-current="step">1</button>
-            <span class="wizard-label">Basics</span>
+            <button type="button" class="wizard-number" aria-label="Step 1: Basics" aria-current="step" data-i18n-attr="aria-label:addParty.form.step1Basics">1</button>
+            <span class="wizard-label" data-i18n="addParty.form.basics">Basics</span>
           </li>
           <li class="wizard-step" data-step-indicator="2">
-            <button type="button" class="wizard-number" aria-label="Step 2: Guests">2</button>
-            <span class="wizard-label">Guests</span>
+            <button type="button" class="wizard-number" aria-label="Step 2: Guests" data-i18n-attr="aria-label:addParty.form.step2Guests">2</button>
+            <span class="wizard-label" data-i18n="addParty.form.guests">Guests</span>
           </li>
           <li class="wizard-step" data-step-indicator="3">
-            <button type="button" class="wizard-number" aria-label="Step 3: Details">3</button>
-            <span class="wizard-label">Details</span>
+            <button type="button" class="wizard-number" aria-label="Step 3: Details" data-i18n-attr="aria-label:addParty.form.step3Details">3</button>
+            <span class="wizard-label" data-i18n="addParty.form.details">Details</span>
           </li>
           <li class="wizard-step" data-step-indicator="4">
-            <button type="button" class="wizard-number" aria-label="Step 4: Bring">4</button>
-            <span class="wizard-label">Bring</span>
+            <button type="button" class="wizard-number" aria-label="Step 4: Bring" data-i18n-attr="aria-label:addParty.form.step4Bring">4</button>
+            <span class="wizard-label" data-i18n="addParty.form.bring">Bring</span>
           </li>
           <li class="wizard-step" data-step-indicator="5">
-            <button type="button" class="wizard-number" aria-label="Step 5: Map">5</button>
-            <span class="wizard-label">Map</span>
+            <button type="button" class="wizard-number" aria-label="Step 5: Map" data-i18n-attr="aria-label:addParty.form.step5Map">5</button>
+            <span class="wizard-label" data-i18n="addParty.form.map">Map</span>
           </li>
         </ol>
 
         <form class="party-form">
           <div class="step active" data-step="1">
             <div class="field">
-              <div class="field-label">Name</div>
-              <input name="title" maxlength="100" placeholder="Party Name" />
+              <div class="field-label" data-i18n="addParty.form.name">Name</div>
+              <input name="title" maxlength="100" placeholder="Party Name" data-i18n-attr="placeholder:addParty.form.partyName" />
             </div>
             <div class="field">
-              <div class="field-label">Description</div>
-              <input name="description" placeholder="What is happening?" />
+              <div class="field-label" data-i18n="addParty.form.description">Description</div>
+              <input name="description" placeholder="What is happening?" data-i18n-attr="placeholder:addParty.form.whatIsHappening" />
             </div>
             <div class="field">
-              <label class="field-label" for="partyCover">Cover photo (optional)</label>
+              <label class="field-label" for="partyCover" data-i18n="addParty.form.coverPhotoOptional">Cover photo (optional)</label>
               <input id="partyCover" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
                      aria-describedby="partyCoverHelp" />
-              <small id="partyCoverHelp">JPEG, PNG, GIF or WebP, up to 5 MiB. Drafts only save form details.</small>
-              <img id="partyCoverPreview" class="party-cover-preview" alt="Party cover preview" hidden />
+              <small id="partyCoverHelp" data-i18n="addParty.form.coverHint">JPEG, PNG, GIF or WebP, up to 5 MiB. Drafts only save form details.</small>
+              <img id="partyCoverPreview" class="party-cover-preview" alt="Party cover preview" hidden data-i18n-attr="alt:addParty.form.partyCoverPreview" />
             </div>
             <div class="field">
-              <div class="field-label">Start</div>
+              <div class="field-label" data-i18n="addParty.form.start">Start</div>
               <input
                 id="time_start"
                 name="time_start"
-                placeholder="Start time"
+                placeholder="Start time" data-i18n-attr="placeholder:addParty.form.startTime"
               />
             </div>
             <div class="field">
-              <div class="field-label">End</div>
-              <input id="time_end" name="time_end" placeholder="End time" />
+              <div class="field-label" data-i18n="addParty.form.end">End</div>
+              <input id="time_end" name="time_end" placeholder="End time" data-i18n-attr="placeholder:addParty.form.endTime" />
             </div>
             <div class="field">
-              <div class="field-label">Address</div>
+              <div class="field-label" data-i18n="addParty.form.address">Address</div>
               <input id="location_address" name="location_address" />
               <div id="addressSuggestions" class="suggestions"></div>
             </div>
@@ -128,66 +128,66 @@
 
           <div class="step" data-step="2">
             <div class="visibility-options">
-              <button type="button" class="vis-card active" data-mode="private">
+              <button type="button" class="vis-card active" data-mode="private" data-i18n="addParty.form.private">
                 🔒 Private
               </button>
-              <button type="button" class="vis-card" data-mode="public">
+              <button type="button" class="vis-card" data-mode="public" data-i18n="addParty.form.public">
                 🔓 Public
               </button>
             </div>
             <div class="user-list" id="userList"></div>
-            <p class="everyone-hint" id="everyoneHint" style="display: none">
+            <p class="everyone-hint" id="everyoneHint" style="display: none" data-i18n="addParty.form.visibleToEveryone">
               Visible to everyone.
             </p>
           </div>
 
           <div class="step" data-step="3">
             <div class="field">
-              <label class="field-label" for="entryCosts">Entry fee</label>
+              <label class="field-label" for="entryCosts" data-i18n="addParty.form.entryFee">Entry fee</label>
               <div class="fee-row">
                 <input id="entryCosts" name="entry_costs" type="number" min="0" step="0.01" inputmode="decimal" />
                 <div class="select-wrap">
-                  <select id="feeCurrency" name="fee_currency" class="party-select" aria-label="Currency"></select>
+                  <select id="feeCurrency" name="fee_currency" class="party-select" aria-label="Currency" data-i18n-attr="aria-label:addParty.form.currency"></select>
                 </div>
               </div>
             </div>
             <div class="field">
-              <div class="field-label">Theme</div>
-              <input name="theme" placeholder="90s, etc." />
+              <div class="field-label" data-i18n="addParty.form.theme">Theme</div>
+              <input name="theme" placeholder="90s, etc." data-i18n-attr="placeholder:addParty.form.themePlaceholder" />
             </div>
             <div class="field">
-              <div class="field-label">Minimum age</div>
+              <div class="field-label" data-i18n="addParty.form.minimumAge">Minimum age</div>
               <input name="min_age" type="number" value="18" />
             </div>
             <div class="field">
-              <div class="field-label">Max. age</div>
+              <div class="field-label" data-i18n="addParty.form.maxAge">Max. age</div>
               <input name="max_age" type="number" />
             </div>
             <div class="field">
-              <div class="field-label">Website</div>
-              <input name="website" type="url" placeholder="https://..." />
+              <div class="field-label" data-i18n="addParty.form.website">Website</div>
+              <input name="website" type="url" placeholder="https://..." data-i18n-attr="placeholder:addParty.form.websitePlaceholder" />
             </div>
           </div>
 
           <div class="step" data-step="4">
-            <p class="ba-step-intro">
+            <p class="ba-step-intro" data-i18n="addParty.form.bringAlongHint">
               Optional: add what's needed and how many. Guests can then say what they bring – you can also change the list later on the party page.
             </p>
-            <ul class="ba-step-list" id="baStepList" aria-label="Bring-along items"></ul>
-            <p class="ba-step-empty" id="baStepEmpty">Nothing on the list yet.</p>
+            <ul class="ba-step-list" id="baStepList" aria-label="Bring-along items" data-i18n-attr="aria-label:addParty.form.bringAlongItems"></ul>
+            <p class="ba-step-empty" id="baStepEmpty" data-i18n="addParty.form.nothingOnTheList">Nothing on the list yet.</p>
             <div class="ba-step-form">
-              <input class="ba-step-input ba-step-input-name" id="baStepName" type="text" maxlength="100" placeholder="e.g. Chips" aria-label="Item" autocomplete="off" />
-              <input class="ba-step-input ba-step-input-qty" id="baStepQuantity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="1" aria-label="Quantity" />
-              <input class="ba-step-input ba-step-input-unit" id="baStepUnit" type="text" maxlength="30" placeholder="Unit" aria-label="Unit (optional)" autocomplete="off" />
-              <button type="button" class="ba-step-btn" id="baStepAdd">Add</button>
-              <button type="button" class="ba-step-btn ba-step-btn-ghost" id="baStepCancel" hidden>Cancel</button>
+              <input class="ba-step-input ba-step-input-name" id="baStepName" type="text" maxlength="100" placeholder="e.g. Chips" aria-label="Item" autocomplete="off" data-i18n-attr="aria-label:addParty.form.item;placeholder:addParty.form.itemPlaceholder" />
+              <input class="ba-step-input ba-step-input-qty" id="baStepQuantity" type="number" min="1" max="10000" step="1" inputmode="numeric" value="1" aria-label="Quantity" data-i18n-attr="aria-label:addParty.form.quantity" />
+              <input class="ba-step-input ba-step-input-unit" id="baStepUnit" type="text" maxlength="30" placeholder="Unit" aria-label="Unit (optional)" autocomplete="off" data-i18n-attr="aria-label:addParty.form.unitOptional;placeholder:addParty.form.unit" />
+              <button type="button" class="ba-step-btn" id="baStepAdd" data-i18n="addParty.form.add">Add</button>
+              <button type="button" class="ba-step-btn ba-step-btn-ghost" id="baStepCancel" hidden data-i18n="addParty.form.cancel">Cancel</button>
               <p class="ba-step-error" id="baStepError" role="alert"></p>
             </div>
           </div>
 
           <div class="step" data-step="5">
             <div class="field">
-              <div class="field-label">Map Preview</div>
+              <div class="field-label" data-i18n="addParty.form.mapPreview">Map Preview</div>
               <div
                 id="addPartyMap"
                 style="
@@ -200,7 +200,7 @@
               ></div>
               <p
                 id="mapMessage"
-                style="color: #999; text-align: center; padding: 20px"
+                style="color: #999; text-align: center; padding: 20px" data-i18n="addParty.form.partyWillBeShown"
               >
                 Party will be shown on the map
               </p>
@@ -208,13 +208,13 @@
           </div>
 
           <div class="form-actions">
-            <button type="button" class="submit-btn" id="continueBtn">Continue</button>
+            <button type="button" class="submit-btn" id="continueBtn" data-i18n="addParty.form.continue">Continue</button>
             <div id="draftActions">
               <button type="button" id="saveDraft" class="draft-button" data-saved="false">
                 <svg class="draft-saved-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
                   <path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span id="draftSaveLabel" role="status" aria-live="polite" aria-atomic="true">Save draft</span>
+                <span id="draftSaveLabel" role="status" aria-live="polite" aria-atomic="true" data-i18n="addParty.form.saveDraft">Save draft</span>
               </button>
             </div>
           </div>

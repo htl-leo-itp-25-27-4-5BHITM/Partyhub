@@ -9,11 +9,14 @@
   let hostStep;
   let parties;
   let parsePartyStart;
-  const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  const t = (key, options) => window.partyhubI18n?.t(key, options) ?? key;
+  const dateLabel = start => window.partyhubFormat.dateTime(start, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  // Interest ids (stored in the session progress) with their label keys and matching patterns.
+  // The patterns match party text, which is user content in any language.
   const interests = {
-    "Live music": /\b(live music|live band|concert|gig|acoustic|konzert)\b/i,
-    "DJ nights": /\b(dj|techno|house music|rave|club night)\b/i,
-    "Meetups": /\b(meetup|meet-up|board games?|quiz|stammtisch|spielt?abend)\b/i
+    liveMusic: /\b(live music|live band|concert|gig|acoustic|konzert)\b/i,
+    djNights: /\b(dj|techno|house music|rave|club night)\b/i,
+    meetups: /\b(meetup|meet-up|board games?|quiz|stammtisch|spielt?abend)\b/i
   };
   const progressKey = "partyhub:onboarding:active";
   let accountId;
@@ -51,11 +54,11 @@
       results.replaceChildren(row);
     }
     if (parties === undefined) {
-      setResultMessage("Loading parties…");
+      setResultMessage(t("onboarding.results.loading"));
       return;
     }
     if (parties === null) {
-      setResultMessage("Could not load parties. Reload to try again.");
+      setResultMessage(t("onboarding.results.failed"));
       return;
     }
     const selected = (state.interests || []).filter(name => Object.hasOwn(interests, name));
@@ -67,18 +70,18 @@
     results.dataset.ids = ids;
     results.replaceChildren();
     if (!visible.length) {
-      setResultMessage("No matching parties. Try editing your interests.");
+      setResultMessage(t("onboarding.results.empty"));
       return;
     }
     for (const party of visible) {
       const row = document.createElement("li");
       const summary = document.createElement("div");
       const title = document.createElement("strong");
-      title.textContent = party.title || "Party";
+      title.textContent = party.title || t("onboarding.results.untitled");
       summary.append(title);
       const location = party.location?.address || party.location_address;
       const start = parsePartyStart?.(party);
-      const details = [start ? dateLabel.format(start) : "", location].filter(Boolean).join(" · ");
+      const details = [start ? dateLabel(start) : "", location].filter(Boolean).join(" · ");
       if (details) {
         const metadata = document.createElement("small");
         metadata.textContent = details;
@@ -86,8 +89,8 @@
       }
       const link = document.createElement("a");
       link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(String(party.id))}`;
-      link.textContent = "View party";
-      link.setAttribute("aria-label", `View ${title.textContent}`);
+      link.textContent = t("onboarding.results.view");
+      link.setAttribute("aria-label", t("onboarding.results.viewNamed", { party: title.textContent }));
       row.append(summary, link);
       results.append(row);
     }
@@ -111,7 +114,7 @@
         const back = document.createElement("button");
         back.type = "button";
         back.className = "onboarding-back";
-        back.setAttribute("aria-label", reviewingParties ? "Back to interests" : "Back to start");
+        back.setAttribute("aria-label", t(reviewingParties ? "onboarding.backToInterests" : "onboarding.backToStart"));
         const chevron = document.createElement("span");
         chevron.setAttribute("aria-hidden", "true");
         chevron.textContent = "‹";
@@ -168,7 +171,7 @@
     }
 
     function skip() {
-      const control = button("Skip setup", dismiss);
+      const control = button(t("onboarding.skip"), dismiss);
       control.className = "onboarding-skip";
       footer.prepend(control);
     }
@@ -177,24 +180,24 @@
 
     if (state.step === "done") {
       if (page !== "home" && page !== "list" && !focus) return;
-      show(state.message);
-      forward("Done", dismiss);
+      show(t(state.messageKey || "onboarding.done.generic"));
+      forward(t("onboarding.done.button"), dismiss);
       return;
     }
 
     if (page === "home") {
       if (state.step === "choose") {
-        show("Get started");
-        button("Find a party", () => update({ ...state, step: "interests" }, true), true);
-        button("Host a party", () => {
+        show(t("onboarding.choose.title"));
+        button(t("onboarding.choose.find"), () => update({ ...state, step: "interests" }, true), true);
+        button(t("onboarding.choose.host"), () => {
           update({ step: "host" });
           location.assign("/addParty/addParty.html");
         });
       } else if (state.step === "interests" || state.step === "date") {
-        show("What are you into?", "Find a party · 1 of 3");
+        show(t("onboarding.interests.title"), t("onboarding.findProgress", { step: 1, total: 3 }));
         const selected = new Set(state.interests || []);
         for (const name of Object.keys(interests)) {
-          const control = button(name, () => {
+          const control = button(t(`onboarding.interests.${name}`), () => {
             if (selected.has(name)) selected.delete(name);
             else selected.add(name);
             persist({ ...state, interests: [...selected] });
@@ -202,29 +205,30 @@
           });
           control.setAttribute("aria-pressed", String(selected.has(name)));
         }
-        forward("Show parties", () => {
+        forward(t("onboarding.interests.show"), () => {
           update({ step: "browse", interests: [...selected] }, true);
         });
       } else if (state.step === "browse") {
-        show(state.interests?.length ? "For you" : "Upcoming parties", "Find a party · 2 of 3");
+        show(t(state.interests?.length ? "onboarding.browse.forYou" : "onboarding.browse.upcoming"),
+          t("onboarding.findProgress", { step: 2, total: 3 }));
         const results = document.createElement("ul");
         results.className = "onboarding-results";
         results.setAttribute("aria-live", "polite");
         actions.append(results);
         renderResults();
-        forward("Done", dismiss);
+        forward(t("onboarding.done.button"), dismiss);
       } else if (state.step === "host") {
-        show("Host a party");
-        link("Create a party", "/addParty/addParty.html", true);
-        link("Open drafts", "/partyDrafts/partyDrafts.html");
+        show(t("onboarding.host.title"));
+        link(t("onboarding.host.create"), "/addParty/addParty.html", true);
+        link(t("onboarding.host.drafts"), "/partyDrafts/partyDrafts.html");
       }
     } else if (page === "party" && partyLoaded && state.step === "browse") {
-      show("Save or join", "Find a party · 3 of 3");
-      link("Go to Save", "#favoritePartyBtn", true);
-      link("Go to Join", "#joinPartyBtn");
-      link("Back to parties", "/index.html");
+      show(t("onboarding.party.title"), t("onboarding.findProgress", { step: 3, total: 3 }));
+      link(t("onboarding.party.save"), "#favoritePartyBtn", true);
+      link(t("onboarding.party.join"), "#joinPartyBtn");
+      link(t("onboarding.party.back"), "/index.html");
     } else if (page === "host" && hostStep && state.step === "host") {
-      show(`Host a party · ${hostStep} of 5`);
+      show(t("onboarding.hostProgress", { step: hostStep, total: 5 }));
     }
     if (!panel.hidden && !(dialog && state.step === "browse")) skip();
   }
@@ -257,10 +261,10 @@
     complete(action) {
       if (!state || String(window.authService.getCurrentUserId()) !== accountId) return;
       if (action === "publish" && state.step === "host") {
-        update({ step: "done", message: "Your first party is published." }, true);
+        update({ step: "done", messageKey: "onboarding.done.published" }, true);
       } else if (state.step === "browse" && partyLoaded && ["save", "join"].includes(action)) {
-        const message = action === "save" ? "Party saved to your favorites." : "You’ve joined the party.";
-        update({ step: "done", message }, true);
+        const messageKey = action === "save" ? "onboarding.done.saved" : "onboarding.done.joined";
+        update({ step: "done", messageKey }, true);
       }
     }
   };
@@ -268,6 +272,8 @@
   async function initialize() {
     try {
       if (!await window.authService?.init()) return;
+      await window.partyhubI18n?.ready();
+      window.partyhubI18n?.onChange(() => render());
       const userId = window.authService.getCurrentUserId();
       if (userId == null) return;
       accountId = String(userId);

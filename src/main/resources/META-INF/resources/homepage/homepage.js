@@ -9,7 +9,18 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 // Place marker
 const marker = L.marker([48.3069, 14.2858]).addTo(map);
-marker.bindPopup("Starting point").openPopup();
+window.partyhubI18n.ready().then(() => marker.bindPopup(window.partyhubI18n.t("home.placeholder.startingPoint")).openPopup());
+
+/** Popup content as text nodes, so translations never become markup. */
+function coordinates(lat, lng) {
+  const t = window.partyhubI18n.t;
+  const digits = { minimumFractionDigits: 5, maximumFractionDigits: 5 };
+  const box = document.createElement("div");
+  box.append(t("home.placeholder.latitude", { value: window.partyhubFormat.number(lat, digits) }),
+    document.createElement("br"),
+    t("home.placeholder.longitude", { value: window.partyhubFormat.number(lng, digits) }));
+  return box;
+}
 
 // Click on the map -> new marker
 map.on("click", (event) => {
@@ -18,6 +29,6 @@ map.on("click", (event) => {
 
   L.marker([lat, lng])
     .addTo(map)
-    .bindPopup(`Lat: ${lat.toFixed(5)}<br>Lng: ${lng.toFixed(5)}`)
+    .bindPopup(coordinates(lat, lng))
     .openPopup();
 });

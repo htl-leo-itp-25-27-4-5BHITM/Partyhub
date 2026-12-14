@@ -1,0 +1,22 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "All Parties",
+      "discoverAmazingEventsNear": "Discover amazing events near you",
+      "createNewParty": "Create New Party",
+      "partyFilters": "Party filters",
+      "filter": "Filter",
+      "all": "All",
+      "public": "Public",
+      "private": "Private",
+      "invited": "Invited",
+      "hosted": "Hosted",
+      "free": "Free",
+      "sort": "Sort",
+      "soonest": "Soonest",
+      "newest": "Newest",
+      "title": "Title",
+      "loadingParties": "Loading parties..."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "home": {
+    "map": {
+      "pageTitle": "PartyHub – Homepage",
+      "findYourNextParty": "Find your next party",
+      "searchPartiesOrLocations": "Search parties or locations",
+      "partyMap": "Party map",
+      "partyDates": "Party dates",
+      "next14Days": "Next 14 days",
+      "today": "Today",
+      "thisWeekend": "This weekend",
+      "showAllResults": "Show all results",
+      "upcomingPartiesMap": "Upcoming parties map",
+      "selectedParty": "Selected party",
+      "closePartyPreview": "Close party preview",
+      "subtitle": "Discover upcoming parties directly on the map."
+    },
+    "placeholder": {
+      "pageTitle": "Homepage",
+      "welcomeToPartyhub": "Welcome to PartyHub",
+      "myLeafletMap": "My Leaflet map",
+      "note": "Welcome — this is the homepage placeholder.",
+      "startingPoint": "Starting point",
+      "latitude": "Lat: {{value}}",
+      "longitude": "Lng: {{value}}"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "party": {
+    "details": {
+      "pageTitle": "Party Info",
+      "loadingParty": "Loading party...",
+      "hostedBy": "Hosted by",
+      "partyVisibility": "Party visibility",
+      "host": "Host",
+      "theme": "Theme",
+      "when": "When",
+      "ageRestriction": "Age restriction",
+      "maxAttendees": "Max attendees",
+      "joinParty": "Join Party",
+      "addToFavorites": "Add to favorites",
+      "reportParty": "Report party",
+      "viewGallery": "View Gallery",
+      "bringAlongList": "Bring-along list",
+      "item": "Item",
+      "quantity": "Quantity",
+      "unitOptional": "Unit (optional)",
+      "unit": "Unit",
+      "add": "Add",
+      "members": "Members",
+      "loadingMembers": "Loading members...",
+      "itemPlaceholder": "e.g. Chips"
+    }
+  }
+}

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="parties onboarding">
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
+    <script src="/format.js?v=e1220e0635" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Parties</title>
+    <title data-i18n="common.nav.parties">Parties</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -43,13 +44,13 @@
     <div class="app-shell">
       <main class="container py-4">
         <header class="page-header parties-header">
-          <h1 class="page-title font-heading">All Parties</h1>
-          <p class="page-subtitle font-body-text">Discover amazing events near you</p>
+          <h1 class="page-title font-heading" data-i18n="parties.list.allParties">All Parties</h1>
+          <p class="page-subtitle font-body-text" data-i18n="parties.list.discoverAmazingEventsNear">Discover amazing events near you</p>
 
           <div class="party-header-actions">
-          <a href="/partyDrafts/partyDrafts.html" class="party-drafts-link">Drafts</a>
+          <a href="/partyDrafts/partyDrafts.html" class="party-drafts-link" data-i18n="common.ui.drafts">Drafts</a>
           <a href="/addParty/addParty.html" class="create-party-btn">
-            <span class="btn-text">Create New Party</span>
+            <span class="btn-text" data-i18n="parties.list.createNewParty">Create New Party</span>
             <span class="btn-icon">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <path
@@ -66,9 +67,9 @@
           </div>
         </header>
 
-        <section data-onboarding="list" aria-label="Getting started" hidden></section>
+        <section data-onboarding="list" aria-label="Getting started" hidden data-i18n-attr="aria-label:common.ui.gettingStarted"></section>
 
-        <section class="party-filters" aria-label="Party filters">
+        <section class="party-filters" aria-label="Party filters" data-i18n-attr="aria-label:parties.list.partyFilters">
           <div class="filter-search">
             <label class="filter-search-label" for="partySearch">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -76,40 +77,40 @@
                 <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
               </svg>
             </label>
-            <input id="partySearch" type="search" placeholder="Search parties" autocomplete="off" />
+            <input id="partySearch" type="search" placeholder="Search parties" autocomplete="off" data-i18n-attr="placeholder:common.ui.searchParties" />
           </div>
 
           <div class="filter-toolbar">
             <label class="filter-select-control" for="partyFilter">
-              <span>Filter</span>
+              <span data-i18n="parties.list.filter">Filter</span>
               <select id="partyFilter">
-                <option value="all">All</option>
-                <option value="public">Public</option>
-                <option value="private">Private</option>
-                <option value="invited">Invited</option>
-                <option value="hosted">Hosted</option>
-                <option value="free">Free</option>
+                <option value="all" data-i18n="parties.list.all">All</option>
+                <option value="public" data-i18n="parties.list.public">Public</option>
+                <option value="private" data-i18n="parties.list.private">Private</option>
+                <option value="invited" data-i18n="parties.list.invited">Invited</option>
+                <option value="hosted" data-i18n="parties.list.hosted">Hosted</option>
+                <option value="free" data-i18n="parties.list.free">Free</option>
               </select>
             </label>
 
             <label class="sort-control" for="partySort">
-              <span>Sort</span>
+              <span data-i18n="parties.list.sort">Sort</span>
               <select id="partySort">
-                <option value="soonest">Soonest</option>
-                <option value="newest">Newest</option>
-                <option value="title">Title</option>
+                <option value="soonest" data-i18n="parties.list.soonest">Soonest</option>
+                <option value="newest" data-i18n="parties.list.newest">Newest</option>
+                <option value="title" data-i18n="parties.list.title">Title</option>
               </select>
             </label>
           </div>
         </section>
 
         <div id="partiesContainer" class="parties-list">
-          <div class="loading">Loading parties...</div>
+          <div class="loading" data-i18n="parties.list.loadingParties">Loading parties...</div>
         </div>
       </main>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z"
@@ -119,10 +120,10 @@
               stroke-linecap="round"
             />
           </svg>
-          <span class="nav-label">Home</span>
+          <span class="nav-label" data-i18n="common.nav.home">Home</span>
         </a>
 
-        <a class="nav-btn active" href="/listPartys/listPartys.html" aria-label="Parties" aria-current="page">
+        <a class="nav-btn active" href="/listPartys/listPartys.html" aria-label="Parties" aria-current="page" data-i18n-attr="aria-label:common.nav.parties">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect
               x="3"
@@ -142,10 +143,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Parties</span>
+          <span class="nav-label" data-i18n="common.nav.parties">Parties</span>
         </a>
 
-        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox">
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox" data-i18n-attr="aria-label:common.nav.inbox">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z"
@@ -159,10 +160,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Inbox</span>
+          <span class="nav-label" data-i18n="common.nav.inbox">Inbox</span>
         </a>
 
-        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile">
+        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle
               cx="12"
@@ -179,7 +180,7 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Profile</span>
+          <span class="nav-label" data-i18n="common.nav.profile">Profile</span>
         </a>
       </nav>
     </div>

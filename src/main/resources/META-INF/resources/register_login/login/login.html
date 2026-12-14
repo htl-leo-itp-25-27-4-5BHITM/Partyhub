@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="auth">
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
+    <script src="/format.js?v=e1220e0635" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - PartyHub</title>
+    <title data-i18n="auth.login.pageTitle">Login - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -240,31 +241,31 @@
         <div class="login-card">
             <div class="login-header">
                 <h1>PartyHub</h1>
-                <p>Welcome back</p>
+                <p data-i18n="auth.login.welcomeBack">Welcome back</p>
             </div>
 
             <div class="error-message" id="errorMessage"></div>
             <div class="success-message" id="successMessage"></div>
 
             <form id="loginForm">
-                <button type="submit" class="btn-login" id="loginBtn">
+                <button type="submit" class="btn-login" id="loginBtn" data-i18n="auth.login.continueToPartyhub">
                     Continue to Partyhub
                 </button>
             </form>
 
             <div class="demo-credentials" id="demoCredentials">
-                <h3>Local Demo Credentials:</h3>
-                <p><strong>Username:</strong> viki_vej</p>
-                <p><strong>Password:</strong> partyhub</p>
+                <h3 data-i18n="auth.login.localDemoCredentials">Local Demo Credentials:</h3>
+                <p><strong data-i18n="auth.login.username">Username:</strong> <span translate="no">viki_vej</span></p>
+                <p><strong data-i18n="auth.login.password">Password:</strong> <span translate="no">partyhub</span></p>
             </div>
 
-            <div class="divider">or</div>
+            <div class="divider" data-i18n="auth.login.or">or</div>
 
             <div class="signup-link">
-                Don't have an account? <a href="#" id="registerLink">Register here</a>
+                <span data-i18n="auth.login.dontHaveAnAccount">Don't have an account?</span> <a href="#" id="registerLink" data-i18n="auth.login.registerHere">Register here</a>
             </div>
 
-            <p class="language-link-row"><a class="language-link" href="/settings/language.html" data-language-link><span data-i18n="common.languageLink.label">Language:</span> <span data-language-name>English</span></a></p>
+            <p class="language-link-row"><a class="language-link" href="/settings/language.html" data-language-link><span data-i18n="common.languageLink.label">Language:</span> <span data-language-name translate="no">English</span></a></p>
         </div>
     </div>
 

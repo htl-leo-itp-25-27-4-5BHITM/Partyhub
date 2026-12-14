@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="dashboard">
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
+    <script src="/format.js?v=e1220e0635" defer></script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Dashboard</title>
+    <title data-i18n="dashboard.page.pageTitle">Dashboard</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -34,34 +35,34 @@
     <div class="app-shell">
       <main class="container py-4 dash">
         <header class="page-header">
-          <a class="dash-back" href="/profile/profile.html" aria-label="Back to profile">&larr; Profile</a>
-          <h1 class="page-title font-heading">Dashboard</h1>
-          <p class="page-subtitle font-body-text">How your parties and your profile are doing</p>
+          <a class="dash-back" href="/profile/profile.html" aria-label="Back to profile" data-i18n="dashboard.page.profile" data-i18n-attr="aria-label:dashboard.page.backToProfile">&larr; Profile</a>
+          <h1 class="page-title font-heading" data-i18n="dashboard.page.pageTitle">Dashboard</h1>
+          <p class="page-subtitle font-body-text" data-i18n="dashboard.page.subtitle">How your parties and your profile are doing</p>
         </header>
 
         <div class="dash-controls">
-          <div class="dash-range" role="radiogroup" aria-label="Time range">
-            <button type="button" role="radio" data-range="7d" aria-checked="false">7 days</button>
-            <button type="button" role="radio" data-range="30d" aria-checked="true">30 days</button>
-            <button type="button" role="radio" data-range="3m" aria-checked="false">3 months</button>
-            <button type="button" role="radio" data-range="6m" aria-checked="false">6 months</button>
+          <div class="dash-range" role="radiogroup" aria-label="Time range" data-i18n-attr="aria-label:dashboard.page.timeRange">
+            <button type="button" role="radio" data-range="7d" aria-checked="false" data-i18n="dashboard.page.n7Days">7 days</button>
+            <button type="button" role="radio" data-range="30d" aria-checked="true" data-i18n="dashboard.page.n30Days">30 days</button>
+            <button type="button" role="radio" data-range="3m" aria-checked="false" data-i18n="dashboard.page.n3Months">3 months</button>
+            <button type="button" role="radio" data-range="6m" aria-checked="false" data-i18n="dashboard.page.n6Months">6 months</button>
           </div>
         </div>
 
         <p class="dash-status" id="dashStatus" role="status" aria-live="polite"></p>
 
-        <section class="dash-tiles" id="dashTiles" aria-label="Key figures"></section>
+        <section class="dash-tiles" id="dashTiles" aria-label="Key figures" data-i18n-attr="aria-label:dashboard.page.keyFigures"></section>
 
         <section class="dash-card" aria-labelledby="chartTitle">
           <div class="dash-card-head">
-            <label class="dash-metric-label" for="metricSelect">Show</label>
+            <label class="dash-metric-label" for="metricSelect" data-i18n="dashboard.page.show">Show</label>
             <select id="metricSelect" class="dash-select">
-              <option value="timeline">Followers &amp; joins over time</option>
-              <option value="visibility">Private vs. public</option>
-              <option value="invitations">Invitation responses</option>
-              <option value="capacity">Capacity per party</option>
-              <option value="gender">Guests by gender</option>
-              <option value="age">Guests by age</option>
+              <option value="timeline" data-i18n="dashboard.page.followersJoinsOverTime">Followers &amp; joins over time</option>
+              <option value="visibility" data-i18n="dashboard.page.privateVsPublic">Private vs. public</option>
+              <option value="invitations" data-i18n="dashboard.page.invitationResponses">Invitation responses</option>
+              <option value="capacity" data-i18n="dashboard.page.capacityPerParty">Capacity per party</option>
+              <option value="gender" data-i18n="dashboard.page.guestsByGender">Guests by gender</option>
+              <option value="age" data-i18n="dashboard.page.guestsByAge">Guests by age</option>
             </select>
           </div>
           <h2 class="dash-chart-title" id="chartTitle"></h2>
@@ -70,46 +71,46 @@
           <div class="dash-chart" id="chart"></div>
           <div class="dash-tooltip" id="chartTooltip" role="tooltip" hidden></div>
           <details class="dash-table-wrap">
-            <summary>Show as table</summary>
+            <summary data-i18n="dashboard.page.showAsTable">Show as table</summary>
             <div id="chartTable"></div>
           </details>
         </section>
 
-        <p class="dash-note">
+        <p class="dash-note" data-i18n="dashboard.page.dataNote">
           Earlier follows, accepted invitations and guests leaving are taken from your notifications.
           Unfollows and joins to public parties without an invitation are only counted since the dashboard went live.
           Gender and age are only shown as percentages once at least 5 guests shared them.
         </p>
       </main>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
           </svg>
-          <span class="nav-label">Home</span>
+          <span class="nav-label" data-i18n="common.nav.home">Home</span>
         </a>
-        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties">
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties" data-i18n-attr="aria-label:common.nav.parties">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6" />
             <circle cx="8.5" cy="8.5" r="1.8" fill="currentColor" />
             <path d="M21 21l-6-6-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span class="nav-label">Parties</span>
+          <span class="nav-label" data-i18n="common.nav.parties">Parties</span>
         </a>
-        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox">
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox" data-i18n-attr="aria-label:common.nav.inbox">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z" fill="currentColor" />
             <path d="M18 8a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2V8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span class="nav-label">Inbox</span>
+          <span class="nav-label" data-i18n="common.nav.inbox">Inbox</span>
         </a>
-        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile">
+        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="12" cy="8.5" r="3" stroke="currentColor" stroke-width="1.6" />
             <path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span class="nav-label">Profile</span>
+          <span class="nav-label" data-i18n="common.nav.profile">Profile</span>
         </a>
       </nav>
     </div>

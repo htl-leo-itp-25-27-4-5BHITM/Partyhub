@@ -1,0 +1,46 @@
+{
+  "profile": {
+    "page": {
+      "searchUsernames": "Search usernames",
+      "searchResults": "Search results",
+      "backToMyProfile": "Back to my profile",
+      "profilePicture": "Profile Picture",
+      "followingCount": "Following count",
+      "followersCount": "Followers count",
+      "postsCount": "Posts count",
+      "posts": "Posts",
+      "favorites": "Favorites",
+      "show": "Show",
+      "allParties": "All parties",
+      "pastParties": "Past parties",
+      "upcomingParties": "Upcoming parties",
+      "noPartiesAvailable": "No parties available",
+      "partyName": "Party Name",
+      "editParty": "Edit party",
+      "deleteParty": "Delete party",
+      "showDetails": "Show details",
+      "date": "Date",
+      "time": "Time",
+      "location": "Location",
+      "noPostsAvailable": "No posts available",
+      "postTitle": "Post title",
+      "editPost": "Edit post",
+      "deletePost": "Delete post",
+      "postContent": "Post content",
+      "noFavoritesAvailable": "No favorites available",
+      "edit": "Edit",
+      "delete": "Delete",
+      "details": "Details",
+      "searchPlaceholder": "Search usernames..."
+    },
+    "followers": {
+      "pageTitle": "Followers",
+      "peopleWhoFollowYou": "People who follow you",
+      "noFollowersYet": "No followers yet."
+    },
+    "edit": {
+      "pageTitle": "Edit profile - PartyHub",
+      "editYourProfileIn": "Edit your profile in the settings"
+    }
+  }
+}

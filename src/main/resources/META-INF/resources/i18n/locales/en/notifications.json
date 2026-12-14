@@ -1,0 +1,19 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "Stay updated with your events",
+      "notification": "Notification",
+      "profilePicture": "Profile picture",
+      "message": "Message",
+      "justNow": "just now",
+      "viewPartyDetails": "View party details",
+      "accept": "Accept",
+      "delete": "Delete"
+    },
+    "confirmDialog": {
+      "confirm": "Confirm",
+      "message": "Do you really want to do this?",
+      "cancel": "Cancel"
+    }
+  }
+}

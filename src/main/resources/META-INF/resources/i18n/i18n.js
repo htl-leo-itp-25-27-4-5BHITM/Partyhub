@@ -8,6 +8,8 @@
  *
  * HTML binding: data-i18n="key" sets textContent; data-i18n-attr="aria-label:key;placeholder:key"
  * sets whitelisted attributes; data-i18n-options='{"count":3}' supplies interpolation values.
+ * Scripts bind text that stays on the page with partyhubI18n.bind(el, key, options), so it
+ * follows language switches without re-rendering.
  * Translations are only ever written as text: t() is for textContent, .value and setAttribute,
  * never for innerHTML.
  */
@@ -85,6 +87,48 @@
         if (attrKey) el.setAttribute(name, t(attrKey, options));
       }
     }
+  }
+
+  /**
+   * Binds an element's text to a key (with interpolation values) and translates it now when the
+   * catalogs are loaded, otherwise at init. Bound text follows later language switches by itself,
+   * so scripts use this for text that stays on the page. Safe to call before ready().
+   */
+  function bind(el, key, options) {
+    if (!el) return el;
+    el.setAttribute("data-i18n", key);
+    if (options) el.setAttribute("data-i18n-options", JSON.stringify(options));
+    else el.removeAttribute("data-i18n-options");
+    if (i18next?.isInitialized) el.textContent = t(key, options);
+    return el;
+  }
+
+  /** Like bind() for one whitelisted text attribute; other attribute bindings stay. */
+  function bindAttr(el, name, key, options) {
+    if (!el) return el;
+    const attribute = String(name).toLowerCase();
+    if (!TEXT_ATTRIBUTES.has(attribute)) { warn(`attribute "${attribute}" is not translatable`); return el; }
+    const pairs = (el.getAttribute("data-i18n-attr") || "").split(";").filter((p) => p && p.split(":")[0].trim() !== attribute);
+    el.setAttribute("data-i18n-attr", [...pairs, `${attribute}:${key}`].join(";"));
+    if (options) el.setAttribute("data-i18n-options", JSON.stringify(options));
+    if (i18next?.isInitialized) el.setAttribute(attribute, t(key, options));
+    return el;
+  }
+
+  /**
+   * Translated text for an API error: a response body ({code}), or an Error carrying `code` or
+   * `body.code`. Unknown or missing codes give `fallbackKey` (default: the generic error).
+   */
+  function errorText(source, fallbackKey = "error.generic") {
+    const code = source?.code ?? source?.body?.code;
+    if (typeof code === "string" && /^[A-Za-z0-9_]{1,64}$/.test(code) && exists(`error.${code}`)) return t(`error.${code}`);
+    return t(fallbackKey);
+  }
+
+  /** Translated text for a validation field code from `fields: [{field, code}]`. */
+  function fieldErrorText(code) {
+    if (typeof code === "string" && /^[a-z0-9_]{1,64}$/.test(code) && exists(`error.field.${code}`)) return t(`error.field.${code}`);
+    return t("error.field.invalid");
   }
 
   function regionFor(code) {
@@ -323,6 +367,10 @@
     t,
     exists,
     translate,
+    bind,
+    bindAttr,
+    errorText,
+    fieldErrorText,
     ready: () => ready,
     setLanguage,
     setPreferences,

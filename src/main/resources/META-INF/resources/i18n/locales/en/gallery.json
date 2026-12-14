@@ -1,0 +1,13 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Party Gallery",
+      "n0Photos": "0 photos",
+      "galleryActions": "Gallery actions",
+      "addPhotos": "Add photos",
+      "logInToAdd": "Log in to add photos",
+      "loadingGallery": "Loading gallery...",
+      "uploadsClosed": "Photo uploads closed 48 hours after the party ended."
+    }
+  }
+}

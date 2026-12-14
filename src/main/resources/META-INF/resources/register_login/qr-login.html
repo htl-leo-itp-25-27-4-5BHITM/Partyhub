@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="auth">
 <head>
   <meta charset="utf-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dfec8e6ea0"></script>
+    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
+    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
+    <script src="/format.js?v=e1220e0635" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QR Login - PartyHub</title>
+  <title data-i18n="auth.qrLogin.pageTitle">QR Login - PartyHub</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1a1040" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -185,9 +186,9 @@
 <body>
   <div class="qr-page">
     <div class="qr-card">
-      <h2>Scan this QR with the PartyHub app</h2>
+      <h2 data-i18n="auth.qrLogin.scanThisQrWith">Scan this QR with the PartyHub app</h2>
       <div class="qr-image-wrap">
-        <img id="qrImg" alt="QR code" width="300" height="300" />
+        <img id="qrImg" alt="QR code" width="300" height="300" data-i18n-attr="alt:auth.qrLogin.qrCode" />
       </div>
       <p id="info"></p>
     </div>
