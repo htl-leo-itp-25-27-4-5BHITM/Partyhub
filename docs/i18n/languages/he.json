@@ -1,0 +1,69 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for he. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "gender-neutral (infinitives and plural forms, no gendered imperatives)"
+  },
+  "terms": {
+    "party": [
+      "מסיב"
+    ],
+    "host": [
+      "ארח",
+      "ארג"
+    ],
+    "guest": [
+      "אורח"
+    ],
+    "bring-along": [
+      "להביא",
+      "ביא"
+    ],
+    "follow": [
+      "עוקב",
+      "עקוב",
+      "מעקב",
+      "עקב"
+    ],
+    "invitation": [
+      "הזמנ",
+      "הזמי",
+      "הוזמ",
+      "מזמי"
+    ],
+    "inbox": [
+      "נכנס",
+      "תיבת"
+    ],
+    "gallery": [
+      "גלרי"
+    ],
+    "draft": [
+      "טיוט"
+    ],
+    "fee": [
+      "דמי",
+      "תשלום"
+    ],
+    "currency": [
+      "מטבע"
+    ],
+    "profile": [
+      "פרופיל"
+    ],
+    "notification": [
+      "התרא"
+    ],
+    "block": [
+      "חסימ",
+      "חסו",
+      "חסמ",
+      "נחס"
+    ],
+    "report": [
+      "דיווח",
+      "דווח"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

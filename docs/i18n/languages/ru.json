@@ -1,0 +1,59 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for ru. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "ты",
+    "forbidden": "(?<![\\p{L}\\p{M}])(Вы|Вас|Вам|Ваш|Ваша|Ваше|Ваши|Вами|Вашего|Вашей)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "вечеринк"
+    ],
+    "host": [
+      "организ"
+    ],
+    "guest": [
+      "гост",
+      "гость"
+    ],
+    "bring-along": [
+      "прин"
+    ],
+    "follow": [
+      "подпис"
+    ],
+    "invitation": [
+      "приглаш"
+    ],
+    "inbox": [
+      "входящ"
+    ],
+    "gallery": [
+      "галере"
+    ],
+    "draft": [
+      "черновик"
+    ],
+    "fee": [
+      "вход",
+      "плат"
+    ],
+    "currency": [
+      "валют"
+    ],
+    "profile": [
+      "профил"
+    ],
+    "notification": [
+      "уведомл"
+    ],
+    "block": [
+      "блок"
+    ],
+    "report": [
+      "жалоб",
+      "пожал"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

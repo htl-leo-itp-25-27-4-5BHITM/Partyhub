@@ -1,0 +1,62 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for uk. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "ти",
+    "forbidden": "(?<![\\p{L}\\p{M}])(Ви|Вас|Вам|Ваш|Ваша|Ваше|Ваші|Вами|Вашого|Вашої)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "вечірк"
+    ],
+    "host": [
+      "організ"
+    ],
+    "guest": [
+      "гост",
+      "гіст",
+      "гість"
+    ],
+    "bring-along": [
+      "принес",
+      "принест"
+    ],
+    "follow": [
+      "стеж",
+      "підпис"
+    ],
+    "invitation": [
+      "запрош"
+    ],
+    "inbox": [
+      "вхідн"
+    ],
+    "gallery": [
+      "галере"
+    ],
+    "draft": [
+      "чернетк"
+    ],
+    "fee": [
+      "вхід",
+      "плат"
+    ],
+    "currency": [
+      "валют"
+    ],
+    "profile": [
+      "профіл"
+    ],
+    "notification": [
+      "сповіщ"
+    ],
+    "block": [
+      "блок"
+    ],
+    "report": [
+      "скарг",
+      "поскарж"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

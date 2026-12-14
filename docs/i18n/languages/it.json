@@ -1,0 +1,58 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for it. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "tu",
+    "forbidden": "(?<![\\p{L}\\p{M}])(Lei|Suo|Sua|Suoi|Sue)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "fest"
+    ],
+    "host": [
+      "organizz"
+    ],
+    "guest": [
+      "ospit"
+    ],
+    "bring-along": [
+      "da portare",
+      "portar"
+    ],
+    "follow": [
+      "segu",
+      "follower"
+    ],
+    "invitation": [
+      "invit"
+    ],
+    "inbox": [
+      "in arrivo"
+    ],
+    "gallery": [
+      "galleri"
+    ],
+    "draft": [
+      "bozz"
+    ],
+    "fee": [
+      "ingresso"
+    ],
+    "currency": [
+      "valut"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "notific"
+    ],
+    "block": [
+      "blocc"
+    ],
+    "report": [
+      "segnal"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

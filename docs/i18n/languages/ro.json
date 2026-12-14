@@ -1,0 +1,61 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for ro. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "tu",
+    "forbidden": "(?<![\\p{L}\\p{M}])(dumneavoastră|Dumneavoastră|dvs|Dvs)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "petrecer"
+    ],
+    "host": [
+      "gazd",
+      "organiz"
+    ],
+    "guest": [
+      "invitat"
+    ],
+    "bring-along": [
+      "de adus",
+      "aduc",
+      "adus"
+    ],
+    "follow": [
+      "urmăr"
+    ],
+    "invitation": [
+      "invit"
+    ],
+    "inbox": [
+      "primite"
+    ],
+    "gallery": [
+      "galeri"
+    ],
+    "draft": [
+      "ciorn"
+    ],
+    "fee": [
+      "intrare",
+      "taxă",
+      "taxa"
+    ],
+    "currency": [
+      "moned"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "notific"
+    ],
+    "block": [
+      "bloc"
+    ],
+    "report": [
+      "raport"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

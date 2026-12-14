@@ -1,0 +1,62 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for de. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "du",
+    "forbidden": "(?<![\\p{L}\\p{M}])(Sie|Ihnen|Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihres)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "party"
+    ],
+    "host": [
+      "gastgeb",
+      "veranstalt"
+    ],
+    "guest": [
+      "gast",
+      "gäste"
+    ],
+    "bring-along": [
+      "mitbring"
+    ],
+    "follow": [
+      "folg",
+      "follower"
+    ],
+    "invitation": [
+      "einlad",
+      "eingeladen"
+    ],
+    "inbox": [
+      "posteingang"
+    ],
+    "gallery": [
+      "galerie"
+    ],
+    "draft": [
+      "entw"
+    ],
+    "fee": [
+      "eintritt",
+      "gebühr"
+    ],
+    "currency": [
+      "währung"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "benachrichtigung",
+      "mitteilung"
+    ],
+    "block": [
+      "blockier"
+    ],
+    "report": [
+      "meld"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

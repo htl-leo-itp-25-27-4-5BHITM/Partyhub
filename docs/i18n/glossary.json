@@ -1,0 +1,99 @@
+{
+  "$comment": "Glossary of PartyHub domain terms (translation-quality spec). `match` is a case-insensitive pattern for the English value; when it matches, the translation must contain one of the language's approved stems from docs/i18n/languages/<code>.json (case-insensitive substring). `ignore` lists keys where the English word has another meaning. Checked by npm run i18n:check for complete languages and with --lang.",
+  "terms": [
+    {
+      "id": "party",
+      "en": "party",
+      "match": "\\bpart(y|ies)\\b",
+      "note": "A social event (not a political party). PartyHub itself is a brand and stays unchanged."
+    },
+    {
+      "id": "host",
+      "en": "host / to host / hosted by",
+      "match": "\\bhost(s|ed|ing)?\\b",
+      "note": "The person who organizes a party, and the verb. Not a server host."
+    },
+    {
+      "id": "guest",
+      "en": "guest",
+      "match": "\\bguests?\\b",
+      "note": "Someone who joined or was invited to a party."
+    },
+    {
+      "id": "bring-along",
+      "en": "bring-along list / items",
+      "match": "\\bbring-along\\b",
+      "note": "The list of things guests bring to a party."
+    },
+    {
+      "id": "follow",
+      "en": "follow / follower / unfollow",
+      "match": "\\b(un)?follow(s|ed|ing|ers?)?\\b",
+      "note": "Social following of another account.",
+      "ignore": [
+        "settings.language.automaticHint",
+        "settings.appearance.followsYourDeviceSetting"
+      ]
+    },
+    {
+      "id": "invitation",
+      "en": "invitation / invite",
+      "match": "\\binvit(e|es|ed|ing|ations?)\\b",
+      "note": "An invitation to a party."
+    },
+    {
+      "id": "inbox",
+      "en": "inbox",
+      "match": "\\binbox\\b",
+      "note": "The in-app list of notifications and requests."
+    },
+    {
+      "id": "gallery",
+      "en": "gallery",
+      "match": "\\bgaller(y|ies)\\b",
+      "note": "The photo gallery of a party."
+    },
+    {
+      "id": "draft",
+      "en": "draft",
+      "match": "\\bdrafts?\\b",
+      "note": "An unpublished, saved party."
+    },
+    {
+      "id": "fee",
+      "en": "(entry) fee",
+      "match": "\\bfees?\\b",
+      "note": "The entry fee of a party."
+    },
+    {
+      "id": "currency",
+      "en": "currency",
+      "match": "\\bcurrenc(y|ies)\\b",
+      "note": "The currency of the entry fee."
+    },
+    {
+      "id": "profile",
+      "en": "profile",
+      "match": "\\bprofiles?\\b",
+      "note": "A user's public page."
+    },
+    {
+      "id": "notification",
+      "en": "notification",
+      "match": "\\bnotifications?\\b",
+      "note": "A message in the inbox or a push/e-mail message."
+    },
+    {
+      "id": "block",
+      "en": "block",
+      "match": "\\bblock(s|ed|ing)?\\b",
+      "note": "Blocking another account."
+    },
+    {
+      "id": "report",
+      "en": "report",
+      "match": "\\breport(s|ed|ing)?\\b",
+      "note": "Reporting content or a user to the moderators."
+    }
+  ]
+}

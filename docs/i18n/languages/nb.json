@@ -1,0 +1,58 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for nb. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "du"
+  },
+  "terms": {
+    "party": [
+      "fest"
+    ],
+    "host": [
+      "vert",
+      "arrang"
+    ],
+    "guest": [
+      "gjest"
+    ],
+    "bring-along": [
+      "ta med",
+      "medbring"
+    ],
+    "follow": [
+      "følg"
+    ],
+    "invitation": [
+      "invit"
+    ],
+    "inbox": [
+      "innboks"
+    ],
+    "gallery": [
+      "galleri"
+    ],
+    "draft": [
+      "utkast"
+    ],
+    "fee": [
+      "inngang",
+      "avgift"
+    ],
+    "currency": [
+      "valuta"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "varsl"
+    ],
+    "block": [
+      "blokk"
+    ],
+    "report": [
+      "rapport"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}
