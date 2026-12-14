@@ -15,12 +15,14 @@
     parties: { query: "", page: 0, selected: null },
   };
 
-  const reports = { page: 0, selected: null };
+  const reports = { page: 0, selected: null, request: 0 };
   const audit = { page: 0 };
   const DURATIONS = ["DAYS_7", "MONTH_1", "MONTHS_6", "YEAR_1", "PERMANENT", "CUSTOM"];
   const CUSTOM_UNITS = ["MINUTES", "HOURS", "DAYS", "MONTHS"];
   const durationOptions = () => DURATIONS.map((value) => [value, t(`admin.durations.${value}`)]);
   const actionLabel = (action) => (window.partyhubI18n.exists(`admin.actions.${action}`) ? t(`admin.actions.${action}`) : action);
+  const PRIORITIES = ["HIGH", "NORMAL", "LOW"];
+  const priorityLabel = (value) => (PRIORITIES.includes(value) ? t(`admin.priority.${value}`) : value);
   const targetLabel = (type) => (window.partyhubI18n.exists(`admin.targets.${type}`) ? t(`admin.targets.${type}`) : type);
   /** Report reasons from enum.reportCategory, else the server's English label. */
   const reasonLabel = (value, fallback) =>
@@ -197,16 +199,20 @@
 
   async function loadReports(page) {
     reports.page = page;
+    // Only the newest request may fill the list: a slow older answer must not undo a changed filter.
+    const request = ++reports.request;
     const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
     if ($("reportType").value) params.set("targetType", $("reportType").value);
     if ($("reportStatus").value) params.set("status", $("reportStatus").value);
+    if ($("reportPriority").value) params.set("priority", $("reportPriority").value);
     setStatus(t("admin.status.loadingReports"));
     try {
       const result = await getJson(`/api/admin/reports?${params}`);
+      if (request !== reports.request) return;
       renderReportResults(result);
       setStatus(result.total === 0 ? t("admin.status.noReports") : null);
     } catch (error) {
-      setStatus(failureText(error));
+      if (request === reports.request) setStatus(failureText(error));
     }
   }
 
@@ -228,12 +234,32 @@
       if (item.inReview) parts.push(t("admin.reports.inReviewShort"));
       if (!item.targetExists) parts.push(t("admin.reports.goneShort"));
       const meta = el("span", "admin-meta", parts.join(" · "));
-      button.append(head, document.createElement("br"), meta);
+      button.append(priorityChip(item.priority), head, document.createElement("br"), meta);
       button.addEventListener("click", () => showReportDetail(item.targetType, item.targetId));
       li.append(button);
       return li;
     }));
     renderPagerFor($("reportPager"), result, (page) => loadReports(page));
+  }
+
+  function priorityChip(priority) {
+    const chip = el("span", "admin-chip admin-priority", t("admin.priority.label", { priority: priorityLabel(priority) }));
+    chip.dataset.priority = priority;
+    return chip;
+  }
+
+  /** Sets the priority by hand or back to automatic; saved as soon as it is chosen. */
+  function priorityField(d) {
+    const automatic = t("admin.priority.automatic", { priority: priorityLabel(d.automaticPriority) });
+    const field = select("reportDetailPriority", t("admin.priority.field"),
+      [["AUTOMATIC", automatic], ...PRIORITIES.map((value) => [value, priorityLabel(value)])]);
+    field.input.value = d.priorityManual ? d.priority : "AUTOMATIC";
+    field.input.addEventListener("change", async () => {
+      field.input.disabled = true;
+      await act(d, () => postJson(`/api/admin/reports/${d.targetType}/${d.targetId}/priority`, { priority: field.input.value }));
+      $("reportDetailPriority")?.focus();
+    });
+    return field.wrap;
   }
 
   function describeTarget(item) {
@@ -263,6 +289,12 @@
     ];
     if (!d.targetExists) nodes.push(el("span", "admin-chip admin-chip-warning", t("admin.reports.gone")));
     nodes.push(el("p", "admin-meta", t("admin.reports.pendingOfTotal", { pending: formatNumber(d.pending), total: formatNumber(d.reports.length) })));
+
+    if (d.pending > 0) {
+      nodes.push(priorityChip(d.priority));
+      if (d.priorityManual) nodes.push(el("span", "admin-meta", ` ${t("admin.priority.manual")}`));
+      nodes.push(priorityField(d));
+    }
 
     const open = viewLink(d);
     if (open) nodes.push(open);
@@ -705,6 +737,10 @@
       details.push(before ? t("admin.audit.lengthChanged", { before, now }) : t("admin.audit.length", { duration: now }));
     }
     if (affected.canceledParties?.length) details.push(t("admin.status.partiesCanceled", { parties: count("parties", affected.canceledParties.length) }));
+    if (affected.previousPriority) {
+      details.push(t("admin.audit.priorityChanged", { before: priorityLabel(affected.previousPriority), now: priorityLabel(affected.priority) }));
+      if (!affected.manual) details.push(t("admin.audit.priorityAutomatic"));
+    }
     if (affected.resolvedReports) details.push(t("admin.audit.reportsResolved", { reports: count("reports", affected.resolvedReports) }));
     if (affected.notified) details.push(t("admin.audit.notified", { people: count("people", affected.notified) }));
     if (affected.keycloak && affected.keycloak !== "NOT_NEEDED") details.push(t("admin.audit.keycloak", { result: affected.keycloak }));

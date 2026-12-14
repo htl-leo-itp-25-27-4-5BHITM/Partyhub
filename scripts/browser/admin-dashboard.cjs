@@ -135,6 +135,31 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await dialog.getByRole('button', {name: 'Not now'}).click();
     });
 
+    await check('Reports show a priority; admins change it, filter by it and return it to automatic', async () => {
+      await admin.page.locator('#tab-reports').click();
+      const entry = admin.page.locator('#reportResults button', {hasText: `Party: ${title}`});
+      await entry.getByText('Normal priority').waitFor();
+      await entry.click();
+      const priority = admin.page.locator('#reportDetailPriority');
+      await priority.waitFor();
+      assert.equal(await priority.inputValue(), 'AUTOMATIC');
+      await priority.selectOption('HIGH');
+      await admin.page.locator('#reportDetail').getByText('Set by an admin').waitFor();
+      await entry.getByText('High priority').waitFor();
+      await admin.page.locator('#reportPriority').selectOption('HIGH');
+      await admin.page.locator('#panel-reports form button[type=submit]').click();
+      await entry.waitFor();
+      await admin.page.locator('#reportPriority').selectOption('LOW');
+      await admin.page.locator('#panel-reports form button[type=submit]').click();
+      await entry.waitFor({state: 'detached'});
+      await admin.page.locator('#reportPriority').selectOption('');
+      await admin.page.locator('#panel-reports form button[type=submit]').click();
+      await entry.waitFor();
+      await admin.page.screenshot({path: path.join(evidence, 'admin-report-priority.png'), fullPage: true});
+      await priority.selectOption('AUTOMATIC');
+      await entry.getByText('Normal priority').waitFor();
+    });
+
     await check('Admin resolves the party report; the reporter gets feedback without the internal note', async () => {
       await admin.page.locator('#tab-reports').click();
       // The photo entry also contains the party title ("Photo: photo in …"), so match the party entry exactly.
@@ -251,7 +276,7 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.locator('#tab-audit').click();
       await admin.page.locator('#auditList .admin-report-item').first().waitFor();
       const log = await admin.page.locator('#auditList').textContent();
-      for (const label of ['Suspended user', 'Changed suspension', 'Lifted suspension', 'Canceled party', 'Removed photo', 'Resolved reports'])
+      for (const label of ['Suspended user', 'Changed suspension', 'Lifted suspension', 'Canceled party', 'Removed photo', 'Resolved reports', 'Changed report priority'])
         assert.ok(log.includes(label), label);
       await admin.page.screenshot({path: path.join(evidence, 'admin-audit-log.png'), fullPage: true});
     });

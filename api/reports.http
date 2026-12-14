@@ -129,3 +129,15 @@ Content-Type: application/json
 { "outcome": "DISMISSED" }
 
 ?? status == 403
+
+
+###
+### Admin priority: party users are forbidden
+###
+POST {{host}}/api/admin/reports/USER/2/priority
+X-User-Id: 1
+Content-Type: application/json
+
+{ "priority": "HIGH" }
+
+?? status == 403

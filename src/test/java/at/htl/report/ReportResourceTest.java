@@ -263,7 +263,7 @@ class ReportResourceTest extends TestBase {
             given().get(path).then().statusCode(401);
             given().header("X-User-Id", reporter).get(path).then().statusCode(403);
         }
-        for (String path : List.of("/api/admin/reports/PARTY/1/review", "/api/admin/reports/PARTY/1/resolve")) {
+        for (String path : List.of("/api/admin/reports/PARTY/1/review", "/api/admin/reports/PARTY/1/priority", "/api/admin/reports/PARTY/1/resolve")) {
             given().contentType("application/json").body(Map.of("outcome", "DISMISSED")).post(path).then().statusCode(401);
             given().header("X-User-Id", reporter).contentType("application/json").body(Map.of("outcome", "DISMISSED"))
                     .post(path).then().statusCode(403);
@@ -367,5 +367,94 @@ class ReportResourceTest extends TestBase {
             }
         }
         return -1;
+    }
+
+    // ---------- priorities ----------
+
+    /** Priorities of the fixture targets in queue order. */
+    List<Map<String, Object>> queue(String query) {
+        List<Map<String, Object>> items = given().get("/api/admin/reports?size=50" + query).then().statusCode(200)
+                .extract().jsonPath().getList("items");
+        List<Long> own = List.of(publicParty, host, hostPhoto);
+        return items.stream().filter(i -> own.contains(((Number) i.get("targetId")).longValue())).toList();
+    }
+
+    void setPriority(String target, String priority, int status) {
+        given().contentType("application/json").body(Map.of("priority", priority))
+                .post("/api/admin/reports/" + target + "/priority").then().statusCode(status);
+    }
+
+    @Test
+    @TestSecurity(user = "priority-admin", roles = "admin")
+    void severeReportsComeFirstAndCanBeFiltered() {
+        LocalDateTime now = LocalDateTime.now();
+        for (Long by : List.of(reporter, reporter2, reporter3)) {
+            storedReport(by, ReportTargetType.PARTY, publicParty, ReportCategory.WRONG_INFORMATION, now.minusHours(3));
+        }
+        storedReport(reporter, ReportTargetType.MEDIA, hostPhoto, ReportCategory.PRIVACY_VIOLATION, now.minusHours(2));
+        storedReport(reporter, ReportTargetType.USER, host, ReportCategory.SPAM, now.minusHours(1));
+        storedReport(reporter2, ReportTargetType.USER, host, ReportCategory.VIOLENCE, now);
+
+        assertEquals(List.of("HIGH", "NORMAL", "LOW"), queue("").stream().map(i -> i.get("priority")).toList());
+        assertEquals(List.of("USER", "MEDIA", "PARTY"), queue("").stream().map(i -> i.get("targetType")).toList());
+        assertEquals(List.of("PARTY"), queue("&priority=LOW").stream().map(i -> i.get("targetType")).toList());
+        assertEquals(List.of("USER"), queue("&priority=high&targetType=USER&status=OPEN").stream().map(i -> i.get("targetType")).toList());
+        given().get("/api/admin/reports?priority=URGENT").then().statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "priority-admin", roles = "admin")
+    void statusFilterKeepsThePriorityOfAllPendingReports() {
+        LocalDateTime now = LocalDateTime.now();
+        storedReport(reporter, ReportTargetType.USER, host, ReportCategory.VIOLENCE, now.minusHours(1));
+        given().post("/api/admin/reports/USER/" + host + "/review").then().statusCode(200);
+        storedReport(reporter2, ReportTargetType.USER, host, ReportCategory.SPAM, now);
+
+        var open = queue("&status=OPEN");
+        assertEquals(1, open.size());
+        assertEquals("HIGH", open.get(0).get("priority"));
+        assertEquals(1, ((Number) open.get(0).get("reports")).intValue());
+        assertEquals(2, ((Number) queue("").get(0).get("reports")).intValue());
+    }
+
+    @Test
+    @TestSecurity(user = "priority-admin", roles = "admin")
+    void manualPriorityAppliesUntilASevereReportArrivesOrTheTargetIsResolved() {
+        String target = "USER/" + host;
+        String detail = "/api/admin/reports/" + target;
+        storedReport(reporter, ReportTargetType.USER, host, ReportCategory.SPAM, LocalDateTime.now());
+        given().get(detail).then().statusCode(200).body("priority", is("LOW")).body("priorityManual", is(false));
+
+        setPriority(target, "HIGH", 200);
+        given().get(detail).then().body("priority", is("HIGH")).body("priorityManual", is(true)).body("automaticPriority", is("LOW"));
+        assertEquals("HIGH", queue("&priority=HIGH").get(0).get("priority"));
+        given().get("/api/admin/audit?action=SET_REPORT_PRIORITY&targetType=USER&targetId=" + host).then().statusCode(200)
+                .body("items[0].affected.previousPriority", is("LOW")).body("items[0].affected.priority", is("HIGH"))
+                .body("items[0].affected.manual", is(true)).body("items[0].admin", is("priority-admin"));
+
+        setPriority(target, "AUTOMATIC", 200);
+        given().get(detail).then().body("priority", is("LOW")).body("priorityManual", is(false));
+
+        setPriority(target, "LOW", 200);
+        storedReport(reporter2, ReportTargetType.USER, host, ReportCategory.VIOLENCE, LocalDateTime.now());
+        given().get(detail).then().body("priority", is("HIGH"));
+        assertEquals("HIGH", queue("").get(0).get("priority"));
+
+        setPriority(target, "LOW", 200);
+        given().contentType("application/json").body(Map.of("outcome", "DISMISSED")).post(detail + "/resolve").then().statusCode(200);
+        given().get(detail).then().body("priority", nullValue()).body("priorityManual", is(false));
+        setPriority(target, "HIGH", 409);
+        storedReport(reporter3, ReportTargetType.USER, host, ReportCategory.FAKE_PROFILE, LocalDateTime.now());
+        given().get(detail).then().body("priority", is("NORMAL")).body("priorityManual", is(false));
+    }
+
+    @Test
+    @TestSecurity(user = "priority-admin", roles = "admin")
+    void invalidPrioritiesAreRejected() {
+        storedReport(reporter, ReportTargetType.USER, host, ReportCategory.SPAM, LocalDateTime.now());
+        setPriority("USER/" + host, "URGENT", 400);
+        setPriority("PLANET/1", "HIGH", 400);
+        given().contentType("application/json").body("{}").post("/api/admin/reports/USER/" + host + "/priority").then().statusCode(400);
+        given().get("/api/admin/reports/USER/" + host).then().body("priority", is("LOW"));
     }
 }

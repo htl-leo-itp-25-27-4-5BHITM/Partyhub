@@ -42,6 +42,17 @@ Console of the deployed realm:
 To remove someone's admin access, remove the realm role `admin` from their account; it takes effect when their
 current access token expires (a few minutes).
 
+## Report priorities
+
+The **Reports** tab lists urgent entries first. The priority follows from the most severe pending report:
+
+- **High:** violence, hate speech, harassment, nudity, drugs, not suitable for the age group
+- **Normal:** fake profile, fake party, privacy violation, other
+- **Low:** spam, wrong information
+
+Admins can change the priority in the report detail or return it to automatic; the audit log records it. A severe report
+that arrives later raises the entry again. Only admins see priorities. The mapping is in `ReportCategory`.
+
 ## Moderation
 
 - **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year, a custom length
@@ -67,6 +78,7 @@ current access token expires (a few minutes).
 
 Versions before `custom-suspension-duration` cannot read suspensions with a custom length. Before rolling back, lift them
 and convert their rows in `user_suspension` (also ended ones) to a preset. Without custom suspensions nothing is needed.
+Versions before `report-priorities` cannot read `SET_REPORT_PRIORITY` entries, so their audit log fails once one exists.
 
 If a deployment with `admin-moderation` is rolled back, suspensions are no longer enforced by the backend, but permanently
 suspended accounts stay **disabled in Keycloak**. Re-enable them by hand in the Admin Console (Users → user → Enabled)

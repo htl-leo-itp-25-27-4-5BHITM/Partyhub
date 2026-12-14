@@ -78,6 +78,11 @@ public class ContentReport {
     @Column(name = "resolution_note", length = 1000)
     String resolutionNote;
 
+    /** Set by an admin for the reports pending at that moment; null: the priority of the category. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority_override", length = 16)
+    ReportPriority priorityOverride;
+
     protected ContentReport() {
     }
 
@@ -108,6 +113,10 @@ public class ContentReport {
     public LocalDateTime getResolvedAt() { return resolvedAt; }
     public String getResolvedByName() { return resolvedByName; }
     public String getResolutionNote() { return resolutionNote; }
+
+    ReportPriority priority() {
+        return priorityOverride != null ? priorityOverride : category.priority();
+    }
 
     void startReview(String adminSubject, String adminName, LocalDateTime at) {
         status = ReportStatus.IN_REVIEW;
