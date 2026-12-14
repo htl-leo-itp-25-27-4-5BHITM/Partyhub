@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <!-- PartyHub CI/CD presentation demo: verify the test, build and deploy pipeline. -->
-<html lang="en">
+<html lang="en" data-i18n-ns="home onboarding">
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PartyHub – Homepage</title>
+    <title data-i18n="home.map.pageTitle">PartyHub – Homepage</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -16,7 +19,7 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
 
     <link rel="stylesheet" href="./global.css" />
-    <link rel="stylesheet" href="./index.css?v=20261209-cover-view" />
+    <link rel="stylesheet" href="./index.css?v=20261213-language-link" />
 
     <link
       rel="stylesheet"
@@ -33,11 +36,12 @@
     ></script>
 
     <script src="./user-utils.js" defer></script>
-    <script src="./auth-service.js?v=20261210-moderation" defer></script>
+    <script src="./auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="./backend-functions.js?v=20261124-follow-status" defer></script>
     <script src="/party-social.js?v=20261125-attending" defer></script>
     <script src="/party-cover.js?v=20261209-cover-view" defer></script>
-    <script src="./index.js?v=20261209-cover-view" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
+    <script src="./index.js?v=20261213-currency" defer></script>
     <script src="./nav.js?v=20261125-settings" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
@@ -51,40 +55,41 @@
       <main class="container">
         <header class="hero">
           <img class="hero__logo" src="./images/logo-transparent.png" alt="PartyHub" width="48" height="48" />
-          <h1 class="hero__title">Find your next party</h1>
-          <p class="hero__subtitle">
+          <h1 class="hero__title" data-i18n="home.map.findYourNextParty">Find your next party</h1>
+          <p class="hero__subtitle" data-i18n="home.map.subtitle">
             Discover upcoming parties directly on the map.
           </p>
+          <a class="language-link" href="/settings/language.html" data-language-link><span data-i18n="common.languageLink.label">Language:</span> <span data-language-name translate="no">English</span></a>
         </header>
 
-        <dialog data-onboarding="home" aria-label="Getting started" hidden></dialog>
+        <dialog data-onboarding="home" aria-label="Getting started" hidden data-i18n-attr="aria-label:common.ui.gettingStarted"></dialog>
 
-        <section class="home-search" aria-label="Search parties">
-          <label class="home-search__label" for="homePartySearch">Search parties</label>
+        <section class="home-search" aria-label="Search parties" data-i18n-attr="aria-label:common.ui.searchParties">
+          <label class="home-search__label" for="homePartySearch" data-i18n="common.ui.searchParties">Search parties</label>
           <div class="home-search__field">
             <svg class="home-search__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7" />
               <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
-            <input type="search" id="homePartySearch" placeholder="Search parties or locations" autocomplete="off" aria-controls="map" />
+            <input type="search" id="homePartySearch" placeholder="Search parties or locations" autocomplete="off" aria-controls="map" data-i18n-attr="placeholder:home.map.searchPartiesOrLocations" />
           </div>
           <p id="homeSearchStatus" role="status" aria-live="polite"></p>
         </section>
 
-        <section class="map-section" aria-label="Party map">
+        <section class="map-section" aria-label="Party map" data-i18n-attr="aria-label:home.map.partyMap">
           <div class="map-toolbar">
-            <div class="map-dates" role="group" aria-label="Party dates">
-              <button type="button" data-date="all" aria-pressed="true">Next 14 days</button>
-              <button type="button" data-date="today" aria-pressed="false">Today</button>
-              <button type="button" data-date="weekend" aria-pressed="false">This weekend</button>
+            <div class="map-dates" role="group" aria-label="Party dates" data-i18n-attr="aria-label:home.map.partyDates">
+              <button type="button" data-date="all" aria-pressed="true" data-i18n="home.map.next14Days">Next 14 days</button>
+              <button type="button" data-date="today" aria-pressed="false" data-i18n="home.map.today">Today</button>
+              <button type="button" data-date="weekend" aria-pressed="false" data-i18n="home.map.thisWeekend">This weekend</button>
             </div>
-            <button type="button" id="fitParties" class="map-fit" disabled>Show all results</button>
+            <button type="button" id="fitParties" class="map-fit" disabled data-i18n="home.map.showAllResults">Show all results</button>
           </div>
           <p id="mapStatus" class="map-status" role="status" aria-live="polite" hidden></p>
           <div class="map-card">
-            <div id="map" tabindex="0" aria-label="Upcoming parties map"></div>
-            <section id="mapSelection" class="map-selection" aria-label="Selected party" hidden>
-              <button type="button" id="closeMapSelection" class="map-selection__close" aria-label="Close party preview"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            <div id="map" tabindex="0" aria-label="Upcoming parties map" data-i18n-attr="aria-label:home.map.upcomingPartiesMap"></div>
+            <section id="mapSelection" class="map-selection" aria-label="Selected party" hidden data-i18n-attr="aria-label:home.map.selectedParty">
+              <button type="button" id="closeMapSelection" class="map-selection__close" aria-label="Close party preview" data-i18n-attr="aria-label:home.map.closePartyPreview"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
               <div id="mapSelectionContent"></div>
             </section>
           </div>
@@ -92,8 +97,8 @@
         </section>
       </main>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn active" href="/index.html" aria-label="Home" aria-current="page">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn active" href="/index.html" aria-label="Home" aria-current="page" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z"
@@ -103,10 +108,10 @@
               stroke-linecap="round"
             />
           </svg>
-          <span class="nav-label">Home</span>
+          <span class="nav-label" data-i18n="common.nav.home">Home</span>
         </a>
 
-        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties">
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties" data-i18n-attr="aria-label:common.nav.parties">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6" />
             <circle cx="8.5" cy="8.5" r="1.8" fill="currentColor" />
@@ -118,10 +123,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Parties</span>
+          <span class="nav-label" data-i18n="common.nav.parties">Parties</span>
         </a>
 
-        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox">
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox" data-i18n-attr="aria-label:common.nav.inbox">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z" fill="currentColor" />
             <path
@@ -132,10 +137,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Inbox</span>
+          <span class="nav-label" data-i18n="common.nav.inbox">Inbox</span>
         </a>
 
-        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile">
+        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="12" cy="8.5" r="3" stroke="currentColor" stroke-width="1.6" />
             <path
@@ -146,7 +151,7 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Profile</span>
+          <span class="nav-label" data-i18n="common.nav.profile">Profile</span>
         </a>
       </nav>
     </div>

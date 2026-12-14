@@ -5,6 +5,8 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const user = await window.settings.ready();
   if (!user) return;
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
 
   const RESUME_KEY = "partyhub_email_change_input";
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,18 +16,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   const status = document.getElementById("emailStatus");
   const submitBtn = document.getElementById("submitBtn");
   const pendingSection = document.getElementById("pendingSection");
-  const messages = {
-    SAME_EMAIL: "This is already your e-mail address.",
-    EMAIL_TAKEN: "This e-mail address is already used by another account.",
-    RATE_LIMITED: "Too many requests. Please try again in an hour.",
-    TEMPORARY_ERROR: "E-mail changes are not available right now. Please try again later.",
-    NO_PENDING_CHANGE: "There is no pending change anymore.",
-  };
+  // Server codes with their own text (settings.email.problems.<CODE>); others use readError().
+  const PROBLEMS = ["SAME_EMAIL", "EMAIL_TAKEN", "RATE_LIMITED", "TEMPORARY_ERROR", "NO_PENDING_CHANGE"];
+  const problemText = (problem) => (PROBLEMS.includes(problem.code) ? t(`settings.email.problems.${problem.code}`) : problem.text);
 
   async function loadCurrentEmail() {
     const response = await window.settings.api("/api/users/me");
     const me = response.ok ? await response.json() : user;
-    document.getElementById("currentEmail").textContent = me.email || "No e-mail address";
+    const current = document.getElementById("currentEmail");
+    if (me.email) current.textContent = me.email;
+    else i18n.bind(current, "settings.common.noEmail");
   }
   loadCurrentEmail();
 
@@ -46,8 +46,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!pending?.pending) return;
     document.getElementById("pendingEmail").textContent = pending.newEmail;
     const expires = new Date(pending.expiresAt);
-    document.getElementById("pendingExpiry").textContent =
-      `The link is valid until ${expires.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}.`;
+    i18n.bind(document.getElementById("pendingExpiry"), "settings.email.validUntil", {
+      date: window.partyhubFormat.dateTime(expires, { dateStyle: "medium", timeStyle: "short" }),
+    });
   }
 
   async function loadPending() {
@@ -59,7 +60,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setFieldError("");
     showStatus("");
     if (!EMAIL.test(newEmail)) {
-      setFieldError("Enter a valid e-mail address.");
+      setFieldError(t("settings.email.invalid"));
       input.focus();
       return;
     }
@@ -74,10 +75,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const pending = await response.json();
         showPending(pending);
         form.reset();
-        showStatus(`We sent a confirmation link to ${pending.newEmail}.`, "success");
+        showStatus(t("settings.email.sent", { email: pending.newEmail }), "success");
         return;
       }
-      const problem = await window.settings.readError(response, "Your e-mail could not be changed.");
+      const problem = await window.settings.readError(response, "settings.email.changeFailed");
       if (problem.code === "REAUTH_REQUIRED") {
         // Keycloak asks for the current password, then returns here and we resubmit.
         sessionStorage.setItem(RESUME_KEY, newEmail);
@@ -85,11 +86,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
       sessionStorage.removeItem(RESUME_KEY);
-      const message = messages[problem.code] || problem.message;
+      const message = problemText(problem);
       if (problem.field === "newEmail" || response.status === 400) setFieldError(message);
       else showStatus(message, "error");
     } catch {
-      showStatus("Your e-mail could not be changed. Check your connection and try again.", "error");
+      showStatus(t("settings.email.changeOffline"), "error");
     } finally {
       window.settings.setBusy(submitBtn, false);
     }
@@ -107,10 +108,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       const response = await window.settings.api("/api/me/email-change/resend", { method: "POST" });
       if (response.ok) {
         showPending(await response.json());
-        window.settings.toast("We sent a new confirmation link");
+        window.settings.toast(t("settings.email.resent"));
       } else {
-        const problem = await window.settings.readError(response, "The link could not be sent again.");
-        window.settings.toast(messages[problem.code] || problem.message, { error: true });
+        const problem = await window.settings.readError(response, "settings.email.resendFailed");
+        window.settings.toast(problemText(problem), { error: true });
         loadPending();
       }
     } finally {
@@ -120,19 +121,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("cancelBtn").addEventListener("click", async () => {
     const confirmed = await window.settings.confirmDialog({
-      title: "Cancel e-mail change?",
-      message: "The confirmation link will stop working and your current address stays.",
-      confirmLabel: "Cancel change",
-      cancelLabel: "Keep it",
+      title: t("settings.email.cancelTitle"),
+      message: t("settings.email.cancelMessage"),
+      confirmLabel: t("settings.email.cancelChange"),
+      cancelLabel: t("settings.email.keepIt"),
     });
     if (!confirmed) return;
     const response = await window.settings.api("/api/me/email-change", { method: "DELETE" });
     if (response.ok) {
       showPending(null);
       showStatus("");
-      window.settings.toast("E-mail change cancelled");
+      window.settings.toast(t("settings.email.cancelled"));
     } else {
-      window.settings.toast("The change could not be cancelled.", { error: true });
+      window.settings.toast(t("settings.email.cancelFailed"), { error: true });
     }
   });
 

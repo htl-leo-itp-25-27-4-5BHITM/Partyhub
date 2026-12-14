@@ -18,7 +18,7 @@ The `partyhub` realm SHALL have internationalization enabled, `defaultLocale` `e
 - **THEN** it SHALL only set the internationalization fields and SHALL NOT delete or reset users, clients or other realm settings
 
 ### Requirement: Localized login theme
-The existing `partyhub` login theme SHALL provide a message bundle for every registered language, using the Keycloak locale code. All theme-specific texts SHALL come from message keys. For languages Keycloak does not ship, the bundle SHALL also translate every built-in key that the used templates render. No second login theme SHALL be introduced. All pages the theme renders SHALL be localized: login, registration, forgot password, password reset, e-mail verification, account verification, required actions (update password, update profile, OTP setup), logout confirmation, error and info pages, and every other template Keycloak serves.
+The existing `partyhub` login theme SHALL provide a message bundle for every registered language, using the Keycloak locale code. All theme-specific texts SHALL come from message keys. The bundle SHALL also translate every built-in key that the used templates render and that Keycloak's own bundle for that language does not translate. No second login theme SHALL be introduced. All pages the theme renders SHALL be localized: login, registration, forgot password, password reset, e-mail verification, account verification, required actions (update password, update profile, OTP setup), logout confirmation, error and info pages, and every other template Keycloak serves.
 
 #### Scenario: German login page
 - **WHEN** a visitor opens the login page with locale `de`

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{t.locale}" dir="{t.dir}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,8 +31,8 @@
             {#insert}{/}
         </div>
         <div class="footer">
-            <p>This is a security message about your PartyHub account. It is sent even if you turned notifications off.</p>
-            <p>PartyHub never asks for your password by e-mail.</p>
+            <p>{t.get('mail.security.footer')}</p>
+            <p>{t.get('mail.security.noPassword')}</p>
         </div>
     </div>
 </body>

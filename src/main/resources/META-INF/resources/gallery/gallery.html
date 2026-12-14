@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="gallery">
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Party Gallery</title>
+    <title data-i18n="gallery.page.pageTitle">Party Gallery</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -18,7 +22,7 @@
     <link href="./gallery.css?v=20261209-cover" rel="stylesheet" />
     <link href="../index.css" rel="stylesheet" />
     <script src="../user-utils.js" defer></script>
-    <script src="../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
     <script src="/report-dialog.js?v=20261210-reports" defer></script>
@@ -32,40 +36,40 @@
       <div class="container py-4">
         <main class="gallery-root">
       <section class="gallery-header">
-        <button class="back-btn" aria-label="Back">‹</button>
-        <h1 class="gallery-title font-heading">Party Gallery<span id="party-name"></span></h1>
+        <button class="back-btn" aria-label="Back" data-i18n-attr="aria-label:common.ui.back">‹</button>
+        <h1 class="gallery-title font-heading"><span data-i18n="gallery.page.pageTitle">Party Gallery</span><span id="party-name"></span></h1>
         <div class="gallery-meta">
-          <span id="photo-count">0 photos</span>
+          <span id="photo-count" data-i18n="gallery.page.n0Photos">0 photos</span>
         </div>
       </section>
 
-      <section class="gallery-actions" aria-label="Gallery actions">
-        <button type="button" id="addPhotosBtn" class="btn-primary gallery-action-btn" hidden>Add photos</button>
-        <button type="button" id="loginToAddBtn" class="btn-secondary gallery-action-btn" hidden>Log in to add photos</button>
+      <section class="gallery-actions" aria-label="Gallery actions" data-i18n-attr="aria-label:gallery.page.galleryActions">
+        <button type="button" id="addPhotosBtn" class="btn-primary gallery-action-btn" hidden data-i18n="gallery.page.addPhotos">Add photos</button>
+        <button type="button" id="loginToAddBtn" class="btn-secondary gallery-action-btn" hidden data-i18n="gallery.page.logInToAdd">Log in to add photos</button>
         <input type="file" id="photoInput" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden />
-        <p id="galleryUploadClosed" hidden>Photo uploads closed 48 hours after the party ended.</p>
+        <p id="galleryUploadClosed" hidden data-i18n="gallery.page.uploadsClosed">Photo uploads closed 48 hours after the party ended.</p>
         <div id="galleryStatus" class="gallery-status" role="status" aria-live="polite" hidden></div>
       </section>
 
       <section class="gallery-content">
         <div id="galleryGrid" class="gallery-grid">
-          <div class="loading">Loading gallery...</div>
+          <div class="loading" data-i18n="gallery.page.loadingGallery">Loading gallery...</div>
         </div>
       </section>
     </main>
       </div>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
         </a>
-        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="List Parties">
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="List Parties" data-i18n-attr="aria-label:common.ui.listParties">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><path d="M21 21l-6-6-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Notifications">
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Notifications" data-i18n-attr="aria-label:common.ui.notifications">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z" fill="currentColor"/><path d="M18 8a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2V8z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile">
+        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon icon--pink" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8.5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </nav>

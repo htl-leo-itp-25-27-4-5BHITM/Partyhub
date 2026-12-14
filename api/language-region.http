@@ -1,0 +1,134 @@
+@host = http://localhost:8080
+@url = {{host}}/api/me/settings/language-region
+
+# Only languages marked complete in i18n/registry.json are accepted (currently en).
+
+###
+### Language & Region: defaults are Automatic (null)
+###
+PUT {{url}}
+X-User-Id: 1
+Content-Type: application/json
+
+{}
+
+?? status == 200
+?? js response.parsedBody.locale == null
+?? js response.parsedBody.dateFormat == null
+
+###
+### Language & Region: save language and formats
+###
+PUT {{url}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "locale": "en", "formatRegion": "AT", "dateFormat": "ISO", "timeFormat": "H24", "numberRegion": "CH", "weekStart": "MON" }
+
+?? status == 200
+?? body locale == en
+?? body formatRegion == AT
+
+###
+### Language & Region: stored values are returned
+###
+GET {{url}}
+X-User-Id: 1
+
+?? status == 200
+?? body locale == en
+?? body dateFormat == ISO
+?? body timeFormat == H24
+?? body weekStart == MON
+
+###
+### Language & Region: unknown language is rejected with a stable code, value not echoed
+###
+PUT {{url}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "locale": "xx-evil" }
+
+?? status == 400
+?? body code == invalid_input
+?? js response.parsedBody.fields.some(f => f.field === "locale" && f.code === "supported_locale") == true
+?? js JSON.stringify(response.parsedBody).includes("xx-evil") == false
+
+###
+### Language & Region: invalid date format is rejected
+###
+PUT {{url}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "dateFormat": "YMD" }
+
+?? status == 400
+?? body code == invalid_input
+
+###
+### Language & Region: rejected updates keep the stored value
+###
+GET {{url}}
+X-User-Id: 1
+
+?? status == 200
+?? body locale == en
+
+###
+### Language & Region: theme save does not clear the language
+###
+PUT {{host}}/api/me/settings
+X-User-Id: 1
+Content-Type: application/json
+
+{ "theme": "SYSTEM" }
+
+?? status == 200
+
+###
+GET {{url}}
+X-User-Id: 1
+
+?? status == 200
+?? body locale == en
+
+###
+### Sync: the stored language wins over a guest choice
+###
+POST {{url}}/sync
+X-User-Id: 1
+Content-Type: application/json
+
+{ "guestLocale": "../../admin" }
+
+?? status == 200
+?? body locale == en
+
+###
+### Anonymous callers are rejected
+###
+GET {{url}}
+
+?? status == 401
+
+###
+POST {{url}}/sync
+Content-Type: application/json
+
+{}
+
+?? status == 401
+
+###
+### Reset to Automatic
+###
+PUT {{url}}
+X-User-Id: 1
+Content-Type: application/json
+
+{}
+
+?? status == 200
+?? js response.parsedBody.locale == null

@@ -3,12 +3,12 @@ function highlightActiveNav() {
     if (!nav) return;
 
     const links = nav.querySelectorAll('.nav-btn');
-    const navLabels = ['Home', 'Parties', 'Inbox', 'Profile'];
+    const navLabels = ['common.nav.home', 'common.nav.parties', 'common.nav.inbox', 'common.nav.profile'];
     links.forEach((link, index) => {
         if (!link.querySelector('.nav-label') && navLabels[index]) {
             const label = document.createElement('span');
             label.className = 'nav-label';
-            label.textContent = navLabels[index];
+            window.partyhubI18n?.bind(label, navLabels[index]);
             link.appendChild(label);
         }
     });
@@ -97,7 +97,7 @@ function renderUnreadBadge(count) {
     let badge = link.querySelector('.nav-badge');
     if (!count || count < 1) {
         badge?.remove();
-        link.setAttribute('aria-label', 'Inbox');
+        window.partyhubI18n?.bindAttr(link, 'aria-label', 'common.nav.inbox');
         return;
     }
 
@@ -109,7 +109,7 @@ function renderUnreadBadge(count) {
     }
 
     badge.textContent = count > 99 ? '99+' : String(count);
-    link.setAttribute('aria-label', `Inbox, ${count} unread notification${count === 1 ? '' : 's'}`);
+    window.partyhubI18n?.bindAttr(link, 'aria-label', 'common.nav.inboxUnread', { count });
 }
 
 async function ensureLoggedIn() {

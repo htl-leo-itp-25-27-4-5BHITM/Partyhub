@@ -1,13 +1,13 @@
 /* Keep the alternative sign-in label centered with equal rules on each side. */
 #kc-content .ph-social-login--with-divider {
-  padding-top: 0;
-  border-top: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
 }
 #kc-content .ph-sign-in-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-block-end: 12px;
   line-height: 1.4;
   text-align: center;
 }
@@ -17,8 +17,8 @@
   display: block;
   position: static;
   flex: 1 1 0;
-  width: 0;
-  height: 0;
+  inline-size: 0;
+  block-size: 0;
   margin: 0;
-  border-top: 1px solid var(--ph-border);
+  border-block-start: 1px solid var(--ph-border);
 }

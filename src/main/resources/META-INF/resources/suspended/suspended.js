@@ -1,7 +1,9 @@
 // Suspension page: the only page a suspended account can use. Calls only /api/account/suspension; text via textContent.
 (function () {
   const $ = (id) => document.getElementById(id);
-  const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" });
+  const i18n = () => window.partyhubI18n;
+  const t = (key, options) => i18n()?.t(key, options) ?? key;
+  let shown = null;
 
   // The API HTML-encodes the admin's message and party titles; decode them and only ever insert them as text.
   function decode(value) {
@@ -13,6 +15,8 @@
   document.addEventListener("DOMContentLoaded", async () => {
     $("logoutButton").addEventListener("click", () => window.authService.logout());
 
+    await i18n()?.ready();
+    i18n()?.onChange(() => { if (shown) render(shown); });
     const signedIn = await window.authService.init({ requireLogin: true, redirectTo: "/suspended/suspended.html" });
     if (!signedIn) return;
 
@@ -21,25 +25,34 @@
       if (!response.ok) throw new Error();
       render(await response.json());
     } catch (error) {
-      $("suspendedLead").textContent = "Your suspension details could not be loaded. Please try again later.";
+      i18n()?.bind($("suspendedLead"), "auth.suspended.loadFailed");
     }
   });
 
+  /** Translated enum value, or the server's English label for values this app does not know. */
+  function label(enumName, value, fallback) {
+    return i18n()?.exists(`enum.${enumName}.${value}`) ? t(`enum.${enumName}.${value}`) : fallback;
+  }
+
   function render(s) {
+    shown = s;
     if (!s.suspended) {
       // Lifted or ended: the account works again.
+      const title = document.querySelector("title");
+      title?.removeAttribute("data-i18n");
       document.title = "PartyHub";
-      $("suspendedTitle").textContent = "Your account is active again";
-      $("suspendedLead").textContent = "The suspension has ended. You can use PartyHub as usual.";
+      i18n()?.bind($("suspendedTitle"), "auth.suspended.activeTitle");
+      i18n()?.bind($("suspendedLead"), "auth.suspended.activeLead");
       $("backToApp").hidden = false;
       return;
     }
 
+    $("suspendedLead").removeAttribute("data-i18n");
     $("suspendedLead").textContent = s.permanent
-      ? "An admin suspended your account permanently."
-      : `An admin suspended your account for ${s.durationLabel}.`;
-    $("suspendedReason").textContent = s.categoryLabel;
-    $("suspendedUntil").textContent = s.permanent || !s.endsAt ? "No end date" : formatDate(s.endsAt);
+      ? t("auth.suspended.leadPermanent")
+      : t("auth.suspended.leadFor", { duration: label("suspensionDuration", s.duration, s.durationLabel) });
+    $("suspendedReason").textContent = label("reportCategory", s.category, s.categoryLabel);
+    $("suspendedUntil").textContent = s.permanent || !s.endsAt ? t("auth.suspended.noEndDate") : formatDate(s.endsAt);
     $("suspendedDetails").hidden = false;
 
     if (s.message) {
@@ -50,8 +63,9 @@
     if (Array.isArray(s.canceledParties) && s.canceledParties.length) {
       $("suspendedPartyList").replaceChildren(...s.canceledParties.map((party) => {
         const item = document.createElement("li");
-        const when = party.startsAt && party.startsAt !== "null" ? ` · ${formatDate(party.startsAt)}` : "";
-        item.textContent = `${decode(party.title)}${when}`;
+        item.textContent = party.startsAt && party.startsAt !== "null"
+          ? t("auth.suspended.partyWithDate", { party: decode(party.title), date: formatDate(party.startsAt) })
+          : decode(party.title);
         return item;
       }));
       $("suspendedParties").hidden = false;
@@ -60,6 +74,6 @@
 
   function formatDate(value) {
     const date = new Date(value);
-    return isNaN(date) ? value : DATE.format(date);
+    return isNaN(date) ? value : window.partyhubFormat.dateTime(date, { dateStyle: "long", timeStyle: "short" });
   }
 })();

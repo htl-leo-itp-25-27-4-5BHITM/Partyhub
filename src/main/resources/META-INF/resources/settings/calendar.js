@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const settings = window.settings;
   if (!await settings.ready()) return;
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
 
   const endpoint = "/api/calendar/subscription";
   const status = document.getElementById("calendar-status");
@@ -23,13 +25,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   function render(url = "") {
-    status.textContent = active && !url ? "Subscription active" : "";
+    if (active && !url) i18n.bind(status, "settings.calendar.active");
+    else i18n.clear(status);
     input.value = url;
     field.hidden = !url;
     disable.hidden = !active;
     actions.hidden = false;
     manage.classList.toggle("primary", !active);
-    manage.textContent = active ? "Replace link" : "Create link";
+    i18n.bind(manage, active ? "settings.calendar.replaceLink" : "settings.overview.createLink");
   }
 
   async function load() {
@@ -41,8 +44,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       loaded = true;
       render();
     } catch {
-      status.textContent = "Could not load calendar settings.";
-      manage.textContent = "Try again";
+      i18n.bind(status, "settings.calendar.loadFailed");
+      i18n.bind(manage, "settings.calendar.tryAgain");
       actions.hidden = false;
     } finally {
       settings.setBusy(manage, false);
@@ -60,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       render(url);
       focusTarget = url ? copy : manage;
     } catch {
-      settings.toast("Could not update the calendar link. Try again.", { error: true });
+      settings.toast(t("settings.calendar.updateFailed"), { error: true });
     } finally {
       for (const control of [manage, disable, copy]) settings.setBusy(control, false);
       focusTarget.focus();
@@ -70,18 +73,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   manage.addEventListener("click", async () => {
     if (!loaded) return load();
     if (active && !await settings.confirmDialog({
-      title: "Replace the calendar link?",
-      message: "Use the new link to keep getting updates in your calendar.",
-      confirmLabel: "Replace link"
+      title: t("settings.calendar.replaceTitle"),
+      message: t("settings.calendar.replaceMessage"),
+      confirmLabel: t("settings.calendar.replaceLink")
     })) return;
     await changeLink(manage, "POST");
   });
 
   disable.addEventListener("click", async () => {
     if (!await settings.confirmDialog({
-      title: "Disable the calendar link?",
-      message: "Your calendar will stop receiving updates. Events already added may still appear.",
-      confirmLabel: "Disable link",
+      title: t("settings.calendar.disableTitle"),
+      message: t("settings.calendar.disableMessage"),
+      confirmLabel: t("settings.overview.disableLink"),
       danger: true
     })) return;
     await changeLink(disable, "DELETE");
@@ -90,11 +93,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   copy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(input.value);
-      settings.toast("Calendar link copied.");
+      settings.toast(t("settings.calendar.copied"));
     } catch {
       input.focus();
       input.select();
-      settings.toast("Link selected. Copy it with your browser’s copy command.");
+      settings.toast(t("settings.calendar.selected"));
     }
   });
 

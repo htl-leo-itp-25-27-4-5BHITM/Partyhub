@@ -18,6 +18,17 @@ Accepted requirements are intentionally wire-agnostic: they say rejected, denied
 
 Observed application error bodies vary: a JSON string `{"error": "..."}` built by concatenation, a JSON map, plain text, or an empty body (G062).
 
+Since `add-internationalization`, application and validation errors share one envelope: `{error, code, message}` plus `fields: [{field, code}]` for validation errors. `code` is stable and translated by the browser (`error.<code>`); `error` keeps its previous value (an English sentence on older endpoints, otherwise the same code) for the iOS app. Rejected values are never echoed. Field codes are constraint names in snake case (`not_blank`, `pattern`, `supported_locale`). Framework 400s without a body now return `invalid_input`.
+
+| Code | Meaning |
+|---|---|
+| `invalid_input` | Validation failed or malformed JSON (see `fields`) |
+| `user_id_required`, `user_not_found`, `party_not_found`, `media_not_found`, `bring_along_item_not_found`, `invitation_target_not_found` | Missing caller or target |
+| `host_only`, `host_cannot_join`, `forbidden_other_user`, `media_delete_forbidden`, `invitation_delete_forbidden`, `gallery_members_only`, `bring_along_members_only`, `identity_managed_by_keycloak` | Not allowed |
+| `image_required`, `image_empty`, `image_too_large`, `image_type_unsupported`, `image_unreadable`, `image_store_failed`, `gallery_upload_closed` | Uploads |
+| `location_longitude_required`, `location_latitude_required`, `location_required_for_distance`, `distance_invalid`, `range_invalid`, `payload_missing` | Query parameters |
+| `qr_unavailable`, `request_too_large`, `not_found`, `own_content`, `too_many_reports`, `nothing_pending` | Other (existing codes kept) |
+
 ## Endpoint rows
 
 Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`PartyHubiOS/PartyHubiOS/`), **H** HTTPYac (`api/`). "No client" means neither browser nor iOS source calls it.
@@ -28,7 +39,7 @@ Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`Pa
 | 2 | POST `/api/invitations` | JSON `InvitationDto` with `@NotNull` recipient/party IDs | 201, 200 (existing), 404, 409, 400 | Invitation projection / error | B `backend-functions.js:206`; I `InviteUsersView.swift:34`; H | Match on route. Payload/state mismatches G031/G033. |
 | 3 | GET `/api/invitations?direction=sent` | `direction`; any other value → received | 200 (400 branch unreachable) | Invitation list DTOs | B `backend-functions.js:221,232`, `listPartys.js:122`, `notifications.js:266`; I `InvitationsViewModel.swift:44`, `MapView.swift:676`; H | Match. The iOS `user=` query parameter is ignored; identity comes from the token (D001). Projection G032. |
 | 4 | DELETE `/api/invitations/{id}` | path id | 204, 400, 403, 404 | empty / error | B `backend-functions.js:243`; H | Match. Withdrawal semantics G031. |
-| 5 | GET `/api/invitations/{id}/details` | path id | 200, 403, 404 | `InvitationDetailsDto` | No client | Server-only surface; retain under PARTY-14. |
+| 5 | GET `/api/invitations/{id}/details` | path id | 200, 403, 404 | `InvitationDetailsDto` (incl. `partyFeeCurrency` since `add-internationalization`) | No client | Server-only surface; retain under PARTY-14. |
 | 6 | POST `/api/invitations/{id}/accept` | path id | 200, 204, 403, 404 | varies | B `notifications.js:380,468` | Match. Retry/no-op G031. |
 | 7 | POST `/api/invitations/{id}/decline` | path id | 200, 204, 403, 404 | varies | B `notifications.js:451` | Match. |
 | 8 | GET `/api/notifications` | `partyId`, `type`, `search` | 200 | `NotificationDto[]` | B `notifications.js:316`; H | Match. Typed filters G040. |
@@ -38,10 +49,10 @@ Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`Pa
 | 12 | GET `/api/users/{id}/notification-settings` | path id must equal caller | 200, 403 | `NotificationSettingsDto` (defaults without a row) | No client | Alias of row 71 since `add-settings-page`. |
 | 13 | PUT `/api/users/{id}/notification-settings` | JSON `NotificationSettingsDto`; null fields keep their stored value | 200, 403 | `NotificationSettingsDto` | No client | Alias of row 71 since `add-settings-page`. |
 | 14 | GET `/api/parties` | `q`, `theme`, `date_from`, `date_to`, `sort`, `user_age`, `free`, `user_latitude`, `user_longitude`, `distance`, `limit`, `offset`; coordinate/distance pairing checks | 200, 400 (JSON string or plain text "Invalid filter or incomplete data"; `BadRequestException` for dates) | `Party` entity list | B `index.js:43,497`, `backend-functions.js:22,50,64,79`, `listPartys.js:103`, `profile.js:277`, `addParty.js:524`, `script.js:64`; I `PartyHubiOSApp.swift:134`, `PartyView.swift:168`; H | Match on route. Branch composition/pagination G034; entity exposure G030. |
-| 15 | POST `/api/parties` | JSON `PartyCreateDto` `@Valid` (Default group only) | 201, 400, 404 | created party / error | B `addParty.js:1215`, `script.js:139`; I `PartyFormView.swift:293`; H | Match. Validation activation G029. |
-| 16 | GET `/api/parties/{id}` | path id; optional caller | 200, 404 (not visible = not found) | `Party` entity | B `backend-functions.js:98`, `gallery.js:28`, `advancedPartyInfos.js:119`, `addParty.js:516`, `notifications.js:217`, `profile.js:1676` | Match. |
+| 15 | POST `/api/parties` | JSON `PartyCreateDto` `@Valid` (Default group only) | 201, 400, 404 | created party / error | B `addParty.js:1215`, `script.js:139`; I `PartyFormView.swift:293`; H | Match. Validation activation G029. `feeCurrency` (ISO 4217, optional; create stores `EUR`, update without it keeps the stored value; `valid_currency` / `fee_fits_currency` field codes) added by `add-internationalization`. |
+| 16 | GET `/api/parties/{id}` | path id; optional caller | 200, 404 (not visible = not found) | `Party` entity | B `backend-functions.js:98`, `gallery.js:28`, `advancedPartyInfos.js:119`, `addParty.js:516`, `notifications.js:217`, `profile.js:1676` | Match. Party JSON includes `feeCurrency` since `add-internationalization`. |
 | 17 | DELETE `/api/parties/{id}` | path id | 204, 400, 403, 404 | empty / JSON string error | B `backend-functions.js:127`; I `PartyView.swift:282` | Match. |
-| 18 | PUT `/api/parties/{id}` | JSON `PartyCreateDto`; null body → 400 | 200, 400, 404 (no ownership 403; G003) | updated party | B `addParty.js:1214`; I `ApiService.swift:21`, `PartyDetailView.swift:472` | Match. Replacement vs partial is Q014; clients overwriting lifecycle fields is G030. |
+| 18 | PUT `/api/parties/{id}` | JSON `PartyCreateDto`; null body → 400 | 200, 400, 404 (no ownership 403; G003) | updated party | B `addParty.js:1214`; I `ApiService.swift:21`, `PartyDetailView.swift:472` | Match. Replacement vs partial is Q014; clients overwriting lifecycle fields is G030. `feeCurrency` (ISO 4217, optional; create stores `EUR`, update without it keeps the stored value; `valid_currency` / `fee_fits_currency` field codes) added by `add-internationalization`. |
 | 19 | PUT `/api/parties/device-token?token=` | query token | 200, 400 (plain text) | empty | No client | Duplicate of row 58. Push unsupported (D020, G044). |
 | 20 | POST `/api/parties/{id}/join` | path id | 204, 400, 404 | empty/error | B `api.js:9`, `backend-functions.js:138`, `script.js:92`, `advancedPartyInfos.js:291`; I `InvitationsViewModel.swift:63` | Match. |
 | 21 | DELETE `/api/parties/{id}/join` | path id | 200, 400, 404 | status body | B `api.js:29`, `backend-functions.js:150`, `script.js:112`; I `InvitationsViewModel.swift:81` | Match. |
@@ -150,6 +161,8 @@ Admin rows follow the admin API rules above. Every admin write records an `admin
 | 101 | GET `/api/admin/media/{id}/image` | admin | 200 (image, `no-store`), 401, 403, 404 | image bytes | B `admin/admin.js` | Added by `admin-moderation`. |
 | 102 | POST `/api/admin/media/{id}/remove` | admin; `{category (photo categories), internalNote ≤ 1000}` | 200, 400, 401, 403, 404 | `{uploaderNotified, resolvedReports}` | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
 | 103 | GET `/api/admin/audit?action=&targetType=&targetId=&admin=&page=&size=` | admin; `size` 1–50 | 200, 400, 401, 403 | page of audit entries, newest first (snapshot, category, messages, affected) | B `admin/admin.js`; H `moderation.http` | Added by `admin-moderation`. |
+| 104 | GET/PUT `/api/me/settings/language-region` | bearer; JSON `LanguageRegionDto` `{locale, formatRegion, dateFormat: DMY\|MDY\|ISO, timeFormat: H12\|H24, numberRegion, weekStart: MON\|SAT\|SUN}`, every field nullable (= Automatic), PUT replaces all six; `locale` `@SupportedLocale` (complete registry language), regions `[A-Z]{2}` | 200, 400 `invalid_input` with `fields[{field, code}]` (e.g. `locale`/`supported_locale`), 401 | the six fields; a stored language that is no longer complete reads as `null` | H `language-region.http` (browser caller follows in task 6.2) | Added by `add-internationalization`. After a successful PUT the backend mirrors `locale` to the Keycloak user attribute (Keycloak code, e.g. `nb`→`no`); a mirror failure does not fail the request. |
+| 105 | POST `/api/me/settings/language-region/sync` | bearer; JSON `{guestLocale?}` (≤ 35 chars; unknown or incomplete values ignored) | 200, 400, 401 | `LanguageRegionDto` (effective settings) | H `language-region.http` (browser caller follows in task 6.5) | Added by `add-internationalization`. Order: stored language → token `locale` claim → `guestLocale`; adopts only while the account has no language; resets Keycloak when the claim differs. |
 
 New `NotificationDto.type` values: `PARTY_CANCELED_BY_ADMIN`, `PARTY_CANCELED_HOST_UNAVAILABLE` (no reason given), `MEDIA_REMOVED_BY_ADMIN`; all without sender and party link.
 

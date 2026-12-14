@@ -11,9 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class OutputBoundaryTest {
     @Inject MailInput mailInput;
     @Inject @Location("emails/welcome.html") Template welcome;
+    @Inject at.htl.i18n.ServerMessages messages;
 
     @Test void welcomeTemplateEscapesNamesAndSiteAttribute() {
-        String html = welcome.data("displayName", "<img src=x onerror=alert(1)>")
+        String html = welcome.data("t", messages.forLocale("en", java.util.Map.of("name", "<img src=x onerror=alert(1)>")))
                 .data("userId", 1).data("siteUrl", "https://example.com/\" onclick=\"alert(1)").render();
         assertFalse(html.contains("<img src=x"));
         assertTrue(html.contains("&lt;img"));

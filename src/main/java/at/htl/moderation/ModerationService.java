@@ -43,7 +43,6 @@ import java.util.Map;
 public class ModerationService {
 
     private static final Logger LOG = Logger.getLogger(ModerationService.class);
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm");
 
     /** A party without an end time counts as running for this long after its start. */
     static final int ASSUMED_PARTY_HOURS = 12;
@@ -61,6 +60,7 @@ public class ModerationService {
     @Inject MediaRepository mediaRepository;
     @Inject NotificationRepository notificationRepository;
     @Inject OutOfAppNotificationService mail;
+    @Inject at.htl.i18n.ServerMessages messages;
     @Inject ReportReviewService reports;
     @Inject AdminAuditLog audit;
     @Inject AdminIdentity admin;
@@ -85,7 +85,8 @@ public class ModerationService {
         List<CanceledParty> canceled = cancelPartiesDuring(user, suspension.getEndsAt(), now);
         int resolved = resolveReports(ReportTargetType.USER, userId, now);
         userChanged.fire(new UserChanged(userId, UserChanged.SUSPENDED));
-        afterCommit(() -> mail.sendSuspensionNotice(user, "Your PartyHub account was suspended", suspensionMail(suspension)));
+        at.htl.i18n.ServerMessages.Texts texts = messages.forUser(user, Map.of());
+        afterCommit(() -> mail.sendSuspensionNotice(user, texts.get("mail.suspension.subject"), suspensionMail(texts, suspension)));
         String keycloakResult = request.duration().isPermanent() ? disableInKeycloak(user) : "NOT_NEEDED";
 
         audit.record(new AdminAuditLog.Entry(AdminAction.Type.SUSPEND_USER, ReportTargetType.USER, userId, userSnapshot(user),
@@ -166,7 +167,8 @@ public class ModerationService {
             resolveReports(ReportTargetType.PARTY, id, now);
             // Guests are not told why: the host's suspension stays private.
             int notified = partyRepository.removeAsPartyHub(party, SystemNotificationType.PARTY_CANCELED_HOST_UNAVAILABLE,
-                    "The party \"" + title + "\" was canceled.");
+                    "The party \"" + title + "\" was canceled.", "notifications.system.partyCanceledHostUnavailable",
+                    at.htl.notification.Notification.params("party", title));
             canceled.add(new CanceledParty(id, title, startsAt, notified));
         }
         em.flush();
@@ -187,11 +189,16 @@ public class ModerationService {
         int resolved = resolveReports(ReportTargetType.PARTY, partyId, now);
         User host = party.getHost_user();
         if (host != null) {
+            // The admin's message is user text: shown as is after the translated sentence.
             notificationRepository.createSystemNotification(host, SystemNotificationType.PARTY_CANCELED_BY_ADMIN,
-                    "PartyHub canceled your party \"" + party.getTitle() + "\"." + reason);
+                    "PartyHub canceled your party \"" + party.getTitle() + "\"." + reason,
+                    "notifications.system.partyCanceledByAdmin.host", at.htl.notification.Notification.params(
+                            "party", party.getTitle(), "category", request.category().name(), "adminMessage", message));
         }
         int notified = partyRepository.removeAsPartyHub(party, SystemNotificationType.PARTY_CANCELED_BY_ADMIN,
-                "The party \"" + party.getTitle() + "\" was canceled by PartyHub." + reason);
+                "The party \"" + party.getTitle() + "\" was canceled by PartyHub." + reason,
+                "notifications.system.partyCanceledByAdmin.guest", at.htl.notification.Notification.params(
+                        "party", party.getTitle(), "category", request.category().name(), "adminMessage", message));
         em.flush();
 
         Map<String, Object> affected = new LinkedHashMap<>();
@@ -231,7 +238,9 @@ public class ModerationService {
         mediaRepository.remove(media);
         if (uploader != null) {
             notificationRepository.createSystemNotification(uploader, SystemNotificationType.MEDIA_REMOVED_BY_ADMIN,
-                    "An admin removed your photo in \"" + partyTitle + "\". Reason: " + request.category().label() + ".");
+                    "An admin removed your photo in \"" + partyTitle + "\". Reason: " + request.category().label() + ".",
+                    "notifications.system.mediaRemoved", at.htl.notification.Notification.params(
+                            "party", partyTitle, "category", request.category().name()));
         }
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("uploaderNotified", uploader != null);
@@ -322,14 +331,22 @@ public class ModerationService {
         });
     }
 
-    static String suspensionMail(UserSuspension s) {
-        StringBuilder text = new StringBuilder("An admin suspended your PartyHub account for ")
-                .append(s.getDuration().label()).append(".\n\nReason: ").append(s.getCategory().label()).append('\n');
+    /** The suspension notice in the language of `t`; the end date uses that language's format. */
+    static String suspensionMail(at.htl.i18n.ServerMessages.Texts t, UserSuspension s) {
+        StringBuilder text = new StringBuilder(t.format("mail.suspension.intro",
+                Map.of("duration", t.label("enum.suspensionDuration", s.getDuration()))))
+                .append("\n\n").append(t.format("mail.suspension.reason",
+                        Map.of("category", t.label("enum.reportCategory", s.getCategory())))).append('\n');
         if (s.getUserMessage() != null) {
-            text.append("Message from the PartyHub team: ").append(s.getUserMessage()).append('\n');
+            text.append(t.format("mail.suspension.adminMessage", Map.of("message", s.getUserMessage()))).append('\n');
         }
-        text.append(s.getEndsAt() == null ? "The suspension has no end date.\n"
-                : "Your account can be used again from " + DATE.format(s.getEndsAt()) + ".\n");
+        if (s.getEndsAt() == null) {
+            text.append(t.get("mail.suspension.noEnd")).append('\n');
+        } else {
+            DateTimeFormatter format = DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,
+                    java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.forLanguageTag(t.getLocale()));
+            text.append(t.format("mail.suspension.endsAt", Map.of("endsAt", format.format(s.getEndsAt())))).append('\n');
+        }
         return text.toString();
     }
 
@@ -370,6 +387,6 @@ public class ModerationService {
 
     static WebApplicationException fail(Response.Status status, String code, String message) {
         return new WebApplicationException(Response.status(status).type(MediaType.APPLICATION_JSON_TYPE)
-                .entity(Map.of("error", code, "message", message)).build());
+                .entity(at.htl.validation.ApiError.of(code, message)).build());
     }
 }

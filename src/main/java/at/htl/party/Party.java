@@ -44,6 +44,9 @@ public class Party {
     @Column(length = 2000)
     private String description;
     private Double fee;
+    /** ISO 4217 code of the fee, chosen by the host (V28; existing parties are EUR). */
+    @Column(name = "fee_currency", nullable = false, length = 3)
+    private String feeCurrency = "EUR";
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;
@@ -174,6 +177,14 @@ public class Party {
 
     public void setFee(Double fee) {
         this.fee = fee;
+    }
+
+    public String getFeeCurrency() {
+        return feeCurrency;
+    }
+
+    public void setFeeCurrency(String feeCurrency) {
+        this.feeCurrency = feeCurrency;
     }
 
     public LocalDateTime getCreated_at() {

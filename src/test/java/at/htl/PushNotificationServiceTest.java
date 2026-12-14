@@ -37,10 +37,11 @@ public class PushNotificationServiceTest {
 
         when(em.createNativeQuery(anyString())).thenReturn(query);
         when(query.setParameter(anyString(), any())).thenReturn(query);
-        when(query.getResultList()).thenReturn(List.of("token1", "token2"));
+        when(query.getResultList()).thenReturn(List.<Object[]>of(new Object[]{"token1", 1L}, new Object[]{"token2", 2L}));
 
         PushNotificationService service = new PushNotificationService();
         service.em = em;
+        service.messages = mock(at.htl.i18n.ServerMessages.class, org.mockito.Mockito.RETURNS_DEEP_STUBS);
 
         service.notifyParticipants(1L, "Test message");
 

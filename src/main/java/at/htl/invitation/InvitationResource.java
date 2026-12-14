@@ -35,7 +35,7 @@ public class InvitationResource {
         Long actualUserId = currentUserResolver.requireCurrentUserId();
         if (actualUserId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
         

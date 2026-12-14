@@ -1,16 +1,16 @@
 {#include emails/security/layout}
-{#title}Someone asked to change your e-mail{/title}
-<p><strong>Hi {displayName},</strong></p>
-<p>A change of the e-mail address of your PartyHub account was requested.</p>
+{#title}{t.get('mail.security.changeRequested.title')}{/title}
+<p><strong>{t.get('mail.greeting')}</strong></p>
+<p>{t.get('mail.security.changeRequested.intro')}</p>
 <table class="details">
-    <tr><td>New address</td><td><strong>{maskedNewEmail}</strong></td></tr>
-    <tr><td>Requested</td><td>{requestedAt}</td></tr>
-    <tr><td>Device</td><td>{device}</td></tr>
+    <tr><td>{t.get('mail.security.changeRequested.newAddress')}</td><td><strong>{maskedNewEmail}</strong></td></tr>
+    <tr><td>{t.get('mail.security.changeRequested.requested')}</td><td>{requestedAt}</td></tr>
+    <tr><td>{t.get('mail.security.changeRequested.device')}</td><td>{device}</td></tr>
 </table>
-<p>Your current address stays active until the new one is confirmed.</p>
-<p class="warning">If this wasn't you, stop the change and choose a new password right away:</p>
+<p>{t.get('mail.security.changeRequested.stillActive')}</p>
+<p class="warning">{t.get('mail.security.changeRequested.warning')}</p>
 <div class="actions">
-    <a href="{notMeUrl}" class="btn">This wasn't me</a>
+    <a href="{notMeUrl}" class="btn">{t.get('mail.security.changeRequested.button')}</a>
 </div>
-<p class="muted">Questions? Write to {supportEmail}.</p>
+<p class="muted">{t.get('mail.security.changeRequested.questions')}</p>
 {/include}

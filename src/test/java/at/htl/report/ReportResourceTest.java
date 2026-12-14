@@ -241,7 +241,8 @@ class ReportResourceTest extends TestBase {
     @Test
     void systemNotificationsAppearWithoutSenderAndCanBeFilteredAndDeleted() {
         QuarkusTransaction.requiringNew().run(() -> notificationRepository.createSystemNotification(
-                em.find(User.class, reporter), SystemNotificationType.REPORT_REVIEWED, "Thanks for reporting."));
+                em.find(User.class, reporter), SystemNotificationType.REPORT_REVIEWED, "Thanks for reporting.",
+                "notifications.system.reportReviewed.user.noViolation", java.util.Map.of("label", "someone")));
         given().header("X-User-Id", reporter).get("/api/notifications").then().statusCode(200)
                 .body("find { it.type == 'REPORT_REVIEWED' }.senderId", nullValue())
                 .body("find { it.type == 'REPORT_REVIEWED' }.partyId", nullValue())

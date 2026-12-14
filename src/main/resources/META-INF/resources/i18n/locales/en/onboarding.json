@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "Loading parties…",
+      "failed": "Could not load parties. Reload to try again.",
+      "empty": "No matching parties. Try editing your interests.",
+      "untitled": "Party",
+      "view": "View party",
+      "viewNamed": "View {{party}}"
+    },
+    "backToInterests": "Back to interests",
+    "backToStart": "Back to start",
+    "skip": "Skip setup",
+    "done": {
+      "button": "Done",
+      "generic": "All set.",
+      "published": "Your first party is published.",
+      "saved": "Party saved to your favorites.",
+      "joined": "You’ve joined the party."
+    },
+    "choose": {
+      "title": "Get started",
+      "find": "Find a party",
+      "host": "Host a party"
+    },
+    "interests": {
+      "title": "What are you into?",
+      "liveMusic": "Live music",
+      "djNights": "DJ nights",
+      "meetups": "Meetups",
+      "show": "Show parties"
+    },
+    "findProgress": "Find a party · {{step}} of {{total}}",
+    "hostProgress": "Host a party · {{step}} of {{total}}",
+    "browse": {
+      "forYou": "For you",
+      "upcoming": "Upcoming parties"
+    },
+    "host": {
+      "title": "Host a party",
+      "create": "Create a party",
+      "drafts": "Open drafts"
+    },
+    "party": {
+      "title": "Save or join",
+      "save": "Go to Save",
+      "join": "Go to Join",
+      "back": "Back to parties"
+    }
+  }
+}

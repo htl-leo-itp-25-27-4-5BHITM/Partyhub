@@ -22,7 +22,12 @@ public record NotificationDto(
         LocalDateTime createdAt,
 
         /** Null for notifications caused by a user; set for system notifications, which have no sender. */
-        String type
+        String type,
+
+        /** Translation key; null for notifications stored before translatable notifications (show `message`). */
+        String messageKey,
+
+        java.util.Map<String, String> messageParams
 ) {
     public static NotificationDto from(Notification notification) {
         Long recipientId = notification.getRecipient() != null
@@ -48,7 +53,9 @@ public record NotificationDto(
             notification.getMessage(),
             notification.getStatus(),
             notification.getCreated_at(),
-            notification.getType() != null ? notification.getType().name() : null
+            notification.getType() != null ? notification.getType().name() : null,
+            notification.getMessageKey(),
+            notification.getMessageParams()
         );
     }
 }

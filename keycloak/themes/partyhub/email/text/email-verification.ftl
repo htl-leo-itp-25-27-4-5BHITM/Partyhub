@@ -1,11 +1,12 @@
-Hi ${user.firstName!}!
+<#ftl output_format="plainText">
+${msg("partyHubEmailGreeting", user.firstName!user.username)}
 
-Welcome to PartyHub! Please verify your email address to get started.
+${msg("partyHubEmailVerifyIntro")}
 
 ${link}
 
-Alternatively, open the PartyHub app on your iPhone:
+${msg("partyHubEmailAppText")}
 partyhub://
 
 ---
-PartyHub - Discover and share amazing parties and events in your area.
+${msg("partyHubEmailFooter")}

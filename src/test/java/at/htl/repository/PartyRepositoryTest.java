@@ -67,6 +67,7 @@ public class PartyRepositoryTest {
                 "Created Party",
                 "Created Description",
                 12.0,
+                null,
                 LocalDateTime.now().plusDays(1),
                 LocalDateTime.now().plusDays(1).plusHours(2),
                 50,

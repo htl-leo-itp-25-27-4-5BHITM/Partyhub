@@ -49,7 +49,7 @@ public class InvitationRepository {
         User sender = entityManager.find(User.class, senderId);
         if (sender == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Sender user not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "Sender user not found"))
                     .build();
         }
 
@@ -58,7 +58,7 @@ public class InvitationRepository {
 
         if (party == null || recipient == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party or recipient user not found"))
+                    .entity(at.htl.validation.ApiError.legacy("invitation_target_not_found", "Party or recipient user not found"))
                     .build();
         }
 
@@ -144,7 +144,7 @@ public class InvitationRepository {
     public Response deleteInvite(Long id, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
@@ -161,7 +161,7 @@ public class InvitationRepository {
 
         if (!isSender && !isRecipient) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(java.util.Map.of("error", "Not authorized to delete this invitation"))
+                    .entity(at.htl.validation.ApiError.legacy("invitation_delete_forbidden", "Not authorized to delete this invitation"))
                     .build();
         }
 
@@ -246,7 +246,9 @@ public class InvitationRepository {
             String displayName = user.getDisplayName() != null ? user.getDisplayName() : user.getUsername();
             String message = displayName + " accepted your invitation to the party \"" + party.getTitle() + "\"";
             notificationRepository.createNotification(
-                new Notification(invitation.getSender(), user, party, message), NotificationCategory.INVITATION_RESPONSES);
+                new Notification(invitation.getSender(), user, party, message)
+                        .keyed("notifications.invitation.accepted", Notification.params("actor", displayName, "party", party.getTitle())),
+                NotificationCategory.INVITATION_RESPONSES);
         }
 
         return Response.ok().build();
@@ -283,7 +285,9 @@ public class InvitationRepository {
             String displayName = user != null && user.getDisplayName() != null ? user.getDisplayName() : String.valueOf(userId);
             String message = displayName + " declined your invitation to the party \"" + party.getTitle() + "\"";
             notificationRepository.createNotification(
-                new Notification(invitation.getSender(), user, party, message), NotificationCategory.INVITATION_RESPONSES);
+                new Notification(invitation.getSender(), user, party, message)
+                        .keyed("notifications.invitation.declined", Notification.params("actor", displayName, "party", party.getTitle())),
+                NotificationCategory.INVITATION_RESPONSES);
         }
 
         return Response.ok().build();
@@ -333,7 +337,8 @@ public class InvitationRepository {
         );
         String hostName = sender.getDisplayName() != null ? sender.getDisplayName() : sender.getUsername();
         String message = hostName + " invited you to the party \"" + party.getTitle() + "\"";
-        notificationRepository.createNotification(new Notification(recipient, sender, party, message),
+        notificationRepository.createNotification(new Notification(recipient, sender, party, message)
+                        .keyed("notifications.invitation.received", Notification.params("actor", hostName, "party", party.getTitle())),
                 NotificationCategory.PARTY_INVITES);
     }
 }

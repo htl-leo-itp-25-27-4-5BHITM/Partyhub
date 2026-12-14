@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="settings">
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings - PartyHub</title>
+    <title data-i18n="settings.overview.pageTitle">Settings - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -15,155 +19,160 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
     <link rel="stylesheet" href="../global.css">
     <link rel="stylesheet" href="../index.css">
-    <script src="../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
-    <script src="./index.js?v=20261125-settings" defer></script>
+    <script src="./index.js?v=20261213-language" defer></script>
     <script src="./calendar.js?v=calendar-dialog-copy" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./settings.css?v=calendar-mobile">
+    <link rel="stylesheet" href="./settings.css?v=20261213-language">
 </head>
 <body class="settings-page" data-auth-required>
     <div class="app-shell">
       <main class="settings-main">
         <header class="settings-header">
-          <a class="icon-button" href="/profile/profile.html" data-back aria-label="Back to profile">
+          <a class="icon-button" href="/profile/profile.html" data-back aria-label="Back to profile" data-i18n-attr="aria-label:settings.overview.backToProfile">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <h1>Settings</h1>
+          <h1 data-i18n="settings.overview.settings">Settings</h1>
           <span aria-hidden="true"></span>
         </header>
 
         <section class="settings-section" aria-labelledby="sec-account">
-          <h2 id="sec-account">Account</h2>
-          <nav class="settings-card" aria-label="Account settings">
+          <h2 id="sec-account" data-i18n="settings.overview.account">Account</h2>
+          <nav class="settings-card" aria-label="Account settings" data-i18n-attr="aria-label:settings.overview.accountSettings">
         <a class="settings-row" href="profile.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-          <span class="row-text"><span class="row-title">Edit profile</span><span class="row-hint">Picture, name, username, bio</span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.editProfile">Edit profile</span><span class="row-hint" data-i18n="settings.overview.pictureNameUsernameBio">Picture, name, username, bio</span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="settings-row" href="email.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-          <span class="row-text"><span class="row-title">E-mail address</span><span class="row-hint" id="overview-email"></span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.eMailAddress">E-mail address</span><span class="row-hint" id="overview-email"></span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="settings-row" href="password.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.8"/></svg></span>
-          <span class="row-text"><span class="row-title">Password</span><span class="row-hint">Change your password</span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.password">Password</span><span class="row-hint" data-i18n="settings.overview.changeYourPassword">Change your password</span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
           </nav>
         </section>
         <section class="settings-section" aria-labelledby="sec-app">
-          <h2 id="sec-app">App</h2>
-          <nav class="settings-card" aria-label="App settings">
+          <h2 id="sec-app" data-i18n="settings.overview.app">App</h2>
+          <nav class="settings-card" aria-label="App settings" data-i18n-attr="aria-label:settings.overview.appSettings">
         <a class="settings-row" href="appearance.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-          <span class="row-text"><span class="row-title">Appearance</span><span class="row-hint" id="overview-theme"></span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.appearance">Appearance</span><span class="row-hint" id="overview-theme"></span></span>
+          <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="settings-row" href="language.html" id="overview-language-row">
+          <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.languageRegion">Language &amp; Region</span><span class="row-hint" id="overview-language"></span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="settings-row" href="notifications.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M18 9a6 6 0 1 0-12 0v4l-2 3h16l-2-3V9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8"/></svg></span>
-          <span class="row-text"><span class="row-title">Notifications</span><span class="row-hint">Choose what PartyHub tells you</span></span>
+          <span class="row-text"><span class="row-title" data-i18n="common.ui.notifications">Notifications</span><span class="row-hint" data-i18n="settings.overview.chooseWhatPartyhubTells">Choose what PartyHub tells you</span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
           </nav>
         </section>
         <section class="settings-section" aria-labelledby="sec-calendar">
-          <h2 id="sec-calendar">Party calendar</h2>
+          <h2 id="sec-calendar" data-i18n="settings.overview.partyCalendar">Party calendar</h2>
           <div class="settings-card padded settings-form calendar-settings">
-            <p class="field-hint" id="calendar-status" role="status">Loading…</p>
+            <p class="field-hint" id="calendar-status" role="status" data-i18n="common.ui.loading">Loading…</p>
             <div class="form-group" id="calendar-link-field" hidden>
-              <label for="calendar-link">Subscription link</label>
+              <label for="calendar-link" data-i18n="settings.overview.subscriptionLink">Subscription link</label>
               <div class="calendar-link-controls">
                 <input type="text" id="calendar-link" readonly autocomplete="off" spellcheck="false" aria-describedby="calendar-privacy">
-                <button type="button" class="settings-btn primary" id="calendar-copy">Copy link</button>
+                <button type="button" class="settings-btn primary" id="calendar-copy" data-i18n="settings.overview.copyLink">Copy link</button>
               </div>
-              <p class="field-hint" id="calendar-privacy">Anyone with this link can see your events.</p>
+              <p class="field-hint" id="calendar-privacy" data-i18n="settings.overview.anyoneWithThisLink">Anyone with this link can see your events.</p>
               <details class="calendar-setup" id="calendar-setup">
-                <summary>How to subscribe</summary>
-                <p class="calendar-setup-heading" aria-hidden="true">How to subscribe</p>
-                <nav aria-label="Calendar subscription guides">
-                  <a class="text-link" href="https://support.google.com/calendar/answer/37100?hl=en" target="_blank" rel="noopener noreferrer">Google Calendar</a>
-                  <a class="text-link" href="https://support.apple.com/en-us/102301" target="_blank" rel="noopener noreferrer">Apple Calendar</a>
-                  <a class="text-link" href="https://support.microsoft.com/en-us/outlook/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web" target="_blank" rel="noopener noreferrer">Outlook</a>
+                <summary data-i18n="settings.overview.howToSubscribe">How to subscribe</summary>
+                <p class="calendar-setup-heading" aria-hidden="true" data-i18n="settings.overview.howToSubscribe">How to subscribe</p>
+                <nav aria-label="Calendar subscription guides" data-i18n-attr="aria-label:settings.overview.calendarSubscriptionGuides">
+                  <a class="text-link" href="https://support.google.com/calendar/answer/37100?hl=en" target="_blank" rel="noopener noreferrer" data-i18n="settings.overview.googleCalendar">Google Calendar</a>
+                  <a class="text-link" href="https://support.apple.com/en-us/102301" target="_blank" rel="noopener noreferrer" data-i18n="settings.overview.appleCalendar">Apple Calendar</a>
+                  <a class="text-link" href="https://support.microsoft.com/en-us/outlook/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web" target="_blank" rel="noopener noreferrer" data-i18n="settings.overview.outlook">Outlook</a>
                 </nav>
               </details>
             </div>
             <div class="settings-actions calendar-actions" id="calendar-actions" hidden>
-              <button type="button" class="settings-btn primary" id="calendar-manage">Create link</button>
-              <button type="button" class="settings-btn" id="calendar-disable" hidden>Disable link</button>
+              <button type="button" class="settings-btn primary" id="calendar-manage" data-i18n="settings.overview.createLink">Create link</button>
+              <button type="button" class="settings-btn" id="calendar-disable" hidden data-i18n="settings.overview.disableLink">Disable link</button>
             </div>
           </div>
         </section>
         <section class="settings-section" aria-labelledby="sec-privacy">
-          <h2 id="sec-privacy">Privacy</h2>
-          <nav class="settings-card" aria-label="Privacy settings">
+          <h2 id="sec-privacy" data-i18n="settings.overview.privacy">Privacy</h2>
+          <nav class="settings-card" aria-label="Privacy settings" data-i18n-attr="aria-label:settings.overview.privacySettings">
         <a class="settings-row" href="privacy.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-          <span class="row-text"><span class="row-title">Account privacy</span><span class="row-hint" id="overview-privacy"></span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.accountPrivacy">Account privacy</span><span class="row-hint" id="overview-privacy"></span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="settings-row" href="blocked.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8"/></svg></span>
-          <span class="row-text"><span class="row-title">Blocked accounts</span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.blockedAccounts">Blocked accounts</span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="settings-row" href="share.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="18" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18.5" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4" stroke="currentColor" stroke-width="1.8"/></svg></span>
-          <span class="row-text"><span class="row-title">Share profile</span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.shareProfile">Share profile</span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
           </nav>
         </section>
         <section class="settings-section" aria-labelledby="sec-more">
-          <h2 id="sec-more">More</h2>
+          <h2 id="sec-more" data-i18n="settings.overview.more">More</h2>
           <div class="settings-card">
         <a class="settings-row" href="/dashboard/dashboard.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-          <span class="row-text"><span class="row-title">Dashboard</span><span class="row-hint">Statistics for the parties you host</span></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.dashboard">Dashboard</span><span class="row-hint" data-i18n="settings.overview.statisticsForTheParties">Statistics for the parties you host</span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
             <button type="button" class="settings-row danger" id="logoutBtn">
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 16l-4-4 4-4M6 12h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="row-text"><span class="row-title">Log out</span></span>
+              <span class="row-text"><span class="row-title" data-i18n="common.ui.logOut">Log out</span></span>
             </button>
           </div>
         </section>
       </main>
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
           </svg>
-          <span class="nav-label">Home</span>
+          <span class="nav-label" data-i18n="common.nav.home">Home</span>
         </a>
 
-        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties">
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties" data-i18n-attr="aria-label:common.nav.parties">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6"/>
             <circle cx="8.5" cy="8.5" r="1.8" fill="currentColor" />
             <path d="M21 21l-6-6-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span class="nav-label">Parties</span>
+          <span class="nav-label" data-i18n="common.nav.parties">Parties</span>
         </a>
 
-        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox">
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox" data-i18n-attr="aria-label:common.nav.inbox">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z" fill="currentColor"/>
             <path d="M18 8a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2V8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span class="nav-label">Inbox</span>
+          <span class="nav-label" data-i18n="common.nav.inbox">Inbox</span>
         </a>
 
-        <a class="nav-btn active" href="/profile/profile.html" aria-label="Profile" aria-current="page">
+        <a class="nav-btn active" href="/profile/profile.html" aria-label="Profile" aria-current="page" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="12" cy="8.5" r="3" stroke="currentColor" stroke-width="1.6"/>
             <path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span class="nav-label">Profile</span>
+          <span class="nav-label" data-i18n="common.nav.profile">Profile</span>
         </a>
       </nav>
     </div>

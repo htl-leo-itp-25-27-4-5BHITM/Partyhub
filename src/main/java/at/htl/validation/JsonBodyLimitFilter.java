@@ -23,7 +23,7 @@ public class JsonBodyLimitFilter implements ContainerRequestFilter {
         byte[] bytes = request.getEntityStream().readNBytes(MAX_JSON_BYTES + 1);
         if (bytes.length > MAX_JSON_BYTES) {
             request.abortWith(Response.status(413).type(MediaType.APPLICATION_JSON_TYPE)
-                    .entity(Map.of("error", "request_too_large", "message", "JSON body exceeds 256 KiB")).build());
+                    .entity(at.htl.validation.ApiError.of("request_too_large", "JSON body exceeds 256 KiB")).build());
             return;
         }
         request.setEntityStream(new ByteArrayInputStream(bytes));

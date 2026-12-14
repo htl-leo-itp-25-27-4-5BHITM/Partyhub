@@ -7,7 +7,22 @@ const partyListState = {
     currentUserId: null
 };
 
+const t = (key, options) => window.partyhubI18n.t(key, options);
+const format = () => window.partyhubFormat;
+
+/** Replaces the container content with one translated status line. */
+function showListMessage(container, key) {
+    const message = document.createElement('div');
+    message.className = 'loading';
+    window.partyhubI18n.bind(message, key);
+    container.replaceChildren(message);
+}
+
 document.addEventListener('DOMContentLoaded', async function() {
+    await window.partyhubI18n.ready();
+    window.partyhubI18n.onChange(() => {
+        if (partyListState.parties.length) renderParties();
+    });
     initFilterControls();
     prepareCreateButton();
     await loadAllParties();
@@ -77,7 +92,7 @@ async function loadAllParties() {
     } catch (error) {
         console.error('Error loading parties:', error);
         if (container) {
-            container.innerHTML = '<div class="loading">Error loading parties. Please try again.</div>';
+            showListMessage(container, 'parties.list.loadFailed');
         }
     }
 }
@@ -168,7 +183,7 @@ function renderParties() {
     const parties = getVisibleParties();
 
     if (parties.length === 0) {
-        container.innerHTML = '<div class="loading">No parties match your filters.</div>';
+        showListMessage(container, 'parties.list.noMatches');
         return;
     }
 
@@ -289,7 +304,7 @@ function createPartyCard(party) {
     if (ownParty) {
         card.classList.add('is-own-party');
     }
-    const title = party.title || party.name || 'Untitled party';
+    const title = party.title || party.name || t('parties.list.untitled');
     const location = getLocationText(party);
 
     card.innerHTML = `
@@ -298,10 +313,10 @@ function createPartyCard(party) {
             <div class="party-title-group">
                 <h3 class="party-name-list">${escapeHtml(title)}</h3>
                 <div class="party-badges">
-                    <span class="party-visibility ${visibility.toLowerCase()}">${escapeHtml(visibility)}</span>
-                    ${ownParty ? `<span class="party-own-badge" title="You are hosting this party">
+                    <span class="party-visibility ${visibility.toLowerCase()}">${escapeHtml(t(`enum.partyVisibility.${visibility}`))}</span>
+                    ${ownParty ? `<span class="party-own-badge" title="${escapeHtml(t('parties.list.hostingTitle'))}">
                         <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/></svg>
-                        Hosted by you</span>` : ''}
+                        ${escapeHtml(t('parties.list.hostedByYou'))}</span>` : ''}
                 </div>
             </div>
         </header>
@@ -393,19 +408,27 @@ function getLocationText(party) {
     }
 
     if (party?.location?.latitude != null && party?.location?.longitude != null) {
-        return `${Number(party.location.latitude).toFixed(4)}, ${Number(party.location.longitude).toFixed(4)}`;
+        return coordinates(party.location.latitude, party.location.longitude);
     }
 
     if (party?.latitude != null && party?.longitude != null) {
-        return `${Number(party.latitude).toFixed(4)}, ${Number(party.longitude).toFixed(4)}`;
+        return coordinates(party.latitude, party.longitude);
     }
 
-    return 'Location TBA';
+    return t('parties.list.locationTba');
+}
+
+function coordinates(latitude, longitude) {
+    const digits = { minimumFractionDigits: 4, maximumFractionDigits: 4 };
+    return t('parties.list.coordinates', {
+        latitude: format().number(Number(latitude), digits),
+        longitude: format().number(Number(longitude), digits)
+    });
 }
 
 function formatPartyDateList(date) {
     if (!date) {
-        return 'Date TBA';
+        return t('parties.list.dateTba');
     }
 
     const now = new Date();
@@ -414,26 +437,21 @@ function formatPartyDateList(date) {
     tomorrow.setDate(tomorrow.getDate() + 1);
 
     const partyDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const time = date.toLocaleTimeString('de-AT', {
-        hour: '2-digit',
-        minute: '2-digit'
-    });
+    const time = format().time(date);
 
     if (isSameDay(partyDate, today)) {
-        return `Today, ${time}`;
+        return t('parties.list.todayAt', { time });
     }
 
     if (isSameDay(partyDate, tomorrow)) {
-        return `Tomorrow, ${time}`;
+        return t('parties.list.tomorrowAt', { time });
     }
 
-    const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
-    const dateStr = date.toLocaleDateString('de-DE', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
+    return t('parties.list.dateAt', {
+        day: format().date(date, { weekday: 'short' }),
+        date: format().numericDate(date),
+        time
     });
-    return `${dayName}, ${dateStr}, ${time}`;
 }
 
 function isSameDay(date1, date2) {
@@ -456,8 +474,9 @@ function refreshDraftCount() {
     if (!link || !partyListState.currentUserId || !window.PartyDrafts) return;
     try {
         const count = window.PartyDrafts.forUser(partyListState.currentUserId).list().length;
-        link.textContent = count ? `Drafts (${count})` : 'Drafts';
-    } catch { link.textContent = 'Drafts'; }
+        if (count) window.partyhubI18n.bind(link, 'parties.list.draftsCount', { count });
+        else window.partyhubI18n.bind(link, 'common.ui.drafts');
+    } catch { window.partyhubI18n.bind(link, 'common.ui.drafts'); }
 }
 window.addEventListener('storage', refreshDraftCount);
 window.addEventListener('pageshow', refreshDraftCount);

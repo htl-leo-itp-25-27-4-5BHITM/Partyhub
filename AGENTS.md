@@ -4,12 +4,17 @@
 `keycloak/themes/partyhub/`
 
 ## Theme Structure
-- `login/` - Main login theme directory
-  - `css/styles.css` - Custom base styles (gradient backgrounds, card styling)
-  - `css/login.css` - PatternFly component overrides (login form, buttons, alerts)
-  - `footer.ftl` - Custom footer with PartyHub links
-  - `messages/messages_en.properties` - English i18n strings
-  - `theme.properties` - Theme configuration (parent=base, imports)
+- `login/` - Login theme (`parent=base`)
+  - `login.ftl`, `register.ftl`, `login-update-password.ftl` - Custom templates
+  - `resources/css/styles.css`, `resources/css/divider.css` - Styles (`--ph-*` tokens)
+  - `resources/js/` - `theme.js` (appearance cookie), `password-rules.js`
+  - `resources/flags/` - Language switcher flags (generated, do not edit)
+  - `messages/messages_<kc>.properties` - Strings per Keycloak locale
+  - `theme.properties` - Theme configuration
+- `email/` - E-mail theme (`html/`, `text/`, `messages/`, `theme.properties`)
+
+## Languages
+The language list comes from `src/main/resources/META-INF/resources/i18n/registry.json`. `npm run i18n:generate` writes it into both `theme.properties` files, the `locale_*` labels of the login bundles, the flags and the realm files, between `# BEGIN generated` / `# END generated` markers. Never edit those blocks by hand. `npm run i18n:check` validates every bundle against `messages_en.properties`. Details: `docs/i18n.md`.
 
 ## CSS Framework
 Based on PatternFly (Keycloak's default):
@@ -23,10 +28,10 @@ Based on PatternFly (Keycloak's default):
 ## Theme Configuration
 ```
 parent=base
-import=common/keycloak
-styles=css/styles.css css/login.css css/login.css
+styles=css/styles.css?v=... css/divider.css?v=...
+scripts=js/theme.js
 ```
-Note: `login.css` listed twice for proper cascade in some Keycloak versions.
+Bump the `?v=` query when a stylesheet changes.
 
 ## Design System
 - **Primary color**: Deep purple (`--ph-primary: #1a1040`)
@@ -42,10 +47,8 @@ Note: `login.css` listed twice for proper cascade in some Keycloak versions.
 
 ## Customization
 To modify the theme:
-1. Edit `css/styles.css` for global styles (gradients, backgrounds)
-2. Edit `css/login.css` for PatternFly component overrides
-3. Update `footer.ftl` for custom footer links
-4. Add translations in `messages/messages_en.properties`
+1. Edit `resources/css/styles.css` for styles (gradients, backgrounds, component overrides)
+2. Add new strings to `messages/messages_en.properties` and every other `messages_<kc>.properties`; `npm run i18n:check` reports missing ones
 
 ## Keycloak Integration
 - In-memory H2 for tests (`jdbc:h2:mem:testdb`)

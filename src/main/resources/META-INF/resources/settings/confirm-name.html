@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="settings">
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choose your profile - PartyHub</title>
+    <title data-i18n="settings.confirmName.pageTitle">Choose your profile - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -15,7 +19,7 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
     <link rel="stylesheet" href="../global.css">
     <link rel="stylesheet" href="../index.css">
-    <script src="../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
@@ -28,20 +32,20 @@
 <div class="app-shell"><main class="settings-main">
 <header class="settings-header settings-header--full-width">
     <img class="settings-header__logo" src="/images/logo-transparent.png" alt="PartyHub" width="48" height="48">
-    <h1>Choose your profile</h1>
+    <h1 data-i18n="settings.confirmName.chooseYourProfile">Choose your profile</h1>
 </header>
-<p>Choose how people see you on PartyHub. Your e-mail stays private.</p>
+<p data-i18n="settings.confirmName.chooseHowPeopleSee">Choose how people see you on PartyHub. Your e-mail stays private.</p>
 <form id="nameForm" class="settings-form">
 <section class="settings-section"><div class="settings-card padded settings-form">
-<div class="form-group"><label for="firstName">First name or chosen name</label>
+<div class="form-group"><label for="firstName" data-i18n="settings.confirmName.firstNameOrChosen">First name or chosen name</label>
 <input id="firstName" autocomplete="given-name" maxlength="80" required></div>
-<div class="form-group"><label for="lastName">Last name (optional)</label>
+<div class="form-group"><label for="lastName" data-i18n="settings.confirmName.lastNameOptional">Last name (optional)</label>
 <input id="lastName" autocomplete="family-name" maxlength="80"></div>
-<div class="form-group"><label for="distinctName">Username</label>
+<div class="form-group"><label for="distinctName" data-i18n="settings.confirmName.username">Username</label>
 <input id="distinctName" name="username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._]{3,30}" aria-describedby="handleHint" required>
-<p id="handleHint" class="field-hint">3–30 letters, numbers, dots or underscores. Your username is public.</p></div>
-<p class="field-hint">You can change your public name and username in Edit profile anytime.</p>
+<p id="handleHint" class="field-hint" data-i18n="settings.confirmName.n330LettersNumbers">3–30 letters, numbers, dots or underscores. Your username is public.</p></div>
+<p class="field-hint" data-i18n="settings.confirmName.youCanChangeYour">You can change your public name and username in Edit profile anytime.</p>
 <p id="nameStatus" class="field-error" role="alert"></p>
-<button class="settings-btn primary" id="confirmBtn" type="submit">Save profile</button>
-<a id="deferName" class="text-link" href="/homepage/homepage.html">Use PartyHub member for now</a>
+<button class="settings-btn primary" id="confirmBtn" type="submit" data-i18n="settings.confirmName.saveProfile">Save profile</button>
+<a id="deferName" class="text-link" href="/homepage/homepage.html" data-i18n="settings.confirmName.usePartyhubMemberFor">Use PartyHub member for now</a>
 </div></section></form></main></div></body></html>

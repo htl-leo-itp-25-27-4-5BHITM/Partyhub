@@ -43,6 +43,15 @@ public class Notification {
     @Column(name = "message", nullable = false, length = 1000)
     private String message;
 
+    /** Translation key (e.g. notifications.follow.followsYou); null for notifications stored before V27. */
+    @Column(name = "message_key", length = 80)
+    private String messageKey;
+
+    /** Values for the key's placeholders: user text (names, titles) is inserted as is, enums as codes. */
+    @Convert(converter = MessageParamsConverter.class)
+    @Column(name = "message_params", columnDefinition = "text")
+    private java.util.Map<String, String> messageParams;
+
     public Notification() {
     }
 
@@ -51,6 +60,32 @@ public class Notification {
         Notification notification = new Notification(recipient, null, null, message);
         notification.type = type;
         return notification;
+    }
+
+    /** Sets the translation key and parameters next to the English message. */
+    public Notification keyed(String key, java.util.Map<String, String> params) {
+        this.messageKey = key;
+        this.messageParams = params;
+        return this;
+    }
+
+    /** Parameter map from name/value pairs; null values are left out. */
+    public static java.util.Map<String, String> params(String... namesAndValues) {
+        java.util.Map<String, String> params = new java.util.LinkedHashMap<>();
+        for (int i = 0; i + 1 < namesAndValues.length; i += 2) {
+            if (namesAndValues[i + 1] != null) {
+                params.put(namesAndValues[i], namesAndValues[i + 1]);
+            }
+        }
+        return params;
+    }
+
+    public String getMessageKey() {
+        return messageKey;
+    }
+
+    public java.util.Map<String, String> getMessageParams() {
+        return messageParams;
     }
 
     public SystemNotificationType getType() {

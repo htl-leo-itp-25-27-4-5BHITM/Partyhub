@@ -9,20 +9,24 @@
     <#elseif section = "form">
         <div class="brand-header">
             <h1>PartyHub</h1>
-            <p class="brand-tagline">Discover &amp; Share</p>
+            <p class="brand-tagline">${msg("partyHubTagline")}</p>
         </div>
 
         <div class="registration-notice" role="status">
-            Du musst deine E-Mail bestätigen, bevor du deinen Account verwenden kannst.
+            ${msg("partyHubRegisterVerifyNotice")}
         </div>
 
         <#if hasFieldErrors>
         <div class="registration-error" role="alert">
-            Please correct the highlighted fields. If the username or email address is already registered, choose a different one.
+            ${msg("partyHubRegisterFieldErrors")}
         </div>
         </#if>
 
         <form id="kc-register-form" action="${url.registrationAction}" method="post">
+            <#-- Stores the page language as the new user's locale, like base user-profile-commons.ftl. -->
+            <#if realm.internationalizationEnabled && locale.currentLanguageTag?has_content>
+            <input type="hidden" id="locale" name="locale" value="${locale.currentLanguageTag}"/>
+            </#if>
             <input type="text" id="firstName" name="firstName"
                    value="${(register.formData.firstName!'')}"
                    placeholder="${msg("firstName")}"

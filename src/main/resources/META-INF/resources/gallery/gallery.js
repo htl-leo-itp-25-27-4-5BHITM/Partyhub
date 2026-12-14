@@ -1,8 +1,16 @@
 // Gallery Page JavaScript
+const i18n = () => window.partyhubI18n;
+const t = (key, options) => window.partyhubI18n.t(key, options);
+const formatNumber = value => window.partyhubFormat.number(value);
+
 document.addEventListener("DOMContentLoaded", async function () {
   // Get party ID from URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const partyId = urlParams.get('id');
+  await i18n().ready();
+  i18n().onChange(() => {
+    if (galleryMedia.length) displayGallery(galleryMedia);
+  });
 
   if (partyId) {
     currentPartyId = partyId;
@@ -15,7 +23,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     setupUpload(partyId);
     startGalleryAutoRefresh();
   } else {
-    showError('No party ID provided');
+    showError('gallery.page.noPartyId');
   }
 
   // Set up back button
@@ -34,6 +42,7 @@ let currentPartyId = null;
 let galleryLocked = false;
 let uploadInProgress = false;
 let lastMediaSignature = null;
+let galleryMedia = []; // last rendered list, re-rendered after a language switch
 let galleryUploadDeadline = NaN;
 
 // ---------- Live refresh ----------
@@ -62,7 +71,7 @@ async function refreshGalleryQuietly() {
     lastMediaSignature = signature;
     const photoCountElement = document.getElementById('photo-count');
     if (photoCountElement) {
-      photoCountElement.textContent = `${mediaList.length} photo${mediaList.length !== 1 ? 's' : ''}`;
+      i18n().bind(photoCountElement, 'gallery.page.photoCount', { count: mediaList.length });
     }
     displayGallery(mediaList);
   } catch (error) {
@@ -82,18 +91,18 @@ function showJoinHint(partyId) {
   updateUploadActions();
 
   const photoCountElement = document.getElementById('photo-count');
-  if (photoCountElement) photoCountElement.textContent = '';
+  if (photoCountElement) i18n().clear(photoCountElement);
 
   const galleryGrid = document.getElementById('galleryGrid');
   if (!galleryGrid) return;
   const hint = document.createElement('div');
   hint.className = 'gallery-join-hint';
   const text = document.createElement('p');
-  text.textContent = 'Only the host and guests who joined can see the photos of this private party.';
+  text.textContent = t('gallery.page.lockedText');
   const link = document.createElement('a');
   link.className = 'btn-primary gallery-action-btn gallery-join-link';
   link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(partyId)}`;
-  link.textContent = 'Join the party to see the gallery';
+  link.textContent = t('gallery.page.joinToSee');
   hint.append(text, link);
   galleryGrid.replaceChildren(hint);
 }
@@ -134,7 +143,7 @@ async function loadGallery(partyId) {
     // Update photo count
     const photoCountElement = document.getElementById('photo-count');
     if (photoCountElement) {
-      photoCountElement.textContent = `${mediaList.length} photo${mediaList.length !== 1 ? 's' : ''}`;
+      i18n().bind(photoCountElement, 'gallery.page.photoCount', { count: mediaList.length });
     }
 
     // Display the gallery
@@ -143,7 +152,7 @@ async function loadGallery(partyId) {
 
   } catch (error) {
     console.error('Error loading gallery:', error);
-    showError('Failed to load gallery');
+    showError('gallery.page.loadFailed');
   }
 }
 
@@ -176,6 +185,7 @@ function revokeMediaImages() {
 window.addEventListener('pagehide', revokeMediaImages);
 
 function displayGallery(mediaList) {
+  galleryMedia = mediaList;
   const galleryGrid = document.getElementById('galleryGrid');
   if (!galleryGrid) return;
 
@@ -185,7 +195,10 @@ function displayGallery(mediaList) {
   galleryGrid.innerHTML = '';
 
   if (mediaList.length === 0) {
-    galleryGrid.innerHTML = '<div class="no-images">No photos available for this party yet.</div>';
+    const empty = document.createElement('div');
+    empty.className = 'no-images';
+    empty.textContent = t('gallery.page.empty');
+    galleryGrid.replaceChildren(empty);
     return;
   }
 
@@ -199,16 +212,16 @@ function displayGallery(mediaList) {
     const opener = document.createElement('button');
     opener.type = 'button';
     opener.className = 'gallery-open-btn';
-    opener.setAttribute('aria-label', `Open party photo ${index + 1}`);
+    opener.setAttribute('aria-label', t('gallery.page.openPhoto', { number: formatNumber(index + 1) }));
 
     const img = document.createElement('img');
-    img.alt = `Party photo ${index + 1}`;
+    img.alt = t('gallery.page.photoAlt', { number: formatNumber(index + 1) });
     img.loading = 'lazy';
 
     const showUnavailable = () => {
       const unavailable = document.createElement('span');
       unavailable.className = 'gallery-image-unavailable';
-      unavailable.textContent = 'Image unavailable';
+      unavailable.textContent = t('gallery.page.imageUnavailable');
       opener.replaceChildren(unavailable);
     };
     img.onerror = showUnavailable;
@@ -234,22 +247,29 @@ function setupModal() {
   modal.className = 'image-modal';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-label', 'Photo viewer');
+  modal.setAttribute('aria-label', t('gallery.viewer.label'));
   modal.setAttribute('aria-hidden', 'true');
   modal.tabIndex = -1;
   modal.innerHTML = `
     <div class="modal-content">
-      <button class="modal-close" aria-label="Close">&times;</button>
-      <button class="media-delete-btn modal-delete" aria-label="Delete photo" hidden>${TRASH_ICON}</button>
-      <button class="modal-nav modal-prev" aria-label="Previous image">&larr;</button>
+      <button class="modal-close">&times;</button>
+      <button class="media-delete-btn modal-delete" hidden>${TRASH_ICON}</button>
+      <button class="modal-nav modal-prev">&larr;</button>
       <img class="modal-image" alt="">
-      <button class="modal-nav modal-next" aria-label="Next image">&rarr;</button>
+      <button class="modal-nav modal-next">&rarr;</button>
       <p class="modal-details">
         <a class="modal-uploader"></a><span class="modal-uploaded-at"></span>
-        <button type="button" class="report-link modal-report" hidden>Report photo</button>
+        <button type="button" class="report-link modal-report" hidden></button>
       </p>
     </div>
   `;
+  // Bound labels follow a language switch while the viewer stays in the page.
+  i18n().bindAttr(modal, 'aria-label', 'gallery.viewer.label');
+  i18n().bindAttr(modal.querySelector('.modal-close'), 'aria-label', 'common.ui.close');
+  i18n().bindAttr(modal.querySelector('.modal-delete'), 'aria-label', 'gallery.page.deletePhoto');
+  i18n().bindAttr(modal.querySelector('.modal-prev'), 'aria-label', 'gallery.viewer.previous');
+  i18n().bindAttr(modal.querySelector('.modal-next'), 'aria-label', 'gallery.viewer.next');
+  i18n().bind(modal.querySelector('.modal-report'), 'gallery.viewer.report');
   document.body.appendChild(modal);
 
   // Close modal events
@@ -295,8 +315,10 @@ function setupModal() {
   modal.querySelector('.modal-report').addEventListener('click', () => {
     const media = currentMediaList[currentIndex];
     if (!media) return;
-    const who = media.uploaderHandle ? ` by @${media.uploaderHandle}` : '';
-    window.openReportDialog({ targetType: 'MEDIA', targetId: Number(media.id), targetName: `Photo${who}` });
+    const targetName = media.uploaderHandle
+      ? t('gallery.viewer.photoBy', { handle: media.uploaderHandle })
+      : t('gallery.viewer.photo');
+    window.openReportDialog({ targetType: 'MEDIA', targetId: Number(media.id), targetName });
   });
 
   modal.querySelector('.modal-delete').addEventListener('click', () => {
@@ -354,19 +376,17 @@ function showModalImage(modalImage, mediaId, index) {
     }
   }
   showModalDetails(currentMediaList[index]);
-  modalImage.alt = `Party photo ${index + 1}`;
+  modalImage.alt = t('gallery.page.photoAlt', { number: formatNumber(index + 1) });
   modalImage.removeAttribute('src');
   loadMediaImage(mediaId)
     .then(url => {
       // Ignore late responses after the user moved on to another image
       if (currentMediaList[currentIndex]?.id === mediaId) modalImage.src = url;
     })
-    .catch(() => { modalImage.alt = 'Image unavailable'; });
+    .catch(() => { modalImage.alt = t('gallery.page.imageUnavailable'); });
 }
 
-const UPLOAD_TIME_FORMAT = new Intl.DateTimeFormat('de-AT', {
-  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-});
+const UPLOAD_TIME_OPTIONS = { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' };
 
 function showModalDetails(media) {
   const uploader = document.querySelector('.image-modal .modal-uploader');
@@ -377,12 +397,14 @@ function showModalDetails(media) {
     uploader.textContent = media.uploaderDisplayName || media.uploaderHandle;
     uploader.href = `/profile/profile.html?handle=${encodeURIComponent(media.uploaderHandle)}`;
   } else {
-    uploader.textContent = 'Unknown user';
+    uploader.textContent = t('gallery.viewer.unknownUser');
     uploader.removeAttribute('href');
   }
 
   const time = media?.uploadedAt ? new Date(media.uploadedAt) : null;
-  uploadedAt.textContent = time && !isNaN(time) ? ` · ${UPLOAD_TIME_FORMAT.format(time)}` : '';
+  uploadedAt.textContent = time && !isNaN(time)
+    ? t('gallery.viewer.uploadedAt', { date: window.partyhubFormat.dateTime(time, UPLOAD_TIME_OPTIONS) })
+    : '';
 
   // Signed-in viewers may report photos they did not upload.
   const report = document.querySelector('.image-modal .modal-report');
@@ -490,18 +512,18 @@ function navigateModal(direction) {
   showModalImage(modalImage, currentMediaList[currentIndex].id, currentIndex);
 }
 
-function showError(message) {
+function showError(key) {
   const galleryGrid = document.getElementById('galleryGrid');
   if (galleryGrid) {
     const error = document.createElement("div");
     error.className = "no-images";
-    error.textContent = message;
+    i18n().bind(error, key);
     galleryGrid.replaceChildren(error);
   }
 
   const photoCountElement = document.getElementById('photo-count');
   if (photoCountElement) {
-    photoCountElement.textContent = '0 photos';
+    i18n().bind(photoCountElement, 'gallery.page.photoCount', { count: 0 });
   }
 }
 
@@ -553,9 +575,12 @@ function setupUpload(partyId) {
 
 /** The reason a file can't be uploaded, or null if it passes the client-side checks. */
 function uploadProblem(file) {
-  if (!ALLOWED_UPLOAD_TYPES.includes(file.type)) return 'only JPEG, PNG, GIF or WebP images are allowed';
-  if (file.size === 0) return 'the file is empty';
-  if (file.size > MAX_UPLOAD_BYTES) return `${(file.size / 1048576).toFixed(1)} MB is larger than 5 MB`;
+  if (!ALLOWED_UPLOAD_TYPES.includes(file.type)) return t('gallery.upload.wrongType');
+  if (file.size === 0) return t('gallery.upload.empty');
+  if (file.size > MAX_UPLOAD_BYTES) {
+    const size = window.partyhubFormat.number(file.size / 1048576, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return t('gallery.upload.tooLarge', { size, max: formatNumber(5) });
+  }
   return null;
 }
 
@@ -565,14 +590,14 @@ async function uploadPhotos(partyId, files) {
     return;
   }
   if (files.length > MAX_UPLOAD_FILES) {
-    showStatus(`You can upload at most ${MAX_UPLOAD_FILES} photos at once (you selected ${files.length}).`, { error: true });
+    showStatus(t('gallery.upload.tooMany', { max: formatNumber(MAX_UPLOAD_FILES), count: files.length, selected: formatNumber(files.length) }), { error: true });
     return;
   }
   const rejected = files
     .map(file => ({ name: file.name, reason: uploadProblem(file) }))
     .filter(item => item.reason);
   if (rejected.length > 0) {
-    showStatus('Nothing was uploaded. Please fix these files:', { error: true, items: rejected });
+    showStatus(t('gallery.upload.rejected'), { error: true, items: rejected });
     return;
   }
 
@@ -583,8 +608,9 @@ async function uploadPhotos(partyId, files) {
 
   // One request per photo keeps every request below the server and proxy body limits
   for (let i = 0; i < files.length; i++) {
-    addBtn.textContent = `Uploading ${i + 1} of ${files.length}…`;
-    showStatus(`Uploading ${i + 1} of ${files.length}…`);
+    const progress = t('gallery.upload.progress', { current: formatNumber(i + 1), total: formatNumber(files.length) });
+    addBtn.textContent = progress;
+    showStatus(progress);
     const formData = new FormData();
     formData.append('file', files[i], files[i].name);
     try {
@@ -599,17 +625,17 @@ async function uploadPhotos(partyId, files) {
       }
     } catch (error) {
       console.error('Upload failed:', error);
-      failed.push({ name: files[i].name, reason: 'network error' });
+      failed.push({ name: files[i].name, reason: t('gallery.upload.networkError') });
     }
   }
 
   addBtn.disabled = false;
-  addBtn.textContent = 'Add photos';
+  i18n().bind(addBtn, 'gallery.page.addPhotos');
   await loadGallery(partyId);
 
-  const done = `${uploaded} photo${uploaded === 1 ? '' : 's'} uploaded.`;
+  const done = t('gallery.upload.done', { count: uploaded, amount: formatNumber(uploaded) });
   if (failed.length > 0) {
-    showStatus(`${done} ${failed.length} could not be uploaded:`, { error: true, items: failed });
+    showStatus(t('gallery.upload.partlyFailed', { done, count: failed.length, amount: formatNumber(failed.length) }), { error: true, items: failed });
   } else {
     showStatus(done);
   }
@@ -623,7 +649,7 @@ function createDeleteButton(mediaId) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'media-delete-btn';
-  button.setAttribute('aria-label', 'Delete photo');
+  button.setAttribute('aria-label', t('gallery.page.deletePhoto'));
   button.innerHTML = TRASH_ICON;
   button.addEventListener('click', event => {
     event.stopPropagation(); // don't open the photo viewer
@@ -633,7 +659,7 @@ function createDeleteButton(mediaId) {
 }
 
 async function deleteMedia(mediaId) {
-  if (!window.confirm('Delete this photo from the party gallery? This cannot be undone.')) return;
+  if (!window.confirm(t('gallery.page.confirmDelete'))) return;
 
   const modal = document.querySelector('.image-modal');
   const modalWasOpen = Boolean(modal?.classList.contains('active'));
@@ -647,12 +673,12 @@ async function deleteMedia(mediaId) {
       method: 'DELETE'
     });
     if (!response.ok) {
-      showStatus(`The photo could not be deleted: ${await errorMessage(response)}`, { error: true });
+      showStatus(t('gallery.page.deleteFailed', { reason: await errorMessage(response) }), { error: true });
       return;
     }
   } catch (error) {
     console.error('Delete failed:', error);
-    showStatus('The photo could not be deleted: network error', { error: true });
+    showStatus(t('gallery.page.deleteFailed', { reason: t('gallery.upload.networkError') }), { error: true });
     return;
   }
 
@@ -661,25 +687,26 @@ async function deleteMedia(mediaId) {
   }
   await loadGallery(currentPartyId);
   focusGalleryOpener({ index: deletedIndex });
-  showStatus('Photo deleted.');
+  showStatus(t('gallery.page.deleted'));
 }
 
 // ---------- Status line ----------
 
+/** Translated reason for a failed request: the API error code, else one per HTTP status. */
 async function errorMessage(response) {
+  let body = null;
   try {
-    const body = await response.json();
-    if (body && typeof body.error === 'string') return body.error;
+    body = await response.json();
   } catch (_) {
     // not JSON, fall back to the status code
   }
-  switch (response.status) {
-    case 401: return 'please log in again';
-    case 403: return 'you are not allowed to do this';
-    case 404: return 'not found';
-    case 413: return 'the file is too large';
-    default: return `server error (${response.status})`;
-  }
+  const fallback = {
+    401: 'gallery.errors.loginAgain',
+    403: 'gallery.errors.notAllowed',
+    404: 'gallery.errors.notFound',
+    413: 'gallery.errors.tooLarge',
+  }[response.status] || 'gallery.errors.server';
+  return i18n().errorText(body, fallback);
 }
 
 /** Shows a message (and optional per-file reasons) under the header; text only, never HTML. */
@@ -691,7 +718,7 @@ function showStatus(message, { error = false, items = [] } = {}) {
     const list = document.createElement('ul');
     items.forEach(item => {
       const entry = document.createElement('li');
-      entry.textContent = `${item.name}: ${item.reason}`;
+      entry.textContent = t('gallery.upload.fileReason', { name: item.name, reason: item.reason });
       list.appendChild(entry);
     });
     status.appendChild(list);

@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="profile">
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Followers</title>
+    <title data-i18n="profile.followers.pageTitle">Followers</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -23,14 +27,14 @@
     <div class="app-shell">
       <div class="container py-4">
         <header class="page-header">
-          <h1 class="page-title font-heading">Followers</h1>
-          <p class="page-subtitle font-body-text">People who follow you</p>
+          <h1 class="page-title font-heading" data-i18n="profile.followers.pageTitle">Followers</h1>
+          <p class="page-subtitle font-body-text" data-i18n="profile.followers.peopleWhoFollowYou">People who follow you</p>
         </header>
-        <p class="muted">No followers yet.</p>
+        <p class="muted" data-i18n="profile.followers.noFollowersYet">No followers yet.</p>
       </div>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg
             class="nav-icon icon--pink"
             width="28"
@@ -51,7 +55,7 @@
         <a
           class="nav-btn"
           href="/listPartys/listPartys.html"
-          aria-label="List Parties"
+          aria-label="List Parties" data-i18n-attr="aria-label:common.ui.listParties"
         >
           <svg
             class="nav-icon icon--pink"
@@ -83,7 +87,7 @@
         <a
           class="nav-btn"
           href="/notifications/notifications.html"
-          aria-label="Notifications"
+          aria-label="Notifications" data-i18n-attr="aria-label:common.ui.notifications"
         >
           <svg
             class="nav-icon icon--pink"
@@ -106,7 +110,7 @@
             />
           </svg>
         </a>
-        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile">
+        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile" data-i18n-attr="aria-label:common.nav.profile">
           <svg
             class="nav-icon icon--pink"
             width="28"

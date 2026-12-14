@@ -12,6 +12,7 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@at.htl.validation.FeeFitsCurrency(message = "Fee has more decimals than the currency allows")
 public record PartyCreateDto(
         @NotBlank(message = "Title is required")
         @Size(min = 2, max = 100, message = "Title must be 2-100 characters")
@@ -29,6 +30,11 @@ public record PartyCreateDto(
         @DecimalMax(value = "99999.99", message = "Fee is too high")
         @JsonDeserialize(using=at.htl.validation.StrictDoubleDeserializer.class)
         Double fee,
+
+        /** ISO 4217 code of the fee. Optional: create stores EUR, update keeps the stored currency. */
+        @at.htl.validation.ValidCurrency(message = "Currency is not supported")
+        @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictTextDeserializer.class)
+        String feeCurrency,
 
         @NotNull(message = "Start time is required", groups = OnCreate.class)
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")

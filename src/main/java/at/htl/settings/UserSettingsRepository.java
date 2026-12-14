@@ -20,12 +20,33 @@ public class UserSettingsRepository {
     /** Stores the user's preferences, creating the row on the first change. */
     @Transactional
     public UserSettings save(Long userId, UserSettingsDto dto) {
-        UserSettings settings = findByUserId(userId).orElseGet(() -> {
+        UserSettings settings = findOrCreate(userId);
+        settings.setTheme(dto.theme());
+        return settings;
+    }
+
+    /** Replaces the Language & Region preferences; the theme is left as it is. */
+    @Transactional
+    public UserSettings saveLanguageRegion(Long userId, LanguageRegionDto dto) {
+        UserSettings settings = findOrCreate(userId);
+        settings.setLanguageRegion(dto.locale(), dto.formatRegion(), dto.dateFormat(), dto.timeFormat(),
+                dto.numberRegion(), dto.weekStart());
+        return settings;
+    }
+
+    /** Sets only the language, e.g. when post-login reconciliation adopts one. */
+    @Transactional
+    public UserSettings saveLocale(Long userId, String locale) {
+        UserSettings settings = findOrCreate(userId);
+        settings.setLocale(locale);
+        return settings;
+    }
+
+    private UserSettings findOrCreate(Long userId) {
+        return findByUserId(userId).orElseGet(() -> {
             UserSettings created = new UserSettings(userId);
             entityManager.persist(created);
             return created;
         });
-        settings.setTheme(dto.theme());
-        return settings;
     }
 }

@@ -108,14 +108,14 @@ public class PartyRepository {
     public Response addParty(PartyCreateDto partyCreateDto, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         User host = entityManager.find(User.class, userId);
         if (host == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -140,7 +140,7 @@ public class PartyRepository {
     public Response removeParty(Long id, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
@@ -150,7 +150,7 @@ public class PartyRepository {
         }
         if (party.getHost_user() == null || !Objects.equals(party.getHost_user().getId(), userId)) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(java.util.Map.of("error", "Only the party host can delete this party"))
+                    .entity(at.htl.validation.ApiError.legacy("host_only", "Only the party host can delete this party"))
                     .build();
         }
         notifyCancellationRecipients(party);
@@ -164,9 +164,11 @@ public class PartyRepository {
      * invitees are notified once each; the host never through this path. Returns the number notified.
      * Must run inside a transaction.
      */
-    public int removeAsPartyHub(Party party, at.htl.notification.SystemNotificationType type, String guestMessage) {
+    public int removeAsPartyHub(Party party, at.htl.notification.SystemNotificationType type, String guestMessage,
+                                String messageKey, Map<String, String> messageParams) {
         Set<User> recipients = cancellationRecipients(party);
-        recipients.forEach(recipient -> notificationRepository.createSystemNotification(recipient, type, guestMessage));
+        recipients.forEach(recipient -> notificationRepository.createSystemNotification(recipient, type, guestMessage,
+                messageKey, messageParams));
         deleteParty(party);
         return recipients.size();
     }
@@ -204,7 +206,7 @@ public class PartyRepository {
     public Response updateParty(Long id, PartyCreateDto partyCreateDto, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
@@ -220,7 +222,7 @@ public class PartyRepository {
         User host = entityManager.find(User.class, userId);
         if (host == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -230,6 +232,10 @@ public class PartyRepository {
         party.setTitle(partyCreateDto.title());
         party.setDescription(partyCreateDto.description());
         party.setFee(partyCreateDto.fee());
+        // Clients without currency support (the iOS app) keep the stored currency.
+        if (partyCreateDto.feeCurrency() != null) {
+            party.setFeeCurrency(partyCreateDto.feeCurrency());
+        }
         party.setTime_start(partyCreateDto.time_start());
         party.setTime_end(partyCreateDto.time_end());
         party.setWebsite(partyCreateDto.website());
@@ -374,7 +380,8 @@ public class PartyRepository {
         );
         String hostName = displayName(host);
         String message = hostName + " invited you to the party \"" + party.getTitle() + "\"";
-        Notification notification = new Notification(recipient, host, party, message);
+        Notification notification = new Notification(recipient, host, party, message)
+                .keyed("notifications.invitation.received", Notification.params("actor", hostName, "party", party.getTitle()));
         notificationRepository.createNotification(notification, NotificationCategory.PARTY_INVITES);
     }
 
@@ -419,7 +426,8 @@ public class PartyRepository {
         }
 
         String message = "The party \"" + party.getTitle() + "\" was canceled.";
-        Notification notification = new Notification(recipient, host, null, message);
+        Notification notification = new Notification(recipient, host, null, message)
+                .keyed("notifications.party.canceled", Notification.params("party", party.getTitle()));
         notificationRepository.createNotification(notification, NotificationCategory.PARTY_CANCELLATIONS);
     }
 
@@ -429,17 +437,17 @@ public class PartyRepository {
             if (recipient.getId() != null &&
                     !recipient.getId().equals(actorUserId) &&
                     (skippedUserIds == null || !skippedUserIds.contains(recipient.getId()))) {
-                notificationRepository.createNotification(new Notification(recipient, sender, party, message),
+                notificationRepository.createNotification(new Notification(recipient, sender, party, message)
+                                .keyed("notifications.party.updated", Notification.params("party", party.getTitle())),
                         NotificationCategory.PARTY_UPDATES);
             }
         }
     }
 
     private void notifyPartyDeleted(Party party) {
-        String message = "The party \"" + party.getTitle() + "\" was deleted.";
         for (User recipient : collectPartyRecipients(party).values()) {
-            outOfAppNotificationService.send(recipient, "PartyHub: Party deleted", message,
-                    NotificationCategory.PARTY_CANCELLATIONS);
+            outOfAppNotificationService.sendLocalized(recipient, "mail.partyDeleted.subject", "mail.partyDeleted.body",
+                    Map.of("party", party.getTitle()), NotificationCategory.PARTY_CANCELLATIONS);
         }
     }
 
@@ -470,7 +478,7 @@ public class PartyRepository {
     private String partyUpdateSignature(Party party) {
         return Objects.toString(party.getTitle(), "") + "|" +
                 Objects.toString(party.getDescription(), "") + "|" +
-                Objects.toString(party.getFee(), "") + "|" +
+                Objects.toString(party.getFee(), "") + "|" + party.getFeeCurrency() + "|" +
                 Objects.toString(party.getTime_start(), "") + "|" +
                 Objects.toString(party.getTime_end(), "") + "|" +
                 Objects.toString(party.getWebsite(), "") + "|" +
@@ -649,27 +657,27 @@ public class PartyRepository {
     public Response attendParty(Long partyId, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         Party party = getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party not found"))
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
                     .build();
         }
 
         if (party.getHost_user() != null && Objects.equals(party.getHost_user().getId(), userId)) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(Map.of("error", "Hosts cannot join their own party"))
+                    .entity(at.htl.validation.ApiError.legacy("host_cannot_join", "Hosts cannot join their own party"))
                     .build();
         }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -686,7 +694,9 @@ public class PartyRepository {
                         ? invitation.get().getSender().getId()
                         : null;
                 notificationRepository.deleteInvitationNotifications(party.getId(), senderId, user.getId());
-                notifyHost(party, user, displayName(user) + " accepted your invitation to the party \"" + party.getTitle() + "\".");
+                notifyHost(party, user, displayName(user) + " accepted your invitation to the party \"" + party.getTitle() + "\".",
+                        "notifications.invitation.accepted",
+                        Notification.params("actor", displayName(user), "party", party.getTitle()));
             }
         }
 
@@ -696,21 +706,21 @@ public class PartyRepository {
     public Response leaveParty(Long partyId, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         Party party = getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party not found"))
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
                     .build();
         }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -726,7 +736,8 @@ public class PartyRepository {
                 invitation.get().setStatus(INVITATION_DECLINED);
                 entityManager.merge(invitation.get());
             }
-            notifyHost(party, user, displayName(user) + " left the party \"" + party.getTitle() + "\".");
+            notifyHost(party, user, displayName(user) + " left the party \"" + party.getTitle() + "\".",
+                    "notifications.party.guestLeft", Notification.params("actor", displayName(user), "party", party.getTitle()));
             entityManager.merge(party);
             return Response.ok(party).build();
         }
@@ -736,21 +747,21 @@ public class PartyRepository {
     public Response attendStatus(Long partyId, Long userId) {
         if (userId == null) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(java.util.Map.of("error", "User ID required"))
+                    .entity(at.htl.validation.ApiError.legacy("user_id_required", "User ID required"))
                     .build();
         }
 
         Party party = getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "Party not found"))
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
                     .build();
         }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND)
-                    .entity(java.util.Map.of("error", "User not found"))
+                    .entity(at.htl.validation.ApiError.legacy("user_not_found", "User not found"))
                     .build();
         }
 
@@ -812,6 +823,7 @@ public class PartyRepository {
         party.setTitle(dto.title());
         party.setDescription(dto.description());
         party.setFee(dto.fee());
+        party.setFeeCurrency(dto.feeCurrency() == null ? "EUR" : dto.feeCurrency());
         party.setTime_start(dto.time_start());
         party.setTime_end(dto.time_end());
         party.setWebsite(dto.website());
@@ -886,10 +898,13 @@ public class PartyRepository {
         String message = quantity == 0
                 ? name + " will no longer bring " + item + "."
                 : name + " will bring " + amount + " of " + item + ".";
-        notifyHost(party, guest, message);
+        String key = quantity == 0 ? "notifications.bringAlong.withdrawn"
+                : unit == null ? "notifications.bringAlong.pledged" : "notifications.bringAlong.pledgedWithUnit";
+        notifyHost(party, guest, message, key, Notification.params("actor", name, "item", item,
+                "count", quantity == 0 ? null : Integer.toString(quantity), "unit", quantity == 0 ? null : unit));
     }
 
-    private void notifyHost(Party party, User actor, String message) {
+    private void notifyHost(Party party, User actor, String message, String key, Map<String, String> params) {
         User host = party.getHost_user();
         if (host == null || actor == null) {
             return;
@@ -899,7 +914,7 @@ public class PartyRepository {
             return;
         }
 
-        Notification notification = new Notification(host, actor, party, message);
+        Notification notification = new Notification(host, actor, party, message).keyed(key, params);
         notificationRepository.createNotification(notification, NotificationCategory.INVITATION_RESPONSES);
     }
 

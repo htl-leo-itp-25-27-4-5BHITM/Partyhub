@@ -81,7 +81,7 @@ public class UserResource {
     @Authenticated
     public Response createUser() {
         // Identity provisioning is owned by Keycloak, never by an arbitrary request body.
-        return Response.status(Response.Status.FORBIDDEN).entity(Map.of("error", "identity_managed_by_keycloak")).build();
+        return Response.status(Response.Status.FORBIDDEN).entity(at.htl.validation.ApiError.of("identity_managed_by_keycloak", "Accounts are created by signing in with Keycloak")).build();
     }
 
     @GET
@@ -414,13 +414,13 @@ public class UserResource {
         User currentUser = currentUserResolver.requireCurrentUser();
         if (!currentUser.getId().equals(id)) {
             return Response.status(Response.Status.FORBIDDEN)
-                    .entity(java.util.Map.of("error", "Cannot upload a profile picture for another user"))
+                    .entity(at.htl.validation.ApiError.legacy("forbidden_other_user", "Cannot upload a profile picture for another user"))
                     .build();
         }
 
         if (fileUpload == null || fileUpload.size() == 0 || fileUpload.size() > 5 * 1024 * 1024) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "An image file is required")).build();
+                    .entity(at.htl.validation.ApiError.legacy("image_required", "An image file is required")).build();
         }
 
         Path target = null;
@@ -428,7 +428,7 @@ public class UserResource {
             ImageType type = ImageType.detect(fileUpload.uploadedFile()).orElse(null);
             if (type == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity(Map.of("error", "Upload a JPEG, PNG, GIF or WebP image")).build();
+                        .entity(at.htl.validation.ApiError.legacy("image_type_unsupported", "Upload a JPEG, PNG, GIF or WebP image")).build();
             }
 
             Path base = Paths.get(uploadDir).toAbsolutePath().normalize();
@@ -465,7 +465,7 @@ public class UserResource {
             deleteProfileFile(target);
             logger.error("Failed to store profile picture for user " + id, e);
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(Map.of("error", "Failed to store profile picture")).build();
+                    .entity(at.htl.validation.ApiError.legacy("image_store_failed", "Failed to store profile picture")).build();
         }
     }
 

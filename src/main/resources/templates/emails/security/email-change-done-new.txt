@@ -1,11 +1,11 @@
-Your e-mail address was changed
+{t.get('mail.security.changeDoneNew.title')}
 
-Hi {displayName},
+{t.get('mail.greeting')}
 
-Your e-mail address was changed successfully. From now on you log in to PartyHub with {newEmail}.
+{t.get('mail.security.changeDoneNew.intro')}
 
-Open PartyHub: {siteUrl}
+{t.get('mail.security.changeDoneNew.button')}: {siteUrl}
 
 ---
-This is a security message about your PartyHub account. It is sent even if you turned notifications off.
-PartyHub never asks for your password by e-mail.
+{t.get('mail.security.footer')}
+{t.get('mail.security.noPassword')}

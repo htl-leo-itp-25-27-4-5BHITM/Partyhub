@@ -151,3 +151,15 @@ test('valid legacy migrates even when an unrelated v2 record is corrupt', () => 
   assert.deepEqual(plain(listed.unreadable), [{id:a.id}]);
   assert.equal(app.data.get(key), '{bad');
 });
+
+test('a GBP fee currency survives the draft round-trip; drafts without one have no currency field', () => {
+  const { store } = setup(); const drafts = store('one');
+  const withCurrency = snapshot('Pub Quiz');
+  withCurrency.fields.entry_costs = '7.5'; withCurrency.fields.fee_currency = 'GBP';
+  const saved = drafts.save(withCurrency);
+  assert.equal(store('one').get(saved.id).fields.fee_currency, 'GBP');
+  assert.equal(store('one').get(saved.id).fields.entry_costs, '7.5');
+  // A draft saved before currencies existed: the editor falls back to EUR (addParty.js restoreDraft).
+  const legacy = drafts.save(snapshot('Old draft'));
+  assert.equal(Object.hasOwn(store('one').get(legacy.id).fields, 'fee_currency'), false);
+});

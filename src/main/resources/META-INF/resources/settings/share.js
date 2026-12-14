@@ -9,9 +9,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
-      window.settings.toast("Link copied");
+      window.settings.toast(window.partyhubI18n.t("settings.share.copied"));
     } catch {
-      window.settings.toast("The link could not be copied. Select it above and copy it yourself.", { error: true });
+      window.settings.toast(window.partyhubI18n.t("settings.share.copyFailed"), { error: true });
     }
   }
 
@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("shareBtn").addEventListener("click", async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${user.displayName || user.distinctName} on PartyHub`, url: link });
+        await navigator.share({ title: window.partyhubI18n.t("settings.share.title", { name: user.displayName || user.distinctName }), url: link });
       } catch (error) {
         if (error?.name !== "AbortError") copy();
       }

@@ -136,14 +136,14 @@ public class MediaRepository {
     public Response delete(long mediaId, long callerId) {
         Media media = entityManager.find(Media.class, mediaId);
         if (media == null) {
-            return error(Response.Status.NOT_FOUND, "Media not found");
+            return error(Response.Status.NOT_FOUND, "media_not_found", "Media not found");
         }
         // The uploader keeps the right to delete their photo even after leaving a private party.
         if (!canDelete(media, callerId)) {
             if (findVisibleMedia(mediaId, callerId).isEmpty()) {
-                return error(Response.Status.NOT_FOUND, "Media not found");
+                return error(Response.Status.NOT_FOUND, "media_not_found", "Media not found");
             }
-            return error(Response.Status.FORBIDDEN, "Only the uploader or the party host can delete this photo");
+            return error(Response.Status.FORBIDDEN, "media_delete_forbidden", "Only the uploader or the party host can delete this photo");
         }
 
         remove(media);
@@ -201,34 +201,34 @@ public class MediaRepository {
     public Response upload(FileUploadInput input, long partyId, long userId) {
         Party party = partyRepository.getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
-            return error(Response.Status.NOT_FOUND, "Party not found");
+            return error(Response.Status.NOT_FOUND, "party_not_found", "Party not found");
         }
         if (!hasGalleryAccess(party, userId)) {
-            return error(Response.Status.FORBIDDEN, JOIN_TO_SEE_GALLERY);
+            return error(Response.Status.FORBIDDEN, "gallery_members_only", JOIN_TO_SEE_GALLERY);
         }
         Instant deadline = party.getGalleryUploadDeadline();
         if (deadline != null && !Instant.now().isBefore(deadline)) {
-            return error(Response.Status.CONFLICT, "Photo uploads close 48 hours after the party ends");
+            return error(Response.Status.CONFLICT, "gallery_upload_closed", "Photo uploads close 48 hours after the party ends");
         }
         User user = userRepository.getUser(userId);
 
         List<AcceptedUpload> accepted = new ArrayList<>();
         for (FileUpload file : input.file) {
             if (file == null || file.uploadedFile() == null || file.size() == 0) {
-                return error(Response.Status.BAD_REQUEST, "Empty files are not allowed");
+                return error(Response.Status.BAD_REQUEST, "image_empty", "Empty files are not allowed");
             }
             if (file.size() > MAX_FILE_SIZE) {
-                return error(Response.Status.BAD_REQUEST, "File size must be at most 5 MiB");
+                return error(Response.Status.BAD_REQUEST, "image_too_large", "File size must be at most 5 MiB");
             }
             Optional<ImageType> type;
             try {
                 type = ImageType.detect(file.uploadedFile());
             } catch (IOException e) {
                 logger.errorf("Failed to read uploaded file: %s", e.getMessage());
-                return error(Response.Status.BAD_REQUEST, "Uploaded file could not be read");
+                return error(Response.Status.BAD_REQUEST, "image_unreadable", "Uploaded file could not be read");
             }
             if (type.isEmpty()) {
-                return error(Response.Status.BAD_REQUEST, "Only image files (JPEG, PNG, GIF, WebP) are allowed");
+                return error(Response.Status.BAD_REQUEST, "image_type_unsupported", "Only image files (JPEG, PNG, GIF, WebP) are allowed");
             }
             accepted.add(new AcceptedUpload(file, type.get()));
         }
@@ -249,7 +249,7 @@ public class MediaRepository {
         } catch (IOException e) {
             logger.errorf("Failed to store gallery upload for party %d: %s", partyId, e.getMessage());
             deleteQuietly(moved);
-            return error(Response.Status.INTERNAL_SERVER_ERROR, "Failed to store the uploaded image");
+            return error(Response.Status.INTERNAL_SERVER_ERROR, "image_store_failed", "Failed to store the uploaded image");
         }
 
         try {
@@ -280,8 +280,8 @@ public class MediaRepository {
         }
     }
 
-    private Response error(Response.Status status, String message) {
-        return Response.status(status).entity(Map.of("error", message)).build();
+    private Response error(Response.Status status, String code, String message) {
+        return Response.status(status).entity(at.htl.validation.ApiError.legacy(code, message)).build();
     }
 
     private MediaDto toMediaDto(Media media, Long callerId) {

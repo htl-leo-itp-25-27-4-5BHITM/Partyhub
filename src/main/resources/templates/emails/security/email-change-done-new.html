@@ -1,8 +1,8 @@
 {#include emails/security/layout}
-{#title}Your e-mail address was changed{/title}
-<p><strong>Hi {displayName},</strong></p>
-<p>Your e-mail address was changed successfully. From now on you log in to PartyHub with <strong>{newEmail}</strong>.</p>
+{#title}{t.get('mail.security.changeDoneNew.title')}{/title}
+<p><strong>{t.get('mail.greeting')}</strong></p>
+<p>{t.get('mail.security.changeDoneNew.intro')}</p>
 <div class="actions">
-    <a href="{siteUrl}" class="btn">Open PartyHub</a>
+    <a href="{siteUrl}" class="btn">{t.get('mail.security.changeDoneNew.button')}</a>
 </div>
 {/include}

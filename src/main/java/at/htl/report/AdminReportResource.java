@@ -139,12 +139,12 @@ public class AdminReportResource {
     }
 
     private static Response invalid(String message) {
-        return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", "invalid_input", "message", message)).build();
+        return Response.status(Response.Status.BAD_REQUEST).entity(at.htl.validation.ApiError.of("invalid_input", message)).build();
     }
 
     private static Response nothingPending() {
         return Response.status(Response.Status.CONFLICT)
-                .entity(Map.of("error", "nothing_pending", "message", "This target has no open reports")).build();
+                .entity(at.htl.validation.ApiError.of("nothing_pending", "This target has no open reports")).build();
     }
 
     private static Response ok(Object entity) {

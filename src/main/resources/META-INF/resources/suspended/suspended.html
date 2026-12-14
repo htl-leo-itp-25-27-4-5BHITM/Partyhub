@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="auth">
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Account suspended · PartyHub</title>
+    <title data-i18n="auth.suspended.pageTitle">Account suspended · PartyHub</title>
     <meta name="theme-color" content="#1a1040" />
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
 
@@ -14,37 +18,37 @@
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="./suspended.css?v=20261214-scroll" />
 
-    <script src="../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="./suspended.js?v=20261210-moderation" defer></script>
   </head>
 
   <body class="suspended-page">
     <main class="suspended-card" aria-labelledby="suspendedTitle">
       <div class="suspended-icon" aria-hidden="true">🚫</div>
-      <h1 id="suspendedTitle">Account suspended</h1>
-      <p id="suspendedLead" class="suspended-lead">Loading…</p>
+      <h1 id="suspendedTitle" data-i18n="auth.suspended.accountSuspended">Account suspended</h1>
+      <p id="suspendedLead" class="suspended-lead" data-i18n="common.ui.loading">Loading…</p>
 
       <dl id="suspendedDetails" class="suspended-details" hidden>
-        <dt>Reason</dt>
+        <dt data-i18n="auth.suspended.reason">Reason</dt>
         <dd id="suspendedReason"></dd>
-        <dt>Until</dt>
+        <dt data-i18n="auth.suspended.until">Until</dt>
         <dd id="suspendedUntil"></dd>
       </dl>
 
       <section id="suspendedMessageBox" class="suspended-message" hidden>
-        <h2>Message from the PartyHub team</h2>
+        <h2 data-i18n="auth.suspended.messageFromThePartyhub">Message from the PartyHub team</h2>
         <p id="suspendedMessage"></p>
       </section>
 
       <section id="suspendedParties" class="suspended-parties" hidden>
-        <h2>Canceled parties</h2>
-        <p class="suspended-note">These parties of yours took place during the suspension and were canceled. Your guests were told the party was canceled, not why.</p>
+        <h2 data-i18n="auth.suspended.canceledParties">Canceled parties</h2>
+        <p class="suspended-note" data-i18n="auth.suspended.canceledPartiesNote">These parties of yours took place during the suspension and were canceled. Your guests were told the party was canceled, not why.</p>
         <ul id="suspendedPartyList"></ul>
       </section>
 
       <div class="suspended-actions">
-        <a id="backToApp" class="suspended-button" href="/index.html" hidden>Back to PartyHub</a>
-        <button id="logoutButton" class="suspended-button" type="button">Log out</button>
+        <a id="backToApp" class="suspended-button" href="/index.html" hidden data-i18n="auth.suspended.backToPartyhub">Back to PartyHub</a>
+        <button id="logoutButton" class="suspended-button" type="button" data-i18n="common.ui.logOut">Log out</button>
       </div>
     </main>
   </body>

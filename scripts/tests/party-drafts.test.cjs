@@ -2,6 +2,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { englishI18n } = require('../../src/test/js/i18n-test-helper.cjs');
+const { createFormatter } = require('../../src/main/resources/META-INF/resources/format.js');
+const englishFormat = () => createFormatter(() => ({ language: 'en', region: 'AT', prefs: {} }));
 const source = fs.readFileSync('src/main/resources/META-INF/resources/addParty/addParty.js', 'utf8');
 
 async function boot(storage = new Map(), user = '1', search = '') {
@@ -11,7 +14,7 @@ async function boot(storage = new Map(), user = '1', search = '') {
     if (!nodes.has(id)) nodes.set(id, { value: '', name: id, type: 'text', hidden: true, disabled: false,
       handlers: {}, addEventListener(name, fn) { this.handlers[name] = fn; },
       classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, removeAttribute() {},
-      textContent: '', innerHTML: '', style: {}, dataset: {} });
+      textContent: '', innerHTML: '', style: {}, dataset: {}, replaceChildren() {} });
     return nodes.get(id);
   };
   const names = ['title', 'description', 'time_start', 'time_end', 'location_address', 'entry_costs', 'theme', 'min_age', 'max_age', 'website'];
@@ -28,10 +31,11 @@ async function boot(storage = new Map(), user = '1', search = '') {
   let restored;
   const context = { console: { log() {}, warn() {}, error() {} }, URLSearchParams, URL, Date, crypto: require('node:crypto').webcrypto,
     document: { addEventListener(_, fn) { ready = fn; }, getElementById: node,
+      createElement: () => ({ textContent: '', setAttribute() {}, removeAttribute() {} }),
       querySelector: selector => selector === '.party-form' ? form : node(selector), querySelectorAll: selector => selector === '.wizard-step' ? indicators : [] },
     localStorage: { get length() { return storage.size; }, key: i => Array.from(storage.keys())[i] ?? null, getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
     window: { location: { search, href: 'http://localhost/addParty/addParty.html' + search }, history: { back() {}, replaceState(_, __, url) { context.window.location.href = String(url); } }, confirm: () => true,
-      getCurrentUserId: () => user,
+      getCurrentUserId: () => user, partyhubI18n: englishI18n(), partyhubFormat: englishFormat(), addEventListener() {},
       BringAlongStep: { load: async () => {}, snapshot: () => bring, restore: draft => { restored = draft; } },
       authService: { apiCall: async () => ({ ok: true, json: async () => [], status: 200 }) } },
   };

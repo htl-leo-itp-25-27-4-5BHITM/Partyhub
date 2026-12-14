@@ -5,7 +5,13 @@
     "test": "node input-validation.cjs",
     "test:login-theme": "node login-theme.cjs",
     "test:login-theme-actions": "node login-theme-actions.cjs",
-    "test:admin-dashboard": "node admin-dashboard.cjs"
+    "test:admin-dashboard": "node admin-dashboard.cjs",
+    "test:i18n-boot": "node i18n-boot.cjs",
+    "test:party-currency": "node party-currency.cjs",
+    "test:language-settings": "node language-settings.cjs",
+    "test:login-theme-locale": "node login-theme-locale.cjs",
+    "test:login-theme-form-keep": "node login-theme-form-keep.cjs",
+    "test:i18n-pages": "node i18n-pages.cjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

@@ -136,17 +136,15 @@ public class ReportReviewService {
         for (ContentReport report : pending) {
             report.resolve(outcome, note, adminSubject, adminName, now);
             notificationRepository.createSystemNotification(report.getReporter(), SystemNotificationType.REPORT_REVIEWED,
-                    feedback(report, outcome));
+                    feedback(report, outcome), feedbackKey(report, outcome),
+                    at.htl.notification.Notification.params("label", feedbackLabel(report)));
         }
         return pending.size();
     }
 
     /** The reporter's feedback. Names only the target as reported; never the note, the action or other reporters. */
     static String feedback(ContentReport report, ReportStatus outcome) {
-        String label = report.getSnapshotLabel();
-        if (label.length() > FEEDBACK_LABEL_MAX) {
-            label = label.substring(0, FEEDBACK_LABEL_MAX - 1) + "…";
-        }
+        String label = feedbackLabel(report);
         String what = switch (report.getTargetType()) {
             case USER -> "the user @" + label;
             case PARTY -> "the party \"" + label + "\"";
@@ -156,6 +154,17 @@ public class ReportReviewService {
                 ? "We reviewed it and took action."
                 : "We reviewed it and found no violation of our rules.";
         return "Thanks for reporting " + what + ". " + result;
+    }
+
+    /** notifications.system.reportReviewed.<user|party|media>.<actionTaken|noViolation> */
+    static String feedbackKey(ContentReport report, ReportStatus outcome) {
+        return "notifications.system.reportReviewed." + report.getTargetType().name().toLowerCase(java.util.Locale.ROOT)
+                + (outcome == ReportStatus.ACTION_TAKEN ? ".actionTaken" : ".noViolation");
+    }
+
+    private static String feedbackLabel(ContentReport report) {
+        String label = report.getSnapshotLabel();
+        return label.length() > FEEDBACK_LABEL_MAX ? label.substring(0, FEEDBACK_LABEL_MAX - 1) + "…" : label;
     }
 
     // ---------- helpers ----------

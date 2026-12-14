@@ -5,26 +5,17 @@
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await window.settings.ready())) return;
 
+  // Setting keys per card; titles and hints are settings.notifications.switches.<key>.title/.hint.
   const groups = {
-    masterCard: [["allEnabled", "All notifications", "Turn every notification on or off at once"]],
-    channelCard: [
-      ["inAppEnabled", "In the app", "Your inbox in PartyHub"],
-      ["emailEnabled", "By e-mail", "Including the weekly party digest"],
-    ],
-    categoryCard: [
-      ["partyInvites", "Party invitations", "New invitations and withdrawn ones"],
-      ["invitationResponses", "Answers to your parties", "Guests who accept, decline, join or leave"],
-      ["partyUpdates", "Party updates", "Changes to parties you go to, and the weekly digest"],
-      ["partyCancellations", "Cancelled parties", "When a party you go to is cancelled"],
-      ["followEvents", "Followers", "Follow requests, accepted requests and new followers"],
-      ["unfollows", "Unfollows", "When someone stops following you"],
-    ],
+    masterCard: ["allEnabled"],
+    channelCard: ["inAppEnabled", "emailEnabled"],
+    categoryCard: ["partyInvites", "invitationResponses", "partyUpdates", "partyCancellations", "followEvents", "unfollows"],
   };
   const inputs = {};
 
   const response = await window.settings.api("/api/me/notification-settings");
   if (!response.ok) {
-    window.settings.toast("Your notification settings could not be loaded.", { error: true });
+    window.settings.toast(window.partyhubI18n.t("settings.notifications.loadFailed"), { error: true });
     return;
   }
   const state = await response.json();
@@ -40,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   Object.entries(groups).forEach(([cardId, rows]) => {
     const card = document.getElementById(cardId);
-    rows.forEach(([key, title, hint]) => {
+    rows.forEach((key) => {
       const row = document.createElement("div");
       row.className = "settings-row switch-row";
       const text = document.createElement("span");
@@ -48,11 +39,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       const titleEl = document.createElement("span");
       titleEl.className = "row-title";
       titleEl.id = `label-${key}`;
-      titleEl.textContent = title;
+      window.partyhubI18n.bind(titleEl, `settings.notifications.switches.${key}.title`);
       const hintEl = document.createElement("span");
       hintEl.className = "row-hint";
       hintEl.id = `hint-${key}`;
-      hintEl.textContent = hint;
+      window.partyhubI18n.bind(hintEl, `settings.notifications.switches.${key}.hint`);
       text.append(titleEl, hintEl);
       const wrap = document.createElement("span");
       wrap.className = "switch";
@@ -75,7 +66,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           method: "PUT",
           body: JSON.stringify({ [key]: value }),
         });
-        if (!result.ok) throw new Error("Could not save the notification setting. Please try again.");
+        if (!result.ok) throw new Error(`notification setting not saved (${result.status})`);
       });
       input.addEventListener("rollback", () => { if (key === "allEnabled") updateDisabled(); });
     });

@@ -1,0 +1,92 @@
+@host = http://localhost:8080
+@baseUrl = {{host}}/api/parties
+
+###########################################
+### Create a party with a fee in Swiss francs
+###########################################
+# @name created
+POST {{baseUrl}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "title": "Currency Check Party", "time_start": "2027-06-01T20:00:00", "latitude": 48.3, "longitude": 14.3,
+  "location_address": "Linz", "visibility": "PUBLIC", "fee": 15, "feeCurrency": "CHF" }
+
+?? status == 201
+
+{{
+  exports.partyId = response.headers.location.split("/").pop();
+}}
+
+###########################################
+### The party carries its currency
+###########################################
+GET {{baseUrl}}/{{partyId}}
+X-User-Id: 1
+
+?? status == 200
+?? body feeCurrency == CHF
+?? body fee == 15
+
+###########################################
+### Update without a currency keeps CHF (clients without currency support)
+###########################################
+PUT {{baseUrl}}/{{partyId}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "title": "Currency Check Party", "time_start": "2027-06-01T20:00:00", "latitude": 48.3, "longitude": 14.3,
+  "location_address": "Linz", "visibility": "PUBLIC", "fee": 20 }
+
+?? status == 200
+
+###
+GET {{baseUrl}}/{{partyId}}
+X-User-Id: 1
+
+?? status == 200
+?? body feeCurrency == CHF
+?? body fee == 20
+
+###########################################
+### Unknown currency is rejected with a field code
+###########################################
+PUT {{baseUrl}}/{{partyId}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "title": "Currency Check Party", "time_start": "2027-06-01T20:00:00", "latitude": 48.3, "longitude": 14.3,
+  "location_address": "Linz", "visibility": "PUBLIC", "fee": 20, "feeCurrency": "XYZ" }
+
+?? status == 400
+?? js response.parsedBody.fields.some(f => f.field === "feeCurrency" && f.code === "valid_currency") == true
+
+###########################################
+### Yen has no decimals
+###########################################
+PUT {{baseUrl}}/{{partyId}}
+X-User-Id: 1
+Content-Type: application/json
+
+{ "title": "Currency Check Party", "time_start": "2027-06-01T20:00:00", "latitude": 48.3, "longitude": 14.3,
+  "location_address": "Linz", "visibility": "PUBLIC", "fee": 500.5, "feeCurrency": "JPY" }
+
+?? status == 400
+?? js response.parsedBody.fields.some(f => f.field === "fee" && f.code === "fee_fits_currency") == true
+
+###########################################
+### Rejected updates keep the stored currency
+###########################################
+GET {{baseUrl}}/{{partyId}}
+X-User-Id: 1
+
+?? status == 200
+?? body feeCurrency == CHF
+
+###########################################
+### Clean up
+###########################################
+DELETE {{baseUrl}}/{{partyId}}
+X-User-Id: 1
+
+?? status == 204

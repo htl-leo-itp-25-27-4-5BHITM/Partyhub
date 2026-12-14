@@ -18,7 +18,7 @@ For visitors without a session, the app SHALL apply the detected language withou
 - **THEN** the app SHALL stay Spanish regardless of the browser language
 
 ### Requirement: Account profile is the single source of truth
-For signed-in users the language and regional preferences stored in the PartyHub account (`user_settings`) SHALL be authoritative. The Keycloak user attribute `locale` SHALL be a mirror of the account language, written only by the backend. The documented write directions SHALL be the only ones: (a) the app writes the account through the settings API; (b) the backend mirrors the account language to Keycloak after each change and during post-login reconciliation when they differ; (c) Keycloak writes its own attribute when a user picks a language on an auth page; (d) the backend copies a Keycloak or guest language into the account only while the account has no stored language.
+For signed-in users the language and regional preferences stored in the PartyHub account (`user_settings`) SHALL be authoritative. The Keycloak user attribute `locale` SHALL be a mirror of the account language, written only by the backend. The documented write directions SHALL be the only ones: (a) the app writes the account through the settings API; (b) the backend mirrors the account language to Keycloak after each change and during post-login reconciliation when they differ; (c) Keycloak stores the page language as the attribute when a user registers; (d) the backend copies a Keycloak or guest language into the account only while the account has no stored language.
 
 #### Scenario: Preferences follow the user to another device
 - **WHEN** a user saved `fr` and signs in on a new device whose browser is English
@@ -55,11 +55,15 @@ After every successful login the app SHALL ask the backend to reconcile the lang
 
 #### Scenario: B – Language chosen on the login page
 - **WHEN** a user with an English browser and no stored language selects Deutsch on the login page and signs in
-- **THEN** the app SHALL be German after login and the account SHALL store `de`
+- **THEN** the remaining Keycloak pages of that flow SHALL be German, the Keycloak attribute SHALL stay unchanged, the app SHALL keep its detected language after login and the account SHALL store no language
+
+#### Scenario: B2 – Language chosen on the registration page
+- **WHEN** a visitor with an English browser and no guest choice opens registration, selects Deutsch on the page and registers
+- **THEN** Keycloak SHALL store `de` as the new user's attribute, the account SHALL store `de` and the app SHALL be German after the first login
 
 #### Scenario: B' – Login-page choice with stored language
 - **WHEN** a user whose account stores `it` selects Deutsch on the login page and signs in
-- **THEN** the app SHALL be Italian after login and the Keycloak attribute SHALL be reset to `it`
+- **THEN** the app SHALL be Italian after login and the Keycloak attribute SHALL remain `it`
 
 #### Scenario: C – Stored French, English browser
 - **WHEN** a user whose account stores `fr` signs in again from an English browser

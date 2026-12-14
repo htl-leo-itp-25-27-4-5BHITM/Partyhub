@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="auth">
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - PartyHub</title>
+    <title data-i18n="auth.login.pageTitle">Login - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -176,6 +180,21 @@
             text-decoration: underline;
         }
 
+        .language-link-row {
+            margin: 16px 0 0;
+            text-align: center;
+        }
+
+        .language-link {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-family: var(--font-family);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .language-link:hover { color: var(--text-primary); }
+
         .demo-credentials {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border-soft);
@@ -222,34 +241,36 @@
         <div class="login-card">
             <div class="login-header">
                 <h1>PartyHub</h1>
-                <p>Welcome back</p>
+                <p data-i18n="auth.login.welcomeBack">Welcome back</p>
             </div>
 
             <div class="error-message" id="errorMessage"></div>
             <div class="success-message" id="successMessage"></div>
 
             <form id="loginForm">
-                <button type="submit" class="btn-login" id="loginBtn">
+                <button type="submit" class="btn-login" id="loginBtn" data-i18n="auth.login.continueToPartyhub">
                     Continue to Partyhub
                 </button>
             </form>
 
             <div class="demo-credentials" id="demoCredentials">
-                <h3>Local Demo Credentials:</h3>
-                <p><strong>Username:</strong> viki_vej</p>
-                <p><strong>Password:</strong> partyhub</p>
+                <h3 data-i18n="auth.login.localDemoCredentials">Local Demo Credentials:</h3>
+                <p><strong data-i18n="auth.login.username">Username:</strong> <span translate="no">viki_vej</span></p>
+                <p><strong data-i18n="auth.login.password">Password:</strong> <span translate="no">partyhub</span></p>
             </div>
 
-            <div class="divider">or</div>
+            <div class="divider" data-i18n="auth.login.or">or</div>
 
             <div class="signup-link">
-                Don't have an account? <a href="#" id="registerLink">Register here</a>
+                <span data-i18n="auth.login.dontHaveAnAccount">Don't have an account?</span> <a href="#" id="registerLink" data-i18n="auth.login.registerHere">Register here</a>
             </div>
+
+            <p class="language-link-row"><a class="language-link" href="/settings/language.html" data-language-link><span data-i18n="common.languageLink.label">Language:</span> <span data-language-name translate="no">English</span></a></p>
         </div>
     </div>
 
     <script src="../../user-utils.js" defer></script>
-    <script src="../../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../../route-guard.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -274,14 +295,14 @@
             const postVerify = sessionStorage.getItem('partyhub_post_verify');
             if (postVerify === 'true') {
                 sessionStorage.removeItem('partyhub_post_verify');
-                showSuccess('Email verified! Please log in.');
+                showSuccess('auth.login.emailVerified');
             }
 
             // Show success message if redirected here after registration
             const postRegistration = sessionStorage.getItem('partyhub_post_registration');
             if (postRegistration === 'true') {
                 sessionStorage.removeItem('partyhub_post_registration');
-                showSuccess('Account created! Please log in.');
+                showSuccess('auth.login.accountCreated');
             }
 
             registerLink.addEventListener('click', async function(e) {
@@ -297,7 +318,7 @@
                 e.preventDefault();
 
                 loginBtn.disabled = true;
-                loginBtn.textContent = 'Redirecting...';
+                window.partyhubI18n.bind(loginBtn, 'auth.login.redirecting');
                 errorMsg.style.display = 'none';
                 successMsg.style.display = 'none';
 
@@ -305,20 +326,19 @@
                     await window.authService.login({ redirectTo: '/index.html' });
                 } catch (err) {
                     console.error('Login error:', err);
-                    const message = err.message || 'Login failed. Please try again.';
-                    showError(message);
+                    showError('auth.login.failed');
                     loginBtn.disabled = false;
-                    loginBtn.textContent = 'Continue to Partyhub';
+                    window.partyhubI18n.bind(loginBtn, 'auth.login.continueToPartyhub');
                 }
             });
 
-            function showError(message) {
-                errorMsg.textContent = message;
+            function showError(key) {
+                window.partyhubI18n.bind(errorMsg, key);
                 errorMsg.style.display = 'block';
             }
 
-            function showSuccess(message) {
-                successMsg.textContent = message;
+            function showSuccess(key) {
+                window.partyhubI18n.bind(successMsg, key);
                 successMsg.style.display = 'block';
             }
         });

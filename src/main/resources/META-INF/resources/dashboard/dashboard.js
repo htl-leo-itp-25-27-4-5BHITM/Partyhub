@@ -2,13 +2,14 @@
 (function () {
   const SVG_NS = "http://www.w3.org/2000/svg";
   const SERIES = {
-    gained: { label: "New followers", color: "var(--series-1)" },
-    lost: { label: "Lost followers", color: "var(--series-2)" },
-    joins: { label: "Joins", color: "var(--series-3)" },
+    gained: { labelKey: "dashboard.series.gained", color: "var(--series-1)" },
+    lost: { labelKey: "dashboard.series.lost", color: "var(--series-2)" },
+    joins: { labelKey: "dashboard.series.joins", color: "var(--series-3)" },
   };
   const SINGLE_COLOR = "var(--series-1)";
-  const RANGE_LABELS = { "7d": "last 7 days", "30d": "last 30 days", "3m": "last 3 months", "6m": "last 6 months" };
-  const GENDER_LABELS = { FEMALE: "Female", MALE: "Male", DIVERSE: "Diverse", NOT_SPECIFIED: "Prefer not to say" };
+  const RANGES = ["7d", "30d", "3m", "6m"];
+  const t = (key, options) => window.partyhubI18n.t(key, options);
+  const seriesLabel = (key) => t(SERIES[key].labelKey);
 
   const cache = new Map();
   let currentRange = "30d";
@@ -18,7 +19,9 @@
   const $ = (id) => document.getElementById(id);
 
   document.addEventListener("DOMContentLoaded", async () => {
+    await window.partyhubI18n.ready();
     if (!(await window.requireAuth())) return;
+    window.partyhubI18n.onChange(() => render());
 
     document.querySelectorAll(".dash-range button").forEach((button) => {
       button.addEventListener("click", () => selectRange(button.dataset.range));
@@ -95,25 +98,26 @@
     }
 
     const token = ++requestToken;
-    setStatus("Loading…");
+    setStatus("common.ui.loading");
     try {
       const response = await window.authService.apiCall(`/api/dashboard?range=${encodeURIComponent(range)}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       cache.set(range, data);
       if (token === requestToken) {
-        setStatus("");
+        setStatus(null);
         render();
       }
     } catch (error) {
       console.error("Could not load dashboard", error);
-      if (token === requestToken) setStatus("Could not load your statistics. Please try again.", true);
+      if (token === requestToken) setStatus("dashboard.page.loadFailed", true);
     }
   }
 
-  function setStatus(text, isError = false) {
+  function setStatus(key, isError = false) {
     const status = $("dashStatus");
-    status.textContent = text;
+    if (key) window.partyhubI18n.bind(status, key);
+    else window.partyhubI18n.clear(status);
     status.classList.toggle("error", isError);
   }
 
@@ -147,10 +151,10 @@
     return node;
   }
 
-  const formatNumber = (n) => new Intl.NumberFormat("en").format(n);
-  const formatPercent = (n) => `${new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(n)} %`;
-  const formatDay = (iso) =>
-    new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const formatNumber = (n) => window.partyhubFormat.number(n);
+  // The API sends percentages as 0–100.
+  const formatPercent = (n) => window.partyhubFormat.percent(n / 100, { maximumFractionDigits: 1 });
+  const formatDay = (iso) => window.partyhubFormat.date(`${iso}T00:00:00`, { day: "numeric", month: "short" });
 
   // Draw at the real container width so text stays at its intended pixel size on phones.
   function chartWidth() {
@@ -168,23 +172,26 @@
 
   function renderTiles(data) {
     const tiles = [
-      { label: "Parties created", value: formatNumber(data.partiesCreated) },
-      { label: "New followers", value: formatNumber(data.followersGained) },
-      { label: "Lost followers", value: formatNumber(data.followersLost) },
-      { label: "Joins to your parties", value: formatNumber(data.joins) },
+      { label: t("dashboard.tiles.partiesCreated"), value: formatNumber(data.partiesCreated) },
+      { label: t("dashboard.series.gained"), value: formatNumber(data.followersGained) },
+      { label: t("dashboard.series.lost"), value: formatNumber(data.followersLost) },
+      { label: t("dashboard.tiles.joins"), value: formatNumber(data.joins) },
       {
-        label: "Average capacity",
+        label: t("dashboard.tiles.averageCapacity"),
         value: data.capacity.averagePercent == null ? "–" : formatPercent(data.capacity.averagePercent),
-        hint: data.capacity.averagePercent == null ? "No party with a guest limit" : null,
+        hint: data.capacity.averagePercent == null ? t("dashboard.tiles.noGuestLimit") : null,
       },
       data.topParty
         ? {
-            label: "Top party",
+            label: t("dashboard.tiles.topParty"),
             value: decode(data.topParty.title),
             small: true,
-            hint: `${formatNumber(data.topParty.guests)} guests · ${formatNumber(data.topParty.favorites)} favorites`,
+            hint: t("dashboard.tiles.topPartyHint", {
+              guests: t("dashboard.tiles.guests", { count: data.topParty.guests, amount: formatNumber(data.topParty.guests) }),
+              favorites: t("dashboard.tiles.favorites", { count: data.topParty.favorites, amount: formatNumber(data.topParty.favorites) }),
+            }),
           }
-        : { label: "Top party", value: "–", hint: "No party created in this range" },
+        : { label: t("dashboard.tiles.topParty"), value: "–", hint: t("dashboard.tiles.noParty") },
     ];
 
     const container = $("dashTiles");
@@ -202,7 +209,7 @@
   // ---------- chart dispatch ----------
 
   function renderChart(data) {
-    const period = RANGE_LABELS[data.range] ?? data.range;
+    const period = RANGES.includes(data.range) ? t(`dashboard.range.${data.range}`) : data.range;
     hideTooltip();
     $("chartLegend").replaceChildren();
     $("chart").replaceChildren();
@@ -210,44 +217,45 @@
 
     switch (currentMetric) {
       case "timeline":
-        setTitle("Followers & joins over time", `Per ${data.timeline.bucket === "WEEK" ? "week" : "day"}, ${period}`);
+        setTitle(t("dashboard.charts.timeline"),
+          t(data.timeline.bucket === "WEEK" ? "dashboard.charts.timelineSubWeek" : "dashboard.charts.timelineSubDay", { period }));
         return lineChart(data.timeline);
       case "visibility":
-        setTitle("Private vs. public", `Parties created and joins, ${period}`);
+        setTitle(t("dashboard.charts.visibility"), t("dashboard.charts.visibilitySub", { period }));
         return groupedBars(
-          ["Parties", "Joins"],
+          [t("dashboard.charts.parties"), t("dashboard.series.joins")],
           [
-            { key: "public", label: "Public", color: "var(--series-1)", values: [data.visibility.publicParties.parties, data.visibility.publicParties.joins] },
-            { key: "private", label: "Private", color: "var(--series-2)", values: [data.visibility.privateParties.parties, data.visibility.privateParties.joins] },
+            { key: "public", label: t("enum.partyVisibility.PUBLIC"), color: "var(--series-1)", values: [data.visibility.publicParties.parties, data.visibility.publicParties.joins] },
+            { key: "private", label: t("enum.partyVisibility.PRIVATE"), color: "var(--series-2)", values: [data.visibility.privateParties.parties, data.visibility.privateParties.joins] },
           ]
         );
       case "invitations": {
         const inv = data.invitations;
-        setTitle("Invitation responses", `Invitations to parties created in the ${period}`);
+        setTitle(t("dashboard.charts.invitations"), t("dashboard.charts.invitationsSub", { period }));
         return horizontalBars(
           [
-            { label: "Accepted", value: inv.accepted },
-            { label: "Declined", value: inv.declined },
-            { label: "Pending", value: inv.pending },
+            { label: t("enum.invitationStatus.ACCEPTED"), value: inv.accepted },
+            { label: t("enum.invitationStatus.DECLINED"), value: inv.declined },
+            { label: t("enum.invitationStatus.PENDING"), value: inv.pending },
           ],
-          { format: formatNumber, emptyText: "No invitations for parties in this range." }
+          { format: formatNumber, emptyText: t("dashboard.charts.invitationsEmpty") }
         );
       }
       case "capacity":
-        setTitle("Capacity per party", `Guests compared to the guest limit, parties created in the ${period}`);
+        setTitle(t("dashboard.charts.capacity"), t("dashboard.charts.capacitySub", { period }));
         return horizontalBars(
           data.capacity.parties.map((p) => ({
             label: decode(p.title),
             value: p.percent,
-            detail: `${formatNumber(p.guests)} of ${formatNumber(p.maxPeople)} guests`,
+            detail: t("dashboard.charts.guestsOfLimit", { count: p.maxPeople, guests: formatNumber(p.guests), max: formatNumber(p.maxPeople) }),
           })),
-          { format: formatPercent, max: 100, emptyText: "No party with a guest limit was created in this range." }
+          { format: formatPercent, max: 100, emptyText: t("dashboard.charts.capacityEmpty") }
         );
       case "gender":
-        setTitle("Guests by gender", `Guests who joined your parties, ${period}`);
-        return distributionChart(data.gender, (key) => GENDER_LABELS[key] ?? key);
+        setTitle(t("dashboard.charts.gender"), t("dashboard.charts.guestsSub", { period }));
+        return distributionChart(data.gender, (key) => (window.partyhubI18n.exists(`enum.gender.${key}`) ? t(`enum.gender.${key}`) : key));
       case "age":
-        setTitle("Guests by age", `Guests who joined your parties, ${period}`);
+        setTitle(t("dashboard.charts.age"), t("dashboard.charts.guestsSub", { period }));
         return distributionChart(data.age, (key) => key);
       default:
         return null;
@@ -301,7 +309,7 @@
         swatch.style.background = row.color;
         line.append(swatch);
       }
-      line.append(document.createTextNode(`${row.label}: ${row.value}`));
+      line.append(document.createTextNode(t("dashboard.charts.tooltipRow", { label: row.label, value: row.value })));
       tooltip.append(line);
     });
     tooltip.hidden = false;
@@ -324,10 +332,11 @@
       ["lost", "followersLost"],
       ["joins", "joins"],
     ];
-    renderLegend(keys.map(([key]) => SERIES[key]));
+    renderLegend(keys.map(([key]) => ({ label: seriesLabel(key), color: SERIES[key].color })));
     renderTable(
-      [timeline.bucket === "WEEK" ? "Week of" : "Day", "New followers", "Lost followers", "Joins"],
-      points.map((p) => [formatDay(p.start), p.followersGained, p.followersLost, p.joins].map(String))
+      [t(timeline.bucket === "WEEK" ? "dashboard.charts.weekOf" : "dashboard.charts.day"),
+        seriesLabel("gained"), seriesLabel("lost"), seriesLabel("joins")],
+      points.map((p) => [formatDay(p.start), ...[p.followersGained, p.followersLost, p.joins].map(formatNumber)])
     );
 
     const width = chartWidth();
@@ -339,7 +348,7 @@
     const x = (i) => m.left + (points.length === 1 ? innerW / 2 : (i * innerW) / (points.length - 1));
     const y = (v) => m.top + innerH - (v / maxValue) * innerH;
 
-    const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Line chart of new followers, lost followers and joins" });
+    const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": t("dashboard.charts.lineLabel") });
 
     for (let i = 0; i <= 4; i++) {
       const value = (maxValue / 4) * i;
@@ -382,8 +391,8 @@
       });
       showTooltip(
         event,
-        timeline.bucket === "WEEK" ? `Week of ${formatDay(p.start)}` : formatDay(p.start),
-        keys.map(([key, field]) => ({ label: SERIES[key].label, value: p[field], color: SERIES[key].color }))
+        timeline.bucket === "WEEK" ? t("dashboard.charts.weekOfDate", { date: formatDay(p.start) }) : formatDay(p.start),
+        keys.map(([key, field]) => ({ label: seriesLabel(key), value: formatNumber(p[field]), color: SERIES[key].color }))
       );
     });
     hit.addEventListener("pointerleave", () => {
@@ -399,7 +408,8 @@
   // ---------- horizontal bars (single series) ----------
 
   function horizontalBars(rows, { format, max, emptyText }) {
-    renderTable(["", "Value"], rows.map((r) => [r.label, format(r.value) + (r.detail ? ` (${r.detail})` : "")]));
+    renderTable(["", t("dashboard.charts.value")], rows.map((r) => [r.label,
+      r.detail ? t("dashboard.charts.valueWithDetail", { value: format(r.value), detail: r.detail }) : format(r.value)]));
     if (!rows.length) return showEmpty(emptyText);
     if (rows.every((r) => !r.value) && emptyText) return showEmpty(emptyText);
 
@@ -424,7 +434,8 @@
 
       const hit = svg("rect", { x: 0, y: top, width, height: rowH, fill: "transparent" });
       hit.addEventListener("pointermove", (event) =>
-        showTooltip(event, row.label, [{ label: "Value", value: format(row.value) }, ...(row.detail ? [{ label: "Guests", value: row.detail }] : [])])
+        showTooltip(event, row.label, [{ label: t("dashboard.charts.value"), value: format(row.value) },
+          ...(row.detail ? [{ label: t("dashboard.charts.guests"), value: row.detail }] : [])])
       );
       hit.addEventListener("pointerleave", hideTooltip);
       root.append(hit);
@@ -436,7 +447,7 @@
 
   function groupedBars(groups, series) {
     renderLegend(series);
-    renderTable(["", ...series.map((s) => s.label)], groups.map((g, gi) => [g, ...series.map((s) => String(s.values[gi]))]));
+    renderTable(["", ...series.map((s) => s.label)], groups.map((g, gi) => [g, ...series.map((s) => formatNumber(s.values[gi]))]));
 
     const width = chartWidth();
     const height = 240;
@@ -448,7 +459,7 @@
     const groupW = innerW / groups.length;
     const barW = Math.min(56, (groupW * 0.6) / series.length);
 
-    const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Bar chart of private and public parties and joins" });
+    const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": t("dashboard.charts.barLabel") });
     for (let i = 0; i <= 4; i++) {
       const value = (maxValue / 4) * i;
       root.append(svg("line", { class: "grid", x1: m.left, x2: width - m.right, y1: y(value), y2: y(value) }));
@@ -472,7 +483,8 @@
         }
         root.append(svg("text", { class: "value-label", x: bx + barW / 2, y: top - 6, "text-anchor": "middle" }, formatNumber(value)));
         const hit = svg("rect", { x: bx - 4, y: m.top, width: barW + 8, height: innerH, fill: "transparent" });
-        hit.addEventListener("pointermove", (event) => showTooltip(event, `${s.label} · ${group}`, [{ label: group, value: formatNumber(value), color: s.color }]));
+        hit.addEventListener("pointermove", (event) => showTooltip(event, t("dashboard.charts.seriesGroup", { series: s.label, group }),
+          [{ label: group, value: formatNumber(value), color: s.color }]));
         hit.addEventListener("pointerleave", hideTooltip);
         root.append(hit);
       });
@@ -484,13 +496,16 @@
 
   function distributionChart(distribution, labelFor) {
     if (distribution.withheld) {
-      renderTable(["", "Value"], [["Guests who shared this", String(distribution.sampleSize)]]);
-      return showEmpty(
-        `Not enough data yet: ${distribution.sampleSize} of at least ${distribution.minimumSampleSize} guests shared this. ` +
-          "To protect your guests' privacy, the split is shown from 5 guests on."
-      );
+      renderTable(["", t("dashboard.charts.value")], [[t("dashboard.charts.sharedBy"), formatNumber(distribution.sampleSize)]]);
+      return showEmpty(t("dashboard.charts.notEnoughData", {
+        shared: formatNumber(distribution.sampleSize),
+        minimum: formatNumber(distribution.minimumSampleSize),
+        count: distribution.minimumSampleSize,
+      }));
     }
-    $("chartSub").textContent += ` · based on ${distribution.sampleSize} guests`;
+    $("chartSub").textContent = t("dashboard.charts.basedOn", {
+      subtitle: $("chartSub").textContent, count: distribution.sampleSize, amount: formatNumber(distribution.sampleSize),
+    });
     horizontalBars(
       Object.entries(distribution.percentages).map(([key, value]) => ({ label: labelFor(key), value })),
       { format: formatPercent, max: 100, emptyText: "" }

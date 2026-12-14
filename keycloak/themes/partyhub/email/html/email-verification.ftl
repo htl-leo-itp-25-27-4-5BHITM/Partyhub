@@ -1,5 +1,5 @@
 <#ftl output_format="HTML" auto_esc=true>
-<html lang="en">
+<html lang="${locale.toLanguageTag()}" dir="${((properties.partyhubRtl!'')?split(',')?seq_contains(locale.language))?then('rtl','ltr')}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -98,38 +98,38 @@
     <div class="container" style="max-width:560px;margin:24px auto;background-color:#1a1040;color:#e8e0f0;">
         <div class="header">
             <h1>PartyHub</h1>
-            <p>Discover &amp; Share Amazing Events</p>
+            <p>${msg("partyHubEmailTagline")}</p>
         </div>
         <div class="body-content" style="padding:32px 24px;color:#e8e0f0;font-size:16px;line-height:1.6;">
-            <p style="color:#e8e0f0;"><strong>Hi ${user.firstName!}!</strong></p>
-            <p style="color:#e8e0f0;">Welcome to PartyHub! Please verify your email address to get started.</p>
+            <p style="color:#e8e0f0;"><strong>${msg("partyHubEmailGreeting", user.firstName!user.username)}</strong></p>
+            <p style="color:#e8e0f0;">${msg("partyHubEmailVerifyIntro")}</p>
 
             <div class="actions">
                 <a href="${link}" class="btn-primary" style="display:inline-block;padding:14px 32px;background-color:#ff2e63;color:#ffffff;text-decoration:none;border-radius:8px;">
-                    Verify Email Address
+                    ${msg("partyHubEmailVerifyButton")}
                 </a>
             </div>
 
             <p style="font-size: 14px; color: #8880a8;">
-                Or copy this link into your browser:<br>
+                ${msg("partyHubEmailCopyLink")}<br>
                 <span style="word-break: break-all;">${link}</span>
             </p>
 
             <div class="divider"></div>
 
-            <p style="color:#e8e0f0;"><strong>Get the PartyHub App</strong></p>
+            <p style="color:#e8e0f0;"><strong>${msg("partyHubEmailAppHeading")}</strong></p>
             <p style="font-size: 14px; color: #8880a8;">
-                Open the app on your iPhone.
+                ${msg("partyHubEmailAppHint")}
             </p>
             <div class="actions">
                 <a href="partyhub://" class="btn-secondary">
-                    Open PartyHub App
+                    ${msg("partyHubEmailAppButton")}
                 </a>
             </div>
         </div>
         <div class="footer">
             <p>
-                PartyHub &mdash; Discover and share amazing parties and events in your area.
+                ${msg("partyHubEmailFooter")}
             </p>
         </div>
     </div>

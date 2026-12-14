@@ -1,13 +1,14 @@
-Hi ${user.firstName!}!
+<#ftl output_format="plainText">
+${msg("partyHubEmailGreeting", user.firstName!user.username)}
 
-We received a request to reset your PartyHub password. Use the link below to set a new password:
+${msg("partyHubEmailResetIntroText")}
 
 ${link}
 
-This link will expire soon. If you didn't request a password reset, you can safely ignore this email.
+${msg("partyHubEmailResetExpiry")}
 
-Alternatively, open the PartyHub app on your iPhone:
+${msg("partyHubEmailAppText")}
 partyhub://
 
 ---
-PartyHub - Discover and share amazing parties and events in your area.
+${msg("partyHubEmailFooter")}

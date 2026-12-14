@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const button = document.getElementById("confirmBtn");
     const status = document.getElementById("nameStatus");
     button.disabled = true;
-    status.textContent = "";
+    window.partyhubI18n.clear(status);
     try {
       const result = await api("/api/users/me/confirm-name", { method: "POST", body: JSON.stringify({
         firstName: firstName.value.trim(),
@@ -48,16 +48,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       }) });
       if (!result.ok) {
         const error = await result.json().catch(() => ({}));
-        status.textContent = error.field === "distinctName"
-          ? (result.status === 409 ? "That username is taken. Choose another." : "Use 3–30 letters, numbers, dots or underscores for your username.")
-          : "Choose a name of at most 80 characters without an e-mail address, then try again.";
+        window.partyhubI18n.bind(status, error.field === "distinctName"
+          ? (result.status === 409 ? "settings.confirmName.usernameTaken" : "settings.confirmName.usernameInvalid")
+          : "settings.confirmName.nameInvalid");
         return;
       }
       const updated = await result.json();
       window.authService.storeUser(updated.id, updated);
       window.location.replace("/settings/profile.html");
     } catch {
-      status.textContent = "Your name could not be saved. Check your connection and try again.";
+      window.partyhubI18n.bind(status, "settings.confirmName.saveFailed");
     } finally { button.disabled = false; }
   });
 

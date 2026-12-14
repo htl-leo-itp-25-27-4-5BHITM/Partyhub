@@ -23,6 +23,9 @@ public class PartyEmailDigestService {
     at.htl.validation.MailInput mailInput;
 
     @Inject
+    at.htl.i18n.ServerMessages messages;
+
+    @Inject
     Logger logger;
 
     @Inject
@@ -91,22 +94,29 @@ public class PartyEmailDigestService {
     }
 
     private boolean sendDigest(User user, List<Party> parties) {
-        if (!mailInput.accepts(user.getEmail(), "PartyHub Weekly Digest")) return false;
+        String name = user.getDisplayName() != null ? user.getDisplayName() : user.getUsername();
+        at.htl.i18n.ServerMessages.Texts t = messages.forUser(user, java.util.Map.of("name", name == null ? "" : name));
+        String subject = t.get("mail.digest.subject");
+        if (!mailInput.accepts(user.getEmail(), subject)) return false;
+        java.time.format.DateTimeFormatter dateFormat = java.time.format.DateTimeFormatter
+                .ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM, java.time.format.FormatStyle.SHORT)
+                .withLocale(java.util.Locale.forLanguageTag(t.getLocale()));
         StringBuilder text = new StringBuilder();
-        text.append("Hi ").append(user.getDisplayName() != null ? user.getDisplayName() : user.getUsername()).append(",\n\n");
-        text.append("Here are the upcoming parties you might be interested in:\n\n");
+        text.append(t.get("mail.greeting")).append("\n\n");
+        text.append(t.get("mail.digest.intro")).append("\n\n");
         for (Party party : parties) {
             text.append("- ").append(party.getTitle());
             if (party.getTheme() != null) {
                 text.append(" (").append(party.getTheme()).append(")");
             }
-            text.append(" - ").append(party.getTime_start() != null ? party.getTime_start().toString() : "TBD");
+            text.append(" - ").append(party.getTime_start() != null
+                    ? dateFormat.format(party.getTime_start()) : t.get("mail.digest.noDate"));
             text.append("\n");
         }
-        text.append("\nSee you there!\n\nPartyHub - Your Party Platform");
+        text.append("\n").append(t.get("mail.digest.closing")).append("\n\n").append(t.get("mail.digest.signature"));
 
         try {
-            mailer.send(Mail.withText(user.getEmail(), "PartyHub Weekly Digest", text.toString())
+            mailer.send(Mail.withText(user.getEmail(), subject, text.toString())
                     .setFrom(emailFrom));
             return true;
         } catch (RuntimeException e) {

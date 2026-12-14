@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="notifications">
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=e604527d8a"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Notifications</title>
+    <title data-i18n="common.ui.notifications">Notifications</title>
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#1a1040" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -24,7 +28,7 @@
     />
 
     <script src="../user-utils.js" defer></script>
-    <script src="../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
@@ -37,32 +41,32 @@
     <div class="app-shell">
       <main class="container py-4">
         <header class="page-header">
-          <h1 class="page-title font-heading">Notifications</h1>
-          <p class="page-subtitle font-body-text">Stay updated with your events</p>
+          <h1 class="page-title font-heading" data-i18n="common.ui.notifications">Notifications</h1>
+          <p class="page-subtitle font-body-text" data-i18n="notifications.page.stayUpdatedWithYour">Stay updated with your events</p>
         </header>
 
-        <section class="notif-panel" aria-live="polite" aria-label="Notifications">
+        <section class="notif-panel" aria-live="polite" aria-label="Notifications" data-i18n-attr="aria-label:common.ui.notifications">
           <div class="notif-list" id="notifList"></div>
 
           <template id="notifTpl">
-            <article class="notif-card" role="group" aria-label="Notification">
+            <article class="notif-card" role="group" aria-label="Notification" data-i18n-attr="aria-label:notifications.page.notification">
               <div class="notif-row">
                 <div class="notif-avatar">
                   <a class="avatar-link" href="#" target="_blank" rel="noopener">
-                    <img src="../images/default_profile-picture.svg" alt="Profile picture" />
+                    <img src="../images/default_profile-picture.svg" alt="Profile picture" data-i18n-attr="alt:notifications.page.profilePicture" />
                   </a>
                 </div>
 
                 <div class="notif-text">
-                  <div class="notif-message">Message</div>
-                  <div class="notif-time">just now</div>
+                  <div class="notif-message" data-i18n="notifications.page.message">Message</div>
+                  <div class="notif-time" data-i18n="notifications.page.justNow">just now</div>
                 </div>
 
                 <div class="notif-actions" aria-hidden="false">
                   <button
                     class="btn-view-party"
                     aria-label="View party details"
-                    title="View party details"
+                    title="View party details" data-i18n-attr="aria-label:notifications.page.viewPartyDetails;title:notifications.page.viewPartyDetails"
                   >
                     <!-- info.circle SF Symbol -->
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
@@ -75,7 +79,7 @@
                   <button
                     class="btn-accept"
                     aria-label="Accept"
-                    title="Accept"
+                    title="Accept" data-i18n-attr="aria-label:notifications.page.accept;title:notifications.page.accept"
                   >
                     <!-- checkmark.circle SF Symbol -->
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
@@ -87,7 +91,7 @@
                   <button
                     class="btn-dismiss"
                     aria-label="Delete"
-                    title="Delete"
+                    title="Delete" data-i18n-attr="aria-label:notifications.page.delete;title:notifications.page.delete"
                   >
                     <!-- trash SF Symbol (breiter) -->
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
@@ -104,8 +108,8 @@
         </section>
       </main>
 
-      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
-        <a class="nav-btn" href="/index.html" aria-label="Home">
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z"
@@ -115,10 +119,10 @@
               stroke-linecap="round"
             />
           </svg>
-          <span class="nav-label">Home</span>
+          <span class="nav-label" data-i18n="common.nav.home">Home</span>
         </a>
 
-        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties">
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties" data-i18n-attr="aria-label:common.nav.parties">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect
               x="3"
@@ -138,10 +142,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Parties</span>
+          <span class="nav-label" data-i18n="common.nav.parties">Parties</span>
         </a>
 
-        <a class="nav-btn active" href="/notifications/notifications.html" aria-label="Inbox" aria-current="page">
+        <a class="nav-btn active" href="/notifications/notifications.html" aria-label="Inbox" aria-current="page" data-i18n-attr="aria-label:common.nav.inbox">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z"
@@ -155,10 +159,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Inbox</span>
+          <span class="nav-label" data-i18n="common.nav.inbox">Inbox</span>
         </a>
 
-        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile">
+        <a class="nav-btn" href="/profile/profile.html" aria-label="Profile" data-i18n-attr="aria-label:common.nav.profile">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle
               cx="12"
@@ -175,7 +179,7 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="nav-label">Profile</span>
+          <span class="nav-label" data-i18n="common.nav.profile">Profile</span>
         </a>
       </nav>
 
@@ -191,16 +195,12 @@
         >
           <div class="confirm-icon" id="confirmIcon" aria-hidden="true"></div>
           <div class="confirm-copy">
-            <h2 id="confirmTitle">Bestätigen</h2>
-            <p id="confirmMessage">Willst du diese Aktion wirklich ausführen?</p>
+            <h2 id="confirmTitle" data-i18n="notifications.confirmDialog.confirm">Confirm</h2>
+            <p id="confirmMessage" data-i18n="notifications.confirmDialog.message">Do you really want to do this?</p>
           </div>
           <div class="confirm-actions">
-            <button class="confirm-btn confirm-cancel" id="confirmCancelBtn" type="button">
-              Abbrechen
-            </button>
-            <button class="confirm-btn confirm-danger" id="confirmConfirmBtn" type="button">
-              Bestätigen
-            </button>
+            <button class="confirm-btn confirm-cancel" id="confirmCancelBtn" type="button" data-i18n="notifications.confirmDialog.cancel">Cancel</button>
+            <button class="confirm-btn confirm-danger" id="confirmConfirmBtn" type="button" data-i18n="notifications.confirmDialog.confirm">Confirm</button>
           </div>
         </div>
       </div>

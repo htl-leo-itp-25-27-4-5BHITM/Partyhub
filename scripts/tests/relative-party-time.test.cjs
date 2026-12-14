@@ -11,12 +11,17 @@ const scriptPath = path.resolve(
   "../../src/main/resources/META-INF/resources/advancedPartyInfos/advancedPartyInfos.js"
 );
 const script = fs.readFileSync(scriptPath, "utf8");
+const { englishI18n } = require("../../src/test/js/i18n-test-helper.cjs");
+const { createFormatter } = require("../../src/main/resources/META-INF/resources/format.js");
 const context = {
   console,
   document: {
     addEventListener() {},
   },
+  partyhubI18n: englishI18n(),
+  partyhubFormat: createFormatter(() => ({ language: "en", region: "AT", prefs: {} })),
 };
+context.window = context;
 
 vm.runInNewContext(script, context, { filename: scriptPath });
 

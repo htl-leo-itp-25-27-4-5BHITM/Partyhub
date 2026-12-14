@@ -28,6 +28,9 @@ public class WelcomeEmailService {
     @Location("emails/welcome.txt")
     Template welcomeText;
 
+    @Inject
+    at.htl.i18n.ServerMessages messages;
+
     @ConfigProperty(name = "partyhub.notifications.email.from", defaultValue = "noreply@partyhub.at")
     String emailFrom;
 
@@ -43,19 +46,23 @@ public class WelcomeEmailService {
         String siteUrl = webUrl;
 
         try {
+            // The recipient's language; a brand-new account has none yet, so this is usually English.
+            String name = user.getDisplayName() != null ? user.getDisplayName() : user.getUsername();
+            at.htl.i18n.ServerMessages.Texts t = messages.forUser(user, java.util.Map.of("name", name == null ? "" : name));
             String html = welcomeHtml
-                    .data("displayName", user.getDisplayName())
+                    .data("t", t)
                     .data("userId", user.getId())
                     .data("siteUrl", siteUrl)
                     .render();
 
             String text = welcomeText
-                    .data("displayName", user.getDisplayName())
+                    .data("t", t)
                     .data("userId", user.getId())
                     .data("siteUrl", siteUrl)
                     .render();
 
-            mailer.send(Mail.withHtml(user.getEmail(), "Welcome to PartyHub!", html)
+            mailer.send(Mail.withHtml(user.getEmail(), t.get("mail.welcome.subject"), html)
+                    .setText(text)
                     .setFrom(emailFrom));
 
             logger.infof("Welcome email sent to user %s at %s", user.getId(), user.getEmail());

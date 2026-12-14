@@ -119,6 +119,41 @@ public class KeycloakAccountService {
         }
     }
 
+    /**
+     * Sets the account's `locale` attribute (Keycloak code, e.g. "no"), or removes it for null
+     * ("Automatic"). Reads the full user first and writes it back with only that attribute changed,
+     * so other attributes and profile fields stay as they are. Does nothing if the value already matches.
+     */
+    public void updateLocale(String keycloakId, String keycloakLocale) {
+        String userUrl = adminUrl() + "/users/" + keycloakId;
+        JsonNode user = send(HttpRequest.newBuilder(URI.create(userUrl)).GET(), "read user for locale");
+        if (!(user instanceof com.fasterxml.jackson.databind.node.ObjectNode representation)) {
+            throw new KeycloakUnavailableException("Invalid Keycloak user representation");
+        }
+        JsonNode current = representation.path("attributes").path("locale").path(0);
+        String stored = current.isMissingNode() || current.isNull() ? null : current.asText();
+        if (java.util.Objects.equals(stored, keycloakLocale)) {
+            return;
+        }
+        com.fasterxml.jackson.databind.node.ObjectNode attributes = representation.has("attributes")
+                && representation.get("attributes").isObject()
+                ? (com.fasterxml.jackson.databind.node.ObjectNode) representation.get("attributes")
+                : representation.putObject("attributes");
+        if (keycloakLocale == null) {
+            attributes.remove("locale");
+        } else {
+            attributes.putArray("locale").add(keycloakLocale);
+        }
+        try {
+            send(HttpRequest.newBuilder(URI.create(userUrl))
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(representation))),
+                    "update locale");
+        } catch (IOException e) {
+            throw new KeycloakUnavailableException("Could not build Keycloak request");
+        }
+    }
+
     /** Ends every session of the account, so no refresh token keeps it signed in. */
     public void logoutSessions(String keycloakId) {
         send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + keycloakId + "/logout"))
