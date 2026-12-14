@@ -9,7 +9,10 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
   --admin-ink-2: var(--text-secondary, #c6bfd7);
   --admin-muted: var(--text-muted, #aaa1bd);
   --admin-joins: var(--accent-color-green, #56f27c);
+  /* global.css locks body to the viewport without scrolling; this page has no scroll container of its own. */
+  height: auto;
   min-height: 100vh;
+  overflow-y: auto;
   margin: 0;
   background: var(--bg-primary, #151128);
   color: var(--admin-ink);
