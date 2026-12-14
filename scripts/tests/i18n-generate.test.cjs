@@ -13,7 +13,8 @@ function fixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-i18n-gen-'));
   for (const rel of [`${web}/i18n`, `${web}/vendor`, `${web}/format.js`, 'keycloak/themes/partyhub/login/theme.properties',
     'keycloak/themes/partyhub/email/theme.properties', 'keycloak/themes/partyhub/login/messages',
-    'keycloak/themes/partyhub/login/resources/flags', 'keycloak/realm-dev.json', 'keycloak/realm-staging.json']) {
+    'keycloak/themes/partyhub/login/resources/flags', 'keycloak/realm-dev.json', 'keycloak/realm-staging.json',
+    'scripts/keycloak-configure-i18n.sh']) {
     fs.cpSync(path.join(root, rel), path.join(dir, rel), { recursive: true });
   }
   return dir;
@@ -40,6 +41,7 @@ test('a registry change without regeneration fails --check, regeneration fixes i
     assert.equal(stale.status, 1);
     assert.match(stale.stdout, /realm-dev\.json/);
     assert.match(stale.stdout, /login\/theme\.properties/);
+    assert.match(stale.stdout, /keycloak-configure-i18n\.sh/);
 
     assert.equal(run(dir).status, 0);
     assert.equal(run(dir, '--check').status, 0);
@@ -47,6 +49,10 @@ test('a registry change without regeneration fails --check, regeneration fixes i
     assert.deepEqual(realm.supportedLocales, ['en', 'no'], 'nb uses its Keycloak code');
     const props = fs.readFileSync(path.join(dir, 'keycloak/themes/partyhub/login/theme.properties'), 'utf8');
     assert.match(props, /^locales=en,no$/m);
+    const configure = fs.readFileSync(path.join(dir, 'scripts/keycloak-configure-i18n.sh'), 'utf8');
+    assert.match(configure, /^SUPPORTED_LOCALES="en,no"$/m);
+    assert.match(configure, /^DEFAULT_LOCALE="en"$/m);
+    assert.match(configure, /^set -euo pipefail\n\n# BEGIN generated/m, 'block stays near the top');
     assert.match(fs.readFileSync(path.join(dir, web, 'i18n/boot.generated.js'), 'utf8'),
       /"code": "nb",[\s\S]*?"keycloak": "no"/);
   } finally {

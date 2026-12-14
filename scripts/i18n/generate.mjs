@@ -6,7 +6,7 @@
 //   - Keycloak login/email theme.properties  `locales`, `partyhubRtl`, `partyhubFlag_<kc>`
 //   - Keycloak login messages_*.properties   `locale_<kc>=<endonym>` switcher labels
 //   - keycloak/realm-dev.json, realm-staging.json  internationalization fields
-//   - scripts/keycloak-configure-i18n.sh     supported locale list (once the script exists)
+//   - scripts/keycloak-configure-i18n.sh     supported locale list
 //   - Keycloak login resources/flags/        flag SVGs copied from the vendored flag-icons
 //   - app HTML pages                         content-hash ?v= of the i18n script references
 import crypto from 'node:crypto';
@@ -134,7 +134,7 @@ function withRealmFields(realm) {
   return result;
 }
 
-// --- Configure script (added with the Keycloak realm task) ----------------------------------
+// --- Configure script for existing realms ---------------------------------------------------
 const configureScript = path.join(ROOT, 'scripts/keycloak-configure-i18n.sh');
 if (fs.existsSync(configureScript)) {
   files.set(configureScript, withBlock(configureScript, [
