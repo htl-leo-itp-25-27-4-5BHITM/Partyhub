@@ -48,6 +48,187 @@
       "subtitle": "Platform overview, reports and moderation.",
       "popularHint": "Created in the range, by guests, then favorites",
       "topHostsHint": "Parties created in the range"
+    },
+    "range": {
+      "7d": "last 7 days",
+      "30d": "last 30 days",
+      "3m": "last 3 months",
+      "6m": "last 6 months"
+    },
+    "count": {
+      "parties_one": "{{amount}} party",
+      "parties_other": "{{amount}} parties",
+      "guests_one": "{{amount}} guest",
+      "guests_other": "{{amount}} guests",
+      "followers_one": "{{amount}} follower",
+      "followers_other": "{{amount}} followers",
+      "favorites_one": "{{amount}} favorite",
+      "favorites_other": "{{amount}} favorites",
+      "reports_one": "{{amount}} report",
+      "reports_other": "{{amount}} reports",
+      "people_one": "{{amount}} person",
+      "people_other": "{{amount}} people",
+      "partiesCreated_one": "{{amount}} party created",
+      "partiesCreated_other": "{{amount}} parties created",
+      "joins_one": "{{amount}} join",
+      "joins_other": "{{amount}} joins"
+    },
+    "durations": {
+      "DAYS_7": "7 days",
+      "MONTH_1": "1 month",
+      "MONTHS_6": "6 months",
+      "YEAR_1": "1 year",
+      "PERMANENT": "Permanent"
+    },
+    "actions": {
+      "SUSPEND_USER": "Suspended user",
+      "CHANGE_SUSPENSION": "Changed suspension",
+      "LIFT_SUSPENSION": "Lifted suspension",
+      "CANCEL_PARTY": "Canceled party",
+      "DELETE_MEDIA": "Removed photo",
+      "START_REPORT_REVIEW": "Started report review",
+      "RESOLVE_REPORTS": "Resolved reports"
+    },
+    "targets": {
+      "USER": "User",
+      "PARTY": "Party",
+      "MEDIA": "Photo"
+    },
+    "errors": {
+      "forbidden": "This account is not allowed to use the admin area.",
+      "alreadyResolved": "These reports were already resolved. The list has been refreshed.",
+      "requestFailed": "Request failed ({{status}})."
+    },
+    "status": {
+      "loadingRange": "Loading {{range}}…",
+      "searching": "Searching…",
+      "nothingFound": "Nothing found.",
+      "loadingReports": "Loading reports…",
+      "noReports": "No open reports.",
+      "saved": "Saved.",
+      "partyCanceled": "Party canceled.",
+      "photoRemoved": "Photo removed.",
+      "partiesCanceled": "{{parties}} canceled.",
+      "keycloakFailed": "Keycloak could not be updated: the suspension still applies in PartyHub. Check the account in the Keycloak Admin Console.",
+      "loadingAudit": "Loading audit log…",
+      "noData": "No data in this range."
+    },
+    "reports": {
+      "reasonTimes": "{{reason}} ×{{times}}",
+      "targetLine": "{{type}}: {{target}}",
+      "inReviewShort": "in review",
+      "goneShort": "no longer exists",
+      "user": "@{{handle}}",
+      "userWithName": "@{{handle}} ({{name}})",
+      "party": "{{title}}",
+      "partyWithHost": "{{title}} · host @{{host}}",
+      "photo": "photo in {{title}}",
+      "photoBy": "photo in {{title}} · by @{{uploader}}",
+      "gone": "No longer exists",
+      "pendingOfTotal": "{{pending}} pending · {{total}} in total",
+      "startReview": "Start review",
+      "reportMeta": " · @{{handle}} · {{date}} · {{status}}",
+      "inReviewBy": "In review by {{admin}}",
+      "resolvedBy": "{{status}} by {{admin}} on {{date}}",
+      "openUser": "Open user details",
+      "openParty": "Open party details",
+      "confirmResolve": "Resolve {{reports}}?",
+      "resolveActionNote": "Each reporter will be told that action was taken. The internal note is not shared.",
+      "resolveDismissNote": "Each reporter will be told that no violation was found. The internal note is not shared."
+    },
+    "reportStatus": {
+      "OPEN": "Open",
+      "IN_REVIEW": "In review",
+      "DISMISSED": "No violation",
+      "ACTION_TAKEN": "Action taken"
+    },
+    "common": {
+      "note": "Note: {{note}}",
+      "message": "Message: {{message}}"
+    },
+    "moderation": {
+      "title": "Moderation",
+      "internalNoteHidden": "Internal note (never shown to users)",
+      "internalNote": "Internal note",
+      "suspendedUntil": "Suspended for {{duration}} · until {{date}}",
+      "suspendedNoEnd": "Suspended for {{duration}} · no end date",
+      "changeLengthLabel": "Change length (counted from the start)",
+      "changeLength": "Change length",
+      "confirmChange": "Change the suspension to {{duration}}?",
+      "lift": "Lift suspension",
+      "confirmLift": "Lift the suspension now? Canceled parties stay canceled.",
+      "length": "Length",
+      "reason": "Reason",
+      "messageToUser": "Message to the user (shown on their suspension page)",
+      "suspend": "Suspend user",
+      "confirmSuspend": "Suspend {{name}} for {{duration}}?",
+      "keycloakDisabled": "The Keycloak account will also be disabled.",
+      "history": "Suspension history",
+      "active": "active",
+      "startedBy": "{{date}} by {{admin}}",
+      "liftedBy": "lifted {{date}} by {{admin}}",
+      "previewNone": "No upcoming parties of this user are affected.",
+      "previewCancel": "{{parties}} during the suspension will be canceled and {{people}} notified (without the reason).",
+      "messageToGuests": "Message to the host and guests",
+      "cancelParty": "Cancel party",
+      "confirmCancel": "Cancel \"{{title}}\"?",
+      "cancelExplanation": "The party and its gallery will be deleted and {{people}} notified, including the host.",
+      "partyWasCanceled": "This party was canceled.",
+      "photos": "Photos ({{count}})",
+      "photoAlt": "Party photo",
+      "imageUnavailable": "Image unavailable",
+      "removePhotoOpen": "Remove photo…",
+      "removePhoto": "Remove photo",
+      "confirmRemovePhoto": "Remove this photo ({{reason}})? The uploader will be notified. This cannot be undone."
+    },
+    "audit": {
+      "empty": "No admin actions yet.",
+      "line": "{{action}}: {{type}} {{target}}",
+      "reportsResolved": "{{reports}} resolved",
+      "notified": "{{people}} notified",
+      "keycloak": "Keycloak: {{result}}"
+    },
+    "tiles": {
+      "users": "Users",
+      "parties": "Parties",
+      "partiesHint": "{{public}} public · {{private}} private",
+      "currentGuests": "Current guests",
+      "acrossAll": "Across all parties",
+      "partiesCreated": "Parties created",
+      "joins": "Joins"
+    },
+    "series": {
+      "week": "Week of {{date}}: {{parties}}, {{joins}}",
+      "day": "{{date}}: {{parties}}, {{joins}}"
+    },
+    "users": {
+      "privateAccount": "private account",
+      "noParties": "No parties hosted.",
+      "email": "E-mail",
+      "account": "Account",
+      "private": "Private",
+      "public": "Public",
+      "partiesHosted": "Parties hosted",
+      "partiesJoined": "Parties joined",
+      "followers": "Followers",
+      "following": "Following",
+      "hostedParties": "Hosted parties"
+    },
+    "pager": {
+      "previous": "Previous",
+      "next": "Next",
+      "status": "Page {{page}} of {{pages}} · {{total}} total"
+    },
+    "parties": {
+      "host": "Host",
+      "hostName": "{{name}} (@{{handle}})",
+      "starts": "Starts",
+      "ends": "Ends",
+      "created": "Created",
+      "capacity": "Capacity",
+      "noLimit": "No limit",
+      "guests": "Guests",
+      "favorites": "Favorites"
     }
   }
 }

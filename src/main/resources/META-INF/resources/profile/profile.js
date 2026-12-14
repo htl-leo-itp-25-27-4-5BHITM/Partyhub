@@ -1,4 +1,8 @@
 document.addEventListener("DOMContentLoaded", async function () {
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
+  const format = window.partyhubFormat;
+  await i18n.ready();
   const img = document.getElementById("profileImg");
   const displayNameElement = document.getElementById("displayName");
   const distinctNameElement = document.getElementById("distinctName");
@@ -18,16 +22,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   // -----------------------------
   // Helpers
   // -----------------------------
+  // The shared placeholder avatar (no text inside the image, so nothing to translate).
   function defaultAvatarDataUri() {
-    return (
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 120 120">
-          <rect width="100%" height="100%" fill="#6b6b6b"/>
-          <text x="50%" y="50%" fill="#fff" font-size="24" font-family="Arial" text-anchor="middle" dominant-baseline="central">No Img</text>
-        </svg>`
-      )
-    );
+    return "/images/default_profile-picture.svg";
   }
 
   function safeSetImgSrc(src) {
@@ -387,7 +384,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const avatar = document.createElement("img");
     avatar.className = "follow-menu-avatar";
     avatar.src = `/api/users/${user.id}/profile-picture`;
-    avatar.alt = user.displayName || user.distinctName || "User";
+    avatar.alt = user.displayName || user.distinctName || t("profile.page.userFallback");
     avatar.onerror = function () {
       this.onerror = null;
       this.src = defaultAvatarDataUri();
@@ -399,7 +396,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const name = document.createElement("div");
     name.className = "follow-menu-name";
     name.textContent =
-      user.displayName || user.name || user.distinctName || "Unknown User";
+      user.displayName || user.name || user.distinctName || t("profile.page.unknownUser");
 
     const distinct = document.createElement("div");
     distinct.className = "follow-menu-distinct";
@@ -435,18 +432,18 @@ document.addEventListener("DOMContentLoaded", async function () {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "follow-menu-remove";
-    remove.textContent = "Remove";
-    const name = user.displayName || user.distinctName || "this user";
-    remove.setAttribute("aria-label", `Remove ${name} as a follower`);
+    remove.textContent = t("profile.followers.remove");
+    const name = user.displayName || user.distinctName || t("profile.page.thisUser");
+    remove.setAttribute("aria-label", t("profile.followers.removeNamed", { name }));
 
     remove.addEventListener("click", async (event) => {
       event.stopPropagation();
       if (remove.disabled) return;
-      if (!window.confirm(`Remove ${name} as a follower?`)) return;
+      if (!window.confirm(t("profile.followers.confirmRemove", { name }))) return;
 
       remove.disabled = true;
       remove.classList.add("is-loading");
-      remove.textContent = "Removing…";
+      remove.textContent = t("profile.followers.removing");
       try {
         const me = getStoredUserId();
         const response = await window.authService.apiCall(
@@ -462,8 +459,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         console.error(error);
         remove.disabled = false;
         remove.classList.remove("is-loading");
-        remove.textContent = "Remove";
-        alert("The follower could not be removed. Please try again.");
+        remove.textContent = t("profile.followers.remove");
+        alert(t("profile.followers.removeFailed"));
       }
     });
 
@@ -489,7 +486,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!users || users.length === 0) {
       const empty = document.createElement("div");
       empty.className = "follow-menu-empty";
-      empty.textContent = "No users found";
+      empty.textContent = t("profile.page.noUsers");
       content.appendChild(empty);
     } else {
       users.forEach((user) => {
@@ -593,16 +590,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   }
 
+  /** Button label for a follow status: following, pending or not following. */
+  function followLabel(status) {
+    if (status === "following") {
+      return t("profile.follow.unfollow");
+    }
+
+    if (status === "pending") {
+      return t("profile.follow.requested");
+    }
+
+    return t("profile.follow.follow");
+  }
+
   function getActionButtonLabel() {
-    if (viewedUserFollowStatus === "following") {
-      return "Unfollow";
-    }
-
-    if (viewedUserFollowStatus === "pending") {
-      return "Requested";
-    }
-
-    return "Follow";
+    return followLabel(viewedUserFollowStatus);
   }
 
   async function refreshProfileFollowState() {
@@ -643,8 +645,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     const [followersTotal, followingTotal] = await Promise.all([fetchCount("followers"), fetchCount("following")]);
     const followersCountEl = document.getElementById("followersCount");
     const followingCountEl = document.getElementById("followingCount");
-    if (followersCountEl) followersCountEl.textContent = String(followersTotal);
-    if (followingCountEl) followingCountEl.textContent = String(followingTotal);
+    if (followersCountEl) followersCountEl.textContent = format.number(followersTotal);
+    if (followingCountEl) followingCountEl.textContent = format.number(followingTotal);
 
     if (locked) {
       [followersCountEl, followingCountEl].forEach((el) => {
@@ -669,9 +671,9 @@ document.addEventListener("DOMContentLoaded", async function () {
       notice.className = "private-notice";
       notice.setAttribute("role", "note");
       const title = document.createElement("strong");
-      title.textContent = "This account is private";
+      i18n.bind(title, "profile.page.privateTitle");
       const text = document.createElement("p");
-      text.textContent = "Follow this account to see their parties, followers and following.";
+      i18n.bind(text, "profile.page.privateText");
       notice.append(title, text);
       tabs.parentNode.insertBefore(notice, tabs);
     }
@@ -689,7 +691,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       followersCountEl.onclick = (event) => {
         event.stopPropagation();
         const ownProfile = String(viewedUserId) === String(getStoredUserId());
-        showFollowMenu(followersCountEl, followers, "Followers", { removable: ownProfile });
+        showFollowMenu(followersCountEl, followers, t("profile.page.followers"), { removable: ownProfile });
 
         if (activeFollowMenu) {
           activeFollowMenu._anchorEl = followersCountEl;
@@ -702,7 +704,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       followingCountEl.onclick = (event) => {
         event.stopPropagation();
-        showFollowMenu(followingCountEl, followings, "Following");
+        showFollowMenu(followingCountEl, followings, t("profile.page.following"));
 
         if (activeFollowMenu) {
           activeFollowMenu._anchorEl = followingCountEl;
@@ -761,7 +763,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       btn.disabled = true;
 
       const originalText = btn.textContent;
-      btn.textContent = "Generating...";
+      btn.textContent = t("profile.qr.generating");
 
       if (info) {
         info.textContent = "";
@@ -770,7 +772,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       try {
         if (!window.authService || !window.authService.apiCall) {
           if (info) {
-            info.textContent = "Auth not available. Please login.";
+            info.textContent = t("profile.qr.authUnavailable");
           }
 
           return;
@@ -787,7 +789,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             userId = getStoredUserId();
           } else {
             if (info) {
-              info.textContent = "Please log in to generate QR code.";
+              info.textContent = t("profile.qr.loginRequired");
             }
 
             return;
@@ -800,8 +802,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!response.ok) {
           if (info) {
-            info.textContent =
-              response.status === 401 ? "Please log in." : "Could not generate QR.";
+            info.textContent = t(response.status === 401 ? "profile.qr.loginShort" : "profile.qr.failed");
           }
 
           return;
@@ -818,7 +819,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         if (info) {
-          info.textContent = `User: ${data.username} (ID: ${data.userId})`;
+          info.textContent = t("profile.qr.user", { username: data.username, id: data.userId });
         }
 
         if (preview) {
@@ -828,7 +829,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         console.error("showQr failed", error);
 
         if (info) {
-          info.textContent = "Error generating QR.";
+          info.textContent = t("profile.qr.error");
         }
       } finally {
         btn.disabled = false;
@@ -856,7 +857,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       if (number != null) {
         loadUserDataById(number);
       } else {
-        failUserLoad("Invalid id param");
+        failUserLoad("invalid id parameter");
       }
 
       return;
@@ -889,7 +890,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     if (distinctNameElement) {
-      distinctNameElement.textContent = "This profile isn't available";
+      i18n.bind(distinctNameElement, "profile.page.unavailable");
     }
 
     safeSetImgSrc(defaultAvatarDataUri());
@@ -898,16 +899,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     const followingCountEl = document.getElementById("followingCount");
     const postsCountEl = document.getElementById("postsCount");
 
-    if (followersCountEl) {
-      followersCountEl.textContent = "0";
-    }
-
-    if (followingCountEl) {
-      followingCountEl.textContent = "0";
-    }
-
-    if (postsCountEl) {
-      postsCountEl.textContent = "0";
+    for (const element of [followersCountEl, followingCountEl, postsCountEl]) {
+      if (element) element.textContent = format.number(0);
     }
 
     renderParties([]);
@@ -930,11 +923,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       return "-";
     }
 
-    return date.toLocaleDateString("de-AT", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
+    return format.numericDate(date);
   }
 
   function formatTime(date) {
@@ -942,10 +931,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       return "-";
     }
 
-    return date.toLocaleTimeString("de-AT", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return format.time(date);
   }
 
   function formatDateTime(value) {
@@ -954,7 +940,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       return "-";
     }
 
-    return `${formatDate(date)}, ${formatTime(date)}`;
+    return t("profile.party.dateTime", { date: formatDate(date), time: formatTime(date) });
   }
 
   function getPartyTimeRange(party) {
@@ -966,7 +952,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     if (start && end) {
-      return `${formatDateTime(start)} - ${formatDateTime(end)}`;
+      return t("profile.party.range", { start: formatDateTime(start), end: formatDateTime(end) });
     }
 
     return formatDateTime(start || end);
@@ -994,25 +980,31 @@ document.addEventListener("DOMContentLoaded", async function () {
       return party.location.address;
     }
 
+    const digits = { minimumFractionDigits: 4, maximumFractionDigits: 4 };
+    const coordinates = (latitude, longitude) => t("profile.party.coordinates", {
+      latitude: format.number(Number(latitude), digits), longitude: format.number(Number(longitude), digits),
+    });
+
     if (party?.location?.latitude != null && party?.location?.longitude != null) {
-      return `${Number(party.location.latitude).toFixed(4)}, ${Number(party.location.longitude).toFixed(4)}`;
+      return coordinates(party.location.latitude, party.location.longitude);
     }
 
     if (party?.latitude != null && party?.longitude != null) {
-      return `${Number(party.latitude).toFixed(4)}, ${Number(party.longitude).toFixed(4)}`;
+      return coordinates(party.latitude, party.longitude);
     }
 
     return "-";
   }
 
   function getPartyVisibility(party) {
-    return String(party?.visibility || "PUBLIC").toUpperCase();
+    const value = String(party?.visibility || "PUBLIC").toUpperCase() === "PRIVATE" ? "PRIVATE" : "PUBLIC";
+    return t(`enum.partyVisibility.${value}`);
   }
 
   function formatFee(fee, currency) {
     const value = Number(fee || 0);
     if (!Number.isFinite(value) || value <= 0) {
-      return "Free";
+      return t("profile.party.free");
     }
 
     // Whole amounts without decimals; the party's own currency, the viewer's number format.
@@ -1025,18 +1017,18 @@ document.addEventListener("DOMContentLoaded", async function () {
     const max = party?.max_age;
 
     if (min != null && max != null) {
-      return `${min} - ${max}`;
+      return t("profile.party.ageRange", { min: format.number(min), max: format.number(max) });
     }
 
     if (min != null) {
-      return `from ${min}`;
+      return t("profile.party.ageFrom", { min: format.number(min) });
     }
 
     if (max != null) {
-      return `up to ${max}`;
+      return t("profile.party.ageUpTo", { max: format.number(max) });
     }
 
-    return "No limit";
+    return t("profile.party.noLimit");
   }
 
   function escapeHtml(value) {
@@ -1063,20 +1055,23 @@ document.addEventListener("DOMContentLoaded", async function () {
       ? `<a class="party-detail-link" href="${escapeHtml(safeWebsite)}" target="_blank" rel="noopener">${escapeHtml(safeWebsite)}</a>`
       : `<span class="party-detail-value">-</span>`;
 
+    const guests = party?.max_people
+      ? t("profile.party.guestsUpTo", { count: Number(party.max_people), max: format.number(Number(party.max_people)) })
+      : t("profile.party.unlimited");
     return `
       <div class="party-detail-description">
-        <span class="party-detail-label">Description</span>
-        <p>${escapeHtml(party?.description || "No description")}</p>
+        <span class="party-detail-label">${escapeHtml(t("profile.party.description"))}</span>
+        <p>${escapeHtml(party?.description || t("profile.party.noDescription"))}</p>
       </div>
-      ${detailItem("Theme", party?.theme || "General")}
-      ${detailItem("Visibility", getPartyVisibility(party))}
-      ${detailItem("When", getPartyTimeRange(party))}
-      ${detailItem("Location", getPartyLocation(party))}
-      ${detailItem("Guests", party?.max_people ? `up to ${party.max_people}` : "Unlimited")}
-      ${detailItem("Age", getAgeRange(party))}
-      ${detailItem("Fee", formatFee(party?.fee, party?.feeCurrency))}
+      ${detailItem(t("profile.party.theme"), party?.theme || t("profile.party.themeGeneral"))}
+      ${detailItem(t("profile.party.visibility"), getPartyVisibility(party))}
+      ${detailItem(t("profile.party.when"), getPartyTimeRange(party))}
+      ${detailItem(t("profile.party.location"), getPartyLocation(party))}
+      ${detailItem(t("profile.party.guests"), guests)}
+      ${detailItem(t("profile.party.age"), getAgeRange(party))}
+      ${detailItem(t("profile.party.fee"), formatFee(party?.fee, party?.feeCurrency))}
       <div class="party-detail-item">
-        <span class="party-detail-label">Website</span>
+        <span class="party-detail-label">${escapeHtml(t("profile.party.website"))}</span>
         ${website}
       </div>
     `;
@@ -1097,7 +1092,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       .then(updateUserProfile)
       .catch((error) => {
         console.error("Failed to load user by handle:", error);
-        failUserLoad(error?.message || error);
+        failUserLoad(error);
       });
   }
 
@@ -1113,7 +1108,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       .then(updateUserProfile)
       .catch((error) => {
         console.error("Failed to load user by id:", error);
-        failUserLoad(error?.message || error);
+        failUserLoad(error);
       });
   }
 
@@ -1215,8 +1210,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     gear.id = "settingsGear";
     gear.className = "settings-gear";
     gear.href = "/settings/index.html";
-    gear.setAttribute("aria-label", "Settings");
-    gear.title = "Settings";
+    i18n.bindAttr(gear, "aria-label", "profile.page.settings");
+    i18n.bindAttr(gear, "title", "profile.page.settings");
     gear.innerHTML =
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">' +
       '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>' +
@@ -1231,7 +1226,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "profile-more-btn";
-    button.setAttribute("aria-label", "More options");
+    i18n.bindAttr(button, "aria-label", "profile.page.moreOptions");
     button.setAttribute("aria-haspopup", "menu");
     button.setAttribute("aria-expanded", "false");
     button.textContent = "…";
@@ -1243,12 +1238,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     report.type = "button";
     report.setAttribute("role", "menuitem");
     report.className = "profile-more-item";
-    report.textContent = "Report";
+    i18n.bind(report, "profile.page.report");
     const block = document.createElement("button");
     block.type = "button";
     block.setAttribute("role", "menuitem");
     block.className = "profile-more-item danger";
-    block.textContent = "Block";
+    i18n.bind(block, "profile.page.block");
     menu.append(report, block);
     wrap.append(button, menu);
 
@@ -1273,7 +1268,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const blockUser = async () => {
       const response = await window.authService.apiCall(`/api/me/blocks/${encodeURIComponent(profileUserId)}`, { method: "PUT" });
       if (!response.ok) {
-        window.alert("Blocking failed. Please try again.");
+        window.alert(t("profile.page.blockFailed"));
         return;
       }
       window.location.replace("/settings/blocked.html");
@@ -1282,9 +1277,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     block.addEventListener("click", async (event) => {
       event.stopPropagation();
       close();
-      const name = viewedUser?.displayName || viewedUser?.distinctName || "this user";
-      const confirmed = window.confirm(
-        `Block ${name}?\n\nYou will unfollow each other and neither of you can see the other's profile or parties. ${name} won't be told.`);
+      const name = viewedUser?.displayName || viewedUser?.distinctName || t("profile.page.thisUser");
+      const confirmed = window.confirm([t("profile.page.blockQuestion", { name }), t("profile.page.blockExplanation", { name })].join("\n\n"));
       if (!confirmed) return;
       await blockUser();
     });
@@ -1322,7 +1316,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "edit-account-btn";
-      btn.textContent = "Sign in with QR";
+      btn.textContent = t("profile.qr.signIn");
       btn.disabled = true;
       container.appendChild(btn);
       return;
@@ -1435,7 +1429,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "follow-toggle-btn";
-      btn.textContent = "Loading...";
+      btn.textContent = t("common.ui.loading");
       btn.disabled = true;
 
       action.appendChild(btn);
@@ -1483,12 +1477,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       let status = await window.backend.getFollowStatus(currentUserId, user.id);
       let statusValue = status?.status || "not_following";
 
-      btn.textContent =
-        statusValue === "following"
-          ? "Unfollow"
-          : statusValue === "pending"
-          ? "Requested"
-          : "Follow";
+      btn.textContent = followLabel(statusValue);
 
       btn.disabled = statusValue === "pending";
       btn.style.visibility = "visible";
@@ -1521,12 +1510,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
           }
 
-          btn.textContent =
-            statusValue === "following"
-              ? "Unfollow"
-              : statusValue === "pending"
-              ? "Requested"
-              : "Follow";
+          btn.textContent = followLabel(statusValue);
 
           btn.disabled = statusValue === "pending";
 
@@ -1537,7 +1521,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         } catch (error) {
           console.error("search follow toggle failed", error);
         } finally {
-          if (btn.textContent !== "Requested") {
+          if (statusValue !== "pending") {
             btn.disabled = false;
           }
         }
@@ -1785,11 +1769,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     if (!parties || parties.length === 0) {
       if (noMsg) {
-        noMsg.textContent = {
-          all: "No parties available",
-          past: "No past parties",
-          upcoming: "No upcoming parties",
-        }[period];
+        i18n.bind(noMsg, {
+          all: "profile.page.noPartiesAvailable",
+          past: "profile.page.noPastParties",
+          upcoming: "profile.page.noUpcomingParties",
+        }[period] || "profile.page.noPartiesAvailable");
         noMsg.style.display = "block";
       }
 
@@ -1817,7 +1801,7 @@ document.addEventListener("DOMContentLoaded", async function () {
           deleteBtn.onclick = async (event) => {
             event.stopPropagation();
 
-            if (!confirm("Delete?")) {
+            if (!confirm(t("profile.party.confirmDelete", { title: party.title || party.name || t("profile.party.untitled") }))) {
               return;
             }
 
@@ -1869,7 +1853,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const article = node.querySelector(".party-card");
     const link = node.querySelector(".party-open-link");
-    link.textContent = party.title || party.name || "Party";
+    link.textContent = party.title || party.name || t("profile.party.untitled");
     link.title = link.textContent;
 
     if (party.id != null) {
@@ -1943,33 +1927,33 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!container || !template || !message) return;
     container.replaceChildren();
     if (!requestedUser || String(requestedUser) !== String(getStoredUserId())) {
-      message.textContent = "Favorites are only visible in your own profile.";
+      i18n.bind(message, "profile.favorites.ownOnly");
       message.style.display = "block";
       return;
     }
-    message.textContent = "Loading favorites…";
+    i18n.bind(message, "profile.favorites.loading");
     message.style.display = "block";
     try {
       const response = await window.authService.apiCall("/api/favorites", { cache: "no-store" });
-      if (!response.ok) throw new Error("Could not load favorites. Please try again.");
+      if (!response.ok) throw new Error(`favorites request failed (${response.status})`);
       const parties = await response.json();
       if (viewedUserId !== requestedUser) return;
-      message.textContent = "No favorites yet. Save a party from its detail page.";
+      i18n.bind(message, "profile.favorites.empty");
       message.style.display = parties.length ? "none" : "block";
       for (const party of parties) {
         const node = createProfilePartyCard(template, party);
         node.querySelector(".edit-btn").remove();
         const remove = node.querySelector(".delete-btn");
-        remove.setAttribute("aria-label", "Remove from favorites");
-        remove.title = "Remove from favorites";
+        remove.setAttribute("aria-label", t("profile.favorites.remove"));
+        remove.title = t("profile.favorites.remove");
         remove.addEventListener("click", async () => {
           remove.disabled = true;
           try {
             const result = await window.authService.apiCall(`/api/parties/${encodeURIComponent(party.id)}/favorite`, { method: "DELETE" });
-            if (!result.ok) throw new Error("Could not remove favorite. Please try again.");
+            if (!result.ok) throw new Error(`favorite removal failed (${result.status})`);
             await loadFavorites();
           } catch (error) {
-            message.textContent = error.message;
+            i18n.bind(message, "profile.favorites.removeFailed");
             message.style.display = "block";
             remove.disabled = false;
           }
@@ -1978,7 +1962,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
     } catch (error) {
       if (viewedUserId !== requestedUser) return;
-      message.textContent = error.message;
+      i18n.bind(message, "profile.favorites.loadFailed");
       message.style.display = "block";
     }
   }
@@ -1987,12 +1971,14 @@ document.addEventListener("DOMContentLoaded", async function () {
   // Tabs
   // -----------------------------
   function initTabs() {
-    const ids = ["Parties", "Posts", "Favorites"];
+    // Tab ids: tabParties/tabContentParties, tabPosts/…, tabFavorites/….
+    const ids = ["parties", "posts", "favorites"];
+    const idPart = (key) => key[0].toUpperCase() + key.slice(1);
 
     function showTab(name) {
       ids.forEach((key) => {
-        const btn = document.getElementById(`tab${key}`);
-        const section = document.getElementById(`tabContent${key}`);
+        const btn = document.getElementById(`tab${idPart(key)}`);
+        const section = document.getElementById(`tabContent${idPart(key)}`);
 
         if (btn) {
           btn.classList.toggle("active", key === name);
@@ -2003,15 +1989,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
       });
 
-      if (name === "Favorites") loadFavorites();
+      if (name === "favorites") loadFavorites();
 
-      if (name === "Parties" && viewedUserId != null) {
+      if (name === "parties" && viewedUserId != null) {
         loadUserParties().catch(() => {});
       }
     }
 
     ids.forEach((key) => {
-      const btn = document.getElementById(`tab${key}`);
+      const btn = document.getElementById(`tab${idPart(key)}`);
 
       if (!btn) {
         return;
@@ -2033,12 +2019,16 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
     });
 
-    showTab("Parties");
+    showTab("parties");
   }
   if (!(await window.requireAuth())) return;
 
   initTabs();
   initProfileLoad();
+  // Labels, dates and counts follow a language switch.
+  i18n.onChange(() => {
+    if (viewedUser) updateUserProfile(viewedUser);
+  });
 
   // Live updates: follower counts and the follow button change without reloading the page.
   // Events only cover the logged-in user, so other profiles are also re-checked every 30 s.

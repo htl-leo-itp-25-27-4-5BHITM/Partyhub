@@ -26,7 +26,11 @@ const MARKUP_WITHOUT_TEXT = String.raw`(?![\s\S]*\b(?:aria-label|aria-descriptio
 const TECHNICAL_WORDS = [
   '[0-9!-/:-@[-`{-~\\s]+', // no letters at all
   '[A-Z0-9_-]+', // enum values, constants, HTTP methods
-  '[a-z][a-zA-Z0-9_:./+-]*', // identifiers, CSS classes, keys, event names, MIME types
+  '[A-Z][a-z]?', // two-letter identifier parts such as "Id"
+  '\\d+[a-z]{1,2}', // technical ranges and sizes such as "30d"
+  'var\\(--[\\w-]+\\)', // CSS custom property references
+  'T[\\d:.]+Z?', // ISO time suffixes
+  '[a-z_][a-zA-Z0-9_:./+-]*', // identifiers, CSS classes, keys, event names, MIME types
   '(?=\\S*[-_])[a-z][a-zA-Z0-9_-]*(?:\\s+[a-z][a-zA-Z0-9_-]*)+', // class lists such as "btn btn-primary" (a hyphenated or underscored first class)
   '(?:[.#[:>*~+]|[a-z][a-z0-9-]*[.#[:]).*', // CSS selectors
   '(?:https?:|mailto:|tel:|data:|blob:|/|\\.\\.?/|\\?|#|&).*', // URLs, paths, query strings

@@ -19,7 +19,66 @@
       "guestsByAge": "Guests by age",
       "showAsTable": "Show as table",
       "dataNote": "Earlier follows, accepted invitations and guests leaving are taken from your notifications. Unfollows and joins to public parties without an invitation are only counted since the dashboard went live. Gender and age are only shown as percentages once at least 5 guests shared them.",
-      "subtitle": "How your parties and your profile are doing"
+      "subtitle": "How your parties and your profile are doing",
+      "loadFailed": "Could not load your statistics. Please try again."
+    },
+    "series": {
+      "gained": "New followers",
+      "lost": "Lost followers",
+      "joins": "Joins"
+    },
+    "tiles": {
+      "partiesCreated": "Parties created",
+      "joins": "Joins to your parties",
+      "averageCapacity": "Average capacity",
+      "noGuestLimit": "No party with a guest limit",
+      "topParty": "Top party",
+      "topPartyHint": "{{guests}} · {{favorites}}",
+      "guests_one": "{{amount}} guest",
+      "guests_other": "{{amount}} guests",
+      "favorites_one": "{{amount}} favorite",
+      "favorites_other": "{{amount}} favorites",
+      "noParty": "No party created in this range"
+    },
+    "range": {
+      "7d": "last 7 days",
+      "30d": "last 30 days",
+      "3m": "last 3 months",
+      "6m": "last 6 months"
+    },
+    "charts": {
+      "timeline": "Followers & joins over time",
+      "timelineSubWeek": "Per week, {{period}}",
+      "timelineSubDay": "Per day, {{period}}",
+      "visibility": "Private vs. public",
+      "visibilitySub": "Parties created and joins, {{period}}",
+      "parties": "Parties",
+      "invitations": "Invitation responses",
+      "invitationsSub": "Invitations to parties created in the {{period}}",
+      "invitationsEmpty": "No invitations for parties in this range.",
+      "capacity": "Capacity per party",
+      "capacitySub": "Guests compared to the guest limit, parties created in the {{period}}",
+      "guestsOfLimit_one": "{{guests}} of {{max}} guest",
+      "guestsOfLimit_other": "{{guests}} of {{max}} guests",
+      "capacityEmpty": "No party with a guest limit was created in this range.",
+      "gender": "Guests by gender",
+      "age": "Guests by age",
+      "guestsSub": "Guests who joined your parties, {{period}}",
+      "tooltipRow": "{{label}}: {{value}}",
+      "weekOf": "Week of",
+      "day": "Day",
+      "weekOfDate": "Week of {{date}}",
+      "lineLabel": "Line chart of new followers, lost followers and joins",
+      "value": "Value",
+      "valueWithDetail": "{{value}} ({{detail}})",
+      "guests": "Guests",
+      "barLabel": "Bar chart of private and public parties and joins",
+      "seriesGroup": "{{series}} · {{group}}",
+      "sharedBy": "Guests who shared this",
+      "notEnoughData_one": "Not enough data yet: {{shared}} of at least {{minimum}} guest shared this. To protect your guests' privacy, the split is shown from {{minimum}} guest on.",
+      "notEnoughData_other": "Not enough data yet: {{shared}} of at least {{minimum}} guests shared this. To protect your guests' privacy, the split is shown from {{minimum}} guests on.",
+      "basedOn_one": "{{subtitle}} · based on {{amount}} guest",
+      "basedOn_other": "{{subtitle}} · based on {{amount}} guests"
     }
   }
 }

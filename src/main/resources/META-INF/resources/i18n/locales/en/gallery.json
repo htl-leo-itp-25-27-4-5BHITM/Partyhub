@@ -7,7 +7,53 @@
       "addPhotos": "Add photos",
       "logInToAdd": "Log in to add photos",
       "loadingGallery": "Loading gallery...",
-      "uploadsClosed": "Photo uploads closed 48 hours after the party ended."
+      "uploadsClosed": "Photo uploads closed 48 hours after the party ended.",
+      "noPartyId": "No party ID provided",
+      "lockedText": "Only the host and guests who joined can see the photos of this private party.",
+      "joinToSee": "Join the party to see the gallery",
+      "photoCount_one": "{{count}} photo",
+      "photoCount_other": "{{count}} photos",
+      "loadFailed": "Failed to load gallery",
+      "empty": "No photos available for this party yet.",
+      "openPhoto": "Open party photo {{number}}",
+      "photoAlt": "Party photo {{number}}",
+      "imageUnavailable": "Image unavailable",
+      "deletePhoto": "Delete photo",
+      "confirmDelete": "Delete this photo from the party gallery? This cannot be undone.",
+      "deleteFailed": "The photo could not be deleted: {{reason}}",
+      "deleted": "Photo deleted."
+    },
+    "viewer": {
+      "label": "Photo viewer",
+      "previous": "Previous image",
+      "next": "Next image",
+      "report": "Report photo",
+      "photo": "Photo",
+      "photoBy": "Photo by @{{handle}}",
+      "unknownUser": "Unknown user",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "only JPEG, PNG, GIF or WebP images are allowed",
+      "empty": "the file is empty",
+      "tooLarge": "{{size}} MB is larger than {{max}} MB",
+      "tooMany_one": "You can upload at most {{max}} photos at once (you selected {{selected}}).",
+      "tooMany_other": "You can upload at most {{max}} photos at once (you selected {{selected}}).",
+      "rejected": "Nothing was uploaded. Please fix these files:",
+      "progress": "Uploading {{current}} of {{total}}…",
+      "networkError": "network error",
+      "done_one": "{{amount}} photo uploaded.",
+      "done_other": "{{amount}} photos uploaded.",
+      "partlyFailed_one": "{{done}} {{amount}} could not be uploaded:",
+      "partlyFailed_other": "{{done}} {{amount}} could not be uploaded:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "please log in again",
+      "notAllowed": "you are not allowed to do this",
+      "notFound": "not found",
+      "tooLarge": "the file is too large",
+      "server": "server error"
     }
   }
 }

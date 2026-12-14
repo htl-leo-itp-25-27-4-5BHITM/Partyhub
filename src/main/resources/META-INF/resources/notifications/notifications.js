@@ -1,10 +1,16 @@
 document.addEventListener("DOMContentLoaded", async () => {
   let data = [];
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
+  const format = window.partyhubFormat;
+  await i18n.ready();
 
   const list = document.getElementById("notifList");
   const tpl = document.getElementById("notifTpl");
 
   if (!(await window.requireAuth())) return;
+  // Texts, times and day headings are computed while rendering, so they follow a language switch.
+  i18n.onChange(() => render());
 
   let currentUserId = await resolveCurrentUserId();
 
@@ -14,8 +20,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function readId(inv, base) {
     const direct =
-      inv?.[`${base}Id`] ??
-      inv?.[`${base}_id`] ??
+      inv?.[base + "Id"] ??
+      inv?.[base + "_id"] ??
       inv?.[base];
 
     if (direct && typeof direct === "object") {
@@ -102,22 +108,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     return ["ACCEPTED", "DECLINED", "PENDING"].includes(normalized) ? normalized : "PENDING";
   }
 
+  // Notifications stored since V27 carry a message key; older rows are recognized by their
+  // stored English text (and the German invitation text of early rows).
   function isInvitationNotification(notification) {
-    const rawMessage = notification?.message ?? notification?.text ?? "";
-    const message = normalizeLegacyNotificationMessage(String(rawMessage)).toLowerCase();
-    const rawLower = String(rawMessage).toLowerCase();
-
-    return (
-      message.includes("invited you to the party") ||
-      message.includes("invited you to") ||
-      rawLower.includes("invited") ||
-      rawLower.includes("eingeladen")
-    );
+    if (notification?.messageKey) return notification.messageKey === "notifications.invitation.received";
+    const rawLower = String(notification?.message ?? notification?.text ?? "").toLowerCase();
+    return rawLower.includes("invited") || rawLower.includes("eingeladen");
   }
 
   // Follow notifications are informational only; they get a small "x" that removes them with one click.
-  function isQuickDismissMessage(message) {
-    const normalized = normalizeLegacyNotificationMessage(String(message ?? "")).toLowerCase();
+  function isQuickDismissMessage(message, messageKey) {
+    if (messageKey) return String(messageKey).startsWith("notifications.follow.");
+    const normalized = String(message ?? "").toLowerCase();
 
     return (
       normalized.includes("accepted your follow request") ||
@@ -135,63 +137,48 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const diffMs = Date.now() - date.getTime();
 
-    if (diffMs < 0) return "just now";
+    if (diffMs < 0) return t("notifications.page.justNow");
 
     const diffSeconds = Math.floor(diffMs / 1000);
-    if (diffSeconds < 45) return "just now";
+    if (diffSeconds < 45) return t("notifications.page.justNow");
 
+    // Relative times come from Intl in the app language ("5 minutes ago", "yesterday").
     const diffMinutes = Math.floor(diffSeconds / 60);
-    if (diffMinutes < 60) {
-      return diffMinutes === 1 ? "1 min ago" : `${diffMinutes} min ago`;
-    }
+    if (diffMinutes < 60) return format.relative(-Math.max(1, diffMinutes), "minute");
 
     const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) {
-      return diffHours === 1 ? "1 hour ago" : `${diffHours} hours ago`;
-    }
+    if (diffHours < 24) return format.relative(-diffHours, "hour");
 
     const diffDays = Math.floor(diffHours / 24);
-    if (diffDays === 1) return "yesterday";
-    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 7) return format.relative(-diffDays, "day");
 
-    return date.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric"
-    });
+    return format.date(date, { day: "2-digit", month: "short", year: "numeric" });
   }
 
-  function normalizeLegacyNotificationMessage(message) {
-    if (!message || typeof message !== "string") return "New notification";
+  // Parameters that are enum codes are shown through enum.* keys; counts become numbers for plurals.
+  function displayParams(params) {
+    const result = { ...(params && typeof params === "object" ? params : {}) };
+    if (result.category && i18n.exists(`enum.reportCategory.${result.category}`)) {
+      result.category = t(`enum.reportCategory.${result.category}`);
+    }
+    if (result.count != null && /^\d+$/.test(String(result.count))) {
+      result.amount = format.number(Number(result.count));
+      result.count = Number(result.count);
+    }
+    return result;
+  }
 
-    let normalized = message.trim();
-
-    normalized = normalized.replace(
-      /^(.+?) hat dich zu der Party "(.+?)" eingeladen\.?$/,
-      '$1 invited you to the party "$2"'
-    );
-
-    normalized = normalized.replace(
-      /^Die Party "(.+?)" wurde abgesagt\.?$/,
-      'The party "$1" was canceled.'
-    );
-
-    normalized = normalized.replace(
-      /^"(.+?)" wurde aktualisiert: (.+)$/,
-      '"$1" was updated: $2'
-    );
-
-    normalized = normalized.replace(
-      /^(.+?) hat deine Einladung zur Party "(.+?)" angenommen\.?$/,
-      '$1 accepted your invitation to the party "$2".'
-    );
-
-    normalized = normalized.replace(
-      /^(.+?) hat die Party "(.+?)" verlassen\.?$/,
-      '$1 left the party "$2".'
-    );
-
-    return normalized;
+  /**
+   * Display text of an item: a catalog key with parameters (rendered in the current language),
+   * or for notifications stored before message keys existed their stored text.
+   */
+  function itemText(item) {
+    if (item.textKey && i18n.exists(item.textKey)) {
+      const params = displayParams(item.textParams);
+      const text = t(item.textKey, params);
+      return params.adminMessage ? t("notifications.system.withAdminMessage", { text, message: params.adminMessage }) : text;
+    }
+    return item.textRaw || t("notifications.page.newNotification");
   }
 
   function getUsername(user, id) {
@@ -200,7 +187,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       user?.displayName ||
       user?.distinctName ||
       user?.name ||
-      `User#${id ?? "?"}`
+      t("notifications.page.userFallback", { id: id ?? "?" })
     );
   }
 
@@ -415,7 +402,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function isNotFoundError(error) {
-    return /404|not found/i.test(String(error?.message ?? error ?? ""));
+    return error?.status === 404 || /404|not found/i.test(String(error ?? ""));
   }
 
   async function deleteInvitationRecord(invitationId) {
@@ -508,7 +495,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const toast = document.createElement("div");
     toast.className = `toast ${type}`;
-    toast.textContent = message;
+    toast.textContent = t(message);
     toastContainer.appendChild(toast);
 
     setTimeout(() => toast.remove(), 2200);
@@ -537,8 +524,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   function showConfirmBox({
     title,
     message,
-    confirmLabel = "Bestätigen",
-    cancelLabel = "Abbrechen",
+    confirmLabel = "notifications.confirmDialog.confirm",
+    cancelLabel = "notifications.confirmDialog.cancel",
     icon = "x"
   }) {
     const overlay = document.getElementById("confirmOverlay");
@@ -552,11 +539,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       return Promise.resolve(false);
     }
 
-    titleEl.textContent = title;
-    messageEl.textContent = message;
+    i18n.bind(titleEl, title);
+    i18n.bind(messageEl, message);
     iconEl.innerHTML = confirmIconSvg(icon);
-    cancelBtn.textContent = cancelLabel;
-    confirmBtn.textContent = confirmLabel;
+    i18n.bind(cancelBtn, cancelLabel);
+    i18n.bind(confirmBtn, confirmLabel);
 
     return new Promise(resolve => {
       const previousFocus = document.activeElement;
@@ -617,11 +604,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const isPlainNotification = item.type === "notification";
 
-    button.setAttribute(
-      "aria-label",
-      isPlainNotification ? "Delete" : "Decline"
-    );
-    button.setAttribute("title", isPlainNotification ? "Delete" : "Decline");
+    const label = t(isPlainNotification ? "notifications.page.delete" : "notifications.actions.decline");
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
 
     button.innerHTML = isPlainNotification
       ? `
@@ -786,10 +771,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           matchingBackendNotifications.map(readCreatedAt).find(Boolean) ??
           readCreatedAt(inv);
 
-        const message =
-          rid != null && String(rid) === String(currentUserId)
-            ? `${getUsername(sender, sid)} invited you to "${partyTitle ?? "an event"}"`
-            : `${getUsername(sender, sid)} sent ${getUsername(null, rid)} an invitation${partyTitle ? ` to ${partyTitle}` : ""}`;
+        const received = rid != null && String(rid) === String(currentUserId);
+        const textKey = received
+          ? partyTitle ? "notifications.invite.received" : "notifications.invite.receivedNoParty"
+          : partyTitle ? "notifications.invite.sent" : "notifications.invite.sentNoParty";
+        const textParams = { actor: getUsername(sender, sid), recipient: getUsername(null, rid), party: partyTitle };
 
         nextData.push({
           id: `invite-${inv.id ?? inv.invitationId ?? `${sid}-${rid}-${partyId ?? "x"}`}`,
@@ -799,7 +785,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           notificationId: backendNotificationIds.length ? Number(backendNotificationIds[0]) : null,
           notificationIds: backendNotificationIds.map(id => Number(id)),
           partyId: partyId != null ? Number(partyId) : null,
-          text: message,
+          textKey,
+          textParams,
           createdAt,
           actorAvatar: sender?.id
             ? `/api/users/${sender.id}/profile-picture`
@@ -816,8 +803,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         const sid = readId(notification, "sender");
         const rid = readId(notification, "recipient");
         const partyId = readPartyId(notification);
-        const rawMessage = notification.message ?? notification.text ?? "New notification";
-        const message = normalizeLegacyNotificationMessage(rawMessage);
+        const rawMessage = notification.message ?? notification.text ?? null;
+        const messageKey = typeof notification.messageKey === "string" && notification.messageKey.startsWith("notifications.")
+          ? notification.messageKey : null;
         const duplicateInviteKey = notificationKey(sid, rid, partyId);
         const invitationState = duplicateInviteKey
           ? invitationStatusByKey.get(duplicateInviteKey)
@@ -848,9 +836,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           type: "notification",
           notificationId: notificationId != null ? Number(notificationId) : null,
           partyId: partyId != null ? Number(partyId) : null,
-          text: message,
+          textKey: messageKey,
+          textParams: notification.messageParams,
+          textRaw: rawMessage,
           createdAt: readCreatedAt(notification),
-          quickDismiss: isQuickDismissMessage(message),
+          quickDismiss: isQuickDismissMessage(rawMessage, messageKey),
           fromPartyHub,
           actorAvatar: fromPartyHub
             ? "/icons/icon-192.png"
@@ -876,7 +866,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           id: `follow-${followerId}`,
           type: "follow",
           followerId: Number(followerId),
-          text: `${getUsername(sender, followerId)} wants to follow you`,
+          textKey: "notifications.follow.request",
+          textParams: { actor: getUsername(sender, followerId) },
           createdAt: readCreatedAt(user),
           actorAvatar: sender?.id
             ? `/api/users/${sender.id}/profile-picture`
@@ -928,7 +919,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     list.innerHTML = "";
 
     if (!data.length) {
-      list.innerHTML = "<p class='muted'>No notifications</p>";
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = t("notifications.page.empty");
+      list.replaceChildren(empty);
       return;
     }
 
@@ -969,7 +963,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       const messageEl = clone.querySelector(".notif-message");
-      if (messageEl) messageEl.textContent = item.text;
+      if (messageEl) messageEl.textContent = itemText(item);
 
       const timeEl = clone.querySelector(".notif-time");
       if (timeEl) timeEl.textContent = formatNotificationTime(item.createdAt);
@@ -990,7 +984,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (item.partyId) {
               window.location.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${item.partyId}`;
             } else {
-              showToast("No party information available", "error");
+              showToast("notifications.toast.noParty", "error");
             }
           });
         } else {
@@ -1006,7 +1000,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           const isAccepted = item.type === "invite" && item.status === "ACCEPTED";
           acceptBtn.classList.toggle("is-selected", isAccepted);
           acceptBtn.setAttribute("aria-pressed", String(isAccepted));
-          acceptBtn.title = item.type === "invite" ? "Annehmen" : "Follow-Anfrage annehmen";
+          acceptBtn.title = t(item.type === "invite" ? "notifications.actions.acceptInvite" : "notifications.actions.acceptFollow");
 
           acceptBtn.addEventListener("click", () => runItemAction(item, card, acceptBtn, async () => {
             try {
@@ -1021,13 +1015,13 @@ document.addEventListener("DOMContentLoaded", async () => {
               await refreshNotifications({ quiet: true, force: true });
               showToast(
                 item.type === "follow"
-                  ? "Follow request accepted ✓"
-                  : "Invitation accepted ✓",
+                  ? "notifications.toast.followAccepted"
+                  : "notifications.toast.inviteAccepted",
                 "success"
               );
             } catch (err) {
               console.error("Accept failed", err);
-              showToast("Error while accepting", "error");
+              showToast("notifications.toast.acceptFailed", "error");
             }
           }));
         }
@@ -1036,8 +1030,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (dismissBtn) {
         if (item.quickDismiss) {
           dismissBtn.classList.add("btn-quick-dismiss");
-          dismissBtn.setAttribute("aria-label", "Dismiss notification");
-          dismissBtn.setAttribute("title", "Dismiss");
+          dismissBtn.setAttribute("aria-label", t("notifications.actions.dismissLabel"));
+          dismissBtn.setAttribute("title", t("notifications.actions.dismiss"));
           dismissBtn.innerHTML = `
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -1051,7 +1045,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               await refreshNotifications({ quiet: true, force: true });
             } catch (err) {
               console.error("Dismiss failed", err);
-              showToast("Could not remove the notification", "error");
+              showToast("notifications.toast.removeFailed", "error");
             }
           }));
         } else {
@@ -1062,15 +1056,15 @@ document.addEventListener("DOMContentLoaded", async () => {
               if (item.type === "invite") {
                 const confirmed = await confirmTwice(
                   {
-                    title: "Decline invitation?",
-                    message: "Do you really want to decline this invitation?",
-                    confirmLabel: "Decline",
+                    title: "notifications.confirm.declineTitle",
+                    message: "notifications.confirm.declineMessage",
+                    confirmLabel: "notifications.actions.decline",
                     icon: "x"
                   },
                   {
-                    title: "Decline for sure?",
-                    message: "Are you sure? This invitation will be declined.",
-                    confirmLabel: "Yes, decline",
+                    title: "notifications.confirm.declineSureTitle",
+                    message: "notifications.confirm.declineSureMessage",
+                    confirmLabel: "notifications.confirm.declineSure",
                     icon: "x"
                   }
                 );
@@ -1081,15 +1075,15 @@ document.addEventListener("DOMContentLoaded", async () => {
               if (item.type === "notification") {
                 const confirmed = await confirmTwice(
                   {
-                    title: "Delete notification?",
-                    message: "Do you really want to delete this notification?",
-                    confirmLabel: "Delete",
+                    title: "notifications.confirm.deleteTitle",
+                    message: "notifications.confirm.deleteMessage",
+                    confirmLabel: "notifications.page.delete",
                     icon: "trash"
                   },
                   {
-                    title: "Delete permanently?",
-                    message: "Are you sure? This notification will be permanently deleted.",
-                    confirmLabel: "Yes, delete",
+                    title: "notifications.confirm.deleteSureTitle",
+                    message: "notifications.confirm.deleteSureMessage",
+                    confirmLabel: "notifications.confirm.deleteSure",
                     icon: "trash"
                   }
                 );
@@ -1117,17 +1111,17 @@ document.addEventListener("DOMContentLoaded", async () => {
                 await refreshNotifications({ quiet: true, force: true });
                 showToast(
                   item.type === "follow"
-                    ? "Follow request declined"
+                    ? "notifications.toast.followDeclined"
                     : item.type === "notification"
-                      ? "Notification deleted"
-                    : "Invitation declined",
+                      ? "notifications.toast.deleted"
+                    : "notifications.toast.inviteDeclined",
                   "success"
                 );
               }
               });
             } catch (err) {
               console.error("Reject failed", err);
-              showToast("Error while declining: " + err.message, "error");
+              showToast("notifications.toast.declineFailed", "error");
             }
           });
         }
@@ -1156,15 +1150,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function dayGroupLabel(key) {
-    if (key === "open") return "Open requests";
-    if (key === "unknown") return "Earlier";
+    if (key === "open") return t("notifications.groups.open");
+    if (key === "unknown") return t("notifications.groups.earlier");
     const today = new Date();
     const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-    if (key === localDayKey(today)) return "Today";
-    if (key === localDayKey(yesterday)) return "Yesterday";
+    if (key === localDayKey(today)) return t("notifications.groups.today");
+    if (key === localDayKey(yesterday)) return t("notifications.groups.yesterday");
     const [year, month, day] = key.split("-").map(Number);
     const date = new Date(year, month - 1, day);
-    return date.toLocaleDateString("en-GB", {
+    return format.date(date, {
       weekday: "long",
       day: "numeric",
       month: "long",

@@ -8,12 +8,103 @@
       "justNow": "just now",
       "viewPartyDetails": "View party details",
       "accept": "Accept",
-      "delete": "Delete"
+      "delete": "Delete",
+      "newNotification": "New notification",
+      "userFallback": "User #{{id}}",
+      "empty": "No notifications"
     },
     "confirmDialog": {
       "confirm": "Confirm",
       "message": "Do you really want to do this?",
       "cancel": "Cancel"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "An admin removed your photo in \"{{party}}\". Reason: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub canceled your party \"{{party}}\". Reason: {{category}}.",
+        "guest": "The party \"{{party}}\" was canceled by PartyHub. Reason: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "The party \"{{party}}\" was canceled.",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "Thanks for reporting the user @{{label}}. We reviewed it and took action.",
+          "noViolation": "Thanks for reporting the user @{{label}}. We reviewed it and found no violation of our rules."
+        },
+        "party": {
+          "actionTaken": "Thanks for reporting the party \"{{label}}\". We reviewed it and took action.",
+          "noViolation": "Thanks for reporting the party \"{{label}}\". We reviewed it and found no violation of our rules."
+        },
+        "media": {
+          "actionTaken": "Thanks for reporting a photo in \"{{label}}\". We reviewed it and took action.",
+          "noViolation": "Thanks for reporting a photo in \"{{label}}\". We reviewed it and found no violation of our rules."
+        }
+      }
+    },
+    "invite": {
+      "received": "{{actor}} invited you to \"{{party}}\"",
+      "receivedNoParty": "{{actor}} invited you to an event",
+      "sent": "{{actor}} sent {{recipient}} an invitation to {{party}}",
+      "sentNoParty": "{{actor}} sent {{recipient}} an invitation"
+    },
+    "follow": {
+      "request": "{{actor}} wants to follow you",
+      "followsYou": "{{actor}} follows you now.",
+      "requestAccepted": "{{actor}} accepted your follow request.",
+      "unfollowed": "{{actor}} unfollowed you."
+    },
+    "invitation": {
+      "received": "{{actor}} invited you to the party \"{{party}}\"",
+      "accepted": "{{actor}} accepted your invitation to the party \"{{party}}\"",
+      "declined": "{{actor}} declined your invitation to the party \"{{party}}\""
+    },
+    "party": {
+      "updated": "\"{{party}}\" was updated. Check the new details in PartyHub.",
+      "canceled": "The party \"{{party}}\" was canceled.",
+      "guestLeft": "{{actor}} left the party \"{{party}}\"."
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}} will bring {{amount}} of {{item}}.",
+      "pledged_other": "{{actor}} will bring {{amount}} of {{item}}.",
+      "pledgedWithUnit_one": "{{actor}} will bring {{amount}} {{unit}} of {{item}}.",
+      "pledgedWithUnit_other": "{{actor}} will bring {{amount}} {{unit}} of {{item}}.",
+      "withdrawn": "{{actor}} will no longer bring {{item}}."
+    },
+    "toast": {
+      "noParty": "No party information available",
+      "followAccepted": "Follow request accepted ✓",
+      "inviteAccepted": "Invitation accepted ✓",
+      "acceptFailed": "Error while accepting",
+      "removeFailed": "Could not remove the notification",
+      "followDeclined": "Follow request declined",
+      "deleted": "Notification deleted",
+      "inviteDeclined": "Invitation declined",
+      "declineFailed": "Error while declining"
+    },
+    "actions": {
+      "acceptInvite": "Accept invitation",
+      "acceptFollow": "Accept follow request",
+      "dismissLabel": "Dismiss notification",
+      "dismiss": "Dismiss",
+      "decline": "Decline"
+    },
+    "confirm": {
+      "declineTitle": "Decline invitation?",
+      "declineMessage": "Do you really want to decline this invitation?",
+      "declineSureTitle": "Decline for sure?",
+      "declineSureMessage": "Are you sure? This invitation will be declined.",
+      "declineSure": "Yes, decline",
+      "deleteTitle": "Delete notification?",
+      "deleteMessage": "Do you really want to delete this notification?",
+      "deleteSureTitle": "Delete permanently?",
+      "deleteSureMessage": "Are you sure? This notification will be permanently deleted.",
+      "deleteSure": "Yes, delete"
+    },
+    "groups": {
+      "open": "Open requests",
+      "earlier": "Earlier",
+      "today": "Today",
+      "yesterday": "Yesterday"
     }
   }
 }

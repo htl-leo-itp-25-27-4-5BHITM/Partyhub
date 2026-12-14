@@ -31,16 +31,88 @@
       "edit": "Edit",
       "delete": "Delete",
       "details": "Details",
-      "searchPlaceholder": "Search usernames..."
+      "searchPlaceholder": "Search usernames...",
+      "userFallback": "User",
+      "unknownUser": "Unknown User",
+      "thisUser": "this user",
+      "noUsers": "No users found",
+      "privateTitle": "This account is private",
+      "privateText": "Follow this account to see their parties, followers and following.",
+      "followers": "Followers",
+      "following": "Following",
+      "unavailable": "This profile isn't available",
+      "settings": "Settings",
+      "moreOptions": "More options",
+      "report": "Report",
+      "block": "Block",
+      "blockFailed": "Blocking failed. Please try again.",
+      "blockQuestion": "Block {{name}}?",
+      "blockExplanation": "You will unfollow each other and neither of you can see the other's profile or parties. {{name}} won't be told.",
+      "noPastParties": "No past parties",
+      "noUpcomingParties": "No upcoming parties"
     },
     "followers": {
       "pageTitle": "Followers",
       "peopleWhoFollowYou": "People who follow you",
-      "noFollowersYet": "No followers yet."
+      "noFollowersYet": "No followers yet.",
+      "remove": "Remove",
+      "removeNamed": "Remove {{name}} as a follower",
+      "confirmRemove": "Remove {{name}} as a follower?",
+      "removing": "Removing…",
+      "removeFailed": "The follower could not be removed. Please try again."
     },
     "edit": {
       "pageTitle": "Edit profile - PartyHub",
       "editYourProfileIn": "Edit your profile in the settings"
+    },
+    "follow": {
+      "follow": "Follow",
+      "unfollow": "Unfollow",
+      "requested": "Requested"
+    },
+    "qr": {
+      "generating": "Generating...",
+      "authUnavailable": "Auth not available. Please login.",
+      "loginRequired": "Please log in to generate QR code.",
+      "loginShort": "Please log in.",
+      "failed": "Could not generate QR.",
+      "user": "User: {{username}} (ID: {{id}})",
+      "error": "Error generating QR.",
+      "signIn": "Sign in with QR"
+    },
+    "party": {
+      "dateTime": "{{date}}, {{time}}",
+      "range": "{{start}} - {{end}}",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "free": "Free",
+      "ageRange": "{{min}} - {{max}}",
+      "ageFrom": "from {{min}}",
+      "ageUpTo": "up to {{max}}",
+      "noLimit": "No limit",
+      "guestsUpTo_one": "up to {{max}}",
+      "guestsUpTo_other": "up to {{max}}",
+      "unlimited": "Unlimited",
+      "description": "Description",
+      "noDescription": "No description",
+      "theme": "Theme",
+      "themeGeneral": "General",
+      "visibility": "Visibility",
+      "when": "When",
+      "location": "Location",
+      "guests": "Guests",
+      "age": "Age",
+      "fee": "Fee",
+      "website": "Website",
+      "untitled": "Party",
+      "confirmDelete": "Delete “{{title}}”?"
+    },
+    "favorites": {
+      "ownOnly": "Favorites are only visible in your own profile.",
+      "loading": "Loading favorites…",
+      "empty": "No favorites yet. Save a party from its detail page.",
+      "remove": "Remove from favorites",
+      "removeFailed": "Could not remove favorite. Please try again.",
+      "loadFailed": "Could not load favorites. Please try again."
     }
   }
 }

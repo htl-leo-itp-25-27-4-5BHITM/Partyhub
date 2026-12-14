@@ -282,7 +282,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
   ],
   "catalogs": {
     "en": {
-      "version": "ab51db667b",
+      "version": "b681a9796a",
       "namespaces": [
         "addParty",
         "admin",

@@ -2,6 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { englishI18n } = require('./i18n-test-helper.cjs');
+const { createFormatter } = require('../../main/resources/META-INF/resources/format.js');
 
 // Small DOM fixture: exercise production handlers without fetching media or logging in.
 function fixture() {
@@ -46,7 +48,7 @@ function fixture() {
   document.createElement = tag => tag === 'div' ? modal : new Element(tag);
   const context = {
     document, HTMLElement: Element, console, URL, Intl,
-    window: { addEventListener() {}, getComputedStyle: el => ({ display: el.style.display || 'block', visibility: 'visible' }) },
+    window: { partyhubI18n: englishI18n(), partyhubFormat: createFormatter(() => ({ language: 'en', region: null, prefs: {} })), addEventListener() {}, getComputedStyle: el => ({ display: el.style.display || 'block', visibility: 'visible' }) },
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('src/main/resources/META-INF/resources/gallery/gallery.js', 'utf8'), context);

@@ -162,6 +162,12 @@
       "ACCEPTED": "Accepted",
       "DECLINED": "Declined",
       "PENDING": "Pending"
+    },
+    "gender": {
+      "FEMALE": "Female",
+      "MALE": "Male",
+      "DIVERSE": "Diverse",
+      "NOT_SPECIFIED": "Prefer not to say"
     }
   }
 }
