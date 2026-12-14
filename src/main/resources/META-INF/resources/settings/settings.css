@@ -432,3 +432,19 @@ a.settings-row:hover, button.settings-row:hover { background: var(--bg-tertiary)
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.delete-account-section { margin-top: 32px; }
+.settings-btn.delete-account-link {
+  display: flex;
+  box-sizing: border-box;
+  min-height: 50px;
+  color: #ff6868;
+  border: 1px solid currentColor;
+  background: transparent;
+}
+[data-theme="light"] .settings-btn.delete-account-link { color: #be202b; }
+.delete-account-link svg { display: block; }
+.settings-btn.delete-account-link:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  outline-color: currentColor;
+}

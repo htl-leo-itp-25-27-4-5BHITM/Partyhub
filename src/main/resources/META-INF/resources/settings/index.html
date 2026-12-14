@@ -27,7 +27,7 @@
     <script src="./calendar.js?v=calendar-dialog-copy" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./settings.css?v=20261213-language">
+    <link rel="stylesheet" href="./settings.css?v=account-delete-bottom">
 </head>
 <body class="settings-page" data-auth-required>
     <div class="app-shell">
@@ -56,11 +56,6 @@
         <a class="settings-row" href="password.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.8"/></svg></span>
           <span class="row-text"><span class="row-title" data-i18n="settings.overview.password">Password</span><span class="row-hint" data-i18n="settings.overview.changeYourPassword">Change your password</span></span>
-          <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <a class="settings-row" href="delete-account.html">
-          <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="row-text"><span class="row-title" data-i18n="settings.deletion.title">Delete account</span><span class="row-hint" data-i18n="settings.deletion.hint">Review what will be removed</span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
           </nav>
@@ -145,6 +140,12 @@
               <span class="row-text"><span class="row-title" data-i18n="common.ui.logOut">Log out</span></span>
             </button>
           </div>
+        </section>
+        <section class="delete-account-section">
+          <a class="settings-btn delete-account-link" href="delete-account.html">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span data-i18n="settings.deletion.title">Delete account</span>
+          </a>
         </section>
       </main>
       <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
