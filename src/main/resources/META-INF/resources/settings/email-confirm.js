@@ -7,6 +7,7 @@
 window.addEventListener("hashchange", () => window.location.reload());
 
 document.addEventListener("DOMContentLoaded", async () => {
+  await window.partyhubI18n.ready();
   const status = document.getElementById("confirmStatus");
   const actions = document.getElementById("confirmActions");
   const params = new URLSearchParams(window.location.hash.slice(1));
@@ -14,18 +15,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cancelToken = params.get("cancel");
   history.replaceState(null, "", window.location.pathname);
 
-  function show(message, kind, withActions = true) {
-    status.textContent = message;
+  function show(key, kind, withActions = true) {
+    window.partyhubI18n.bind(status, key);
     status.className = `status-box ${kind || ""}`;
     actions.hidden = !withActions;
   }
 
-  const problems = {
-    LINK_EXPIRED: "This link has expired. Request a new one in your settings.",
-    LINK_INVALID: "This link is no longer valid. It may have been used already or replaced by a newer one.",
-    EMAIL_TAKEN: "This e-mail address is no longer available. Your current address stays active.",
-    TEMPORARY_ERROR: "Your e-mail could not be changed right now. Please open the link again later.",
-  };
+  // Server codes of a failed confirmation, as settings.emailConfirm.problems.<CODE> keys.
+  const problem = (code, fallbackKey) => (["LINK_EXPIRED", "LINK_INVALID", "EMAIL_TAKEN", "TEMPORARY_ERROR"].includes(code)
+    ? `settings.emailConfirm.problems.${code}` : fallbackKey);
 
   async function post(path, token) {
     const response = await fetch(path, {
@@ -39,7 +37,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (!confirmToken && !cancelToken) {
-    show("This link is incomplete. Open it again from the e-mail.", "error");
+    show("settings.emailConfirm.incomplete", "error");
     return;
   }
 
@@ -48,21 +46,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       const { response, body } = await post("/api/email-change/confirm", confirmToken);
       if (response.ok) {
         document.getElementById("newLinkBtn").hidden = true;
-        show("Your e-mail address was changed. Use the new address the next time you log in.", "success");
+        show("settings.emailConfirm.changed", "success");
       } else {
-        show(problems[body?.code] || "Your e-mail could not be changed.", "error");
+        show(problem(body?.code, "settings.emailConfirm.changeFailed"), "error");
       }
       return;
     }
     const { response, body } = await post("/api/email-change/not-me", cancelToken);
     if (response.ok && body?.passwordResetUrl) {
-      show("The e-mail change was stopped. Choose a new password now to protect your account.", "success", false);
+      show("settings.emailConfirm.stopped", "success", false);
       setTimeout(() => window.location.replace(body.passwordResetUrl), 2500);
     } else {
       document.getElementById("newLinkBtn").hidden = true;
-      show(problems[body?.code] || "This link is no longer valid.", "error");
+      show(problem(body?.code, "settings.emailConfirm.invalid"), "error");
     }
   } catch {
-    show("PartyHub could not be reached. Please try again.", "error");
+    show("settings.emailConfirm.unreachable", "error");
   }
 });

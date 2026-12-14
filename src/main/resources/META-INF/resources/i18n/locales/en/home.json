@@ -32,7 +32,9 @@
       "searchResults_one": "{{count}} party on the map in the next 14 days",
       "searchResults_other": "{{count}} parties on the map in the next 14 days",
       "noMatches": "No parties match. Try another date or search.",
-      "yourLocation": "Your location"
+      "yourLocation": "Your location",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
     },
     "placeholder": {
       "pageTitle": "Homepage",

@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!radio.checked) return;
     saving = saving.then(() => window.partyhubTheme.save(radio.value).catch(() => {
       select(window.partyhubTheme.get());
-      window.settings.toast("Could not save the appearance. Please try again.", { error: true });
+      window.settings.toast(window.partyhubI18n.t("settings.appearance.saveFailed"), { error: true });
     }));
   }));
 });

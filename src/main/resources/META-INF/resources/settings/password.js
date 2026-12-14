@@ -4,14 +4,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const status = document.getElementById("passwordStatus");
   const result = new URLSearchParams(window.location.search).get("kc_action_status");
-  const messages = {
-    success: ["Your password was changed. We sent you a confirmation e-mail.", "success"],
-    cancelled: ["Your password was not changed.", ""],
-    error: ["Your password could not be changed. Please try again.", "error"],
-  };
-  if (result && messages[result]) {
-    const [message, kind] = messages[result];
-    status.textContent = message;
+  // Keycloak's kc_action_status -> settings.password.result.<status> and the box style.
+  const kinds = { success: "success", cancelled: "", error: "error" };
+  if (result && Object.hasOwn(kinds, result)) {
+    const kind = kinds[result];
+    window.partyhubI18n.bind(status, `settings.password.result.${result}`);
     status.className = `status-box ${kind}`;
     status.hidden = false;
     history.replaceState(null, "", window.location.pathname);

@@ -1,6 +1,8 @@
 /* Private / public account. Going public first explains that open requests will be accepted. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await window.settings.ready())) return;
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
 
   const toggle = document.getElementById("privateSwitch");
   const requestsRow = document.getElementById("requestsRow");
@@ -9,12 +11,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   function show(state) {
     toggle.checked = state.isPrivate;
     requestsRow.hidden = !state.pendingRequests;
-    requestsLabel.textContent = state.pendingRequests === 1 ? "1 follow request" : `${state.pendingRequests} follow requests`;
+    i18n.bind(requestsLabel, "settings.privacy.requests", {
+      count: state.pendingRequests, amount: window.partyhubFormat.number(state.pendingRequests || 0),
+    });
   }
 
   async function load() {
     const response = await window.settings.api("/api/me/privacy");
-    if (!response.ok) throw new Error("Your privacy setting could not be loaded.");
+    if (!response.ok) throw new Error(`privacy setting not loaded (${response.status})`);
     const state = await response.json();
     show(state);
     return state;
@@ -23,8 +27,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let state;
   try {
     state = await load();
-  } catch (error) {
-    window.settings.toast(error.message, { error: true });
+  } catch {
+    window.settings.toast(t("settings.privacy.loadFailed"), { error: true });
     return;
   }
 
@@ -38,9 +42,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!makePrivate && state.pendingRequests > 0) {
       const count = state.pendingRequests;
       const confirmed = await window.settings.confirmDialog({
-        title: "Make your account public?",
-        message: `Anyone will be able to see your profile and follow you directly. Your ${count === 1 ? "open follow request" : `${count} open follow requests`} will be accepted automatically.`,
-        confirmLabel: "Make public",
+        title: t("settings.privacy.publicTitle"),
+        message: t("settings.privacy.publicMessage", { count, amount: window.partyhubFormat.number(count) }),
+        confirmLabel: t("settings.privacy.makePublic"),
       });
       if (!confirmed) {
         toggle.checked = true;
@@ -55,16 +59,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         // A request arrived meanwhile; confirm again with the new count.
         state = await load();
         toggle.checked = true;
-        window.settings.toast("New follow requests arrived. Please confirm again.", { error: true });
+        window.settings.toast(t("settings.privacy.newRequests"), { error: true });
         return;
       }
       if (!response.ok) throw new Error();
       state = await response.json();
       show(state);
-      window.settings.toast(state.isPrivate ? "Your account is now private" : "Your account is now public");
+      window.settings.toast(t(state.isPrivate ? "settings.privacy.nowPrivate" : "settings.privacy.nowPublic"));
     } catch {
       toggle.checked = !makePrivate;
-      window.settings.toast("Your privacy setting could not be saved. Please try again.", { error: true });
+      window.settings.toast(t("settings.privacy.saveFailed"), { error: true });
     } finally {
       toggle.disabled = false;
     }

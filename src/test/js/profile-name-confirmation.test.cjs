@@ -13,7 +13,7 @@ for (const suggestions of [{ firstName: 'Áda', lastName: 'Lovelace', username: 
       addEventListener: (_, callback) => { ready = callback; },
       getElementById: id => nodes[id] ||= { value: '', addEventListener(type, cb) { this[type] = cb; } },
     };
-    const window = {
+    const window = { partyhubI18n: require('./i18n-test-helper.cjs').englishI18n(),
       settings: { ready: async () => true, api: async (url, options) => {
         requests.push({ url, options });
         return { ok: true, json: async () => url.endsWith('name-suggestions') ? suggestions :

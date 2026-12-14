@@ -1,6 +1,8 @@
 /* Edit profile in settings: dirty-aware saving, inline field errors and an unsaved-changes guard. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await window.settings.ready())) return;
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
 
   const FIELDS = ["displayName", "distinctName", "phoneNumber", "biography", "gender", "birthDate"];
   const HANDLE = /^[A-Za-z0-9._]{3,30}$/;
@@ -25,7 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function showStatus(message, kind) {
-    status.textContent = message;
+    status.textContent = message || "";
     status.className = `status-box ${kind || ""}`;
     status.hidden = !message;
   }
@@ -43,20 +45,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     let ok = true;
     FIELDS.forEach((id) => setError(id, ""));
     if (!now.displayName) {
-      setError("displayName", "Enter a display name");
+      setError("displayName", t("settings.profile.errors.displayName"));
       ok = false;
     }
     // Older handles stay valid until they are changed.
     if (now.distinctName !== saved.distinctName && !HANDLE.test(now.distinctName)) {
-      setError("distinctName", "Use 3–30 letters, digits, dots or underscores");
+      setError("distinctName", t("settings.profile.errors.handle"));
       ok = false;
     }
     if (/<[^>]+>/.test(now.biography)) {
-      setError("biography", "The biography must not contain HTML");
+      setError("biography", t("settings.profile.errors.biographyHtml"));
       ok = false;
     }
     if (now.birthDate && new Date(now.birthDate) >= new Date(new Date().toDateString())) {
-      setError("birthDate", "The date of birth must be in the past");
+      setError("birthDate", t("settings.profile.errors.birthDate"));
       ok = false;
     }
     return ok;
@@ -94,7 +96,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const response = await window.settings.api("/api/users/me");
   if (!response.ok) {
-    showStatus("Your profile could not be loaded. Please reload the page.", "error");
+    showStatus(t("settings.profile.loadFailed"), "error");
     return;
   }
   fill(await response.json());
@@ -111,7 +113,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!isDirty() || !validate()) return;
     const now = values();
     window.settings.setBusy(saveBtn, true);
-    saveBtn.textContent = "Saving…";
+    i18n.bind(saveBtn, "settings.profile.saving");
     try {
       const result = await window.settings.api(`/api/users/${user.id}`, {
         method: "PUT",
@@ -125,22 +127,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         }),
       });
       if (!result.ok) {
-        const error = await window.settings.readError(result, "Your profile could not be saved.");
-        if (error.field && input(error.field)) setError(error.field, error.message);
-        else if (result.status === 400 && now.birthDate) setError("birthDate", "The date of birth must be in the past");
-        showStatus(error.field ? "Please check the highlighted field." : error.message, "error");
+        const problem = await window.settings.readError(result, "settings.profile.saveFailed");
+        if (problem.field && input(problem.field)) setError(problem.field, problem.text);
+        else if (result.status === 400 && now.birthDate) setError("birthDate", t("settings.profile.errors.birthDate"));
+        showStatus(problem.field ? t("settings.profile.checkField") : problem.text, "error");
         return;
       }
       const updated = await result.json();
       fill(updated);
       // Keep the cached user of this tab in sync with the new profile.
       window.authService.storeUser(updated.id, { ...window.authService.getUserInfo(), ...updated });
-      showStatus("Your profile was saved.", "success");
+      showStatus(t("settings.profile.saved"), "success");
     } catch {
-      showStatus("Your profile could not be saved. Check your connection and try again.", "error");
+      showStatus(t("settings.profile.saveOffline"), "error");
     } finally {
       window.settings.setBusy(saveBtn, false);
-      saveBtn.textContent = "Save changes";
+      i18n.bind(saveBtn, "settings.profile.saveChanges");
       refreshSave();
     }
   });
@@ -150,39 +152,39 @@ document.addEventListener("DOMContentLoaded", async () => {
     pictureInput.value = "";
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
-      window.settings.toast("Choose a JPEG, PNG, GIF or WebP image.", { error: true });
+      window.settings.toast(t("settings.profile.pictureType"), { error: true });
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      window.settings.toast("The image must be smaller than 5 MB.", { error: true });
+      window.settings.toast(t("settings.profile.pictureSize", { max: window.partyhubFormat.number(5) }), { error: true });
       return;
     }
     const data = new FormData();
     data.append("file", file);
     const result = await window.settings.api(`/api/users/${user.id}/upload-profile-picture`, { method: "POST", body: data });
     if (!result.ok) {
-      const error = await window.settings.readError(result, "The picture could not be uploaded.");
-      window.settings.toast(error.body?.error || error.message, { error: true });
+      const problem = await window.settings.readError(result, "settings.profile.pictureFailed");
+      window.settings.toast(problem.text, { error: true });
       return;
     }
-    window.settings.toast("Profile picture updated");
+    window.settings.toast(t("settings.profile.pictureUpdated"));
     loadPicture();
   });
 
   pictureRemove.addEventListener("click", async () => {
     const confirmed = await window.settings.confirmDialog({
-      title: "Remove profile picture?",
-      message: "Your profile will show the default picture.",
-      confirmLabel: "Remove",
+      title: t("settings.profile.removeTitle"),
+      message: t("settings.profile.removeMessage"),
+      confirmLabel: t("settings.profile.remove"),
       danger: true,
     });
     if (!confirmed) return;
     const result = await window.settings.api(`/api/users/${user.id}/profile-picture`, { method: "DELETE" });
     if (!result.ok) {
-      window.settings.toast("The picture could not be removed.", { error: true });
+      window.settings.toast(t("settings.profile.removeFailed"), { error: true });
       return;
     }
-    window.settings.toast("Profile picture removed");
+    window.settings.toast(t("settings.profile.pictureRemoved"));
     loadPicture();
   });
 
@@ -197,10 +199,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!isDirty() || link.target === "_blank") return;
     event.preventDefault();
     const leave = await window.settings.confirmDialog({
-      title: "Discard changes?",
-      message: "You have unsaved changes on this page.",
-      confirmLabel: "Discard",
-      cancelLabel: "Keep editing",
+      title: t("settings.profile.discardTitle"),
+      message: t("settings.profile.discardMessage"),
+      confirmLabel: t("settings.profile.discard"),
+      cancelLabel: t("settings.profile.keepEditing"),
       danger: true,
     });
     if (leave) {

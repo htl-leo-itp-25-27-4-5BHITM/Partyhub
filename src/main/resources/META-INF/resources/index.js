@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Map initialisieren
   const map = L.map("map", {
     preferCanvas: true,
-    zoomControl: true,
+    zoomControl: false,
     attributionControl: false,
     inertia: true,
     updateWhenZooming: false,
@@ -69,7 +69,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll("[data-date]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
     renderPartiesOnMap();
   }));
-  map.zoomControl.setPosition("topright");
+  // Leaflet's own zoom labels are English; the control is created with translated ones.
+  const zoomTitles = () => ({ zoomInTitle: t("home.map.zoomIn"), zoomOutTitle: t("home.map.zoomOut") });
+  let zoomControl = L.control.zoom({ position: "topright", ...zoomTitles() }).addTo(map);
+  i18n.onChange(() => {
+    zoomControl.remove();
+    zoomControl = L.control.zoom({ position: "topright", ...zoomTitles() }).addTo(map);
+  });
   const Locate = L.Control.extend({
     options:{position:"topright"},
     onAdd() {

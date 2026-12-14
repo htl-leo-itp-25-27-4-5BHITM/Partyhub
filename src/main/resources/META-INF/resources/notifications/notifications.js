@@ -943,6 +943,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       const clone = tpl.content.cloneNode(true);
+      i18n.translate(clone);
 
       const img = clone.querySelector(".notif-avatar img");
       if (img) {

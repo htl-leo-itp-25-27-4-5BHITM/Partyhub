@@ -27,7 +27,7 @@ async function boot(mode) {
     document: { addEventListener(_, callback) { ready = callback; }, getElementById: element, querySelectorAll(){return []}, querySelector(){return element('locate')} },
     window: { partyhubI18n: englishI18n(), partyhubFormat: englishFormat(), addEventListener(name, callback) { events[name] = callback; }, backend: { getAllParties: async () => [] } },
     navigator, localStorage: { getItem() { return null; } },
-    L: { Control, divIcon: () => ({}), map: () => chain, tileLayer: () => chain, layerGroup() { const layer = { addTo() { return this; }, clearLayers() { this.cleared = true; } }; layers.push(layer); return layer; }, marker(position) { markers.push(position); return chain; }, circle: () => chain, icon: () => ({}) },
+    L: { Control, control: { zoom: () => ({ addTo() { return this; }, remove() {} }) }, divIcon: () => ({}), map: () => chain, tileLayer: () => chain, layerGroup() { const layer = { addTo() { return this; }, clearLayers() { this.cleared = true; } }; layers.push(layer); return layer; }, marker(position) { markers.push(position); return chain; }, circle: () => chain, icon: () => ({}) },
     console: { debug() {}, warn() {} }, requestAnimationFrame() {}, setTimeout() {}, setInterval() {}, Date, Number
   });
   vm.runInContext(source, context);

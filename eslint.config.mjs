@@ -29,6 +29,8 @@ const TECHNICAL_WORDS = [
   '[A-Z][a-z]?', // two-letter identifier parts such as "Id"
   '\\d+[a-z]{1,2}', // technical ranges and sizes such as "30d"
   'var\\(--[\\w-]+\\)', // CSS custom property references
+  'openid(?:\\s+[a-z]+)*', // OIDC scope lists
+  '[a-z]+(?:start|end|move)(?:\\s+[a-z]+(?:start|end|move))+', // event name lists such as "dragstart zoomstart"
   'T[\\d:.]+Z?', // ISO time suffixes
   '[a-z_][a-zA-Z0-9_:./+-]*', // identifiers, CSS classes, keys, event names, MIME types
   '(?=\\S*[-_])[a-z][a-zA-Z0-9_-]*(?:\\s+[a-z][a-zA-Z0-9_-]*)+', // class lists such as "btn btn-primary" (a hyphenated or underscored first class)
@@ -37,7 +39,7 @@ const TECHNICAL_WORDS = [
   '(?:Bearer|Content-Type|Authorization|Accept|Cache-Control|Location|PartyHub|DOMContentLoaded)\\s*', // headers, brand, events
   '=?(?:;\\s*(?:Path|SameSite|Max-Age|Secure|Expires|Domain)(?:=[^;]*)?)+', // cookie attributes
   MARKUP_WITHOUT_TEXT,
-  '[\\s"\'=a-z-]*', // attribute fragments between template expressions
+  '(?=.*[="\'])[\\s"\'=a-z-]*', // attribute fragments between template expressions (contain = or a quote)
 ];
 
 const TECHNICAL_CALLEES = [
@@ -63,7 +65,8 @@ const ERROR_MESSAGE_SHOWN = {
 };
 
 const TECHNICAL_PROPERTIES = [
-  '[A-Z_-]+', 'method', 'mode', 'credentials', 'cache', 'headers', 'Content-Type', 'Accept',
+  // Not the plugin's default '[A-Z_-]+': enum-keyed maps such as { LINK_EXPIRED: "…" } hold text.
+  'method', 'mode', 'credentials', 'cache', 'headers', 'Content-Type', 'Accept',
   'type', 'className', 'id', 'name', 'key', 'href', 'src', 'rel', 'target', 'role', 'behavior',
   'block', 'inline', 'event', 'icon', 'variant', 'kind', 'status', 'tone', 'field', 'code', 'path',
   'url', 'endpoint', 'selector', 'storageKey', 'dateStyle', 'timeStyle', 'style', 'currency',

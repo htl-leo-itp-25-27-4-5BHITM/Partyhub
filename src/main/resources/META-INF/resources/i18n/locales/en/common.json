@@ -168,6 +168,11 @@
       "MALE": "Male",
       "DIVERSE": "Diverse",
       "NOT_SPECIFIED": "Prefer not to say"
+    },
+    "theme": {
+      "LIGHT": "Light",
+      "DARK": "Dark",
+      "SYSTEM": "System"
     }
   }
 }

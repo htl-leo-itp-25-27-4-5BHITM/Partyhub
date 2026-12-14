@@ -1,13 +1,14 @@
 /* The caller's blocked accounts with unblock (after confirmation). */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await window.settings.ready())) return;
+  const t = window.partyhubI18n.t;
   const list = document.getElementById("blockedList");
 
   function empty() {
     list.replaceChildren();
     const message = document.createElement("p");
     message.className = "empty-state";
-    message.textContent = "You haven't blocked anyone.";
+    window.partyhubI18n.bind(message, "settings.blocked.empty");
     list.appendChild(message);
   }
 
@@ -32,25 +33,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "settings-btn";
-    button.textContent = "Unblock";
-    button.setAttribute("aria-label", `Unblock ${name.textContent}`);
+    window.partyhubI18n.bind(button, "settings.blocked.unblock");
+    window.partyhubI18n.bindAttr(button, "aria-label", "settings.blocked.unblockNamed", { name: name.textContent });
     button.addEventListener("click", async () => {
       const confirmed = await window.settings.confirmDialog({
-        title: `Unblock ${name.textContent}?`,
-        message: "You will see each other again. Earlier follows are not restored.",
-        confirmLabel: "Unblock",
+        title: t("settings.blocked.confirmTitle", { name: name.textContent }),
+        message: t("settings.blocked.confirmMessage"),
+        confirmLabel: t("settings.blocked.unblock"),
       });
       if (!confirmed) return;
       window.settings.setBusy(button, true);
       const response = await window.settings.api(`/api/me/blocks/${person.id}`, { method: "DELETE" });
       if (!response.ok) {
         window.settings.setBusy(button, false);
-        window.settings.toast("Could not unblock. Please try again.", { error: true });
+        window.settings.toast(t("settings.blocked.unblockFailed"), { error: true });
         return;
       }
       item.remove();
       if (!list.querySelector(".person-row")) empty();
-      window.settings.toast(`${name.textContent} is unblocked`);
+      window.settings.toast(t("settings.blocked.unblocked", { name: name.textContent }));
     });
     item.append(avatar, text, button);
     return item;
@@ -58,7 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const response = await window.settings.api("/api/me/blocks");
   if (!response.ok) {
-    window.settings.toast("Your blocked accounts could not be loaded.", { error: true });
+    window.settings.toast(t("settings.blocked.loadFailed"), { error: true });
     return;
   }
   const people = await response.json();

@@ -62,12 +62,19 @@
     });
   }
 
-  async function readError(response, fallback) {
+  /**
+   * The failure of a request as { text, code, field, body }: text is translated from the first
+   * field code or the error code (error.* keys), else from fallbackKey.
+   */
+  async function readError(response, fallbackKey) {
+    const i18n = window.partyhubI18n;
     try {
       const body = await response.json();
-      return { message: body.message || fallback, code: body.code, field: body.field, body };
+      const first = Array.isArray(body?.fields) ? body.fields[0] : null;
+      const text = first?.code ? i18n.fieldErrorText(first.code) : i18n.errorText(body, fallbackKey);
+      return { text, code: body?.code, field: body?.field ?? first?.field, body };
     } catch {
-      return { message: fallback };
+      return { text: i18n.t(fallbackKey) };
     }
   }
 
@@ -104,6 +111,7 @@
 
   /** Waits for a valid login (redirects to Keycloak otherwise) and returns the current user. */
   async function ready() {
+    await window.partyhubI18n.ready();
     const ok = await window.requireAuth();
     if (!ok) return null;
     return window.authService.getCurrentUser();

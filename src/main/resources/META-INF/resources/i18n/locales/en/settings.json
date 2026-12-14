@@ -34,7 +34,9 @@
       "shareProfile": "Share profile",
       "more": "More",
       "dashboard": "Dashboard",
-      "statisticsForTheParties": "Statistics for the parties you host"
+      "statisticsForTheParties": "Statistics for the parties you host",
+      "logoutTitle": "Log out?",
+      "logoutMessage": "You will be logged out on this device. Your settings stay saved to your account."
     },
     "language": {
       "pageTitle": "Language & Region - PartyHub",
@@ -78,12 +80,21 @@
       "dark": "Dark",
       "system": "System",
       "followsYourDeviceSetting": "Follows your device setting",
-      "yourChoiceIsSaved": "Your choice is saved to your account and used on every device."
+      "yourChoiceIsSaved": "Your choice is saved to your account and used on every device.",
+      "saveFailed": "Could not save the appearance. Please try again."
     },
     "blocked": {
       "pageTitle": "Blocked accounts - PartyHub",
       "blockedAccounts": "Blocked accounts",
-      "blockedPeopleCantFind": "Blocked people can't find you, see your profile or parties, follow you or invite you. They are not told that you blocked them. To block someone, open their profile and use the … menu."
+      "blockedPeopleCantFind": "Blocked people can't find you, see your profile or parties, follow you or invite you. They are not told that you blocked them. To block someone, open their profile and use the … menu.",
+      "empty": "You haven't blocked anyone.",
+      "unblock": "Unblock",
+      "unblockNamed": "Unblock {{name}}",
+      "confirmTitle": "Unblock {{name}}?",
+      "confirmMessage": "You will see each other again. Earlier follows are not restored.",
+      "unblockFailed": "Could not unblock. Please try again.",
+      "unblocked": "{{name}} is unblocked",
+      "loadFailed": "Your blocked accounts could not be loaded."
     },
     "confirmName": {
       "pageTitle": "Choose your profile - PartyHub",
@@ -95,7 +106,11 @@
       "n330LettersNumbers": "3–30 letters, numbers, dots or underscores. Your username is public.",
       "youCanChangeYour": "You can change your public name and username in Edit profile anytime.",
       "saveProfile": "Save profile",
-      "usePartyhubMemberFor": "Use PartyHub member for now"
+      "usePartyhubMemberFor": "Use PartyHub member for now",
+      "usernameTaken": "That username is taken. Choose another.",
+      "usernameInvalid": "Use 3–30 letters, numbers, dots or underscores for your username.",
+      "nameInvalid": "Choose a name of at most 80 characters without an e-mail address, then try again.",
+      "saveFailed": "Your name could not be saved. Check your connection and try again."
     },
     "emailConfirm": {
       "pageTitle": "E-mail confirmation - PartyHub",
@@ -103,7 +118,19 @@
       "eMailConfirmation": "E-mail confirmation",
       "checkingYourLink": "Checking your link…",
       "requestANewLink": "Request a new link",
-      "openPartyhub": "Open PartyHub"
+      "openPartyhub": "Open PartyHub",
+      "problems": {
+        "LINK_EXPIRED": "This link has expired. Request a new one in your settings.",
+        "LINK_INVALID": "This link is no longer valid. It may have been used already or replaced by a newer one.",
+        "EMAIL_TAKEN": "This e-mail address is no longer available. Your current address stays active.",
+        "TEMPORARY_ERROR": "Your e-mail could not be changed right now. Please open the link again later."
+      },
+      "incomplete": "This link is incomplete. Open it again from the e-mail.",
+      "changed": "Your e-mail address was changed. Use the new address the next time you log in.",
+      "changeFailed": "Your e-mail could not be changed.",
+      "stopped": "The e-mail change was stopped. Choose a new password now to protect your account.",
+      "invalid": "This link is no longer valid.",
+      "unreachable": "PartyHub could not be reached. Please try again."
     },
     "email": {
       "pageTitle": "E-mail address - PartyHub",
@@ -117,14 +144,72 @@
       "newAddress": "New address",
       "newEMailAddress": "New e-mail address",
       "toProtectYourAccount": "To protect your account you will enter your current password at the PartyHub login first.",
-      "sendConfirmationLink": "Send confirmation link"
+      "sendConfirmationLink": "Send confirmation link",
+      "problems": {
+        "SAME_EMAIL": "This is already your e-mail address.",
+        "EMAIL_TAKEN": "This e-mail address is already used by another account.",
+        "RATE_LIMITED": "Too many requests. Please try again in an hour.",
+        "TEMPORARY_ERROR": "E-mail changes are not available right now. Please try again later.",
+        "NO_PENDING_CHANGE": "There is no pending change anymore."
+      },
+      "validUntil": "The link is valid until {{date}}.",
+      "invalid": "Enter a valid e-mail address.",
+      "sent": "We sent a confirmation link to {{email}}.",
+      "changeFailed": "Your e-mail could not be changed.",
+      "changeOffline": "Your e-mail could not be changed. Check your connection and try again.",
+      "resent": "We sent a new confirmation link",
+      "resendFailed": "The link could not be sent again.",
+      "cancelTitle": "Cancel e-mail change?",
+      "cancelMessage": "The confirmation link will stop working and your current address stays.",
+      "keepIt": "Keep it",
+      "cancelled": "E-mail change cancelled",
+      "cancelFailed": "The change could not be cancelled."
     },
     "notifications": {
       "pageTitle": "Notifications - PartyHub",
       "where": "Where",
       "what": "What",
       "openInvitationsAndFollow": "Open invitations and follow requests always stay in your inbox so you can answer them.",
-      "securityEMailsPassword": "Security e-mails (password and e-mail changes, confirmation links) are always sent, even when notifications are off."
+      "securityEMailsPassword": "Security e-mails (password and e-mail changes, confirmation links) are always sent, even when notifications are off.",
+      "loadFailed": "Your notification settings could not be loaded.",
+      "switches": {
+        "allEnabled": {
+          "title": "All notifications",
+          "hint": "Turn every notification on or off at once"
+        },
+        "inAppEnabled": {
+          "title": "In the app",
+          "hint": "Your inbox in PartyHub"
+        },
+        "emailEnabled": {
+          "title": "By e-mail",
+          "hint": "Including the weekly party digest"
+        },
+        "partyInvites": {
+          "title": "Party invitations",
+          "hint": "New invitations and withdrawn ones"
+        },
+        "invitationResponses": {
+          "title": "Answers to your parties",
+          "hint": "Guests who accept, decline, join or leave"
+        },
+        "partyUpdates": {
+          "title": "Party updates",
+          "hint": "Changes to parties you go to, and the weekly digest"
+        },
+        "partyCancellations": {
+          "title": "Cancelled parties",
+          "hint": "When a party you go to is cancelled"
+        },
+        "followEvents": {
+          "title": "Followers",
+          "hint": "Follow requests, accepted requests and new followers"
+        },
+        "unfollows": {
+          "title": "Unfollows",
+          "hint": "When someone stops following you"
+        }
+      }
     },
     "password": {
       "pageTitle": "Password - PartyHub",
@@ -135,7 +220,12 @@
       "differentFromYourCurrent": "Different from your current password",
       "youStayLoggedIn": "You stay logged in on this device. We send you an e-mail when your password changes.",
       "changePassword": "Change password",
-      "forgotYourPassword": "Forgot your password?"
+      "forgotYourPassword": "Forgot your password?",
+      "result": {
+        "success": "Your password was changed. We sent you a confirmation e-mail.",
+        "cancelled": "Your password was not changed.",
+        "error": "Your password could not be changed. Please try again."
+      }
     },
     "privacy": {
       "pageTitle": "Account privacy - PartyHub",
@@ -143,7 +233,18 @@
       "privateAccount": "Private account",
       "onlyPeopleYouApprove": "Only people you approve can follow you and see your parties, followers and following.",
       "acceptOrDeclineThem": "Accept or decline them in your inbox",
-      "publicAnyoneCanSee": "Public: anyone can see your profile and follow you directly. Private: people who don't follow you only see your picture, name, bio and counts. Switching to private keeps your current followers."
+      "publicAnyoneCanSee": "Public: anyone can see your profile and follow you directly. Private: people who don't follow you only see your picture, name, bio and counts. Switching to private keeps your current followers.",
+      "requests_one": "{{amount}} follow request",
+      "requests_other": "{{amount}} follow requests",
+      "loadFailed": "Your privacy setting could not be loaded.",
+      "publicTitle": "Make your account public?",
+      "publicMessage_one": "Anyone will be able to see your profile and follow you directly. Your open follow request will be accepted automatically.",
+      "publicMessage_other": "Anyone will be able to see your profile and follow you directly. Your {{amount}} open follow requests will be accepted automatically.",
+      "makePublic": "Make public",
+      "newRequests": "New follow requests arrived. Please confirm again.",
+      "nowPrivate": "Your account is now private",
+      "nowPublic": "Your account is now public",
+      "saveFailed": "Your privacy setting could not be saved. Please try again."
     },
     "profile": {
       "pageTitle": "Edit profile - PartyHub",
@@ -171,17 +272,58 @@
       "diverse": "Diverse",
       "preferNotToSay": "Prefer not to say",
       "dateOfBirth": "Date of birth",
-      "saveChanges": "Save changes"
+      "saveChanges": "Save changes",
+      "errors": {
+        "displayName": "Enter a display name",
+        "handle": "Use 3–30 letters, digits, dots or underscores",
+        "biographyHtml": "The biography must not contain HTML",
+        "birthDate": "The date of birth must be in the past"
+      },
+      "loadFailed": "Your profile could not be loaded. Please reload the page.",
+      "saving": "Saving…",
+      "saveFailed": "Your profile could not be saved.",
+      "checkField": "Please check the highlighted field.",
+      "saved": "Your profile was saved.",
+      "saveOffline": "Your profile could not be saved. Check your connection and try again.",
+      "pictureType": "Choose a JPEG, PNG, GIF or WebP image.",
+      "pictureSize": "The image must be smaller than {{max}} MB.",
+      "pictureFailed": "The picture could not be uploaded.",
+      "pictureUpdated": "Profile picture updated",
+      "removeTitle": "Remove profile picture?",
+      "removeMessage": "Your profile will show the default picture.",
+      "removeFailed": "The picture could not be removed.",
+      "pictureRemoved": "Profile picture removed",
+      "discardTitle": "Discard changes?",
+      "discardMessage": "You have unsaved changes on this page.",
+      "discard": "Discard",
+      "keepEditing": "Keep editing"
     },
     "share": {
       "pageTitle": "Share profile - PartyHub",
       "shareProfile": "Share profile",
       "yourProfileLink": "Your profile link",
       "copyLink": "Copy link",
-      "peopleWhoOpenThe": "People who open the link log in to PartyHub and then see your profile as your privacy setting allows."
+      "peopleWhoOpenThe": "People who open the link log in to PartyHub and then see your profile as your privacy setting allows.",
+      "copied": "Link copied",
+      "copyFailed": "The link could not be copied. Select it above and copy it yourself.",
+      "title": "{{name}} on PartyHub"
     },
     "common": {
-      "saveFailed": "Could not save. Please try again."
+      "saveFailed": "Could not save. Please try again.",
+      "noEmail": "No e-mail address"
+    },
+    "calendar": {
+      "active": "Subscription active",
+      "replaceLink": "Replace link",
+      "loadFailed": "Could not load calendar settings.",
+      "tryAgain": "Try again",
+      "updateFailed": "Could not update the calendar link. Try again.",
+      "replaceTitle": "Replace the calendar link?",
+      "replaceMessage": "Use the new link to keep getting updates in your calendar.",
+      "disableTitle": "Disable the calendar link?",
+      "disableMessage": "Your calendar will stop receiving updates. Events already added may still appear.",
+      "copied": "Calendar link copied.",
+      "selected": "Link selected. Copy it with your browser’s copy command."
     }
   }
 }

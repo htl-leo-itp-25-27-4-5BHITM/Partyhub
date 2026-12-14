@@ -857,7 +857,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       if (number != null) {
         loadUserDataById(number);
       } else {
-        failUserLoad("invalid id parameter");
+        failUserLoad("invalid_id_parameter");
       }
 
       return;
@@ -1850,6 +1850,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   function createProfilePartyCard(template, party) {
     const node = template.content.cloneNode(true);
+    i18n.translate(node);
 
     const article = node.querySelector(".party-card");
     const link = node.querySelector(".party-open-link");

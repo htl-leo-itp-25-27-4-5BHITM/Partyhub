@@ -113,6 +113,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // inputs show the date in the app language and formats. DISPLAY_FORMAT marks that case.
   const INPUT_FORMAT = "d.m.Y H:i";
   const DISPLAY_FORMAT = "partyhub-display";
+  const ARIA_FORMAT = "partyhub-aria";
 
   let draftStore = null;
   let activeDraftId = null;
@@ -281,7 +282,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function formatPickerDate(date, pattern) {
-    return pattern === DISPLAY_FORMAT ? format.dateTime(date) : flatpickr.formatDate(date, pattern);
+    if (pattern === DISPLAY_FORMAT) return format.dateTime(date);
+    if (pattern === ARIA_FORMAT) return format.date(date, { dateStyle: "long" });
+    return flatpickr.formatDate(date, pattern);
   }
 
   /** Creates the pickers, or re-creates them with the same dates after a language switch. */
@@ -301,6 +304,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       dateFormat: INPUT_FORMAT,
       altInput: true,
       altFormat: DISPLAY_FORMAT,
+      ariaDateFormat: ARIA_FORMAT,
       formatDate: formatPickerDate,
       locale: pickerLocale(),
       time_24hr: !format.hour12(),
