@@ -1,10 +1,10 @@
 # Continuation: full internationalization incl. Keycloak (`add-internationalization`)
 
-Last update: 2026-12-14 (after task group 7)
+Last update: 2026-12-14 (after task group 8)
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (draft PR #270). Continue with `/opsx:apply add-internationalization` at task group 8. Follow `.claude/rules/rules.md`.
+> Read `continuations/add-internationalization-continuation.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (draft PR #270). Continue with `/opsx:apply add-internationalization` at task group 9. Follow `.claude/rules/rules.md`.
 
 ## Goal
 
@@ -12,16 +12,24 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Status
 
-- **43 of 62 tasks done** (groups 1–7 complete). Next: group 8 (app text migration page by page, flatpickr decision in 8.3, RTL/logical CSS for the app in 8.6, lint switch to error in 8.7).
-- Branch `carla/feat`, pushed. **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). CI was green up to `4032f50`. For the group 7 pushes (up to `5f6aa8c`) CodeQL passed and the `test` job was still pending when this note was written: check `gh pr checks 270` first and fix any failure before starting group 8.
-- Only `en` is `complete` in the registry, so the app still looks English everywhere. Real translations come with groups 8–9.
+- **50 of 62 tasks done** (groups 1–8 complete). Next: group 9 (translations), then group 10 (integration checks, cutover note).
+- Branch `carla/feat`, pushed (`main` merged in at `d3bea96`). **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). CI was green up to `e9fbd48`; check `gh pr checks 270` for `0c4432f` first (first run with the blocking `lint:i18n`/`lint:css` steps).
+- Only `en` is `complete` in the registry, so the app still looks English everywhere.
 
-### Group 8 at a glance
+### Group 8 as built
 
-- 8.1 extract all English UI text into `en` catalogs per namespace (key convention in `docs/i18n.md`).
-- 8.2 shared files (`nav.js`, `settings-common.js`, `report-dialog.js`, …), 8.3 home/list/party details (flatpickr decision), 8.4 profile/followers/gallery/notifications (render by `message_key`, drop the German regex), 8.5 settings/login/editProfile and all `<title>`/meta/`aria-label`/`alt`/`placeholder`.
-- 8.6 app CSS to logical properties: extend the `lint:css` glob in `package.json` to the app CSS. 8.7 switch `lint:i18n` to error and make `lint:i18n`/`lint:css` blocking CI steps.
-- The 41 `lint:i18n` warnings (direct `Intl`/`toLocale*`) are migrated to `format.js` during 8.2–8.5.
+- All 34 pages bind text via `data-i18n`/`data-i18n-attr`; shared scripts, home, list, details, add-party, drafts, profile, inbox, gallery, dashboard, admin and settings use `t()`/`format.js`. flatpickr stays (names, clock and first weekday from `Intl`, no CDN locale files; drafts keep `d.m.Y H:i`).
+- Inbox renders by `messageKey` (API field is camelCase) with the stored text as fallback for pre-V27 rows; German regex and German dialog defaults are gone.
+- RTL: app CSS is logical (`lint:css` covers it). Exceptions with a reasoned `stylelint-disable-next-line`: `left: 50%` + `translateX(-50%)` centring and rotated-border down arrows. `.icon-directional` mirrors via the `scale` property; arrow keys in gallery/admin/dashboard follow the visual order. `t()` wraps interpolated strings in FSI…PDI; name/user-text classes and free-text inputs use `unicode-bidi: plaintext`; e-mail/url/tel inputs are `ltr`.
+- `lint:i18n` = ESLint at error level + `check-html.mjs --strict`; `lint:i18n` and `lint:css` are blocking CI steps. Verified locally that a literal `toast("…")` fails the lint (exit 1); not provoked in CI.
+- eslint-plugin-i18next ignores strings assigned to UPPER_CASE constants; those were checked by hand (no user-facing text).
+
+### Group 9 at a glance (size)
+
+- Per language: ~1,294 app strings (~5,300 English words), ~46 login + ~31 e-mail theme lines, ~104 server lines, plus Keycloak's own gaps (`i18n:check` lists them: whole base bundles for `bg`, `he`, `hi`, e-mail for `ko`, partial gaps e.g. `no`). 26 languages.
+- 9.1 glossary + style guide + glossary check in `i18n:check` first; then 9.2 `de` (du) as the reference; then the language groups 9.3–9.7; 9.8 cross-language pass.
+- Plural keys: English has `_one`/`_other`; each language needs its own CLDR categories (ar all six; cs/pl/ru/uk `few`/`many`). Keycloak bundles use `MessageFormat` (`''` for apostrophes).
+- `←`/`→` in catalog strings are not bidi-mirrored: `ar`/`he` translators write the fitting arrow (e.g. `dashboard.page.profile`).
 
 ### Commits on the branch
 
@@ -44,6 +52,11 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 | `1fc0577` | 7.8: `scripts/keycloak-configure-i18n.sh` |
 | `77bffb9` | 7.9: switcher/bundle/form-keep unit tests |
 | `5f6aa8c` | Continuation note after group 7 |
+| `51635b4` | 8.1–8.3: catalogs, shared files, home/list/details/add-party/drafts, flatpickr via `Intl` |
+| `3ac4780` | 8.4: profile, inbox (by key), gallery, dashboard, admin |
+| `e9fbd48` | 8.5: settings pages, API error/field codes, `i18n-pages.cjs` pseudo-language check |
+| `d3bea96` | Merge of `main` |
+| `0c4432f` | 8.6–8.7: logical app CSS, icon mirroring, bidi isolation, `i18n-rtl.cjs`, blocking lints |
 
 ## Decisions confirmed by the user (2026-12-13)
 
@@ -83,6 +96,8 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 - Fees are only shown on the home map cards and profile party details; list, details, drafts, dashboard, admin, ICS and e-mails show none.
 - `EmailChangeService` still formats `requestedAt`/`changedAt`/device in English.
 - Local database: V26–V28 applied by the running `quarkus:dev`.
+- Only seed user 7 (Mia Steiner) is public locally; `i18n-rtl.cjs` uses her for the follow notification and removes the follow, its notification and the test party afterwards. The follow history (dashboard statistics) keeps one FOLLOWED/UNFOLLOWED pair per run.
+- `i18n-pages.cjs` redirects away from `/editProfile`, `/register_login/login`, `/register_login/start` and `/register_login/register` (never checked there); `check-html.mjs --strict` covers their markup.
 
 ## Tooling cheat sheet
 
@@ -90,12 +105,14 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 |---|---|
 | `npm ci` (root, Node 22) | i18n tooling |
 | `npm run vendor -- --check`, `npm run i18n:generate -- --check`, `npm run i18n:check` | CI gates |
-| `npm run lint:i18n` | report-mode lint (41 warnings left: direct `Intl`/`toLocale*` calls, to be migrated in group 8) |
-| `node --test $(ls scripts/tests/*.test.cjs src/test/js/*.test.cjs)` | 160 Node tests (also run with `npx -y node@22`) |
+| `npm run lint:i18n` | ESLint (error level) + `check-html.mjs --strict`; blocking in CI |
+| `node --test $(ls scripts/tests/*.test.cjs src/test/js/*.test.cjs)` | 165 Node tests (also run with `npx -y node@22`) |
 | `node scripts/browser/i18n-boot.cjs` | flicker-free boot on real pages (static server, no backend) |
 | `node scripts/browser/language-settings.cjs` | Language & Region page, guest/account persistence (static server, stubbed session) |
 | `node scripts/browser/party-currency.cjs` | currency UI against local `quarkus:dev` (auth stubbed with `X-User-Id`; not an auth proof) |
-| `npm run lint:css` | logical CSS in the Keycloak theme (app CSS joins in 8.6) |
+| `npm run lint:css` | logical CSS in the Keycloak theme and the app |
+| `node scripts/browser/i18n-pages.cjs` | all pages in a ⟦…⟧ pseudo language (local `quarkus:dev`, `X-User-Id` stub) |
+| `node scripts/browser/i18n-rtl.cjs` | follow notification from key + `ar`/`he` screenshots at 390/1280 (local `quarkus:dev`, `X-User-Id` stub) |
 | `npm run i18n:keycloak-keys [-- --check]` | re-extract Keycloak base keys after an upgrade (needs the local Keycloak container) |
 | `node scripts/browser/login-theme-locale.cjs` | Keycloak switcher: keyboard Français 390/1280, Keycloak-only links, screen reader, Arabic RTL, no-JS |
 | `node scripts/browser/login-theme-form-keep.cjs` | switch to Italian during registration, Mailpit verification, `locale=it` in token |
@@ -106,9 +123,8 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 ## Open verification items
 
 - Group 6: the post-login language sync is not yet confirmed with a real Keycloak login (part of 10.1; needs a working local demo login).
-- flatpickr locale vs native date input: decide in task 8.3.
 - Group 9 must also fill Keycloak's gaps per language (`i18n:check` lists them as "missing key (Keycloak has no translation)"): all login+e-mail base keys for `bg`, `he`, `hi`, e-mail for `ko`, and partial gaps (e.g. `no` 302 login keys). Messages go through `MessageFormat`: `''` for apostrophes.
-- `data-i18n` bindings must only use keys that exist in an `en` catalog; otherwise `translate()` replaces the text with the key. Only `common.languageLink.*` and `settings.overview.languageRegion`/`settings.language.*` exist so far; 8.1 extends these files.
+- `data-i18n` bindings must only use keys that exist in an `en` catalog (`check-html.mjs` enforces this).
 
 ## Rules and pitfalls
 
