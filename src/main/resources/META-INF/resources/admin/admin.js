@@ -138,18 +138,15 @@
     setStatus(t("admin.status.loadingRange", { range: rangeLabel(currentRange) }));
     try {
       const range = encodeURIComponent(currentRange);
-      const [overview, hosts, parties, followed] = await Promise.all([
-        getJson(`/api/admin/stats/overview?range=${range}`),
-        getJson(`/api/admin/rankings/hosts?range=${range}&limit=${RANKING_LIMIT}`),
-        getJson(`/api/admin/rankings/parties?range=${range}&limit=${RANKING_LIMIT}`),
-        getJson(`/api/admin/rankings/followed?limit=${RANKING_LIMIT}`),
-      ]);
+      const { overview, topHosts, topParties, mostFollowed } =
+        await getJson(`/api/admin/stats/dashboard?range=${range}&limit=${RANKING_LIMIT}`);
       if (token !== requestToken) return;
       renderTiles(overview);
       renderSeries(overview);
-      renderRanking($("rankHosts"), hosts.entries, (e) => userLine(e.user), (e) => count("parties", e.parties));
-      renderRanking($("rankParties"), parties.entries, partyLine, (e) => count("guests", e.guests));
-      renderRanking($("rankFollowed"), followed.entries, (e) => userLine(e.user), (e) => count("followers", e.followers));
+      $("overviewTime").textContent = t("admin.overview.asOf", { time: formatDateTime(overview.to) });
+      renderRanking($("rankHosts"), topHosts, (e) => userLine(e.user), (e) => count("parties", e.parties));
+      renderRanking($("rankParties"), topParties, partyLine, (e) => count("guests", e.guests));
+      renderRanking($("rankFollowed"), mostFollowed, (e) => userLine(e.user), (e) => count("followers", e.followers));
       setStatus(null);
     } catch (error) {
       if (token === requestToken) setStatus(failureText(error));
@@ -763,7 +760,7 @@
       tile(t("admin.tiles.users"), totals.users),
       tile(t("admin.tiles.parties"), totals.parties,
         t("admin.tiles.partiesHint", { public: formatNumber(totals.publicParties), private: formatNumber(totals.privateParties) })),
-      tile(t("admin.tiles.currentGuests"), totals.joins, t("admin.tiles.acrossAll")),
+      tile(t("admin.tiles.activeGuests"), totals.activeGuests, t("admin.tiles.activeGuestsHint", { joins: count("signUps", totals.activeJoins) })),
       tile(t("admin.tiles.partiesCreated"), o.partiesCreated, rangeLabel(o.range)),
       tile(t("admin.tiles.joins"), o.joins, rangeLabel(o.range)),
     );
@@ -777,7 +774,7 @@
   }
 
   function renderSeries(o) {
-    const max = Math.max(1, ...o.series.map((p) => Math.max(p.partiesCreated, p.joins)));
+    const max = Math.max(1, ...o.series.map((p) => Math.max(Number(p.partiesCreated) || 0, Number(p.joins) || 0)));
     const weekly = o.bucket === "WEEK";
     $("series").replaceChildren(...o.series.map((point) => {
       const bucket = el("div", "admin-bucket");
@@ -792,7 +789,7 @@
 
   function bar(className, value, max) {
     const node = el("div", `admin-bar ${className}`);
-    node.style.height = `${(100 * value) / max}%`;
+    node.style.height = `${(100 * (Number(value) || 0)) / max}%`;
     return node;
   }
 
@@ -812,7 +809,7 @@
 
   function userLine(user) {
     const node = el("span");
-    node.append(el("span", null, decode(user.displayName)), document.createElement("br"),
+    node.append(el("span", null, decode(user.displayName || user.handle)), document.createElement("br"),
       el("span", "admin-meta", `@${decode(user.handle)}`));
     return node;
   }
@@ -820,7 +817,7 @@
   function partyLine(entry) {
     const node = el("span");
     node.append(el("span", null, decode(entry.title)), document.createElement("br"),
-      el("span", "admin-meta", [visibilityLabel(entry.visibility), `@${decode(entry.hostHandle)}`, count("favorites", entry.favorites)].join(" · ")));
+      el("span", "admin-meta", [visibilityLabel(entry.visibility), entry.hostHandle ? `@${decode(entry.hostHandle)}` : t("admin.parties.noHost"), count("favorites", entry.favorites)].join(" · ")));
     return node;
   }
 
@@ -935,7 +932,8 @@
   }
 
   function formatNumber(value) {
-    return window.partyhubFormat.number(value ?? 0);
+    // A missing figure is unknown, not zero.
+    return typeof value === "number" && Number.isFinite(value) ? window.partyhubFormat.number(value) : "–";
   }
 
   function formatDate(value) {

@@ -45,7 +45,7 @@ public class ModerationService {
     private static final Logger LOG = Logger.getLogger(ModerationService.class);
 
     /** A party without an end time counts as running for this long after its start. */
-    static final int ASSUMED_PARTY_HOURS = 12;
+    public static final int ASSUMED_PARTY_HOURS = 12;
 
     public record CanceledParty(long id, String title, LocalDateTime startsAt, int notified) {}
 

@@ -42,6 +42,16 @@ Console of the deployed realm:
 To remove someone's admin access, remove the realm role `admin` from their account; it takes effect when their
 current access token expires (a few minutes).
 
+## What the figures mean
+
+- **Users, Parties:** everything that exists now, including private accounts and parties. Admin accounts are not users.
+- **Guests:** different people who joined a party that is not over; below it the number of sign-ups. Someone who joined
+  three parties is one guest and three sign-ups. Without an end time a party is over 12 hours after its start.
+- **Parties created, Joins:** in the selected range including all of today. A guest counts once per party and range, even
+  after leaving again.
+- Deleted and canceled parties are not included anywhere, so past figures can become smaller.
+- All figures of the overview are from the moment shown above them. "–" means the figure is unknown, not zero.
+
 ## Settings: devices and password
 
 The **Settings** tab manages the signed-in admin account at Keycloak; PartyHub stores nothing of it.

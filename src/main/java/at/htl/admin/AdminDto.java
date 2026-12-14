@@ -15,7 +15,16 @@ public final class AdminDto {
     private AdminDto() {
     }
 
-    public record Totals(long users, long parties, long publicParties, long privateParties, long joins) {}
+    /**
+     * {@code joins} counts the guests of all parties; {@code activeGuests} (different people) and {@code activeJoins}
+     * (sign-ups) only those of parties that are not over.
+     */
+    public record Totals(long users, long parties, long publicParties, long privateParties, long joins,
+                         long activeGuests, long activeJoins) {}
+
+    /** Everything the overview tab shows, taken at the same moment ({@code overview.to}). */
+    public record Dashboard(Overview overview, List<HostRank> topHosts, List<PartyRank> topParties,
+                            List<FollowedRank> mostFollowed) {}
 
     public record SeriesPoint(LocalDate start, long partiesCreated, long joins) {}
 

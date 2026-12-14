@@ -99,6 +99,34 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.setViewportSize({width: 1280, height: 720});
     });
 
+    await check('Figures agree with each other; a missing figure is shown as unknown', async () => {
+      const value = label => admin.page.locator('#tiles .admin-tile', {has: admin.page.getByText(label, {exact: true})}).locator('.admin-tile-value');
+      const data = await (await admin.context.request.get(base + '/api/admin/stats/dashboard?range=30d&limit=50', {headers: await bearer(admin)})).json();
+      const sum = key => data.overview.series.reduce((total, point) => total + point[key], 0);
+      assert.equal(data.overview.partiesCreated, sum('partiesCreated'));
+      assert.equal(data.overview.joins, sum('joins'));
+      assert.equal(data.overview.partiesCreated, data.topParties.length);
+      await admin.page.reload();
+      await admin.page.locator('#tiles .admin-tile').first().waitFor();
+      assert.equal(await value('Parties created').textContent(), String(data.overview.partiesCreated));
+      assert.equal(await value('Guests').textContent(), String(data.overview.totals.activeGuests));
+      await admin.page.getByText(/^As of /).waitFor();
+
+      await admin.page.route('**/api/admin/stats/dashboard?*', async route => {
+        const body = await (await route.fetch()).json();
+        delete body.overview.totals.activeGuests;
+        body.overview.totals.users = null;
+        await route.fulfill({json: body});
+      }, {times: 1});
+      await admin.page.reload();
+      await admin.page.locator('#tiles .admin-tile').first().waitFor();
+      assert.equal(await value('Guests').textContent(), '–');
+      assert.equal(await value('Users').textContent(), '–');
+      await admin.page.reload();
+      await admin.page.locator('#tiles .admin-tile').first().waitFor();
+      await admin.page.screenshot({path: path.join(evidence, 'admin-overview.png'), fullPage: true});
+    });
+
     await check('A party user is sent away from the admin area', async () => {
       await guest.page.goto(base + '/admin/admin.html');
       await guest.page.waitForURL(base + '/index.html');

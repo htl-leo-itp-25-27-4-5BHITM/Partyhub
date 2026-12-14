@@ -71,7 +71,9 @@
       "partiesCreated_one": "{{amount}} party created",
       "partiesCreated_other": "{{amount}} parties created",
       "joins_one": "{{amount}} join",
-      "joins_other": "{{amount}} joins"
+      "joins_other": "{{amount}} joins",
+      "signUps_one": "{{amount}} sign-up",
+      "signUps_other": "{{amount}} sign-ups"
     },
     "durations": {
       "DAYS_7": "7 days",
@@ -201,10 +203,10 @@
       "users": "Users",
       "parties": "Parties",
       "partiesHint": "{{public}} public · {{private}} private",
-      "currentGuests": "Current guests",
-      "acrossAll": "Across all parties",
       "partiesCreated": "Parties created",
-      "joins": "Joins"
+      "joins": "Joins",
+      "activeGuests": "Guests",
+      "activeGuestsHint": "{{joins}} for current and upcoming parties"
     },
     "series": {
       "week": "Week of {{date}}: {{parties}}, {{joins}}",
@@ -237,7 +239,8 @@
       "capacity": "Capacity",
       "noLimit": "No limit",
       "guests": "Guests",
-      "favorites": "Favorites"
+      "favorites": "Favorites",
+      "noHost": "no host"
     },
     "customUnits": {
       "MINUTES": "minutes",
@@ -292,6 +295,10 @@
         "error": "That did not work. Please try again.",
         "reauth": "You are signed in again. You can remove the device now."
       }
+    },
+    "overview": {
+      "asOf": "As of {{time}}.",
+      "deletedNote": "Deleted and canceled parties are not included."
     }
   }
 }
