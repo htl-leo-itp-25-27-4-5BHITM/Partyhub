@@ -1,0 +1,83 @@
+package at.htl.resource;
+
+import at.htl.TestBase;
+import at.htl.user.User;
+import at.htl.party.Party;
+import at.htl.location.Location;
+import io.quarkus.narayana.jta.QuarkusTransaction;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import java.time.LocalDateTime;
+import static org.junit.jupiter.api.Assertions.*;
+import at.htl.security.KeycloakAccountService;
+import at.htl.security.ReauthPolicy;
+import io.quarkus.test.junit.*;
+import io.quarkus.test.security.TestSecurity;
+import org.junit.jupiter.api.Test;
+
+import static io.restassured.RestAssured.given;
+import static org.mockito.Mockito.*;
+
+@QuarkusTest
+class AccountDeletionTest extends TestBase {
+    @Inject EntityManager em;
+
+    @Test
+    void anonymousCannotDelete() {
+        given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(401);
+    }
+
+    @Test
+    @TestSecurity(user = "deletion-test")
+    void requiresConfirmationAndFreshLoginAndPreventsRecreation() {
+        var policy = mock(ReauthPolicy.class);
+        QuarkusMock.installMockForType(policy, ReauthPolicy.class);
+        QuarkusMock.installMockForType(mock(KeycloakAccountService.class), KeycloakAccountService.class);
+        given().get("/api/users/me").then().statusCode(200);
+        given().delete("/api/users/me").then().statusCode(400);
+        given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(403);
+        given().get("/api/users/me/deletion").then().statusCode(200);
+        when(policy.recentlyAuthenticated()).thenReturn(true);
+        long hostedId = QuarkusTransaction.requiringNew().call(() -> {
+            User actor = em.createQuery("from User where keycloakId = 'deletion-test'", User.class).getSingleResult();
+            User other = new User();
+            other.setUsername("deletion_other");
+            em.persist(other);
+            Location location = new Location();
+            em.persist(location);
+            Party hosted = party(actor, location, "Active");
+            hosted.getUsers().add(other);
+            Party joined = party(other, location, "Unrelated");
+            joined.getUsers().add(actor);
+            return hosted.getId();
+        });
+        given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(409)
+                .body("blockers[0].title", org.hamcrest.Matchers.equalTo("Active"));
+        QuarkusTransaction.requiringNew().run(() -> {
+            Party hosted = em.find(Party.class, hostedId);
+            hosted.setTime_start(LocalDateTime.now().minusDays(1));
+        });
+        given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(202);
+        given().get("/api/users/me").then().statusCode(401);
+        QuarkusTransaction.requiringNew().run(() -> {
+            assertNull(em.find(Party.class, hostedId));
+            Party joined = em.createQuery("from Party where host_user.username = 'deletion_other'", Party.class).getSingleResult();
+            assertTrue(joined.getUsers().isEmpty());
+            User other = joined.getHost_user();
+            Location location = joined.getLocation();
+            em.remove(joined);
+            em.remove(other);
+            em.remove(location);
+        });
+    }
+
+    private Party party(User owner, Location location, String title) {
+        Party party = new Party();
+        party.setLocation(location);
+        party.setHost_user(owner);
+        party.setTime_start(LocalDateTime.now().plusDays(1));
+        party.setTitle(title);
+        em.persist(party);
+        return party;
+    }
+}

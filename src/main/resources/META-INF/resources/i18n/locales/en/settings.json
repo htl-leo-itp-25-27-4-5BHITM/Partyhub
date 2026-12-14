@@ -1,5 +1,22 @@
 {
   "settings": {
+    "deletion": {
+      "title": "Delete account",
+      "hint": "Review what will be removed",
+      "blocked": "You’re still hosting parties",
+      "manage": "Cancel these parties or wait until they end before deleting your account.",
+      "intro": "This permanently removes your PartyHub profile, connections, invitations, calendar subscription and uploaded photos.",
+      "past": "Your past parties and their galleries will also be deleted, including photos uploaded by guests.",
+      "keep": "Keep my account",
+      "note": "Your Google account stays intact. Moderation records may remain.",
+      "next": "Continue to sign in",
+      "confirm": "Permanently delete account",
+      "warning": "This cannot be undone. Delete this PartyHub account and its past parties?",
+      "failed": "Couldn’t verify the account status. Reload to try again.",
+      "pending": "Deletion requested. You’re signed out. We’re finishing the cleanup.",
+      "changed": "Your account changed or the confirmation expired. Start again.",
+      "home": "Return home"
+    },
     "overview": {
       "languageRegion": "Language & Region",
       "pageTitle": "Settings - PartyHub",

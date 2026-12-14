@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=50ec0f0898"></script>
+    <script src="/i18n/boot.generated.js?v=4690b70b42"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -27,7 +27,7 @@
     <script src="./calendar.js?v=calendar-dialog-copy" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./settings.css?v=20261213-language">
+    <link rel="stylesheet" href="./settings.css?v=account-delete-bottom">
 </head>
 <body class="settings-page" data-auth-required>
     <div class="app-shell">
@@ -140,6 +140,12 @@
               <span class="row-text"><span class="row-title" data-i18n="common.ui.logOut">Log out</span></span>
             </button>
           </div>
+        </section>
+        <section class="delete-account-section">
+          <a class="settings-btn delete-account-link" href="delete-account.html">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span data-i18n="settings.deletion.title">Delete account</span>
+          </a>
         </section>
       </main>
       <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">

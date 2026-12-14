@@ -242,6 +242,7 @@
       }
       // prompt=login + max_age=0 make Keycloak ask for the password again (fresh auth_time),
       // which the e-mail change requires.
+      if (options.reauthenticateGoogle === true) authUrl.searchParams.set("kc_idp_hint", "google");
       if (options.prompt) {
         authUrl.searchParams.set("prompt", options.prompt);
       }
@@ -267,6 +268,7 @@
       if (kcAction) {
         params.set("kc_action", kcAction);
       }
+      if (options.reauthenticateGoogle === true) params.set("kc_idp_hint", "google");
       if (options.prompt) {
         params.set("prompt", options.prompt);
       }
