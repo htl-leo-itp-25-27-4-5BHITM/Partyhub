@@ -89,6 +89,16 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.locator('body[data-admin-ready]').waitFor();
     });
 
+    await check('The admin area scrolls with the mouse wheel down to the last ranking', async () => {
+      await admin.page.locator('#tiles .admin-tile').first().waitFor();
+      await admin.page.setViewportSize({width: 1280, height: 600});
+      await admin.page.mouse.move(640, 400);
+      await admin.page.mouse.wheel(0, 5000);
+      await admin.page.waitForFunction(() => window.scrollY > 0
+        && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1, null, {timeout: 5000});
+      await admin.page.setViewportSize({width: 1280, height: 720});
+    });
+
     await check('A party user is sent away from the admin area', async () => {
       await guest.page.goto(base + '/admin/admin.html');
       await guest.page.waitForURL(base + '/index.html');
