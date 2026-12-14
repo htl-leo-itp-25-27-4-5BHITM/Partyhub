@@ -88,7 +88,8 @@
       "CANCEL_PARTY": "Canceled party",
       "DELETE_MEDIA": "Removed photo",
       "START_REPORT_REVIEW": "Started report review",
-      "RESOLVE_REPORTS": "Resolved reports"
+      "RESOLVE_REPORTS": "Resolved reports",
+      "SET_REPORT_PRIORITY": "Changed report priority"
     },
     "targets": {
       "USER": "User",
@@ -192,7 +193,9 @@
       "notified": "{{people}} notified",
       "keycloak": "Keycloak: {{result}}",
       "length": "Length: {{duration}}",
-      "lengthChanged": "Length: {{before}} → {{now}}"
+      "lengthChanged": "Length: {{before}} → {{now}}",
+      "priorityChanged": "Priority: {{before}} → {{now}}",
+      "priorityAutomatic": "back to automatic"
     },
     "tiles": {
       "users": "Users",
@@ -241,6 +244,15 @@
       "HOURS": "hours",
       "DAYS": "days",
       "MONTHS": "months"
+    },
+    "priority": {
+      "field": "Priority",
+      "label": "{{priority}} priority",
+      "HIGH": "High",
+      "NORMAL": "Normal",
+      "LOW": "Low",
+      "automatic": "Automatic ({{priority}})",
+      "manual": "Set by an admin"
     }
   }
 }

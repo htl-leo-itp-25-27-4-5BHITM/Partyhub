@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=8e667c48d8"></script>
+    <script src="/i18n/boot.generated.js?v=6834a4054f"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -16,11 +16,11 @@
     <link rel="stylesheet" href="../global.css" />
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./admin.css?v=20261214-custom-length" />
+    <link rel="stylesheet" href="./admin.css?v=20261214-priorities" />
 
     <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../route-guard.js?v=20261209-admin" defer></script>
-    <script src="./admin.js?v=20261214-custom-length" defer></script>
+    <script src="./admin.js?v=20261214-priorities" defer></script>
   </head>
 
   <body class="admin-page" data-admin-required>
@@ -130,6 +130,13 @@
             <option value="OPEN" data-i18n="admin.page.open">Open</option>
             <option value="IN_REVIEW" data-i18n="admin.page.inReview">In review</option>
           </select>
+          <label for="reportPriority" data-i18n="admin.priority.field">Priority</label>
+          <select id="reportPriority" class="admin-select">
+            <option value="" data-i18n="admin.page.all">All</option>
+            <option value="HIGH" data-i18n="admin.priority.HIGH">High</option>
+            <option value="NORMAL" data-i18n="admin.priority.NORMAL">Normal</option>
+            <option value="LOW" data-i18n="admin.priority.LOW">Low</option>
+          </select>
           <button type="submit" class="admin-button" data-i18n="admin.page.apply">Apply</button>
         </form>
         <div class="admin-split">
@@ -154,6 +161,7 @@
             <option value="CANCEL_PARTY" data-i18n="admin.page.canceledParty">Canceled party</option>
             <option value="DELETE_MEDIA" data-i18n="admin.page.removedPhoto">Removed photo</option>
             <option value="START_REPORT_REVIEW" data-i18n="admin.page.startedReportReview">Started report review</option>
+            <option value="SET_REPORT_PRIORITY" data-i18n="admin.actions.SET_REPORT_PRIORITY">Changed report priority</option>
             <option value="RESOLVE_REPORTS" data-i18n="admin.page.resolvedReports">Resolved reports</option>
           </select>
           <label for="auditTarget" data-i18n="admin.page.target">Target</label>

@@ -50,6 +50,11 @@ public class AdminReportResource {
             @JsonDeserialize(using = StrictTextDeserializer.class)
             String note) {}
 
+    /** AUTOMATIC returns to the priority of the report reasons. */
+    public enum PriorityChoice { HIGH, NORMAL, LOW, AUTOMATIC }
+
+    public record PriorityRequest(@NotNull(message = "priority is required") PriorityChoice priority) {}
+
     @Inject
     ReportReviewService reviewService;
 
@@ -62,6 +67,7 @@ public class AdminReportResource {
     @GET
     public Response queue(@QueryParam("targetType") String targetType,
                           @QueryParam("status") String status,
+                          @QueryParam("priority") String priority,
                           @QueryParam("page") @DefaultValue("0")
                           @Min(value = 0, message = "page must not be negative") int page,
                           @QueryParam("size") @DefaultValue("20")
@@ -69,10 +75,13 @@ public class AdminReportResource {
                           @Max(value = 50, message = "size must be at most 50") int size) {
         Optional<ReportTargetType> type = parse(ReportTargetType.class, targetType);
         Optional<ReportStatus> pendingStatus = parse(ReportStatus.class, status).filter(ReportStatus::isPending);
-        if ((targetType != null && type.isEmpty()) || (status != null && pendingStatus.isEmpty())) {
-            return invalid("targetType must be USER, PARTY or MEDIA; status must be OPEN or IN_REVIEW");
+        Optional<ReportPriority> urgency = parse(ReportPriority.class, priority);
+        if ((targetType != null && type.isEmpty()) || (status != null && pendingStatus.isEmpty())
+                || (priority != null && urgency.isEmpty())) {
+            return invalid("targetType must be USER, PARTY or MEDIA; status must be OPEN or IN_REVIEW; "
+                    + "priority must be HIGH, NORMAL or LOW");
         }
-        return ok(reviewService.queue(type.orElse(null), pendingStatus.orElse(null), page, size));
+        return ok(reviewService.queue(type.orElse(null), pendingStatus.orElse(null), urgency.orElse(null), page, size));
     }
 
     @GET
@@ -105,6 +114,30 @@ public class AdminReportResource {
         audit.record(new AdminAuditLog.Entry(AdminAction.Type.START_REPORT_REVIEW, type.get(), targetId,
                 reviewService.snapshot(type.get(), targetId), null, null, null, Map.of("reports", inReview)), now);
         return ok(Map.of("inReview", inReview));
+    }
+
+    @POST
+    @Path("/{targetType}/{targetId}/priority")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response setPriority(@PathParam("targetType") String targetType,
+                                @PathParam("targetId") @Positive(message = "targetId must be positive") long targetId,
+                                @NotNull(message = "Priority is required") @Valid PriorityRequest request) {
+        Optional<ReportTargetType> type = parse(ReportTargetType.class, targetType);
+        if (type.isEmpty()) {
+            return invalid("targetType must be USER, PARTY or MEDIA");
+        }
+        ReportPriority priority = request.priority() == PriorityChoice.AUTOMATIC ? null
+                : ReportPriority.valueOf(request.priority().name());
+        Optional<ReportReviewService.PriorityChange> change = reviewService.setPriority(type.get(), targetId, priority);
+        if (change.isEmpty()) {
+            return nothingPending();
+        }
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.SET_REPORT_PRIORITY, type.get(), targetId,
+                reviewService.snapshot(type.get(), targetId), null, null, null,
+                Map.of("previousPriority", change.get().previous().name(), "priority", change.get().priority().name(),
+                        "manual", change.get().manual())), LocalDateTime.now());
+        return ok(change.get());
     }
 
     @POST

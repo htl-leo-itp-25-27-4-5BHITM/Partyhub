@@ -73,4 +73,17 @@ class ReportCategoryTest {
         assertTrue(dismissed.endsWith("found no violation of our rules."));
         assertTrue(dismissed.length() <= 255, "fits the notification message column");
     }
+
+    @Test
+    void prioritiesFollowTheSpecTable() {
+        Map<ReportPriority, Set<ReportCategory>> table = Map.of(
+                ReportPriority.HIGH, EnumSet.of(ReportCategory.VIOLENCE, ReportCategory.HATE_SPEECH, ReportCategory.HARASSMENT,
+                        ReportCategory.NUDITY, ReportCategory.DRUGS, ReportCategory.AGE_INAPPROPRIATE),
+                ReportPriority.NORMAL, EnumSet.of(ReportCategory.FAKE_PROFILE, ReportCategory.SCAM_PARTY,
+                        ReportCategory.PRIVACY_VIOLATION, ReportCategory.OTHER),
+                ReportPriority.LOW, EnumSet.of(ReportCategory.SPAM, ReportCategory.WRONG_INFORMATION));
+        for (ReportCategory category : ReportCategory.values()) {
+            assertTrue(table.get(category.priority()).contains(category), category + " is " + category.priority());
+        }
+    }
 }

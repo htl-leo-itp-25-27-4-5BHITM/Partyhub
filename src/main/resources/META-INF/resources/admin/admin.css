@@ -244,6 +244,9 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-report-item { padding: 10px 0; border-bottom: 1px solid var(--admin-border); }
 .admin-report-item:last-child { border-bottom: none; }
 .admin-report-text { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-priority { margin-inline-end: 8px; font-weight: 600; }
+.admin-priority[data-priority="HIGH"] { border-color: transparent; background: var(--admin-accent); color: #fff; }
+.admin-priority[data-priority="NORMAL"] { border-color: var(--admin-ink-2); color: var(--admin-ink); }
 .admin-chip-warning { border-color: var(--admin-accent); color: var(--admin-accent); }
 
 /* Moderation */
