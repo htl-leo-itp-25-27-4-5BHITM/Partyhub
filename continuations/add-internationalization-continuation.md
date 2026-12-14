@@ -1,10 +1,10 @@
 # Continuation: full internationalization incl. Keycloak (`add-internationalization`)
 
-Last update: 2026-12-13 (after task group 5)
+Last update: 2026-12-14 (after task group 6)
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (draft PR #270). Continue with `/opsx:apply add-internationalization` at task group 6. Follow `.claude/rules/rules.md`.
+> Read `continuations/add-internationalization-continuation.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (draft PR #270). Continue with `/opsx:apply add-internationalization` at task group 7. Follow `.claude/rules/rules.md`.
 
 ## Goal
 
@@ -12,8 +12,8 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Status
 
-- **29 of 62 tasks done** (groups 1–5 complete). Next: group 6 (settings page, guest access, `ui_locales`, post-login sync in the browser).
-- Branch `carla/feat`, pushed. **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). CI was green for every push up to `bc6ee01`; the run for `4032f50` (currency frontend) was still running when this note was written: check it with `gh pr checks 270`.
+- **34 of 62 tasks done** (groups 1–6 complete). Next: group 7 (Keycloak theme and realm; 7.1–7.3 are verifications against the local Keycloak 26.5.0).
+- Branch `carla/feat`, pushed. **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). CI was green for every push up to `4032f50`; check later pushes with `gh pr checks 270`.
 - Only `en` is `complete` in the registry, so the app still looks English everywhere. Real translations come with groups 8–9.
 
 ### Commits on the branch
@@ -28,6 +28,29 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 | `05dee92` | 4.8: e-mails and push in the recipient's language (`ServerMessages`) |
 | `bc6ee01` | 5.1–5.3, 5.7: V28 `party.fee_currency`, `@ValidCurrency`, `@FeeFitsCurrency` |
 | `4032f50` | 5.4–5.6: currency selector in addParty, drafts, fee displays via `format.js` |
+
+## Group 6 work (committed after `4032f50`)
+
+
+| Area | Change |
+|---|---|
+| `settings/language.html` + `language.js` (new, public) | Automatic + complete languages as `.choice-list` radios (flag `aria-hidden`, endonym with `lang`), search by endonym/English name/localized name/code with live count, Enter picks a single match, five format `.party-select`s, preview line, optimistic save with rollback + toast, `?return=` back link (same-origin check) |
+| `settings/index.html`/`index.js` | "Language & Region" row in App section, hint = endonym with `lang`; page loads `settings` namespace |
+| `index.html`, `register_login/login/login.html`, `index.css` | `a[data-language-link]` "Language: <endonym>" link |
+| `i18n/i18n.js` | `selection()`, `save()`, `syncFromServer()` (once per page on DOMContentLoaded, not on `/auth/`), language-link binding, storage listener accepts `locale: null` |
+| `i18n/boot.js` | with an account cache for the signed-in user the guest choice is ignored; prefs come from the account cache, else guest prefs |
+| `auth-service.js` | `ui_locales` (registry Keycloak code, complete only) in login/re-auth/register (both URL branches); `syncLanguage()` in `handleCallback()` after the suspension check → `POST /language-region/sync {guestLocale}` → writes `partyhub_locale_cache`; failures never block login. Cache version bumped on all 28 pages (`?v=20261213-ui-locales`) |
+| `format.js` | `regions(codes)`, `regionNumber(value, region)` |
+| `scripts/i18n/generate.mjs` | browser registry now includes `englishName` (boot bundle regenerated, hashes restamped) |
+| Catalogs (new) | `i18n/locales/en/common.json` (`common.languageLink.label`), `en/settings.json` (`settings.overview.*`, `settings.language.*`); first real catalogs, so pages now fetch `en/common.json` |
+| `settings/settings.css` | language list, flags, search input styling, single chevron on selects (logical properties) |
+| Tests | `scripts/tests/i18n-runtime.test.cjs` (+6: links, guest save/Automatic, account sync/save/rollback), `src/test/js/auth-service.test.cjs` (`ui_locales=no` for `nb`, unchanged OIDC/PKCE params, re-auth, incomplete language, callback sync + failing sync; fake `fetch` now uses `body.get?.`) |
+| Browser | new `scripts/browser/language-settings.cjs` (`npm --prefix scripts/browser run test:language-settings`): keyboard Svenska at 390/1280 px + aria snapshot, guest Español persists, nothing stored before a choice, safe back link, overview row, account save, failed-save rollback, two accounts on one browser. Static server, registry patched (de/es/fr/sv complete, stub catalogs); signed-in cases use a **stubbed session**, not an auth proof |
+| Docs | `docs/i18n.md` runtime section; `design.md` D6 "as built" note (link on `index.html` + login only, because `start.html` redirects and `register.html` is empty) |
+
+Verified: `node --test` 141/141, `auth-service.test.cjs` PASS, `i18n-boot.cjs` 11 checks, `language-settings.cjs` PASS, `i18n:generate --check`, `i18n:check`, `vendor --check`, `lint:i18n` unchanged at 41 warnings. Not run: `./mvnw clean test` (no backend change).
+
+Open for group 6: real-login confirmation of the sync (part of 10.1, needs a working local demo login).
 
 ## Decisions confirmed by the user (2026-12-13)
 
@@ -67,8 +90,9 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 | `npm ci` (root, Node 22) | i18n tooling |
 | `npm run vendor -- --check`, `npm run i18n:generate -- --check`, `npm run i18n:check` | CI gates |
 | `npm run lint:i18n` | report-mode lint (41 warnings left: direct `Intl`/`toLocale*` calls, to be migrated in group 8) |
-| `node --test $(ls scripts/tests/*.test.cjs src/test/js/*.test.cjs)` | 135 Node tests (also run with `npx -y node@22`) |
+| `node --test $(ls scripts/tests/*.test.cjs src/test/js/*.test.cjs)` | 141 Node tests (also run with `npx -y node@22`) |
 | `node scripts/browser/i18n-boot.cjs` | flicker-free boot on real pages (static server, no backend) |
+| `node scripts/browser/language-settings.cjs` | Language & Region page, guest/account persistence (static server, stubbed session) |
 | `node scripts/browser/party-currency.cjs` | currency UI against local `quarkus:dev` (auth stubbed with `X-User-Id`; not an auth proof) |
 | `./mvnw clean test` | 618 tests, coverage gate |
 | `cd api && npx httpyac <file>.http --all` | API checks against the running dev server (`language-region.http`, `party-currency.http`) |
@@ -77,7 +101,7 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 - Keycloak 26.5.0 shipped languages, properties encoding (UTF-8 assumed: `messages_en.properties` already contains non-ASCII endonyms), locale selector order, `kc_locale` → attribute, `locale` claim in the access token: tasks 7.1–7.3. If results differ from D8, update design and specs first.
 - flatpickr locale vs native date input: decide in task 8.3.
-- `data-i18n` bindings must wait until `en` catalogs exist (8.1); before that, `translate()` would replace text with keys.
+- `data-i18n` bindings must only use keys that exist in an `en` catalog; otherwise `translate()` replaces the text with the key. Only `common.languageLink.*` and `settings.overview.languageRegion`/`settings.language.*` exist so far; 8.1 extends these files.
 
 ## Rules and pitfalls
 

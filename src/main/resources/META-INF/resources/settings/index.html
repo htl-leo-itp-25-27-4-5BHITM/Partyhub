@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-i18n-ns="settings">
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=2949b2798e"></script>
+    <script src="/i18n/boot.generated.js?v=07eb323d87"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=b16baca9b5" defer></script>
+    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
@@ -18,15 +18,15 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
     <link rel="stylesheet" href="../global.css">
     <link rel="stylesheet" href="../index.css">
-    <script src="../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
-    <script src="./index.js?v=20261125-settings" defer></script>
+    <script src="./index.js?v=20261213-language" defer></script>
     <script src="./calendar.js?v=calendar-dialog-copy" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./settings.css?v=calendar-mobile">
+    <link rel="stylesheet" href="./settings.css?v=20261213-language">
 </head>
 <body class="settings-page" data-auth-required>
     <div class="app-shell">
@@ -65,6 +65,11 @@
         <a class="settings-row" href="appearance.html">
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
           <span class="row-text"><span class="row-title">Appearance</span><span class="row-hint" id="overview-theme"></span></span>
+          <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="settings-row" href="language.html" id="overview-language-row">
+          <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="row-text"><span class="row-title" data-i18n="settings.overview.languageRegion">Language &amp; Region</span><span class="row-hint" id="overview-language"></span></span>
           <svg class="row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="settings-row" href="notifications.html">

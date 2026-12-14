@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=2949b2798e"></script>
+    <script src="/i18n/boot.generated.js?v=07eb323d87"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=b16baca9b5" defer></script>
+    <script src="/i18n/i18n.js?v=30c91e797f" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
@@ -179,6 +179,21 @@
             text-decoration: underline;
         }
 
+        .language-link-row {
+            margin: 16px 0 0;
+            text-align: center;
+        }
+
+        .language-link {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-family: var(--font-family);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .language-link:hover { color: var(--text-primary); }
+
         .demo-credentials {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border-soft);
@@ -248,11 +263,13 @@
             <div class="signup-link">
                 Don't have an account? <a href="#" id="registerLink">Register here</a>
             </div>
+
+            <p class="language-link-row"><a class="language-link" href="/settings/language.html" data-language-link><span data-i18n="common.languageLink.label">Language:</span> <span data-language-name>English</span></a></p>
         </div>
     </div>
 
     <script src="../../user-utils.js" defer></script>
-    <script src="../../auth-service.js?v=20261210-moderation" defer></script>
+    <script src="../../auth-service.js?v=20261213-ui-locales" defer></script>
     <script src="../../route-guard.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {

@@ -9,6 +9,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   showTheme();
   window.addEventListener("partyhub:themechange", showTheme);
 
+  // The hint is the current language's own name, tagged with its language.
+  const languageHint = document.getElementById("overview-language");
+  const showLanguage = () => {
+    const code = window.partyhubI18n.language();
+    languageHint.textContent = window.partyhubI18n.languages().find((l) => l.code === code)?.endonym || code;
+    languageHint.lang = code;
+  };
+  window.partyhubI18n.ready().then(showLanguage);
+  window.partyhubI18n.onChange(showLanguage);
+
   document.getElementById("overview-email").textContent = user.email || "No e-mail address";
 
   try {

@@ -160,6 +160,51 @@
     return `${window.location.pathname}${window.location.search}${window.location.hash}`;
   }
 
+  /**
+   * Keycloak code of the active app language (registry `keycloak`, e.g. `no` for `nb`) for
+   * `ui_locales`, so the login pages start in the app language. Null when unknown.
+   */
+  function uiLocale() {
+    const registry = window.PARTYHUB_LOCALE_REGISTRY;
+    const code = window.partyhubI18n?.language?.() || window.partyhubI18nBoot?.locale;
+    const entry = registry?.languages?.find((l) => l.code === code && l.status === "complete");
+    return entry ? entry.keycloak || entry.code : null;
+  }
+
+  function readGuestLocale() {
+    try {
+      const value = JSON.parse(localStorage.getItem("partyhub_locale_guest") || "null");
+      return typeof value?.locale === "string" ? value.locale : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Post-login reconciliation (locale-sync spec): the backend keeps the account language, or adopts
+   * the Keycloak or guest choice when the account has none. The result becomes this account's
+   * language cache, so the page after the redirect starts in it. Failures keep detection.
+   */
+  async function syncLanguage() {
+    if (currentUser?.id == null) return;
+    try {
+      const response = await apiCall("/api/me/settings/language-region/sync", {
+        method: "POST",
+        body: JSON.stringify({ guestLocale: readGuestLocale() }),
+      });
+      if (!response.ok) return;
+      const settings = await response.json();
+      const prefs = {};
+      for (const key of ["formatRegion", "dateFormat", "timeFormat", "numberRegion", "weekStart"]) {
+        if (typeof settings?.[key] === "string") prefs[key] = settings[key];
+      }
+      const locale = typeof settings?.locale === "string" ? settings.locale : null;
+      localStorage.setItem("partyhub_locale_cache", JSON.stringify({ userId: currentUser.id, locale, prefs }));
+    } catch {
+      // The next page load reads the account setting again.
+    }
+  }
+
   async function login(options = {}) {
     if (authNavigationStarted) return;
     authNavigationStarted = true;
@@ -203,6 +248,9 @@
       if (options.maxAge !== undefined) {
         authUrl.searchParams.set("max_age", String(options.maxAge));
       }
+      if (uiLocale()) {
+        authUrl.searchParams.set("ui_locales", uiLocale());
+      }
 
       window.location.replace(authUrl.toString());
     } catch (err) {
@@ -224,6 +272,9 @@
       }
       if (options.maxAge !== undefined) {
         params.set("max_age", String(options.maxAge));
+      }
+      if (uiLocale()) {
+        params.set("ui_locales", uiLocale());
       }
       window.location.replace(`${config.authorizationEndpoint}?${params.toString()}`);
     }
@@ -262,6 +313,9 @@
       url.searchParams.set("nonce", nonce);
       url.searchParams.set("code_challenge", codeChallenge);
       url.searchParams.set("code_challenge_method", "S256");
+      if (uiLocale()) {
+        url.searchParams.set("ui_locales", uiLocale());
+      }
       window.location.replace(url.toString());
     } catch (err) {
       const params = new URLSearchParams({
@@ -274,6 +328,9 @@
         code_challenge: codeChallenge,
         code_challenge_method: "S256",
       });
+      if (uiLocale()) {
+        params.set("ui_locales", uiLocale());
+      }
       window.location.replace(`${registrationEndpoint}?${params.toString()}`);
     }
   }
@@ -361,6 +418,7 @@
       window.location.replace(SUSPENDED_PAGE);
       return;
     }
+    await syncLanguage();
     if (needsProfileConfirmation()) {
       window.location.replace("/settings/confirm-name.html");
       return;

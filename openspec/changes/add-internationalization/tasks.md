@@ -48,11 +48,11 @@ Work on the feature branch `carla/feat`; never push to `main` directly. Commit i
 
 ## 6. App: settings, persistence and login hand-off
 
-- [ ] 6.1 Add the "Language & Region" row to the App section of `settings/index.html` with endonym hint; verify Playwright: the row is visible and opens the sub-page
-- [ ] 6.2 Build `settings/language.html` + `language.js`: `.choice-list` radios from the registry (complete only) with `aria-hidden` flag and `lang`-tagged endonym, search filter with live count, format `.party-select`s, immediate apply, save to account or guest storage, rollback + translated toast on failure; verify Playwright keyboard-only selection of Svenska via search, screen-reader name/state via accessibility snapshot, failed save rollback, mobile and desktop widths
-- [ ] 6.3 Make `language.html` reachable without login and add the "Language: <endonym>" link to `register_login/start.html`, `login/login.html`, `register/register.html` with safe back navigation; verify Playwright guest flow: select Español, reload, still Spanish, nothing stored before the explicit choice
-- [ ] 6.4 Add per-account language/format cache alongside the theme cache and server reconciliation on load; verify Playwright two-account scenario (A `de`, B `fr`) on one browser
-- [ ] 6.5 Add `ui_locales` (registry KC code) to `login()`, re-auth and `register()` in `auth-service.js` without touching other params; call `/language-region/sync` with the guest choice in `handleCallback()` and apply the result; verify `src/test/js/auth-service.test.cjs` asserts `ui_locales=no` for `nb` and unchanged `state`/`nonce`/`code_challenge`/`redirect_uri`
+- [x] 6.1 Add the "Language & Region" row to the App section of `settings/index.html` with endonym hint; verify Playwright: the row is visible and opens the sub-page
+- [x] 6.2 Build `settings/language.html` + `language.js`: `.choice-list` radios from the registry (complete only) with `aria-hidden` flag and `lang`-tagged endonym, search filter with live count, format `.party-select`s, immediate apply, save to account or guest storage, rollback + translated toast on failure; verify Playwright keyboard-only selection of Svenska via search, screen-reader name/state via accessibility snapshot, failed save rollback, mobile and desktop widths
+- [x] 6.3 Make `language.html` reachable without login and add the "Language: <endonym>" link to `register_login/start.html`, `login/login.html`, `register/register.html` with safe back navigation; verify Playwright guest flow: select Español, reload, still Spanish, nothing stored before the explicit choice
+- [x] 6.4 Add per-account language/format cache alongside the theme cache and server reconciliation on load; verify Playwright two-account scenario (A `de`, B `fr`) on one browser
+- [x] 6.5 Add `ui_locales` (registry KC code) to `login()`, re-auth and `register()` in `auth-service.js` without touching other params; call `/language-region/sync` with the guest choice in `handleCallback()` and apply the result; verify `src/test/js/auth-service.test.cjs` asserts `ui_locales=no` for `nb` and unchanged `state`/`nonce`/`code_challenge`/`redirect_uri`
 
 ## 7. Keycloak theme and realm
 

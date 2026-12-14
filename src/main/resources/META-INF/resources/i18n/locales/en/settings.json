@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "overview": {
+      "languageRegion": "Language & Region"
+    },
+    "language": {
+      "pageTitle": "Language & Region - PartyHub",
+      "title": "Language & Region",
+      "back": "Back",
+      "languageHeading": "Language",
+      "languageLegend": "App language",
+      "automatic": "Automatic",
+      "automaticHint": "Follows your browser: {{language}}",
+      "searchLabel": "Search languages",
+      "searchPlaceholder": "Name or code, e.g. sv",
+      "resultCount_one": "{{count}} language found",
+      "resultCount_other": "{{count}} languages found",
+      "noResults": "No language matches your search.",
+      "noteAccount": "Your choice is saved to your account and used on every device.",
+      "noteGuest": "Your choice is saved in this browser.",
+      "saveFailed": "Could not save your language and formats. Please try again.",
+      "formats": {
+        "heading": "Regional formats",
+        "region": "Region",
+        "regionHint": "Used for dates and times unless you choose a format below.",
+        "dateFormat": "Date format",
+        "timeFormat": "Time format",
+        "numberFormat": "Number format",
+        "weekStart": "First day of the week",
+        "automatic": "Automatic",
+        "automaticWith": "Automatic ({{example}})",
+        "time12": "12-hour",
+        "time24": "24-hour",
+        "preview": "Preview: {{date}}, {{time}}, {{number}}",
+        "dateDMY": "DD.MM.YYYY",
+        "dateMDY": "MM/DD/YYYY",
+        "dateISO": "YYYY-MM-DD (ISO)"
+      }
+    }
+  }
+}

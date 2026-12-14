@@ -39,8 +39,8 @@ for (const { code } of languages) {
 }
 const browserRegistry = {
   defaultLocale: registry.defaultLocale,
-  languages: languages.map(({ code, endonym, flag, dir, keycloak, aliases, status }) =>
-    ({ code, endonym, flag, dir, keycloak: keycloak || code, aliases: aliases || [], status })),
+  languages: languages.map(({ code, endonym, englishName, flag, dir, keycloak, aliases, status }) =>
+    ({ code, endonym, englishName, flag, dir, keycloak: keycloak || code, aliases: aliases || [], status })),
   catalogs,
 };
 // One synchronous request per page: registry global, detection and boot in a single file.

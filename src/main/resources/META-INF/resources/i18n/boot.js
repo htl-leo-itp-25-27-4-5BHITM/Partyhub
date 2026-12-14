@@ -45,13 +45,14 @@
   const navigatorLanguages = navigator.languages && navigator.languages.length
     ? Array.from(navigator.languages)
     : [navigator.language];
+  // A signed-in account with a known (possibly Automatic) setting ignores the guest choice.
   const result = window.partyhubResolveLocale.resolveLocale({
     account: account?.locale,
-    guest: storedGuest?.locale,
+    guest: account ? null : storedGuest?.locale,
     navigatorLanguages,
     registry,
   });
-  const prefs = (result.source === "account" ? account?.prefs : result.source === "guest" ? storedGuest?.prefs : null) || {};
+  const prefs = (account ? account.prefs : storedGuest?.prefs) || {};
 
   root.lang = result.locale;
   root.dir = result.dir;

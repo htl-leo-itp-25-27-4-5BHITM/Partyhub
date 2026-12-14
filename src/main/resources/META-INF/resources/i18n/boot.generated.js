@@ -5,6 +5,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "en",
       "endonym": "English",
+      "englishName": "English",
       "flag": "gb",
       "dir": "ltr",
       "keycloak": "en",
@@ -14,6 +15,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "de",
       "endonym": "Deutsch",
+      "englishName": "German",
       "flag": "de",
       "dir": "ltr",
       "keycloak": "de",
@@ -23,6 +25,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "fr",
       "endonym": "Français",
+      "englishName": "French",
       "flag": "fr",
       "dir": "ltr",
       "keycloak": "fr",
@@ -32,6 +35,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "es",
       "endonym": "Español",
+      "englishName": "Spanish",
       "flag": "es",
       "dir": "ltr",
       "keycloak": "es",
@@ -41,6 +45,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "it",
       "endonym": "Italiano",
+      "englishName": "Italian",
       "flag": "it",
       "dir": "ltr",
       "keycloak": "it",
@@ -50,6 +55,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "pt-PT",
       "endonym": "Português (Portugal)",
+      "englishName": "Portuguese (Portugal)",
       "flag": "pt",
       "dir": "ltr",
       "keycloak": "pt",
@@ -61,6 +67,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "nl",
       "endonym": "Nederlands",
+      "englishName": "Dutch",
       "flag": "nl",
       "dir": "ltr",
       "keycloak": "nl",
@@ -70,6 +77,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "pl",
       "endonym": "Polski",
+      "englishName": "Polish",
       "flag": "pl",
       "dir": "ltr",
       "keycloak": "pl",
@@ -79,6 +87,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "cs",
       "endonym": "Čeština",
+      "englishName": "Czech",
       "flag": "cz",
       "dir": "ltr",
       "keycloak": "cs",
@@ -88,6 +97,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "sk",
       "endonym": "Slovenčina",
+      "englishName": "Slovak",
       "flag": "sk",
       "dir": "ltr",
       "keycloak": "sk",
@@ -97,6 +107,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "hu",
       "endonym": "Magyar",
+      "englishName": "Hungarian",
       "flag": "hu",
       "dir": "ltr",
       "keycloak": "hu",
@@ -106,6 +117,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "ro",
       "endonym": "Română",
+      "englishName": "Romanian",
       "flag": "ro",
       "dir": "ltr",
       "keycloak": "ro",
@@ -115,6 +127,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "bg",
       "endonym": "Български",
+      "englishName": "Bulgarian",
       "flag": "bg",
       "dir": "ltr",
       "keycloak": "bg",
@@ -124,6 +137,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "el",
       "endonym": "Ελληνικά",
+      "englishName": "Greek",
       "flag": "gr",
       "dir": "ltr",
       "keycloak": "el",
@@ -133,6 +147,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "tr",
       "endonym": "Türkçe",
+      "englishName": "Turkish",
       "flag": "tr",
       "dir": "ltr",
       "keycloak": "tr",
@@ -142,6 +157,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "uk",
       "endonym": "Українська",
+      "englishName": "Ukrainian",
       "flag": "ua",
       "dir": "ltr",
       "keycloak": "uk",
@@ -151,6 +167,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "ru",
       "endonym": "Русский",
+      "englishName": "Russian",
       "flag": "ru",
       "dir": "ltr",
       "keycloak": "ru",
@@ -160,6 +177,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "ar",
       "endonym": "العربية",
+      "englishName": "Arabic",
       "flag": "sa",
       "dir": "rtl",
       "keycloak": "ar",
@@ -169,6 +187,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "he",
       "endonym": "עברית",
+      "englishName": "Hebrew",
       "flag": "il",
       "dir": "rtl",
       "keycloak": "he",
@@ -178,6 +197,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "zh-Hans",
       "endonym": "简体中文",
+      "englishName": "Chinese (Simplified)",
       "flag": "cn",
       "dir": "ltr",
       "keycloak": "zh-CN",
@@ -189,6 +209,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "ja",
       "endonym": "日本語",
+      "englishName": "Japanese",
       "flag": "jp",
       "dir": "ltr",
       "keycloak": "ja",
@@ -198,6 +219,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "ko",
       "endonym": "한국어",
+      "englishName": "Korean",
       "flag": "kr",
       "dir": "ltr",
       "keycloak": "ko",
@@ -207,6 +229,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "hi",
       "endonym": "हिन्दी",
+      "englishName": "Hindi",
       "flag": "in",
       "dir": "ltr",
       "keycloak": "hi",
@@ -216,6 +239,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "sv",
       "endonym": "Svenska",
+      "englishName": "Swedish",
       "flag": "se",
       "dir": "ltr",
       "keycloak": "sv",
@@ -225,6 +249,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "da",
       "endonym": "Dansk",
+      "englishName": "Danish",
       "flag": "dk",
       "dir": "ltr",
       "keycloak": "da",
@@ -234,6 +259,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "nb",
       "endonym": "Norsk bokmål",
+      "englishName": "Norwegian Bokmål",
       "flag": "no",
       "dir": "ltr",
       "keycloak": "no",
@@ -246,6 +272,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     {
       "code": "fi",
       "endonym": "Suomi",
+      "englishName": "Finnish",
       "flag": "fi",
       "dir": "ltr",
       "keycloak": "fi",
@@ -253,7 +280,15 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "status": "incomplete"
     }
   ],
-  "catalogs": {}
+  "catalogs": {
+    "en": {
+      "version": "db923546aa",
+      "namespaces": [
+        "common",
+        "settings"
+      ]
+    }
+  }
 });
 /*
  * Language detection (internationalization spec, design D5). Pure: no DOM, storage or network,
@@ -406,13 +441,14 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
   const navigatorLanguages = navigator.languages && navigator.languages.length
     ? Array.from(navigator.languages)
     : [navigator.language];
+  // A signed-in account with a known (possibly Automatic) setting ignores the guest choice.
   const result = window.partyhubResolveLocale.resolveLocale({
     account: account?.locale,
-    guest: storedGuest?.locale,
+    guest: account ? null : storedGuest?.locale,
     navigatorLanguages,
     registry,
   });
-  const prefs = (result.source === "account" ? account?.prefs : result.source === "guest" ? storedGuest?.prefs : null) || {};
+  const prefs = (account ? account.prefs : storedGuest?.prefs) || {};
 
   root.lang = result.locale;
   root.dir = result.dir;

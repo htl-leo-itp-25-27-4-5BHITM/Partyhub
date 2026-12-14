@@ -174,9 +174,29 @@
       return [...pinned.map(named), ...rest];
     }
 
+    /** Regions for a selector, sorted by their name in the current language. [{ code, name }] */
+    function regions(codes) {
+      const collator = cached(Intl.Collator, localeTag(), { sensitivity: "base" });
+      return codes.filter((code) => REGION.test(code))
+        .map((code) => ({ code, name: displayName(code, "region") }))
+        .sort((a, b) => collator.compare(a.name, b.name));
+    }
+
+    /** A number with the separators of `region` in the current language (number-format preview). */
+    function regionNumber(value, region, options) {
+      let tag;
+      try {
+        tag = new Intl.Locale(getState().language, REGION.test(region || "") ? { region } : {}).toString();
+      } catch {
+        tag = "en";
+      }
+      return cached(Intl.NumberFormat, tag, options).format(value);
+    }
+
     return {
       date, time, dateTime, numericDate, number, percent, currency, relative, list, plural,
-      weekStart, displayName, fractionDigits, currencies, locale: localeTag, cacheSize: () => cache.size,
+      weekStart, displayName, fractionDigits, currencies, regions, regionNumber,
+      locale: localeTag, cacheSize: () => cache.size,
     };
   }
 

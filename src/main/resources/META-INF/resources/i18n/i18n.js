@@ -120,6 +120,7 @@
       });
       for (const [code, data] of Object.entries(catalogs)) addCatalogs(code, data);
       translate();
+      bindLanguageLinks();
     })
     .catch((error) => console.error("[i18n]", error))
     .finally(() => boot.reveal());
@@ -144,8 +145,24 @@
     root.lang = code;
     root.dir = entry.dir;
     translate();
+    bindLanguageLinks();
     notify();
     return true;
+  }
+
+  /**
+   * Links to the Language & Region page (<a data-language-link> with a [data-language-name] child)
+   * show the current language's own name and return to this page.
+   */
+  function bindLanguageLinks(scope = document) {
+    const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    for (const link of scope.querySelectorAll?.("a[data-language-link]") || []) {
+      link.setAttribute("href", `/settings/language.html?return=${encodeURIComponent(here)}`);
+      const name = link.querySelector("[data-language-name]");
+      if (!name) continue;
+      name.textContent = entryFor(current)?.endonym || current;
+      name.setAttribute("lang", current);
+    }
   }
 
   /** Updates the format preferences (and the region they imply) without changing the language. */
@@ -154,19 +171,153 @@
     notify();
   }
 
-  // Other tabs: follow a guest choice or this account's cached language.
+  // --- Stored setting: guest choice or the signed-in account (user-settings, locale-sync specs) ---
+  const SETTINGS_URL = "/api/me/settings/language-region";
+  const PREF_KEYS = ["formatRegion", "dateFormat", "timeFormat", "numberRegion", "weekStart"];
+
+  /** Known preference fields with a value; an absent field means Automatic. */
+  function cleanPrefs(prefs) {
+    const result = {};
+    for (const key of PREF_KEYS) {
+      const value = prefs?.[key];
+      if (typeof value === "string" && /^[A-Z0-9]{2,3}$/.test(value)) result[key] = value;
+    }
+    return result;
+  }
+
+  /** { locale: complete code or null (Automatic), prefs } from a stored value or an API body. */
+  function toSetting(value) {
+    return { locale: entryFor(value?.locale)?.code ?? null, prefs: cleanPrefs(value?.prefs ?? value) };
+  }
+
+  function readStored(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "null");
+      return value && typeof value === "object" ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStored(key, value) {
+    try {
+      if (value == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Private mode or blocked storage: the choice still applies to this page.
+    }
+  }
+
+  function signedInUserId() {
+    const auth = window.authService;
+    return auth?.isLoggedIn?.() ? auth.getCurrentUserId?.() ?? null : null;
+  }
+
+  /** The setting the settings page edits: the account's when signed in, otherwise the guest's. */
+  function selection() {
+    const userId = signedInUserId();
+    if (userId != null) {
+      const cache = readStored(boot.storageKeys.cache);
+      const own = cache && String(cache.userId) === String(userId) ? cache : null;
+      return { scope: "account", ...toSetting(own) };
+    }
+    return { scope: "guest", ...toSetting(readStored(boot.storageKeys.guest)) };
+  }
+
+  /** Applies a setting to this page; Automatic falls back to detection (browser, then English). */
+  async function applySetting(setting) {
+    const { locale, prefs } = toSetting(setting);
+    const target = window.partyhubResolveLocale.resolveLocale({
+      explicit: locale,
+      navigatorLanguages: navigator.languages?.length ? Array.from(navigator.languages) : [navigator.language],
+      registry,
+    }).locale;
+    if (target !== current) await setLanguage(target, { prefs });
+    else setPreferences(prefs);
+  }
+
+  function cacheAccount(userId, setting) {
+    writeStored(boot.storageKeys.cache, { userId, locale: setting.locale, prefs: setting.prefs });
+  }
+
+  /** Body for PUT and the cache: every field, null for Automatic. */
+  function toBody({ locale, prefs }) {
+    return { locale, ...Object.fromEntries(PREF_KEYS.map((key) => [key, prefs[key] ?? null])) };
+  }
+
+  let accountSync = null;
+  /**
+   * Loads the signed-in account's stored setting once per page, replaces the per-account cache
+   * with it and applies it. Resolves null for guests, admins and on errors.
+   */
+  function syncFromServer() {
+    accountSync ??= (async () => {
+      const auth = window.authService;
+      if (!auth) return null;
+      try {
+        await auth.init();
+        if (!auth.isLoggedIn()) return null;
+        const userId = (await auth.getCurrentUser())?.id;
+        if (userId == null) return null;
+        const response = await auth.apiCall(SETTINGS_URL, { authRequired: false });
+        if (!response.ok) return null;
+        const setting = toSetting(await response.json());
+        cacheAccount(userId, setting);
+        await applySetting(setting);
+        return setting;
+      } catch {
+        return null;
+      }
+    })();
+    return accountSync;
+  }
+
+  /**
+   * Saves an explicit choice and applies it immediately: to the account when signed in, otherwise
+   * to this browser (all Automatic removes the guest entry). A failed account save restores the
+   * previous language and formats and rethrows.
+   */
+  async function save(setting) {
+    const next = toSetting(setting);
+    const scope = selection().scope;
+    const previous = { locale: current, prefs: state.prefs };
+    await applySetting(next);
+    if (scope === "guest") {
+      writeStored(boot.storageKeys.guest, next.locale || Object.keys(next.prefs).length ? next : null);
+      return next;
+    }
+    try {
+      const response = await window.authService.apiCall(SETTINGS_URL, { method: "PUT", body: JSON.stringify(toBody(next)) });
+      if (!response.ok) throw new Error(`Saving the language failed (${response.status})`);
+      const saved = toSetting(await response.json());
+      cacheAccount(window.authService.getCurrentUserId(), saved);
+      return saved;
+    } catch (error) {
+      if (previous.locale !== current) await setLanguage(previous.locale, { prefs: previous.prefs });
+      else setPreferences(previous.prefs);
+      throw error;
+    }
+  }
+
+  // Other tabs: follow a guest choice, or this account's cached setting.
   window.addEventListener("storage", (event) => {
-    if (event.key !== boot.storageKeys.guest && event.key !== boot.storageKeys.cache) return;
+    const { guest, cache } = boot.storageKeys;
+    if (event.key !== guest && event.key !== cache) return;
     let value = null;
     try { value = JSON.parse(event.newValue || "null"); } catch { return; }
-    if (!value || typeof value.locale !== "string") return;
-    if (event.key === boot.storageKeys.cache) {
-      const userId = window.authService?.getCurrentUserId?.();
-      if (userId == null || String(value.userId) !== String(userId)) return;
+    const scope = selection().scope;
+    if (event.key === cache) {
+      if (scope !== "account" || !value || String(value.userId) !== String(signedInUserId())) return;
+    } else if (scope !== "guest") {
+      return;
     }
-    if (value.locale !== current && entryFor(value.locale)) setLanguage(value.locale, { prefs: value.prefs || {} });
-    else if (value.locale === current && value.prefs) setPreferences(value.prefs);
+    applySetting(value);
   });
+
+  // The callback page reconciles itself (auth-service.js) before it redirects.
+  if (!window.location?.pathname?.startsWith("/auth/")) {
+    window.addEventListener("DOMContentLoaded", () => { syncFromServer(); });
+  }
 
   window.partyhubI18n = {
     t,
@@ -175,6 +326,9 @@
     ready: () => ready,
     setLanguage,
     setPreferences,
+    selection,
+    save,
+    syncFromServer,
     language: () => current,
     dir: () => state.dir,
     formatRegion: () => state.formatRegion,

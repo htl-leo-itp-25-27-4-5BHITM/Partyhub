@@ -1,17 +1,17 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),{webcrypto}=require('node:crypto');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../../main/resources/META-INF/resources/auth-service.js'),'utf8');
-function harness(initial={}, responder) {
- const store=new Map(Object.entries(initial)), navigations=[];let refreshes=0;
+function harness(initial={}, responder, {local={}, windowProps={}}={}) {
+ const store=new Map(Object.entries(initial)), localStore=new Map(Object.entries(local)), navigations=[];let refreshes=0;
  const listeners={};
- const window={location:{origin:'http://localhost:8080',pathname:'/profile/profile.html',search:'',hash:'',replace:u=>navigations.push(u)},addEventListener:(type,fn)=>(listeners[type]??=[]).push(fn)};
+ const window={location:{origin:'http://localhost:8080',pathname:'/profile/profile.html',search:'',hash:'',replace:u=>navigations.push(u)},addEventListener:(type,fn)=>(listeners[type]??=[]).push(fn),...windowProps};
  const fetch=async(url,opts)=> {
   if(url==='/api/config/public') return {ok:true,json:async()=>({keycloakIssuer:'http://localhost:8000/realms/partyhub'})};
-  if(opts?.body?.get('grant_type')==='refresh_token'){refreshes++;await new Promise(r=>setTimeout(r,10));return {ok:true,json:async()=>({access_token:'fresh',refresh_token:'rotated',expires_in:300})};}
+  if(opts?.body?.get?.('grant_type')==='refresh_token'){refreshes++;await new Promise(r=>setTimeout(r,10));return {ok:true,json:async()=>({access_token:'fresh',refresh_token:'rotated',expires_in:300})};}
   if(responder) return responder(url,opts);
   throw Error('Unexpected fetch '+url);
  };
- vm.runInNewContext(source,{window,fetch,sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},localStorage:{removeItem(){}},crypto:webcrypto,URL,URLSearchParams,TextEncoder,Uint8Array,FormData,Headers,Date,console,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')});
- return {auth:window.authService,window,store,navigations,fire:(type,event)=>(listeners[type]||[]).forEach(fn=>fn(event)),get refreshes(){return refreshes}};
+ vm.runInNewContext(source,{window,fetch,sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},localStorage:{getItem:k=>localStore.get(k)??null,setItem:(k,v)=>localStore.set(k,String(v)),removeItem:k=>localStore.delete(k)},crypto:webcrypto,URL,URLSearchParams,TextEncoder,Uint8Array,FormData,Headers,Date,console,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')});
+ return {auth:window.authService,window,store,localStore,navigations,fire:(type,event)=>(listeners[type]||[]).forEach(fn=>fn(event)),get refreshes(){return refreshes}};
 }
 (async()=>{
  for (const redirectTo of ['https://evil.example', '//evil.example', '/\\evil.example', '/\n/evil.example']) {
@@ -106,5 +106,55 @@ function harness(initial={}, responder) {
  await onSuspendedPage.auth.init();
  await onSuspendedPage.auth.apiCall('/api/parties');
  assert.equal(onSuspendedPage.navigations.length,0,'no redirect loop on the suspension page');
- console.log('PASS: refresh rotation, stale init recheck, logout, single registration redirect, correct callback URI, foreign-tab callback recovery, second-tab expired login retry, history-restored login');
+ // ui_locales: the registry's Keycloak code of the active language; OIDC and PKCE parameters unchanged.
+ const registry={languages:[{code:'en',keycloak:'en',status:'complete'},{code:'nb',keycloak:'no',status:'complete'},{code:'ko',keycloak:'ko',status:'incomplete'}]};
+ const oidcParams=['client_id','response_type','scope','redirect_uri','state','nonce','code_challenge','code_challenge_method'];
+ for (const start of ['login','register']) {
+  const plain=harness();await plain.auth[start]();
+  const nb=harness({},undefined,{windowProps:{PARTYHUB_LOCALE_REGISTRY:registry,partyhubI18n:{language:()=>'nb'}}});await nb.auth[start]();
+  const a=new URL(plain.navigations[0]), b=new URL(nb.navigations[0]);
+  assert.equal(a.searchParams.has('ui_locales'),false);
+  assert.equal(b.searchParams.get('ui_locales'),'no',start);
+  assert.equal(a.pathname,b.pathname);
+  for (const name of oidcParams) assert.ok(b.searchParams.get(name),`${start} keeps ${name}`);
+  for (const name of ['client_id','response_type','scope','redirect_uri','code_challenge_method']) assert.equal(b.searchParams.get(name),a.searchParams.get(name));
+  const tx=JSON.parse(nb.store.get('partyhub_oidc_transaction'));
+  assert.equal(b.searchParams.get('state'),tx.state);assert.equal(b.searchParams.get('nonce'),tx.nonce);
+  assert.equal(b.searchParams.get('code_challenge'),Buffer.from(webcrypto.subtle?await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode(tx.codeVerifier)):[]).toString('base64url'));
+  assert.deepEqual([...b.searchParams.keys()].filter(k=>!a.searchParams.has(k)),['ui_locales']);
+ }
+ const reauth=harness({},undefined,{windowProps:{PARTYHUB_LOCALE_REGISTRY:registry,partyhubI18nBoot:{locale:'nb'}}});
+ await reauth.auth.login({prompt:'login',maxAge:0,kcAction:'UPDATE_PASSWORD'});
+ const reauthUrl=new URL(reauth.navigations[0]);
+ assert.equal(reauthUrl.searchParams.get('ui_locales'),'no');assert.equal(reauthUrl.searchParams.get('prompt'),'login');assert.equal(reauthUrl.searchParams.get('kc_action'),'UPDATE_PASSWORD');
+ const incomplete=harness({},undefined,{windowProps:{PARTYHUB_LOCALE_REGISTRY:registry,partyhubI18n:{language:()=>'ko'}}});await incomplete.auth.login();
+ assert.equal(new URL(incomplete.navigations[0]).searchParams.has('ui_locales'),false,'only complete registry languages');
+
+ // Post-login reconciliation: the guest choice goes to /sync, the answer becomes this account's cache.
+ {
+  const transaction={state:'s',nonce:'n',codeVerifier:'v',redirectTo:'/profile/profile.html',createdAt:Date.now()};
+  const requests=[];
+  const callback=harness({'partyhub_oidc_transaction':JSON.stringify(transaction)}, async (url,opts) => {
+   requests.push({url,method:opts?.method||'GET',body:opts?.body});
+   if(url.endsWith('/token')) return {ok:true,json:async()=>({access_token:'access',expires_in:300,id_token:jwt({nonce:'n'})})};
+   if(url==='/api/users/me') return {ok:true,json:async()=>({id:5})};
+   if(url==='/api/me/settings/language-region/sync') return {ok:true,json:async()=>({locale:'es',formatRegion:null,dateFormat:'ISO',timeFormat:null,numberRegion:null,weekStart:null})};
+   throw Error('Unexpected '+url);
+  }, {local:{partyhub_locale_guest:JSON.stringify({locale:'es',prefs:{}}),partyhub_locale_cache:JSON.stringify({userId:9,locale:'fr',prefs:{}})}});
+  callback.window.location.pathname='/auth/callback.html';
+  callback.window.location.search='?code=c&state=s';
+  await callback.auth.handleCallback();
+  const sync=requests.find(r=>r.url.endsWith('/sync'));
+  assert.equal(sync.method,'POST');assert.deepEqual(JSON.parse(sync.body),{guestLocale:'es'});
+  assert.deepEqual(JSON.parse(callback.localStore.get('partyhub_locale_cache')),{userId:5,locale:'es',prefs:{dateFormat:'ISO'}});
+  assert.deepEqual(callback.navigations,['/profile/profile.html']);
+  const failing=harness({'partyhub_oidc_transaction':JSON.stringify(transaction)}, async (url) => url.endsWith('/token')
+   ? {ok:true,json:async()=>({access_token:'access',expires_in:300,id_token:jwt({nonce:'n'})})}
+   : url.endsWith('/sync') ? {ok:false,status:503,json:async()=>({})} : {ok:true,json:async()=>({id:5})});
+  failing.window.location.pathname='/auth/callback.html';failing.window.location.search='?code=c&state=s';
+  await failing.auth.handleCallback();
+  assert.deepEqual(failing.navigations,['/profile/profile.html'],'a failed sync never blocks the login');
+  assert.equal(failing.localStore.has('partyhub_locale_cache'),false);
+ }
+ console.log('PASS: refresh rotation, stale init recheck, logout, single registration redirect, correct callback URI, foreign-tab callback recovery, second-tab expired login retry, history-restored login, ui_locales, post-login language sync');
 })().catch(e=>{console.error(e);process.exitCode=1});
