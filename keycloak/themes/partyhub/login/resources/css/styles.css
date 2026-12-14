@@ -511,17 +511,129 @@ span.required,
   gap: 16px;
 }
 
-#kc-locale ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  justify-content: center;
+/* Language switcher (template.ftl): a <details> disclosure at the top inline-end corner. */
+body:has(.ph-locale) {
+  padding-block-start: calc(44px + 2 * clamp(12px, 3vw, 20px));
 }
 
-#kc-locale a {
-  color: var(--ph-accent-pink);
-  font-size: 13px;
+.ph-locale {
+  position: fixed;
+  inset-block-start: clamp(12px, 3vw, 20px);
+  inset-inline-end: clamp(12px, 3vw, 20px);
+  z-index: 10;
+  font-size: 14px;
+}
+
+.ph-locale-menu {
+  position: relative;
+}
+
+.ph-locale-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-block: 8px;
+  padding-inline: 14px 16px;
+  border: 1px solid var(--ph-border);
+  border-radius: 999px;
+  background: var(--ph-surface);
+  box-shadow: var(--ph-shadow);
+  color: var(--ph-text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ph-locale-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.ph-locale-toggle::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: 4px;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.ph-locale-menu[open] .ph-locale-toggle::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+/* The chevron points down in both directions; its logical borders flip in RTL, so rotate back. */
+[dir="rtl"] .ph-locale-toggle::after {
+  transform: translateY(-2px) rotate(-45deg);
+}
+
+[dir="rtl"] .ph-locale-menu[open] .ph-locale-toggle::after {
+  transform: translateY(2px) rotate(-225deg);
+}
+
+.ph-locale-list {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  min-inline-size: 210px;
+  max-block-size: min(70dvh, 440px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--ph-border);
+  border-radius: 12px;
+  background: var(--ph-surface);
+  box-shadow: var(--ph-shadow);
+}
+
+.ph-locale-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border-inline-start: 3px solid transparent;
+  border-radius: 8px;
+  color: var(--ph-text-primary);
+  text-decoration: none;
+}
+
+.ph-locale-item:hover,
+.ph-locale-item:focus-visible {
+  background: var(--ph-surface-nested);
+}
+
+.ph-locale-item[aria-current="true"] {
+  border-inline-start-color: var(--ph-accent-pink);
+  font-weight: 700;
+}
+
+.ph-locale-toggle:focus-visible,
+.ph-locale-item:focus-visible {
+  outline: 2px solid var(--ph-accent-pink);
+  outline-offset: 2px;
+}
+
+.ph-locale-flag {
+  flex: none;
+  inline-size: 20px;
+  block-size: 15px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.ph-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .pf-c-login__main-header {
