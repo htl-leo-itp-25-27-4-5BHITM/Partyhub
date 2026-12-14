@@ -22,7 +22,8 @@ test('realm imports reserve realm administration for the human admin fixture',()
       user.clientRoles?.['realm-management']?.includes('realm-admin'));
     assert.deepEqual(admins.map(user=>user.username),['admin'],file);
     assert.equal(admins[0].enabled,true);
-    assert.ok(!admins[0].realmRoles?.includes('admin'));
+    // Locally admin/admin also opens the dashboard for convenience; deployed realms keep the two apart.
+    if(file==='realm-staging.json') assert.ok(!admins[0].realmRoles?.includes('admin'));
     assert.equal(admins[0].serviceAccountClientId,undefined);
     if(file==='realm-staging.json') {
       const [credential]=admins[0].credentials;
@@ -39,8 +40,10 @@ test('the PartyHub dashboard admin is a separate account without Keycloak admini
   const read=file=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../keycloak',file),'utf8'));
   const dashboardAdmins=realm=>realm.users.filter(user=>user.realmRoles?.includes('admin'));
   const dev=dashboardAdmins(read('realm-dev.json'));
-  assert.deepEqual(dev.map(user=>user.username),['partyhub-admin']);
-  assert.equal(dev[0].clientRoles,undefined,'no Keycloak administration for the dashboard admin');
+  // Local only: the Keycloak admin (admin/admin) may also open the dashboard.
+  assert.deepEqual(dev.map(user=>user.username),['admin','partyhub-admin']);
+  assert.equal(dev.find(user=>user.username==='partyhub-admin').clientRoles,undefined,
+    'no Keycloak administration for the dedicated dashboard admin');
   // Deployed realms must not ship a dashboard admin with a password from the repository:
   // the role is assigned by hand to an account with its own password and OTP.
   assert.deepEqual(dashboardAdmins(read('realm-staging.json')),[]);
