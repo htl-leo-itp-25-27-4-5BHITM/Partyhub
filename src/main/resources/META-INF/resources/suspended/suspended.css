@@ -2,7 +2,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* global.css locks body to the viewport without scrolling; a long message or party list needs more room. */
+  height: auto;
   min-height: 100vh;
+  overflow-y: auto;
   margin: 0;
   padding: 16px;
   box-sizing: border-box;

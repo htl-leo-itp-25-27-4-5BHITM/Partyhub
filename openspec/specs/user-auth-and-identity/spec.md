@@ -111,7 +111,7 @@ The Quarkus backend SHALL validate Keycloak-issued bearer access tokens for prot
 - **THEN** the backend SHALL make those roles available for role-based authorization
 
 ### Requirement: PartyHub users link to Keycloak identities
-The backend SHALL link authenticated Keycloak subjects to PartyHub user records. Every successful first login SHALL end with the subject linked to exactly one PartyHub user, and the backend SHALL NOT choose among several candidate records by guessing.
+The backend SHALL link authenticated Keycloak subjects to PartyHub user records. Every successful first login SHALL end with the subject linked to exactly one PartyHub user, and the backend SHALL NOT choose among several candidate records by guessing. A token that carries the realm role `admin` SHALL NOT be linked to, matched with or provisioned as a PartyHub user.
 
 #### Scenario: Linked user exists
 - **WHEN** a valid Keycloak token has a `sub` value that matches a PartyHub user's stored Keycloak ID
@@ -132,6 +132,10 @@ The backend SHALL link authenticated Keycloak subjects to PartyHub user records.
 #### Scenario: Seeded test users stay unlinked data
 - **WHEN** PartyHub test or seed data is loaded
 - **THEN** its user records carry no Keycloak ID and gain one only when a login matches exactly one of them through the unique-match rule
+
+#### Scenario: Admin token is never provisioned
+- **WHEN** a valid Keycloak token that carries the realm role `admin` reaches an endpoint that needs an acting PartyHub user
+- **THEN** the backend SHALL reject the request as forbidden and SHALL NOT link, match or create any PartyHub user
 
 ### Requirement: Protected APIs use authenticated acting-user identity
 Protected PartyHub APIs SHALL derive the caller's acting-user identity from the validated Keycloak token for browser, iOS and other API callers. Authentication SHALL NOT replace the ownership, recipient or visibility checks required by the affected capability.

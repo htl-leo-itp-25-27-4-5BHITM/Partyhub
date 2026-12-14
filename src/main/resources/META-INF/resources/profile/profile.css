@@ -1728,3 +1728,13 @@ body.bg-light.profile-page .app-shell > .container {
     margin-bottom: 0;
   }
 }
+
+/* Shown when the own profile cannot be loaded, so the user can retry or log out. */
+.own-profile-recovery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 24px;
+  text-align: center;
+}
