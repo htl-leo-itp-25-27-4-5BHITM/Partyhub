@@ -13,8 +13,15 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 ## Status
 
 - **43 of 62 tasks done** (groups 1–7 complete). Next: group 8 (app text migration page by page, flatpickr decision in 8.3, RTL/logical CSS for the app in 8.6, lint switch to error in 8.7).
-- Branch `carla/feat`, pushed. **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). CI was green up to `4032f50`; the runs for the group 7 pushes were still pending when this note was written: check `gh pr checks 270`.
+- Branch `carla/feat`, pushed. **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). CI was green up to `4032f50`. For the group 7 pushes (up to `5f6aa8c`) CodeQL passed and the `test` job was still pending when this note was written: check `gh pr checks 270` first and fix any failure before starting group 8.
 - Only `en` is `complete` in the registry, so the app still looks English everywhere. Real translations come with groups 8–9.
+
+### Group 8 at a glance
+
+- 8.1 extract all English UI text into `en` catalogs per namespace (key convention in `docs/i18n.md`).
+- 8.2 shared files (`nav.js`, `settings-common.js`, `report-dialog.js`, …), 8.3 home/list/party details (flatpickr decision), 8.4 profile/followers/gallery/notifications (render by `message_key`, drop the German regex), 8.5 settings/login/editProfile and all `<title>`/meta/`aria-label`/`alt`/`placeholder`.
+- 8.6 app CSS to logical properties: extend the `lint:css` glob in `package.json` to the app CSS. 8.7 switch `lint:i18n` to error and make `lint:i18n`/`lint:css` blocking CI steps.
+- The 41 `lint:i18n` warnings (direct `Intl`/`toLocale*`) are migrated to `format.js` during 8.2–8.5.
 
 ### Commits on the branch
 
@@ -36,6 +43,7 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 | `1965004` | 7.7: logical CSS in the theme, `lint:css`, bidi isolation of usernames/e-mails/codes |
 | `1fc0577` | 7.8: `scripts/keycloak-configure-i18n.sh` |
 | `77bffb9` | 7.9: switcher/bundle/form-keep unit tests |
+| `5f6aa8c` | Continuation note after group 7 |
 
 ## Decisions confirmed by the user (2026-12-13)
 
@@ -97,6 +105,7 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Open verification items
 
+- Group 6: the post-login language sync is not yet confirmed with a real Keycloak login (part of 10.1; needs a working local demo login).
 - flatpickr locale vs native date input: decide in task 8.3.
 - Group 9 must also fill Keycloak's gaps per language (`i18n:check` lists them as "missing key (Keycloak has no translation)"): all login+e-mail base keys for `bg`, `he`, `hi`, e-mail for `ko`, and partial gaps (e.g. `no` 302 login keys). Messages go through `MessageFormat`: `''` for apostrophes.
 - `data-i18n` bindings must only use keys that exist in an `en` catalog; otherwise `translate()` replaces the text with the key. Only `common.languageLink.*` and `settings.overview.languageRegion`/`settings.language.*` exist so far; 8.1 extends these files.
