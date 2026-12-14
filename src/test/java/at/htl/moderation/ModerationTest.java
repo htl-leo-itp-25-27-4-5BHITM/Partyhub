@@ -370,7 +370,9 @@ class ModerationTest extends TestBase {
         LocalDateTime nextDay = LocalDateTime.now().plusDays(1);
 
         var changed = change(host, SuspensionLength.custom(3, SuspensionLength.Unit.DAYS), nextDay);
-        assertEquals(original.endsAt().minusDays(4), changed.endsAt());
+        // The database keeps microseconds, the first result still has the clock's nanoseconds.
+        var difference = java.time.Duration.between(original.endsAt().minusDays(4), changed.endsAt()).abs();
+        assertTrue(difference.compareTo(java.time.Duration.ofMillis(1)) < 0, "off by " + difference);
         long entries = auditEntries();
 
         for (SuspensionLength over : List.of(SuspensionLength.custom(5, SuspensionLength.Unit.MINUTES),
