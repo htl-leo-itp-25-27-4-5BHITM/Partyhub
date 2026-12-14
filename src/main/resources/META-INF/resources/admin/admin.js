@@ -17,7 +17,8 @@
 
   const reports = { page: 0, selected: null };
   const audit = { page: 0 };
-  const DURATIONS = ["DAYS_7", "MONTH_1", "MONTHS_6", "YEAR_1", "PERMANENT"];
+  const DURATIONS = ["DAYS_7", "MONTH_1", "MONTHS_6", "YEAR_1", "PERMANENT", "CUSTOM"];
+  const CUSTOM_UNITS = ["MINUTES", "HOURS", "DAYS", "MONTHS"];
   const durationOptions = () => DURATIONS.map((value) => [value, t(`admin.durations.${value}`)]);
   const actionLabel = (action) => (window.partyhubI18n.exists(`admin.actions.${action}`) ? t(`admin.actions.${action}`) : action);
   const targetLabel = (type) => (window.partyhubI18n.exists(`admin.targets.${type}`) ? t(`admin.targets.${type}`) : type);
@@ -389,6 +390,76 @@
     return { wrap, input };
   }
 
+  /**
+   * The suspension length: presets, or a number and a unit. read() returns the request fields, or null
+   * after showing what is wrong. The server checks the limits again.
+   */
+  function lengthField(id, label, current) {
+    const { wrap, input } = select(id, label, durationOptions());
+    const custom = el("div", "admin-length");
+    const amount = el("input", "admin-select admin-length-amount");
+    amount.type = "number";
+    amount.id = `${id}Amount`;
+    amount.min = "1";
+    amount.step = "1";
+    amount.inputMode = "numeric";
+    amount.setAttribute("aria-label", t("admin.moderation.customAmount"));
+    const unit = select(`${id}Unit`, "", CUSTOM_UNITS.map((value) => [value, t(`admin.customUnits.${value}`)])).input;
+    unit.setAttribute("aria-label", t("admin.moderation.customUnit"));
+    const error = el("p", "admin-field-error");
+    error.id = `${id}Error`;
+    error.setAttribute("role", "alert");
+    amount.setAttribute("aria-describedby", error.id);
+    custom.append(amount, unit);
+    wrap.append(custom, error);
+
+    if (current) {
+      input.value = current.duration;
+      if (current.duration === "CUSTOM") {
+        amount.value = current.customAmount;
+        unit.value = current.customUnit;
+      }
+    }
+    const showError = (text) => { error.textContent = text; };
+    const update = () => {
+      custom.hidden = input.value !== "CUSTOM";
+      showError("");
+    };
+    input.addEventListener("change", update);
+    amount.addEventListener("input", () => showError(""));
+    unit.addEventListener("change", () => showError(""));
+    update();
+
+    function read() {
+      showError("");
+      if (input.value !== "CUSTOM") return { duration: input.value };
+      const value = Number(amount.value);
+      if (!amount.value || !Number.isInteger(value) || value < 1) {
+        showError(t("admin.moderation.customInvalid"));
+        amount.focus();
+        return null;
+      }
+      return { duration: "CUSTOM", customAmount: value, customUnit: unit.value };
+    }
+    return { wrap, read, showError };
+  }
+
+  /** Reads the length and loads what it would cancel; null when the length is refused (shown at the field). */
+  async function lengthWithPreview(field, userId) {
+    const length = field.read();
+    if (!length) return null;
+    try {
+      const response = await window.authService.apiCall(
+        `/api/admin/users/${userId}/suspension-preview?${new URLSearchParams(length)}`, { authRequired: true });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw requestError(response.status, data);
+      return { length, preview: data };
+    } catch (error) {
+      field.showError(failureText(error));
+      return null;
+    }
+  }
+
   function textarea(id, label, max) {
     const wrap = el("div", "admin-field");
     const labelEl = el("label", null, label);
@@ -422,20 +493,19 @@
 
     if (active) {
       container.append(el("p", "admin-chip admin-chip-warning", t(active.endsAt ? "admin.moderation.suspendedUntil" : "admin.moderation.suspendedNoEnd", {
-        duration: durationLabel(active.duration, active.durationLabel), date: active.endsAt ? formatDateTime(active.endsAt) : null,
+        duration: lengthText(active), date: active.endsAt ? formatDateTime(active.endsAt) : null,
       })));
-      const duration = select(`changeDuration${user.id}`, t("admin.moderation.changeLengthLabel"), durationOptions());
-      duration.input.value = active.duration;
+      const duration = lengthField(`changeDuration${user.id}`, t("admin.moderation.changeLengthLabel"), active);
       const note = textarea(`liftNote${user.id}`, t("admin.moderation.internalNote"), 1000);
       const actions = el("div", "admin-report-actions");
       actions.append(
         button(t("admin.moderation.changeLength"), false, async () => {
-          const value = duration.input.value;
-          const preview = await getJson(`/api/admin/users/${user.id}/suspension-preview?duration=${value}`);
-          const question = t("admin.moderation.confirmChange", { duration: durationLabel(value) });
-          if (!window.confirm([question, previewText(preview)].join("\n\n"))) return;
+          const chosen = await lengthWithPreview(duration, user.id);
+          if (!chosen) return;
+          const question = t("admin.moderation.confirmChange", { duration: lengthText(chosen.length) });
+          if (!window.confirm([question, previewText(chosen.preview)].join("\n\n"))) return;
           await moderate(() => send("PATCH", `/api/admin/users/${user.id}/suspensions/active`,
-            { duration: value, internalNote: optional(note.input.value) }), "users", user.id);
+            { ...chosen.length, internalNote: optional(note.input.value) }), "users", user.id);
         }),
         button(t("admin.moderation.lift"), true, async () => {
           if (!window.confirm(t("admin.moderation.confirmLift"))) return;
@@ -445,19 +515,19 @@
       container.append(duration.wrap, note.wrap, actions);
     } else {
       const categories = await categoriesFor("USER");
-      const duration = select(`suspendDuration${user.id}`, t("admin.moderation.length"), durationOptions());
+      const duration = lengthField(`suspendDuration${user.id}`, t("admin.moderation.length"));
       const category = select(`suspendCategory${user.id}`, t("admin.moderation.reason"), reasonOptions(categories));
       const message = textarea(`suspendMessage${user.id}`, t("admin.moderation.messageToUser"), 500);
       const note = textarea(`suspendNote${user.id}`, t("admin.moderation.internalNoteHidden"), 1000);
       const suspend = button(t("admin.moderation.suspend"), true, async () => {
-        const value = duration.input.value;
-        const preview = await getJson(`/api/admin/users/${user.id}/suspension-preview?duration=${value}`);
+        const chosen = await lengthWithPreview(duration, user.id);
+        if (!chosen) return;
         const name = decode(user.displayName);
-        const lines = [t("admin.moderation.confirmSuspend", { name, duration: durationLabel(value) }), previewText(preview)];
-        if (value === "PERMANENT") lines.push(t("admin.moderation.keycloakDisabled"));
+        const lines = [t("admin.moderation.confirmSuspend", { name, duration: lengthText(chosen.length) }), previewText(chosen.preview)];
+        if (chosen.length.duration === "PERMANENT") lines.push(t("admin.moderation.keycloakDisabled"));
         if (!window.confirm(lines.join("\n\n"))) return;
         await moderate(() => send("POST", `/api/admin/users/${user.id}/suspensions`, {
-          duration: value, category: category.input.value,
+          ...chosen.length, category: category.input.value,
           userMessage: optional(message.input.value), internalNote: optional(note.input.value),
         }), "users", user.id);
       });
@@ -471,7 +541,7 @@
       const list = el("ul", "admin-rank");
       history.forEach((s) => {
         const item = el("li");
-        const summary = [durationLabel(s.duration, s.durationLabel), reasonLabel(s.category, s.categoryLabel)];
+        const summary = [lengthText(s), reasonLabel(s.category, s.categoryLabel)];
         if (s.active) summary.push(t("admin.moderation.active"));
         const meta = [t("admin.moderation.startedBy", { date: formatDateTime(s.startsAt), admin: decode(s.createdBy) })];
         if (s.liftedAt) meta.push(t("admin.moderation.liftedBy", { date: formatDateTime(s.liftedAt), admin: decode(s.liftedBy) }));
@@ -483,8 +553,11 @@
     }
   }
 
-  /** A suspension length as running text ("7 days", "an unlimited time"). */
-  function durationLabel(duration, fallback) {
+  /** A suspension length as running text ("7 days", "5 minutes", "an unlimited time"). */
+  function lengthText({ duration, customAmount, customUnit, durationLabel: fallback }) {
+    if (duration === "CUSTOM" && CUSTOM_UNITS.includes(customUnit)) {
+      return t(`enum.suspensionCustom.${customUnit}`, { count: customAmount, amount: formatNumber(customAmount) });
+    }
     return window.partyhubI18n.exists(`enum.suspensionDuration.${duration}`) ? t(`enum.suspensionDuration.${duration}`) : fallback ?? duration;
   }
 
@@ -625,6 +698,12 @@
       el("span", "admin-meta", ` · ${meta.join(" · ")}`));
     const affected = a.affected || {};
     const details = [];
+    if (affected.duration) {
+      const now = lengthText(affected);
+      const before = affected.previousDuration && lengthText({
+        duration: affected.previousDuration, customAmount: affected.previousCustomAmount, customUnit: affected.previousCustomUnit });
+      details.push(before ? t("admin.audit.lengthChanged", { before, now }) : t("admin.audit.length", { duration: now }));
+    }
     if (affected.canceledParties?.length) details.push(t("admin.status.partiesCanceled", { parties: count("parties", affected.canceledParties.length) }));
     if (affected.resolvedReports) details.push(t("admin.audit.reportsResolved", { reports: count("reports", affected.resolvedReports) }));
     if (affected.notified) details.push(t("admin.audit.notified", { people: count("people", affected.notified) }));

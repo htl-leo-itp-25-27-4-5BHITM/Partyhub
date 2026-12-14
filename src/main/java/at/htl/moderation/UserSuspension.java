@@ -38,6 +38,14 @@ public class UserSuspension {
     @Column(name = "duration", nullable = false, length = 16)
     SuspensionDuration duration;
 
+    /** Set exactly when the duration is {@link SuspensionDuration#CUSTOM}. */
+    @Column(name = "custom_amount")
+    Integer customAmount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "custom_unit", length = 16)
+    SuspensionLength.Unit customUnit;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 40)
     ReportCategory category;
@@ -69,12 +77,11 @@ public class UserSuspension {
     protected UserSuspension() {
     }
 
-    UserSuspension(User user, LocalDateTime startsAt, SuspensionDuration duration, ReportCategory category,
+    UserSuspension(User user, LocalDateTime startsAt, SuspensionLength length, ReportCategory category,
                    String userMessage, String internalNote, String createdBy, String createdByName) {
         this.user = user;
         this.startsAt = startsAt;
-        this.duration = duration;
-        this.endsAt = duration.endsAt(startsAt);
+        changeLength(length);
         this.category = category;
         this.userMessage = userMessage;
         this.internalNote = internalNote;
@@ -86,7 +93,7 @@ public class UserSuspension {
     public User getUser() { return user; }
     public LocalDateTime getStartsAt() { return startsAt; }
     public LocalDateTime getEndsAt() { return endsAt; }
-    public SuspensionDuration getDuration() { return duration; }
+    public SuspensionLength getLength() { return new SuspensionLength(duration, customAmount, customUnit); }
     public ReportCategory getCategory() { return category; }
     public String getUserMessage() { return userMessage; }
     public String getInternalNote() { return internalNote; }
@@ -100,9 +107,11 @@ public class UserSuspension {
     }
 
     /** A new length, counted from the original start. */
-    void changeDuration(SuspensionDuration newDuration) {
-        duration = newDuration;
-        endsAt = newDuration.endsAt(startsAt);
+    final void changeLength(SuspensionLength length) {
+        endsAt = length.endsAt(startsAt);
+        duration = length.duration();
+        customAmount = length.amount();
+        customUnit = length.unit();
     }
 
     void lift(LocalDateTime at, String adminSubject, String adminName, String note) {

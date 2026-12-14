@@ -175,6 +175,42 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       partyId = null;
     });
 
+    await check('A custom length is checked, shown as entered and ends on the open suspension page', async () => {
+      await admin.page.locator('#tab-users').click();
+      await admin.page.locator('#userQuery').fill(accounts.suspended[0]);
+      await admin.page.locator('#userSearch button[type=submit]').click();
+      await admin.page.locator('#userResults button', {hasText: accounts.suspended[0]}).click();
+      const tools = admin.page.locator('#userDetail .admin-moderation');
+      const amount = tools.locator('input[type=number]');
+      await tools.locator('select').first().waitFor();
+      assert.equal(await amount.isVisible(), false);
+      await tools.locator('select').first().selectOption('CUSTOM');
+      const suspend = admin.page.getByRole('button', {name: 'Suspend user'});
+      for (const invalid of ['', '0', '1.5']) {
+        await amount.fill(invalid);
+        await suspend.click();
+        await tools.getByText('Enter a whole number of at least 1.').waitFor();
+      }
+      await amount.fill('61');
+      await tools.getByLabel('Custom length: unit').selectOption('MONTHS');
+      await suspend.click();
+      await tools.getByText(/at most 5 years/).waitFor();
+      await admin.page.screenshot({path: path.join(evidence, 'admin-custom-length.png'), fullPage: true});
+
+      await amount.fill('1');
+      await tools.getByLabel('Custom length: unit').selectOption('MINUTES');
+      await suspend.click();
+      await admin.page.getByText(/Suspended for 1 minute ·/).waitFor();
+      assert.equal(await amount.inputValue(), '1');
+      const waiting = await signIn(accounts.suspended);
+      await waiting.page.waitForURL(base + '/suspended/suspended.html');
+      await waiting.page.getByText('An admin suspended your account for 1 minute.').waitFor();
+      await waiting.page.getByText('Your account is active again').waitFor({timeout: 75000});
+      assert.equal(await waiting.page.locator('#suspendedDetails').isVisible(), false);
+      await waiting.page.locator('#backToApp').click();
+      await waiting.page.waitForURL(base + '/index.html');
+    });
+
     await check('A suspended user sees only the suspension page; permanent disables the Keycloak account', async () => {
       await admin.page.locator('#tab-users').click();
       await admin.page.locator('#userQuery').fill(accounts.suspended[0]);
@@ -182,7 +218,7 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.locator('#userResults button', {hasText: accounts.suspended[0]}).click();
       const tools = admin.page.locator('#userDetail .admin-moderation');
       await tools.locator('select').first().waitFor();
-      await tools.locator('select').nth(1).selectOption('HARASSMENT');
+      await tools.getByLabel('Reason').selectOption('HARASSMENT');
       await tools.locator('textarea').first().fill('Please treat other guests with respect.');
       await admin.page.getByRole('button', {name: 'Suspend user'}).click();
       await admin.page.getByText(/Suspended for 7 days/).waitFor();
