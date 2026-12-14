@@ -38,6 +38,7 @@ class AdminResourceTest extends TestBase {
     /** Every admin endpoint; the role check must hold for all of them. */
     static final List<String> ADMIN_ENDPOINTS = List.of(
             "/api/admin/stats/overview",
+            "/api/admin/stats/dashboard",
             "/api/admin/rankings/hosts",
             "/api/admin/rankings/parties",
             "/api/admin/rankings/followed",
@@ -351,6 +352,148 @@ class AdminResourceTest extends TestBase {
         given().get("/api/admin/users/999999999").then().statusCode(404);
         given().get("/api/admin/parties/999999999").then().statusCode(404);
         given().get("/api/admin/parties/0").then().statusCode(400);
+    }
+
+    // ---------- figures that could be wrong ----------
+
+    @Inject
+    AdminService service;
+
+    /** Far away from the data of other tests, so a range contains only this test's rows. */
+    AdminDto.Dashboard dashboardAt(at.htl.dashboard.DashboardRange range, LocalDateTime now) {
+        return service.dashboard(range, now, 50);
+    }
+
+    static void assertConsistent(AdminDto.Dashboard d) {
+        var o = d.overview();
+        assertEquals(o.partiesCreated(), o.series().stream().mapToLong(AdminDto.SeriesPoint::partiesCreated).sum());
+        assertEquals(o.joins(), o.series().stream().mapToLong(AdminDto.SeriesPoint::joins).sum());
+        assertEquals(o.totals().parties(), o.totals().publicParties() + o.totals().privateParties());
+        assertTrue(o.totals().activeGuests() <= o.totals().activeJoins());
+        assertTrue(o.totals().activeJoins() <= o.totals().joins());
+    }
+
+    /** One host with one guest; parties are added at the given creation times. */
+    User[] people() {
+        User[] people = QuarkusTransaction.requiringNew().call(() -> {
+            User h = user("numhost", false), g = user("numguest", false);
+            em.flush();
+            return new User[]{h, g};
+        });
+        userIds.clear();
+        userIds.addAll(List.of(people[0].getId(), people[1].getId()));
+        return people;
+    }
+
+    Long partyAt(LocalDateTime createdAt, LocalDateTime start, LocalDateTime end, User host, User... guests) {
+        return QuarkusTransaction.requiringNew().call(() -> {
+            User[] managed = java.util.Arrays.stream(guests).map(g -> em.find(User.class, g.getId())).toArray(User[]::new);
+            Party p = party("Number", em.find(User.class, host.getId()), "PUBLIC", createdAt, managed);
+            p.setTime_start(start);
+            p.setTime_end(end);
+            return p.getId();
+        });
+    }
+
+    @Test
+    @TestSecurity(user = "admin-api-admin", roles = "admin")
+    void dashboardMatchesTheSeparateEndpoints() {
+        createFixtures();
+        JsonPath d = given().get("/api/admin/stats/dashboard?range=7d&limit=50").then().statusCode(200)
+                .header("Cache-Control", containsString("no-store")).extract().jsonPath();
+        JsonPath o = overview();
+        for (String figure : List.of("partiesCreated", "joins", "totals.users", "totals.parties", "totals.activeGuests"))
+            assertEquals(o.getLong(figure), d.getLong("overview." + figure), figure);
+        assertEquals(given().get("/api/admin/rankings/hosts?range=7d&limit=50").jsonPath().getList("entries"), d.getList("topHosts"));
+        assertEquals(given().get("/api/admin/rankings/parties?range=7d&limit=50").jsonPath().getList("entries"), d.getList("topParties"));
+        given().get("/api/admin/stats/dashboard?range=1y").then().statusCode(400);
+        given().get("/api/admin/stats/dashboard?limit=51").then().statusCode(400);
+    }
+
+    @Test
+    void activeGuestsAreDifferentPeopleOfPartiesThatAreNotOver() {
+        User[] u = people();
+        LocalDateTime now = LocalDateTime.of(2033, 5, 10, 20, 0);
+        var before = dashboardAt(at.htl.dashboard.DashboardRange.DAYS_7, now).overview().totals();
+        partyAt(now, now.plusDays(1), null, u[0], u[1]);
+        partyAt(now, now.plusDays(2), now.plusDays(3), u[0], u[1]);
+        partyAt(now, now.minusHours(2), now.plusHours(1), u[0], u[1]);      // running
+        partyAt(now, now.minusHours(11), null, u[0], u[1]);                // open end, still counts
+        partyAt(now, now.minusHours(13), null, u[0], u[1]);                // open end, over
+        partyAt(now, now.minusHours(5), now, u[0], u[1]);                  // ends right now: over
+        partyAt(now, now.plusDays(1), null, u[0]);                         // no guests
+        var after = dashboardAt(at.htl.dashboard.DashboardRange.DAYS_7, now);
+        assertEquals(1, after.overview().totals().activeGuests() - before.activeGuests());
+        assertEquals(4, after.overview().totals().activeJoins() - before.activeJoins());
+        assertEquals(6, after.overview().totals().joins() - before.joins());
+        assertConsistent(after);
+    }
+
+    @Test
+    void emptyRangeHasZerosForEveryBucket() {
+        for (var range : at.htl.dashboard.DashboardRange.values()) {
+            var d = dashboardAt(range, LocalDateTime.of(2090, 1, 1, 0, 0));
+            assertEquals(0, d.overview().partiesCreated());
+            assertEquals(0, d.overview().joins());
+            assertFalse(d.overview().series().isEmpty());
+            assertTrue(d.topHosts().isEmpty() && d.topParties().isEmpty());
+            assertConsistent(d);
+        }
+    }
+
+    @Test
+    void rangeBordersCountExactlyOnce() {
+        User[] u = people();
+        // Midnight, new year, leap day, and both daylight-saving changes in Austria.
+        for (LocalDateTime now : List.of(LocalDateTime.of(2035, 1, 1, 0, 0), LocalDateTime.of(2036, 2, 29, 23, 59, 59),
+                LocalDateTime.of(2036, 3, 1, 0, 0, 1), LocalDateTime.of(2037, 3, 29, 3, 30), LocalDateTime.of(2037, 10, 25, 2, 10))) {
+            for (var range : at.htl.dashboard.DashboardRange.values()) {
+                LocalDateTime start = range.start(now);
+                List<LocalDateTime> inside = List.of(start, now.toLocalDate().atStartOfDay(), now,
+                        // Same day but a later wall-clock time: the first pass of the repeated hour in October.
+                        now.toLocalDate().atTime(23, 59, 59));
+                List<LocalDateTime> outside = List.of(start.minusSeconds(1), now.toLocalDate().plusDays(1).atStartOfDay());
+                List<Long> ids = new ArrayList<>();
+                for (LocalDateTime at : inside) ids.add(partyAt(at, now, null, u[0], u[1]));
+                for (LocalDateTime at : outside) ids.add(partyAt(at, now, null, u[0], u[1]));
+                var d = dashboardAt(range, now);
+                String context = range + " at " + now;
+                assertEquals(inside.size(), d.overview().partiesCreated(), context);
+                assertEquals(inside.size(), d.topParties().size(), context);
+                assertEquals(inside.size(), d.topHosts().get(0).parties(), context);
+                assertFalse(d.overview().series().get(0).start().isAfter(start.toLocalDate()), context);
+                assertConsistent(d);
+                QuarkusTransaction.requiringNew().run(() -> ids.forEach(id -> em.remove(em.find(Party.class, id))));
+            }
+        }
+    }
+
+    @Test
+    void partiesWithoutAHostStayInTheRanking() {
+        User[] u = people();
+        LocalDateTime now = LocalDateTime.of(2034, 6, 15, 12, 0);
+        Long id = partyAt(now, now, null, u[0], u[1]);
+        QuarkusTransaction.requiringNew().run(() -> em.find(Party.class, id).setHost_user(null));
+        try {
+            var d = dashboardAt(at.htl.dashboard.DashboardRange.DAYS_7, now);
+            assertEquals(1, d.overview().partiesCreated());
+            assertEquals(List.of(id), d.topParties().stream().map(AdminDto.PartyRank::id).toList());
+            assertNull(d.topParties().get(0).hostHandle());
+            assertEquals(1, d.topParties().get(0).guests());
+            assertTrue(d.topHosts().isEmpty());
+        } finally {
+            QuarkusTransaction.requiringNew().run(() -> em.remove(em.find(Party.class, id)));
+        }
+    }
+
+    @Test
+    @TestSecurity(user = "admin-api-admin", roles = "admin")
+    void hugePageNumbersAreRejectedInsteadOfOverflowing() {
+        for (String list : List.of("/api/admin/users", "/api/admin/parties", "/api/admin/reports", "/api/admin/audit")) {
+            given().get(list + "?page=2147483647").then().statusCode(400);
+            given().get(list + "?page=99999999999").then().statusCode(anyOf(is(400), is(404)));
+            given().get(list + "?size=50&page=10000000").then().statusCode(200);
+        }
     }
 
     private static int indexOfUser(List<Map<String, Object>> entries, long userId) {

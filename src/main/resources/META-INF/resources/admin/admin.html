@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=4690b70b42"></script>
+    <script src="/i18n/boot.generated.js?v=ff0571e2ad"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -21,7 +21,7 @@
     <script src="../auth-service.js?v=20261214-admin-action" defer></script>
     <script src="../route-guard.js?v=20261209-admin" defer></script>
     <script src="./account-settings.js?v=20261214-devices" defer></script>
-    <script src="./admin.js?v=20261214-devices" defer></script>
+    <script src="./admin.js?v=20261214-numbers" defer></script>
   </head>
 
   <body class="admin-page" data-admin-required>
@@ -53,6 +53,7 @@
           <button type="button" role="radio" data-range="6m" aria-checked="false" data-i18n="admin.page.n6Months">6 months</button>
         </div>
 
+        <p class="admin-meta"><span id="overviewTime"></span> <span data-i18n="admin.overview.deletedNote">Deleted and canceled parties are not included.</span></p>
         <div class="admin-tiles" id="tiles" aria-label="Key figures" data-i18n-attr="aria-label:admin.page.keyFigures"></div>
 
         <section class="admin-card" aria-labelledby="seriesTitle">

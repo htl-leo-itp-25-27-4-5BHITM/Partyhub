@@ -69,7 +69,8 @@ public class AdminReportResource {
                           @QueryParam("status") String status,
                           @QueryParam("priority") String priority,
                           @QueryParam("page") @DefaultValue("0")
-                          @Min(value = 0, message = "page must not be negative") int page,
+                          @Min(value = 0, message = "page must not be negative")
+                             @Max(value = at.htl.admin.AdminResource.MAX_PAGE, message = "page is too large") int page,
                           @QueryParam("size") @DefaultValue("20")
                           @Min(value = 1, message = "size must be at least 1")
                           @Max(value = 50, message = "size must be at most 50") int size) {

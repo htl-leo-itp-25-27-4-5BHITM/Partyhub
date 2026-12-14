@@ -178,7 +178,8 @@ public class ModerationResource {
                              @QueryParam("targetType") String targetType,
                              @QueryParam("targetId") @Positive(message = "targetId must be positive") Long targetId,
                              @QueryParam("admin") @Size(max = 100, message = "admin must be at most 100 characters") String adminName,
-                             @QueryParam("page") @DefaultValue("0") @Min(value = 0, message = "page must not be negative") int page,
+                             @QueryParam("page") @DefaultValue("0") @Min(value = 0, message = "page must not be negative")
+                             @Max(value = at.htl.admin.AdminResource.MAX_PAGE, message = "page is too large") int page,
                              @QueryParam("size") @DefaultValue("20") @Min(value = 1, message = "size must be at least 1")
                              @Max(value = 50, message = "size must be at most 50") int size) {
         Optional<AdminAction.Type> type = parse(AdminAction.Type.class, action);
