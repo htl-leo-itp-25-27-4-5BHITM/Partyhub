@@ -417,3 +417,18 @@ a.settings-row:hover, button.settings-row:hover { background: var(--bg-tertiary)
 
 /* The hidden attribute wins over the display of rows, buttons and boxes. */
 .settings-page [hidden] { display: none !important; }
+
+.deletion-card, .settings-dialog h2 { overflow-wrap: anywhere; }
+.deletion-card li { margin-block: 12px; }
+.deletion-card .settings-btn { text-decoration: none; }
+.settings-dialog .settings-btn.primary.danger-confirm {
+  background: #b51c40;
+  color: white;
+  border-color: transparent;
+}
+@media (max-width: 480px) {
+  .deletion-card .settings-actions, .settings-dialog:has(.danger-confirm) .settings-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

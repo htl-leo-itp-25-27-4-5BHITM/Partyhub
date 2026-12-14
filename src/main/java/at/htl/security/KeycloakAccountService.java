@@ -165,6 +165,11 @@ public class KeycloakAccountService {
         return issuer + "/login-actions/reset-credentials?client_id=frontend";
     }
 
+    public void deleteIdentity(String subject) {
+        if (!subject.matches("[a-zA-Z0-9_-]+")) throw new IllegalArgumentException("Invalid subject");
+        send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + subject)).DELETE(), "delete identity", true);
+    }
+
     private String adminUrl() {
         // https://host/keycloak/realms/partyhub -> https://host/keycloak/admin/realms/partyhub
         int realms = issuer.lastIndexOf("/realms/");
@@ -172,11 +177,16 @@ public class KeycloakAccountService {
     }
 
     private JsonNode send(HttpRequest.Builder request, String action) {
+        return send(request, action, false);
+    }
+
+    private JsonNode send(HttpRequest.Builder request, String action, boolean allowMissing) {
         try {
             HttpResponse<String> response = http.send(
                     request.header("Authorization", "Bearer " + serviceAccountToken())
                             .timeout(Duration.ofSeconds(10)).build(),
                     HttpResponse.BodyHandlers.ofString());
+            if (allowMissing && response.statusCode() == 404) return objectMapper.createObjectNode();
             if (response.statusCode() >= 300) {
                 logger.warnf("Keycloak admin call '%s' failed with HTTP %d", action, response.statusCode());
                 throw new KeycloakUnavailableException("Keycloak refused: " + action);

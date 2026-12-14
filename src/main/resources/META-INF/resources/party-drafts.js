@@ -101,6 +101,9 @@
     }
 
     return {
+      clearForAccountDeletion() {
+        for (const key of [...keys(), legacyKey]) storage().removeItem(key);
+      },
       list() {
         const records = [];
         const unreadable = [];
