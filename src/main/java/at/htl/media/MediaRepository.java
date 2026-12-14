@@ -7,11 +7,8 @@ import java.nio.file.Paths;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
@@ -22,15 +19,13 @@ import at.htl.user.UserRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Status;
-import jakarta.transaction.Synchronization;
 import jakarta.transaction.TransactionSynchronizationRegistry;
 import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class MediaRepository {
 
-    static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MiB
+    @Inject ImageFiles imageFiles;
 
     // Who may see and add to a party's gallery: everyone for a public party, only the host and joined
     // attendees for a private one (like the bring-along list). Pending invitees can see the party
@@ -53,13 +48,7 @@ public class MediaRepository {
     @Inject
     TransactionSynchronizationRegistry transactionRegistry;
 
-    @ConfigProperty(name = "partyhub.media.upload-dir", defaultValue = "uploads/media")
-    String uploadDir;
-
     public record StoredImage(Path path, ImageType type) {
-    }
-
-    private record AcceptedUpload(FileUpload file, ImageType type) {
     }
 
     /** All items of a party; the caller (null = anonymous) only decides each item's canDelete flag. */
@@ -156,48 +145,31 @@ public class MediaRepository {
      * leaves a listed item without its image. Used by the uploader/host deletion and by admins.
      */
     public void remove(Media media) {
-        Optional<Path> file = storedFilePath(media);
+        imageFiles.removeMediaAfterCommit(media);
         // Party.media cascades ALL and is loaded eagerly; without this the flush would re-persist the item
         media.getParty().getMedia().remove(media);
         entityManager.remove(media);
         entityManager.flush();
-        file.ifPresent(path -> transactionRegistry.registerInterposedSynchronization(new Synchronization() {
-            @Override
-            public void beforeCompletion() {
-            }
-
-            @Override
-            public void afterCompletion(int status) {
-                if (status == Status.STATUS_COMMITTED) {
-                    deleteQuietly(List.of(path));
-                }
-            }
-        }));
     }
 
-    /** The stored image behind a media item, if the file exists inside the upload directory and is a valid image. */
     public Optional<StoredImage> resolveStoredImage(Media media) {
-        Optional<Path> stored = "party14/spring-party-photo.jpg".equals(media.getFile())
-                ? Optional.of(Paths.get("deployment/gallery/spring-party-photo.jpg").toAbsolutePath())
-                : storedFilePath(media);
-        if (stored.isEmpty() || !Files.isRegularFile(stored.get())) {
+        return resolveStoredImage(media, false);
+    }
+
+    public Optional<StoredImage> resolveStoredImage(Media media, boolean preview) {
+        try {
+            Path path = "party14/spring-party-photo.jpg".equals(media.getFile())
+                    ? Paths.get("deployment/gallery/spring-party-photo.jpg").toAbsolutePath()
+                    : imageFiles.readMedia(media.getFile(), preview);
+            if (path == null || !Files.isRegularFile(path)) return Optional.empty();
+            return ImageType.storedType(path).map(type -> new StoredImage(path, type));
+        } catch (IOException | java.nio.file.InvalidPathException e) {
             logger.warnf("Backing image for media %d is unavailable", media.getId());
             return Optional.empty();
         }
-        Path path = stored.get();
-        try {
-            return ImageType.storedType(path).map(type -> new StoredImage(path, type));
-        } catch (IOException e) {
-            logger.errorf("Failed to read backing image for media %d: %s", media.getId(), e.getMessage());
-            return Optional.empty();
-        }
     }
 
-    /**
-     * Validates every file before any side effect, moves the files into the party's upload
-     * directory under server-generated names, and only then persists the media rows.
-     * Must run inside a transaction; a persistence failure removes the moved files and rethrows.
-     */
+    /** Process one file at a time. Any failure rolls back the whole request and its files. */
     public Response upload(FileUploadInput input, long partyId, long userId) {
         Party party = partyRepository.getPartyByIdIfVisible(partyId, userId);
         if (party == null) {
@@ -212,71 +184,32 @@ public class MediaRepository {
         }
         User user = userRepository.getUser(userId);
 
-        List<AcceptedUpload> accepted = new ArrayList<>();
-        for (FileUpload file : input.file) {
-            if (file == null || file.uploadedFile() == null || file.size() == 0) {
-                return error(Response.Status.BAD_REQUEST, "image_empty", "Empty files are not allowed");
-            }
-            if (file.size() > MAX_FILE_SIZE) {
-                return error(Response.Status.BAD_REQUEST, "image_too_large", "File size must be at most 5 MiB");
-            }
-            Optional<ImageType> type;
-            try {
-                type = ImageType.detect(file.uploadedFile());
-            } catch (IOException e) {
-                logger.errorf("Failed to read uploaded file: %s", e.getMessage());
-                return error(Response.Status.BAD_REQUEST, "image_unreadable", "Uploaded file could not be read");
-            }
-            if (type.isEmpty()) {
-                return error(Response.Status.BAD_REQUEST, "image_type_unsupported", "Only image files (JPEG, PNG, GIF, WebP) are allowed");
-            }
-            accepted.add(new AcceptedUpload(file, type.get()));
-        }
-
-        String partyDir = "party" + party.getId();
-        Path targetDir = Paths.get(uploadDir, partyDir);
-        List<Path> moved = new ArrayList<>();
         List<Media> created = new ArrayList<>();
+        boolean complete = false;
         try {
-            Files.createDirectories(targetDir);
-            for (AcceptedUpload upload : accepted) {
-                String fileName = UUID.randomUUID() + "." + upload.type().extension();
-                Path target = targetDir.resolve(fileName);
-                Files.move(upload.file().uploadedFile(), target);
-                moved.add(target);
-                created.add(new Media(party, user, partyDir + "/" + fileName));
+            for (FileUpload file : input.file) {
+                if (file == null || file.uploadedFile() == null || file.size() == 0) {
+                    return error(Response.Status.BAD_REQUEST, "image_empty", "Empty files are not allowed");
+                }
+                if (file.size() > ImageType.MAX_FILE_SIZE) {
+                    return error(Response.Status.BAD_REQUEST, "image_too_large", "File size must be at most 5 MiB");
+                }
+                var result = ImageOptimizer.process(file.uploadedFile(), ImageOptimizer.Purpose.GALLERY);
+                if (result.isEmpty()) {
+                    return error(Response.Status.BAD_REQUEST, "image_type_unsupported", "Only image files (JPEG, PNG, GIF, WebP) are allowed");
+                }
+                String reference = imageFiles.storeMedia(partyId, result.get());
+                created.add(new Media(party, user, reference));
             }
-        } catch (IOException e) {
-            logger.errorf("Failed to store gallery upload for party %d: %s", partyId, e.getMessage());
-            deleteQuietly(moved);
-            return error(Response.Status.INTERNAL_SERVER_ERROR, "image_store_failed", "Failed to store the uploaded image");
-        }
-
-        try {
             created.forEach(entityManager::persist);
             entityManager.flush();
-        } catch (RuntimeException e) {
-            deleteQuietly(moved);
-            throw e;
-        }
-        logger.infof("Stored %d gallery image(s) for party %d", created.size(), partyId);
-        return Response.ok(created.stream().map(media -> toMediaDto(media, userId)).toList()).build();
-    }
-
-    /** The media's file path, if its stored reference stays inside the upload directory. */
-    private Optional<Path> storedFilePath(Media media) {
-        Path base = Paths.get(uploadDir).toAbsolutePath().normalize();
-        Path path = base.resolve(media.getFile()).normalize();
-        return path.startsWith(base) ? Optional.of(path) : Optional.empty();
-    }
-
-    private void deleteQuietly(List<Path> files) {
-        for (Path file : files) {
-            try {
-                Files.deleteIfExists(file);
-            } catch (IOException e) {
-                logger.warnf("Could not remove %s: %s", file, e.getMessage());
-            }
+            complete = true;
+            return Response.ok(created.stream().map(media -> toMediaDto(media, userId)).toList()).build();
+        } catch (IOException e) {
+            logger.errorf(e, "Failed to store gallery upload for party %d", partyId);
+            return error(Response.Status.INTERNAL_SERVER_ERROR, "image_store_failed", "Failed to store the uploaded image");
+        } finally {
+            if (!complete) transactionRegistry.setRollbackOnly();
         }
     }
 

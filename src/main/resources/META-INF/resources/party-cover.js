@@ -1,10 +1,10 @@
-window.loadPartyCover = async function (image, party) {
+window.loadPartyCover = async function (image, party, { preview = true } = {}) {
   image.hidden = true;
   if (!party.hasCoverPhoto || party.id == null) return;
 
   try {
     const response = await (window.authService?.apiCall || fetch)(
-      `/api/parties/${encodeURIComponent(party.id)}/cover`,
+      `/api/parties/${encodeURIComponent(party.id)}/cover${preview ? "?variant=preview" : ""}`,
       { authRequired: false },
     );
     if (!response.ok || !image.isConnected) return;

@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function loadPicture() {
     picture.onerror = () => { picture.onerror = null; picture.src = "/images/default_profile-picture.svg"; };
-    picture.src = `/api/users/${user.id}/profile-picture?v=${Date.now()}`;
+    picture.src = `/api/users/${user.id}/profile-picture?variant=preview&v=${Date.now()}`;
     try {
       const response = await window.settings.api(`/api/users/${user.id}/profile-picture-filename`);
       const data = await response.json();

@@ -22,6 +22,9 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ModerationTest extends TestBase {
 
     @Inject EntityManager em;
+    @ConfigProperty(name = "partyhub.media.upload-dir") String uploadDir;
     @Inject ModerationService moderation;
     @Inject MockMailbox mailbox;
 
@@ -216,6 +220,7 @@ class ModerationTest extends TestBase {
         given().header("X-User-Id", outsider).post("/api/parties/" + later + "/join").then().statusCode(404);
         given().header("X-User-Id", outsider).put("/api/parties/" + later + "/favorite").then().statusCode(404);
         given().header("X-User-Id", guest).get("/api/media/" + photo).then().statusCode(404);
+        given().header("X-User-Id", guest).get("/api/media/" + photo + "?variant=preview").then().statusCode(404);
         given().header("X-User-Id", outsider).get("/api/users/" + host + "/parties").then().statusCode(404);
 
         // A suspended guest stays joined but is not listed to others.
@@ -430,14 +435,20 @@ class ModerationTest extends TestBase {
     }
 
     @Test
-    void photoRemovalNotifiesTheUploader() {
+    void photoRemovalNotifiesTheUploader() throws Exception {
         long partyId = party("Gallery", 48, null);
         long photo = media(partyId);
+        Path full = Files.createDirectories(Path.of(uploadDir)).resolve("moderation-" + tag + ".png");
+        Path preview = full.resolveSibling(full.getFileName() + ".preview");
+        Files.writeString(full, "full");
+        Files.writeString(preview, "preview");
         report(at.htl.report.ReportTargetType.MEDIA, photo, ReportCategory.PRIVACY_VIOLATION);
 
         QuarkusTransaction.requiringNew().run(() -> moderation.removeMedia(photo,
                 new ModerationRequests.RemoveMedia(ReportCategory.PRIVACY_VIOLATION, null), LocalDateTime.now()));
         assertFalse(exists(Media.class, photo));
+        assertFalse(Files.exists(full));
+        assertFalse(Files.exists(preview));
         assertTrue(notifications(guest, SystemNotificationType.MEDIA_REMOVED_BY_ADMIN).get(0).getMessage()
                 .contains("Privacy violation"));
         assertEquals(1, notifications(reporter, SystemNotificationType.REPORT_REVIEWED).size());

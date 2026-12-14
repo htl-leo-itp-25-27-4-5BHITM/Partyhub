@@ -146,6 +146,8 @@ async function loadPartyDetails(partyId) {
     console.log("Loaded party details:", party);
 
     currentParty = party;
+    // Language changes refresh the labels without restarting a pending image decode.
+    window.loadPartyCover(document.getElementById("party-cover"), party, { preview: false });
     updatePartyDisplay(party);
     window.partyOnboarding?.openedParty();
     await loadPartyMembers(partyId, party);
@@ -532,7 +534,7 @@ function createMemberProfileLink(member) {
   const avatar = document.createElement("img");
   avatar.className = "invited-avatar";
   avatar.src = member.userId
-    ? `/api/users/${encodeURIComponent(member.userId)}/profile-picture`
+    ? `/api/users/${encodeURIComponent(member.userId)}/profile-picture?variant=preview`
     : "/images/default_profile-picture.svg";
   avatar.alt = "";
   avatar.loading = "lazy";
@@ -600,7 +602,6 @@ function normalizeInvitationStatus(status) {
 async function updatePartyDisplay(party) {
   updateWebsite(party);
   updatePartyTitle(party);
-  window.loadPartyCover(document.getElementById("party-cover"), party);
   updateHostDisplay(party);
   updateVisibilityDisplay(party);
   await updateMediaCount(party);

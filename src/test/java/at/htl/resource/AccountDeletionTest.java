@@ -2,6 +2,10 @@ package at.htl.resource;
 
 import at.htl.TestBase;
 import at.htl.user.User;
+import at.htl.user.AccountCleanup;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import at.htl.party.Party;
 import at.htl.location.Location;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -21,6 +25,9 @@ import static org.mockito.Mockito.*;
 @QuarkusTest
 class AccountDeletionTest extends TestBase {
     @Inject EntityManager em;
+    @Inject AccountCleanup cleanup;
+    @ConfigProperty(name = "partyhub.profile-picture.upload-dir") String profiles;
+    @ConfigProperty(name = "partyhub.media.upload-dir") String gallery;
 
     @Test
     void anonymousCannotDelete() {
@@ -29,11 +36,14 @@ class AccountDeletionTest extends TestBase {
 
     @Test
     @TestSecurity(user = "deletion-test")
-    void requiresConfirmationAndFreshLoginAndPreventsRecreation() {
+    void requiresConfirmationAndFreshLoginAndPreventsRecreation() throws Exception {
         var policy = mock(ReauthPolicy.class);
         QuarkusMock.installMockForType(policy, ReauthPolicy.class);
         QuarkusMock.installMockForType(mock(KeycloakAccountService.class), KeycloakAccountService.class);
-        given().get("/api/users/me").then().statusCode(200);
+        int userId = given().get("/api/users/me").then().statusCode(200).extract().path("id");
+        String profile = given().multiPart("file", "user.png", ImageFixtures.png(640), "image/png")
+                .post("/api/users/{id}/upload-profile-picture", userId)
+                .then().statusCode(200).extract().path("filename");
         given().delete("/api/users/me").then().statusCode(400);
         given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(403);
         given().get("/api/users/me/deletion").then().statusCode(200);
@@ -51,6 +61,13 @@ class AccountDeletionTest extends TestBase {
             joined.getUsers().add(actor);
             return hosted.getId();
         });
+        int mediaId = given().multiPart("file", "party.png", ImageFixtures.png(640), "image/png")
+                .post("/api/parties/{id}/media/upload", hostedId)
+                .then().statusCode(200).extract().path("[0].id");
+        String media = QuarkusTransaction.requiringNew().call(() -> em.find(at.htl.media.Media.class, (long) mediaId).getFile());
+        var files = java.util.List.of(Path.of(profiles, profile), Path.of(profiles, profile + ".preview"),
+                Path.of(gallery, media), Path.of(gallery, media + ".preview"));
+        files.forEach(path -> assertTrue(Files.exists(path)));
         given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(409)
                 .body("blockers[0].title", org.hamcrest.Matchers.equalTo("Active"));
         QuarkusTransaction.requiringNew().run(() -> {
@@ -59,6 +76,10 @@ class AccountDeletionTest extends TestBase {
         });
         given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(202);
         given().get("/api/users/me").then().statusCode(401);
+        String digest = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                .digest("deletion-test".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        cleanup.process(digest);
+        files.forEach(path -> assertFalse(Files.exists(path)));
         QuarkusTransaction.requiringNew().run(() -> {
             assertNull(em.find(Party.class, hostedId));
             Party joined = em.createQuery("from Party where host_user.username = 'deletion_other'", Party.class).getSingleResult();

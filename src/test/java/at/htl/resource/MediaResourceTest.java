@@ -317,7 +317,7 @@ public class MediaResourceTest extends TestBase {
     @TestSecurity(user = "attendee-sub")
     void upload_oneInvalidFile_rejectsTheWholeRequest() throws IOException {
         given()
-            .multiPart("file", "good.png", PNG, "image/png")
+            .multiPart("file", "good.png", ImageFixtures.png(800), "image/png")
             .multiPart("file", "bad.jpg", "nope".getBytes(), "image/jpeg")
             .when().post("/api/parties/{id}/media/upload", publicPartyId)
             .then()
@@ -354,6 +354,54 @@ public class MediaResourceTest extends TestBase {
         assertEquals(0, mediaCount(publicPartyId));
     }
 
+    @Test
+    @TestSecurity(user = "attendee-sub")
+    void galleryVariantsAreServedAndRemovedTogether() throws IOException {
+        int id = given().multiPart("file", "camera.jpg", ImageFixtures.png(2400), "image/jpeg")
+                .post("/api/parties/{id}/media/upload", privatePartyId)
+                .then().statusCode(200).extract().path("[0].id");
+        assertEquals(2, storedFiles(privatePartyId).size());
+        String url = "/api/media/" + id;
+        assertEquals(2048, ImageFixtures.decode(given().get(url).asByteArray()).getWidth());
+        byte[] small = given().get(url + "?variant=preview").then().statusCode(200)
+                .contentType("image/png").header("X-Content-Type-Options", "nosniff").extract().asByteArray();
+        assertEquals(480, ImageFixtures.decode(small).getWidth());
+        given().delete(url).then().statusCode(204);
+        assertTrue(storedFiles(privatePartyId).isEmpty());
+        given().get(url + "?variant=preview").then().statusCode(404);
+    }
+
+    @Test
+    @TestSecurity(user = "host-sub")
+    void coverPreviewIsReplacedAtomicallyWithPartyCover() {
+        String json = """
+            {"title":"Party with cover","visibility":"PUBLIC","latitude":48.2,"longitude":16.3,
+             "time_start":"2030-01-01T10:00:00","time_end":"2030-01-01T11:00:00"}
+            """;
+        String url = "/api/parties/" + publicPartyId;
+        String preview = url + "/cover?variant=preview";
+        try {
+            given().multiPart("party", json, "application/json")
+                    .multiPart("cover", "cover.png", ImageFixtures.png(1800), "image/png")
+                    .put(url).then().statusCode(200);
+            assertEquals(1600, ImageFixtures.decode(given().get(url + "/cover").asByteArray()).getWidth());
+            assertEquals(640, ImageFixtures.decode(given().get(preview).asByteArray()).getWidth());
+            given().multiPart("party", json, "application/json")
+                    .multiPart("cover", "bad.png", new byte[]{1, 2}, "image/png")
+                    .put(url).then().statusCode(400);
+            assertEquals(640, ImageFixtures.decode(given().get(preview).asByteArray()).getWidth());
+            given().multiPart("party", json, "application/json")
+                    .multiPart("cover", "tiny.png", PNG, "image/png")
+                    .put(url).then().statusCode(200);
+            assertEquals(2, ImageFixtures.decode(given().get(preview).asByteArray()).getWidth());
+            given().delete(url).then().statusCode(204);
+            given().get(preview).then().statusCode(404);
+        } finally {
+            QuarkusTransaction.requiringNew().run(() -> em.createQuery("delete from PartyCoverPhoto where partyId = :id")
+                    .setParameter("id", publicPartyId).executeUpdate());
+        }
+    }
+
     // ---------- Serving ----------
 
     @Test
@@ -367,12 +415,14 @@ public class MediaResourceTest extends TestBase {
             .header("X-Content-Type-Options", "nosniff")
             .extract().asByteArray();
         assertArrayEquals(PNG, body);
+        assertArrayEquals(PNG, given().get("/api/media/{id}?variant=preview", mediaId).asByteArray());
     }
 
     @Test
     void serve_privatePartyItem_anonymous_isNotFound() throws IOException {
         Long mediaId = storedMedia(privatePartyId, PNG);
         given().when().get("/api/media/{id}", mediaId).then().statusCode(404);
+        given().get("/api/media/{id}?variant=preview", mediaId).then().statusCode(404);
     }
 
     @Test

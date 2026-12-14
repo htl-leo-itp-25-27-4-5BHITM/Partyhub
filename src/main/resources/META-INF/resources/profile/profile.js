@@ -383,7 +383,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const avatar = document.createElement("img");
     avatar.className = "follow-menu-avatar";
-    avatar.src = `/api/users/${user.id}/profile-picture`;
+    avatar.src = `/api/users/${user.id}/profile-picture?variant=preview`;
     avatar.alt = user.displayName || user.distinctName || t("profile.page.userFallback");
     avatar.onerror = function () {
       this.onerror = null;
@@ -1174,7 +1174,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       safeSetImgSrc(defaultAvatarDataUri());
     } else {
       const profilePictureUrl = await tryImageUrls([
-        `/api/users/${viewedUserId}/profile-picture`,
+        `/api/users/${viewedUserId}/profile-picture?variant=preview`,
       ]);
 
       safeSetImgSrc(profilePictureUrl || defaultAvatarDataUri());
@@ -1447,7 +1447,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       item.className = "search-result-item";
 
       const avatar = document.createElement("img");
-      avatar.src = `/api/users/${encodeURIComponent(user.id)}/profile-picture`;
+      avatar.src = `/api/users/${encodeURIComponent(user.id)}/profile-picture?variant=preview`;
       avatar.className = "search-result-avatar";
       avatar.addEventListener("error", () => { avatar.src = defaultAvatarDataUri(); }, { once: true });
       const info = document.createElement("div");
@@ -1903,7 +1903,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (party.hasCoverPhoto && party.id != null) {
       const preview = document.createElement("img");
       preview.alt = "";
-      window.authService.apiCall(`/api/parties/${encodeURIComponent(party.id)}/cover`, {
+      window.authService.apiCall(`/api/parties/${encodeURIComponent(party.id)}/cover?variant=preview`, {
         authRequired: false,
       }).then(async response => {
         if (!response.ok) return;

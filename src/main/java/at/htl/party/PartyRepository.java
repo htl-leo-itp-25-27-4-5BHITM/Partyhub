@@ -16,6 +16,7 @@ import java.util.Set;
 import at.htl.history.AttendanceEventType;
 import at.htl.history.HistoryRecorder;
 import at.htl.location.Location;
+import at.htl.media.ImageFiles;
 import at.htl.location.LocationRepository;
 import at.htl.bringalong.BringAlongChanged;
 import at.htl.bringalong.BringAlongService;
@@ -38,6 +39,9 @@ import jakarta.ws.rs.core.UriBuilder;
 @ApplicationScoped
 @Transactional
 public class PartyRepository {
+
+    @Inject
+    ImageFiles imageFiles;
 
     @Inject
     BringAlongService bringAlongService;
@@ -199,6 +203,9 @@ public class PartyRepository {
                 .setParameter("partyId", party.getId())
                 .getResultList();
         notifications.forEach(entityManager::remove);
+        party.getMedia().forEach(imageFiles::removeMediaAfterCommit);
+        entityManager.createQuery("delete from PartyCoverPhoto where partyId = :partyId")
+                .setParameter("partyId", party.getId()).executeUpdate();
         entityManager.remove(party);
         bringAlongChanged.fire(new BringAlongChanged(party.getId()));
     }
