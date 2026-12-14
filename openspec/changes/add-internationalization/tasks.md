@@ -64,7 +64,7 @@ Work on the feature branch `carla/feat`; never push to `main` directly. Commit i
 - [x] 7.6 Move all literal text in `login.ftl`, `register.ftl`, `login-update-password.ftl` (e.g. "Discover & Share", `alt`, titles) and all e-mail templates (html + text, `lang`/`dir`) to message keys; create `keycloak/i18n/required-base-keys.txt` by script from used base templates; verify `i18n:check` covers login and email bundles and a grep-based test finds no literal text in templates
 - [x] 7.7 Migrate `styles.css`/`divider.css` to logical properties with `--ph-*` tokens and mirror directional icons under `[dir=rtl]`; verify `lint:css` and an Arabic login screenshot with right-aligned form and switcher at the top left
 - [x] 7.8 Generate realm i18n fields into `realm-dev.json`/`realm-staging.json` and add idempotent `scripts/keycloak-configure-i18n.sh` (`--local`, `--dry-run`); verify locally with `--local --dry-run` then `--local` (do not run against the cluster), and that a re-run changes nothing
-- [ ] 7.9 Extend `scripts/tests/login-theme.test.cjs` to cover the switcher markup and bundle presence for every registry language; verify `node --test` passes
+- [x] 7.9 Extend `scripts/tests/login-theme.test.cjs` to cover the switcher markup and bundle presence for every registry language; verify `node --test` passes
 
 ## 8. App text migration and RTL
 
