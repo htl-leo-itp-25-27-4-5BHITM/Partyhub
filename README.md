@@ -141,9 +141,13 @@ deployments keep application data, Keycloak accounts and uploaded files.
 - **Gated:** a push to `main` runs `Test`; only if it succeeds does `Build and Push`
   build the images of that commit, and only if the build succeeds does its `deploy`
   job run `.github/workflows/deploy.yml`. A failed or skipped step deploys nothing.
-- **Incremental and pinned:** the deploy runs `kubectl apply` on the manifests in
-  `k8s/`, then `kubectl set image` to the commit's short-SHA image tag and waits for
-  the rollouts. Nothing is deleted, dropped, truncated or reseeded. The manifests
+- **Incremental and pinned:** `scripts/render-k8s.sh` fills the image tags into the
+  manifests in `k8s/`; the deploy applies them with `kubectl apply` and waits for the
+  rollouts. The backend uses the commit's short-SHA tag. Keycloak uses a tag made from
+  the content of its image (`scripts/keycloak-image-tag.sh`), so it restarts only when
+  its theme, providers, realm file, Dockerfile or manifest changed. Sign-in is down for
+  about two minutes during such a restart. After changing only a secret that Keycloak
+  reads (for example SMTP), restart it with `kubectl rollout restart deployment/keycloak`. Nothing is deleted, dropped, truncated or reseeded. The manifests
   keep `:latest` for manual `kubectl apply`; the next deploy pins the tag again.
   To redeploy a specific build, run the `Deploy` workflow manually with its tag.
   Rollback: `kubectl rollout undo deployment/quarkus` (and `deployment/keycloak`).
