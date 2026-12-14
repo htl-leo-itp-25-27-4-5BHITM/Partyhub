@@ -209,6 +209,8 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 @media (max-width: 720px) {
   .admin-split { grid-template-columns: 1fr; }
   .admin-top { align-items: flex-start; }
+  .admin-tabs { flex-wrap: wrap; }
+  .admin-tabs button { flex: 1 0 30%; }
 }
 
 /* Reports tab */
@@ -267,3 +269,10 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-detail > label { display: block; margin-top: 12px; font-size: .85rem; color: var(--admin-muted); }
 /* A single reported photo in the report detail stays compact. */
 .admin-detail > .admin-photo { max-width: 320px; }
+
+/* Settings: the admin account's sessions and authenticator devices */
+.admin-account-card { margin-top: 16px; }
+.admin-account-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.admin-account-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.admin-account-item > div { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.admin-account-item p { margin: 2px 0 0; }

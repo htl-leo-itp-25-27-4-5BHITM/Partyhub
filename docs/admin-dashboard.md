@@ -42,6 +42,22 @@ Console of the deployed realm:
 To remove someone's admin access, remove the realm role `admin` from their account; it takes effect when their
 current access token expires (a few minutes).
 
+## Settings: devices and password
+
+The **Settings** tab manages the signed-in admin account at Keycloak; PartyHub stores nothing of it.
+
+- **Signed-in devices** lists every session. Signing one out ends it at Keycloak; the device can keep access until its
+  access token expires (a few minutes).
+- **Allowed devices** lists the authenticator apps. Signing in needs the password and a code from any of them. Adding one
+  needs a new sign-in including a code from an already registered device, so an existing person approves the new one.
+  Removing one needs a sign-in within the last 5 minutes; the last device cannot be removed there.
+- **Password** opens Keycloak's password change.
+
+Several people can share one account, each with their own authenticator device. The audit log then shows only the account:
+write your name into the internal note. When someone leaves: remove their device, change the password, sign out all others.
+
+The deployed realm needs **Configure OTP** and **Update Password** enabled under Authentication → Required actions.
+
 ## Report priorities
 
 The **Reports** tab lists urgent entries first. The priority follows from the most severe pending report:
@@ -94,6 +110,9 @@ if that is intended.
   which disables the Keycloak account) and lifts the suspension again; reports and audit entries stay in the
   database. Set `PARTYHUB_TEST_URL` for another port and `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your
   local realm's dashboard admin is not `partyhub-admin`.
+
+- Browser, devices: `npm --prefix scripts/browser run test:admin-devices` with the same server. It creates a throwaway admin
+  account in the local Keycloak (bootstrap admin `admin`, `KEYCLOAK_ADMIN_PASSWORD`) and deletes it afterwards.
 
 ## Endpoints
 

@@ -44,7 +44,7 @@
     $("logoutButton").addEventListener("click", () => window.authService.logout());
     document.querySelectorAll(".admin-tabs [role=tab]").forEach((tab) => {
       tab.addEventListener("click", () => selectTab(tab));
-      tab.addEventListener("keydown", (event) => moveFocus(event, ".admin-tabs [role=tab]", selectTab));
+      tab.addEventListener("keydown", (event) => moveFocus(event, ".admin-tabs [role=tab]", (next) => selectTab(next)));
     });
     document.querySelectorAll(".admin-range button").forEach((button) => {
       button.addEventListener("click", () => selectRange(button));
@@ -67,12 +67,16 @@
       loadAudit(0);
     });
 
+    accountSettings = window.createAdminAccountSettings({ el, button, formatDateTime, setStatus, failureText, requestError });
+    if (new URLSearchParams(window.location.search).get("tab") === "settings") selectTab($("tab-settings"), accountSettings.takeResult());
     loadOverview();
   });
 
   // ---------- navigation ----------
 
-  function selectTab(tab) {
+  let accountSettings = null;
+
+  function selectTab(tab, message) {
     document.querySelectorAll(".admin-tabs [role=tab]").forEach((other) => {
       const selected = other === tab;
       other.setAttribute("aria-selected", String(selected));
@@ -85,6 +89,7 @@
     if (tab.id === "tab-parties" && !$("partyResults").childElementCount) runSearch("parties", "", 0);
     if (tab.id === "tab-reports") loadReports(reports.page);
     if (tab.id === "tab-audit") loadAudit(audit.page);
+    if (tab.id === "tab-settings") accountSettings.load(message);
   }
 
   function selectRange(button) {
