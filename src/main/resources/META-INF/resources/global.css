@@ -62,7 +62,7 @@
   --font-size-xxxxxl: 8rem;
   --font-size-xxxxxxl: 10rem;
 
-  --side-padding: 5vw;
+  --side-padding: 5vi;
 
   --screen-sm: 576px;
   --screen-md: 768px;
@@ -82,7 +82,7 @@
 
 html,
 body {
-  height: 100%;
+  block-size: 100%;
   margin: 0;
   padding: 0;
 }
@@ -159,18 +159,18 @@ a {
 .input_fields {
   background-color: #1a1040;
   color: white;
-  border-left: none;
-  border-right: none;
-  border-top: none;
-  border-bottom: #ffffff solid 3px;
-  padding-bottom: 0.1%;
-  padding-top: 8%;
+  border-inline-start: none;
+  border-inline-end: none;
+  border-block-start: none;
+  border-block-end: #ffffff solid 3px;
+  padding-block-end: 0.1%;
+  padding-block-start: 8%;
   font-size: 100%;
 }
 
 /* Gemeinsames App-Layout */
 .app-shell {
-  height: 100vh;
+  block-size: 100vb;
   display: flex;
   flex-direction: column;
 }
@@ -178,7 +178,7 @@ a {
 .page-container,
 .container {
   flex: 1;
-  min-height: 0;
+  min-block-size: 0;
   display: flex;
   flex-direction: column;
   padding: 16px 16px calc(var(--nav-height) + 18px);
@@ -194,7 +194,7 @@ a {
   display: inline-flex;
   align-items: center;
   padding: 7px 12px;
-  margin-bottom: 10px;
+  margin-block-end: 10px;
   border-radius: 999px;
   background: rgba(255, 46, 99, 0.14);
   border: 1px solid rgba(255, 46, 99, 0.25);
@@ -207,17 +207,17 @@ a {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 4.6vw, 2.6rem);
+  font-size: clamp(1.8rem, 4.6vi, 2.6rem);
   line-height: 1.05;
   color: var(--text-primary);
 }
 
 .page-subtitle {
-  margin-top: 10px;
+  margin-block-start: 10px;
   color: var(--text-secondary);
   font-size: 0.96rem;
   line-height: 1.4;
-  max-width: 560px;
+  max-inline-size: 560px;
   font-family: var(--font-body);
 }
 
@@ -233,10 +233,10 @@ a {
 /* Gemeinsame Bottom Navigation */
 .bottom-nav {
   position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  height: var(--nav-height);
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
+  inset-block-end: 12px;
+  block-size: var(--nav-height);
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -250,8 +250,8 @@ a {
 }
 
 .nav-btn {
-  min-width: 64px;
-  height: 64px;
+  min-inline-size: 64px;
+  block-size: 64px;
   padding: 8px 10px;
   border-radius: 20px;
   display: inline-flex;
@@ -269,10 +269,10 @@ a {
 
 .nav-badge {
   position: absolute;
-  top: 4px;
-  left: calc(50% + 4px);
-  min-width: 20px;
-  height: 20px;
+  inset-block-start: 4px;
+  inset-inline-start: calc(50% + 4px);
+  min-inline-size: 20px;
+  block-size: 20px;
   padding: 0 6px;
   border-radius: 999px;
   background: var(--accent-color);
@@ -309,8 +309,8 @@ a {
 }
 
 .nav-icon {
-  width: 24px;
-  height: 24px;
+  inline-size: 24px;
+  block-size: 24px;
   display: block;
 }
 
@@ -342,21 +342,21 @@ a {
   }
 
   .bottom-nav {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
+    inset-inline-start: 8px;
+    inset-inline-end: 8px;
+    inset-block-end: 8px;
     border-radius: 24px;
   }
 
   .nav-btn {
-    min-width: 56px;
-    height: 58px;
+    min-inline-size: 56px;
+    block-size: 58px;
     padding: 6px 8px;
   }
 
   .nav-icon {
-    width: 22px;
-    height: 22px;
+    inline-size: 22px;
+    block-size: 22px;
   }
 
   .nav-label {
@@ -365,3 +365,22 @@ a {
 }
 /* Keep protected content out of unauthenticated history snapshots. */
 body[data-auth-required]:not([data-auth-ready]) { visibility: hidden; }
+
+/* Right-to-left support: arrows and chevrons that point "forward" or "back" mirror in ar/he.
+   `scale` composes with a `transform` such as the rotate() of an expanded disclosure arrow. */
+[dir="rtl"] .icon-directional { scale: -1 1; }
+
+/* Names and user-written text take their direction from their own first strong character
+   (the CSS form of dir="auto"), so a Latin name stays readable in an Arabic layout and vice versa. */
+:is(.party-name, .party-title, .party-item__title, .map-event__title, .map-event__description, .description,
+    .party-detail-description, .distinct-name, .username-display, .username-fixed, .username-item, .username-btn,
+    .search-result-name, .search-result-distinct-name, .invited-name, .follow-menu-name, .user-card-name,
+    .ba-name, .website, .gallery-title),
+textarea,
+input:is(:not([type]), [type="text"], [type="search"]) {
+  unicode-bidi: plaintext;
+}
+
+/* E-mail addresses, URLs and phone numbers are always left-to-right. */
+input:is([type="email"], [type="url"], [type="tel"]) { direction: ltr; }
+

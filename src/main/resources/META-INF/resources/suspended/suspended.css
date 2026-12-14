@@ -3,8 +3,8 @@
   align-items: center;
   justify-content: center;
   /* global.css locks body to the viewport without scrolling; a long message or party list needs more room. */
-  height: auto;
-  min-height: 100vh;
+  block-size: auto;
+  min-block-size: 100vb;
   overflow-y: auto;
   margin: 0;
   padding: 16px;
@@ -15,7 +15,7 @@
 }
 
 .suspended-card {
-  width: min(480px, 100%);
+  inline-size: min(480px, 100%);
   padding: 28px 24px;
   border: 1px solid var(--border-soft, rgba(216, 204, 245, .14));
   border-radius: var(--ui-radius, 16px);
@@ -34,7 +34,7 @@
   grid-template-columns: max-content 1fr;
   gap: 6px 16px;
   margin: 0 0 16px;
-  text-align: left;
+  text-align: start;
 }
 
 .suspended-details dt { color: var(--text-muted, #aaa1bd); }
@@ -46,19 +46,19 @@
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--bg-tertiary, #2a2344);
-  text-align: left;
+  text-align: start;
 }
 
 .suspended-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .suspended-note { margin: 0 0 8px; font-size: .85rem; color: var(--text-muted, #aaa1bd); }
-.suspended-parties ul { margin: 0; padding-left: 1.2em; }
+.suspended-parties ul { margin: 0; padding-inline-start: 1.2em; }
 
 .suspended-actions { display: flex; justify-content: center; gap: 8px; }
 
 .suspended-button {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-block-size: 40px;
   padding: 0 18px;
   border: none;
   border-radius: 10px;

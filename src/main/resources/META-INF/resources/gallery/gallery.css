@@ -7,9 +7,9 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-block-end: 24px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .back-btn {
@@ -25,8 +25,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  inline-size: 40px;
+  block-size: 40px;
 }
 
 .back-btn:hover {
@@ -35,7 +35,7 @@
 
 .gallery-title {
   flex: 1;
-  min-width: 0;
+  min-inline-size: 0;
   margin: 0;
   overflow-wrap: anywhere;
   color: white;
@@ -51,14 +51,14 @@
 }
 
 .gallery-content {
-  margin-top: 16px;
+  margin-block-start: 16px;
 }
 
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 16px;
-  margin-top: 16px;
+  margin-block-start: 16px;
 }
 
 .gallery-item {
@@ -78,8 +78,8 @@
 .gallery-open-btn {
   appearance: none;
   display: block;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -96,8 +96,8 @@
 }
 
 .gallery-item img {
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
   display: block;
   transition: transform 0.2s ease;
@@ -111,8 +111,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   background: var(--bg-secondary);
   color: rgba(255, 255, 255, 0.5);
 }
@@ -162,16 +162,16 @@
 
 .gallery-status ul {
   margin: 6px 0 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 /* Delete control on tiles: always visible on touch, on hover/focus with a mouse */
 .media-delete-btn {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 34px;
-  height: 34px;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  inline-size: 34px;
+  block-size: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -210,10 +210,10 @@
 /* Modal/Lightbox styles */
 .image-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  inset-block-end: 0;
   background-color: rgba(0, 0, 0, 0.9);
   display: flex;
   align-items: center;
@@ -230,19 +230,19 @@
 }
 
 .modal-content {
-  max-width: 90vw;
-  max-height: 90vh;
+  max-inline-size: 90vi;
+  max-block-size: 90vb;
   position: relative;
 }
 
 /* Size from the viewport: a % max-height is ignored because .modal-content has no fixed height */
 .modal-image {
   display: block;
-  max-width: 80vw;
+  max-inline-size: 80vi;
   /* Leave room for the close/delete buttons above and the uploader info below */
-  max-height: 70vh;
-  width: auto;
-  height: auto;
+  max-block-size: 70vb;
+  inline-size: auto;
+  block-size: auto;
   object-fit: contain;
   border-radius: 8px;
 }
@@ -267,10 +267,10 @@
 
 .modal-delete {
   position: absolute;
-  top: -50px;
-  right: 48px;
-  width: 40px;
-  height: 40px;
+  inset-block-start: -50px;
+  inset-inline-end: 48px;
+  inline-size: 40px;
+  block-size: 40px;
 }
 
 .modal-delete[hidden] {
@@ -279,8 +279,8 @@
 
 .modal-close {
   position: absolute;
-  top: -50px;
-  right: 0;
+  inset-block-start: -50px;
+  inset-inline-end: 0;
   background: none;
   border: none;
   color: white;
@@ -292,7 +292,7 @@
 
 .modal-nav {
   position: absolute;
-  top: 50%;
+  inset-block-start: 50%;
   transform: translateY(-50%);
   background: rgba(255, 255, 255, 0.1);
   border: none;
@@ -313,11 +313,11 @@
 }
 
 .modal-prev {
-  left: -60px;
+  inset-inline-start: -60px;
 }
 
 .modal-next {
-  right: -60px;
+  inset-inline-end: -60px;
 }
 
 /* Responsive adjustments */
@@ -340,21 +340,21 @@
   }
 
   .modal-prev {
-    left: 8px;
+    inset-inline-start: 8px;
   }
 
   .modal-next {
-    right: 8px;
+    inset-inline-end: 8px;
   }
 
   .modal-close {
-    top: 10px;
-    right: 10px;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
   }
 
   .modal-delete {
-    top: 14px;
-    right: 58px;
+    inset-block-start: 14px;
+    inset-inline-end: 58px;
   }
 
   .gallery-action-btn {
@@ -376,14 +376,14 @@
 
 .gallery-join-hint p {
   margin: 0;
-  max-width: 32ch;
+  max-inline-size: 32ch;
 }
 
 .gallery-join-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: auto;
+  inline-size: auto;
   padding: 12px 20px;
   text-decoration: none;
   font-style: normal;

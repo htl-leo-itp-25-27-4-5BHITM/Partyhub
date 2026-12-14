@@ -41,6 +41,7 @@
       "followers": "Followers",
       "following": "Following",
       "unavailable": "This profile isn't available",
+      "ownProfileFailed": "We couldn't load your profile. Please try again or log out.",
       "settings": "Settings",
       "moreOptions": "More options",
       "report": "Report",

@@ -79,7 +79,9 @@
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     const buttons = [...document.querySelectorAll(".dash-range button")];
     const index = buttons.indexOf(event.currentTarget);
-    const next = buttons[(index + (event.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length];
+    // Arrow keys follow the visual order, which is mirrored in right-to-left languages.
+    const step = ({ ArrowRight: 1, ArrowLeft: -1 }[event.key]) * (document.documentElement.dir === "rtl" ? -1 : 1);
+    const next = buttons[(index + step + buttons.length) % buttons.length];
     next.focus();
     selectRange(next.dataset.range);
   }

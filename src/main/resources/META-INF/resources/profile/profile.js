@@ -875,7 +875,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // The account has no PartyHub profile (yet); never fall back to someone else's profile.
-    failUserLoad("Own profile unavailable");
+    failUserLoad("own_profile_unavailable");
   }
 
   /** The own profile could not be loaded: offer a retry and a way out instead of a dead end. */
@@ -890,16 +890,16 @@ document.addEventListener("DOMContentLoaded", async function () {
     summary.after(container);
     const hint = document.createElement("p");
     hint.className = "muted";
-    hint.textContent = "We couldn't load your profile. Please try again or log out.";
+    i18n.bind(hint, "profile.page.ownProfileFailed");
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "follow-action-main";
-    retry.textContent = "Try again";
+    i18n.bind(retry, "common.ui.tryAgain");
     retry.addEventListener("click", () => window.location.reload());
     const logout = document.createElement("button");
     logout.type = "button";
     logout.className = "logout-btn";
-    logout.textContent = "Log out";
+    i18n.bind(logout, "common.ui.logOut");
     logout.addEventListener("click", () => window.authService.logout());
     container.append(hint, retry, logout);
   }

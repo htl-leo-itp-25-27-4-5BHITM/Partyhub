@@ -96,9 +96,9 @@
   function moveFocus(event, selector, activate) {
     const items = [...document.querySelectorAll(selector)];
     const index = items.indexOf(event.currentTarget);
-    let next = null;
-    if (event.key === "ArrowRight") next = items[(index + 1) % items.length];
-    if (event.key === "ArrowLeft") next = items[(index - 1 + items.length) % items.length];
+    // Arrow keys follow the visual order, which is mirrored in right-to-left languages.
+    const step = ({ ArrowRight: 1, ArrowLeft: -1 }[event.key] || 0) * (document.documentElement.dir === "rtl" ? -1 : 1);
+    const next = step ? items[(index + step + items.length) % items.length] : null;
     if (next) {
       event.preventDefault();
       activate(next);

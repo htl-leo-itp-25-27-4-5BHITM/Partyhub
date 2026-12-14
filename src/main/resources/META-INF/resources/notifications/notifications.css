@@ -1,5 +1,5 @@
 :root {
-  --panel-width: min(520px, 94vw);
+  --panel-width: min(520px, 94vi);
   --accent: #56F27C;
   --danger: #FF2E63;
 }
@@ -7,8 +7,8 @@
 * { box-sizing: border-box; }
 
 .notif-panel {
-  width:100%;
-  max-width: none;
+  inline-size:100%;
+  max-inline-size: none;
   position: static;            /* not fixed */
   margin: 0;
   background: transparent;
@@ -19,7 +19,7 @@
   z-index: auto;
   /* .container clips overflow, so the panel itself must scroll */
   flex: 1;
-  min-height: 0;
+  min-block-size: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -28,16 +28,16 @@
   display:flex;
   flex-direction:column;
   gap:10px;
-  max-height: none;   /* kein Begrenzen */
+  max-block-size: none;   /* kein Begrenzen */
   overflow: visible;  /* keine Scrollbar hier */
   padding:6px 0;
-  margin-top: 0;
+  margin-block-start: 0;
 }
 
 .username-fixed {
   position: static;
-  top: auto;
-  left: auto;
+  inset-block-start: auto;
+  inset-inline-start: auto;
   z-index: auto;
   color: #fff;
   font-weight: 700;
@@ -47,12 +47,12 @@
   font-size: 1.2rem;    /* larger */
   pointer-events: auto;
   display: inline-block; /* stays inline in the flow */
-  margin-top: 8px;     /* smaller spacing above */
-  margin-bottom: 6px;   /* reduced spacing below */
+  margin-block-start: 8px;     /* smaller spacing above */
+  margin-block-end: 6px;   /* reduced spacing below */
 }
 
 /* List: compact spacing directly below the title */
-.notif-list { margin-top: 6px; }
+.notif-list { margin-block-start: 6px; }
 
 /* Card: slightly brighter background, no visible border - only shadow for separation */
 .notif-card {
@@ -87,13 +87,13 @@
   display:flex;
   align-items:center;
   justify-content:center;
-  margin-right:6px;
+  margin-inline-end:6px;
 }
 
 .avatar-link {
   display:inline-block;
-  width:40px;
-  height:40px;
+  inline-size:40px;
+  block-size:40px;
   border-radius:50%;
   overflow:hidden;
   border:1px solid rgba(255,255,255,0.1);
@@ -101,14 +101,14 @@
 }
 
 .avatar-link img {
-  width:100%;
-  height:100%;
+  inline-size:100%;
+  block-size:100%;
   object-fit:cover;
   display:block;
 }
 
 /* ensure text area shrinks correctly beside avatar */
-.notif-text { flex:1 1 auto; min-width:0; }
+.notif-text { flex:1 1 auto; min-inline-size:0; }
 
 /* make actions align to right */
 .notif-actions { flex: 0 0 auto; }
@@ -248,13 +248,14 @@
 .notif-time {
   font-size:0.72rem; /* reduced from 0.78rem */
   color:rgba(255,255,255,0.6);
-  margin-top:4px;
+  margin-block-start:4px;
   font-family: var(--font-body);
 }
 
 .toast-container {
   position: fixed;
-  bottom: 24px;
+  inset-block-end: 24px;
+  /* stylelint-disable-next-line logical-css/require-logical-properties -- centred with translateX(-50%), the same in both directions */
   left: 50%;
   transform: translateX(-50%);
   z-index: 9999;
@@ -283,21 +284,21 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 240px;
+  min-inline-size: 240px;
 }
 
 .toast-icon {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  inline-size: 20px;
+  block-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .toast-icon svg {
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   display: block;
 }
 
@@ -340,7 +341,7 @@
 }
 
 .confirm-dialog {
-  width: min(360px, 100%);
+  inline-size: min(360px, 100%);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 12px;
   background: var(--bg-tertiary);
@@ -352,20 +353,20 @@
 }
 
 .confirm-icon {
-  width: 38px;
-  height: 38px;
+  inline-size: 38px;
+  block-size: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   color: var(--danger);
   background: rgba(255,46,99,0.12);
-  margin-bottom: 12px;
+  margin-block-end: 12px;
 }
 
 .confirm-icon svg {
-  width: 22px;
-  height: 22px;
+  inline-size: 22px;
+  block-size: 22px;
   display: block;
 }
 
@@ -395,13 +396,13 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 18px;
+  margin-block-start: 18px;
 }
 
 .confirm-btn {
   border: 0;
   border-radius: 8px;
-  min-height: 38px;
+  min-block-size: 38px;
   padding: 0 14px;
   color: #fff;
   font-family: var(--font-body);
@@ -465,14 +466,14 @@ body.notifications-page {
 }
 
 body.notifications-page .app-shell {
-  height: auto;
-  min-height: 100dvh;
+  block-size: auto;
+  min-block-size: 100dvb;
 }
 
 body.notifications-page .app-shell > .container {
   overflow: visible;
   flex: none;
-  padding-bottom: calc(var(--nav-height, 72px) + 40px + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--nav-height, 72px) + 40px + env(safe-area-inset-bottom, 0px));
 }
 
 body.notifications-page .notif-panel {
@@ -488,7 +489,7 @@ body.notifications-page .notif-panel {
 }
 
 .notif-day-group + .notif-day-group {
-  margin-top: 14px;
+  margin-block-start: 14px;
 }
 
 .notif-day-heading {
@@ -522,11 +523,11 @@ body.notifications-page .notif-panel {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 16px;
-  height: 16px;
+  inline-size: 16px;
+  block-size: 16px;
   border-radius: 50%;
   border: 2px solid currentColor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   animation: notif-spin 0.7s linear infinite;
 }
 
@@ -542,8 +543,8 @@ body.notifications-page .notif-panel {
 
 /* ---------- Small "x" for follow notifications (remove with one click) ---------- */
 .notif-actions .btn-dismiss.btn-quick-dismiss {
-  width: 28px;
-  height: 28px;
+  inline-size: 28px;
+  block-size: 28px;
   padding: 0;
   border-radius: 50%;
   background: transparent;
@@ -557,6 +558,6 @@ body.notifications-page .notif-panel {
 }
 
 .notif-actions .btn-quick-dismiss.is-loading::after {
-  width: 12px;
-  height: 12px;
+  inline-size: 12px;
+  block-size: 12px;
 }

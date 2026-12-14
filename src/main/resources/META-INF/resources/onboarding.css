@@ -4,7 +4,7 @@
 
 [data-onboarding] {
   margin-block: 0.75rem 1rem;
-  padding: clamp(0.75rem, 3vw, 1rem);
+  padding: clamp(0.75rem, 3vi, 1rem);
   border: 1px solid var(--border-soft);
   border-radius: var(--ui-radius);
   background: var(--bg-surface);
@@ -18,7 +18,7 @@
 
 [data-onboarding] p {
   margin: 0.35rem 0 0.75rem;
-  max-width: 65ch;
+  max-inline-size: 65ch;
   color: var(--text-secondary);
   font-size: 0.925rem;
 }
@@ -32,14 +32,14 @@
 .onboarding-actions :is(a, button) {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-block-size: 44px;
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--border-soft);
   border-radius: 0.65rem;
   color: var(--text-primary);
   background: var(--bg-elevated);
   font: 600 0.9rem/1.3 var(--font-family);
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   cursor: pointer;
 }
@@ -61,11 +61,11 @@
 
 dialog[data-onboarding="home"] {
   box-sizing: border-box;
-  width: min(720px, calc(100% - 24px));
-  max-width: none;
-  max-height: calc(100dvh - 24px);
+  inline-size: min(720px, calc(100% - 24px));
+  max-inline-size: none;
+  max-block-size: calc(100dvb - 24px);
   margin: auto;
-  padding: clamp(22px, 5vw, 44px);
+  padding: clamp(22px, 5vi, 44px);
   background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
   border-color: color-mix(in srgb, var(--text-primary) 24%, transparent);
   overscroll-behavior: contain;
@@ -78,11 +78,11 @@ dialog[data-onboarding="home"]::backdrop {
 .onboarding-logo {
   display: block;
   object-fit: contain;
-  margin-bottom: 0.875rem;
+  margin-block-end: 0.875rem;
 }
 
 [data-onboarding="home"] h2 {
-  font-size: clamp(1.625rem, 4vw, 2.25rem);
+  font-size: clamp(1.625rem, 4vi, 2.25rem);
 }
 
 [data-onboarding] .onboarding-progress {
@@ -90,7 +90,7 @@ dialog[data-onboarding="home"]::backdrop {
 }
 
 [data-onboarding] h2 + .onboarding-actions {
-  margin-top: 1rem;
+  margin-block-start: 1rem;
 }
 
 [data-onboarding="home"][data-step="choose"] .onboarding-actions {
@@ -104,8 +104,8 @@ dialog[data-onboarding="home"]::backdrop {
 }
 
 [data-onboarding] .onboarding-skip {
-  min-height: 44px;
-  margin-top: 0.625rem;
+  min-block-size: 44px;
+  margin-block-start: 0.625rem;
   padding: 0.5rem 0.25rem;
   color: var(--text-secondary);
   font: inherit;
@@ -155,7 +155,7 @@ dialog[data-onboarding="home"]::backdrop {
 }
 
 dialog[data-onboarding="home"] .onboarding-actions :is(a, button) {
-  min-height: 48px;
+  min-block-size: 48px;
   padding-inline: 1rem;
   font-size: 1rem;
   border-color: color-mix(in srgb, currentColor 32%, transparent);
@@ -173,9 +173,9 @@ dialog[data-onboarding="home"] .onboarding-skip {
 [data-onboarding] .onboarding-back {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 0.875rem;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block-end: 0.875rem;
   padding: 0;
   border: 1px solid var(--border-soft);
   border-radius: 0.65rem;
@@ -197,7 +197,7 @@ dialog[data-onboarding="home"] .onboarding-skip {
 
 [data-onboarding] .onboarding-footer:not(:empty) {
   align-items: center;
-  margin-top: 1.25rem;
+  margin-block-start: 1.25rem;
 }
 
 [data-onboarding] .onboarding-footer .onboarding-primary {
