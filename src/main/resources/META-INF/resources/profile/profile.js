@@ -344,7 +344,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     newUrl.searchParams.delete("handle");
     newUrl.searchParams.delete("id");
     window.history.replaceState({}, "", newUrl);
-    loadUserDataById(ownId);
+    loadUserDataById(ownId, true);
     window.scrollTo({ top: 0 });
   }
 
@@ -840,6 +840,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   // -----------------------------
   // Init profile load
   // -----------------------------
+  // True when the page shows the signed-in user's own profile (no handle or id in the URL).
+  let ownProfileRequested = false;
+
   function initProfileLoad() {
     const urlParams = new URLSearchParams(window.location.search);
     const userHandle = urlParams.get("handle");
@@ -862,14 +865,42 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
+    ownProfileRequested = true;
     const stored = getStoredUserId();
 
     if (stored != null) {
-      loadUserDataById(stored);
+      loadUserDataById(stored, true);
       return;
     }
 
-    loadUserDataById(1);
+    // The account has no PartyHub profile (yet); never fall back to someone else's profile.
+    failUserLoad("Own profile unavailable");
+  }
+
+  /** The own profile could not be loaded: offer a retry and a way out instead of a dead end. */
+  function renderOwnProfileRecovery() {
+    document.getElementById("actionButton")?.replaceChildren();
+    document.getElementById("ownProfileRecovery")?.remove();
+    const summary = document.querySelector("#profileContainer .profile-summary");
+    if (!summary) return;
+    const container = document.createElement("div");
+    container.id = "ownProfileRecovery";
+    container.className = "own-profile-recovery";
+    summary.after(container);
+    const hint = document.createElement("p");
+    hint.className = "muted";
+    hint.textContent = "We couldn't load your profile. Please try again or log out.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "follow-action-main";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", () => window.location.reload());
+    const logout = document.createElement("button");
+    logout.type = "button";
+    logout.className = "logout-btn";
+    logout.textContent = "Log out";
+    logout.addEventListener("click", () => window.authService.logout());
+    container.append(hint, retry, logout);
   }
 
   function failUserLoad(reason) {
@@ -911,7 +942,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     renderParties([]);
-    renderActionButton().catch(() => {});
+    if (ownProfileRequested) {
+      renderOwnProfileRecovery();
+    } else {
+      renderActionButton().catch(() => {});
+    }
     closeFollowMenu();
   }
 
@@ -1088,6 +1123,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   // Load user
   // -----------------------------
   function loadUserDataByHandle(userHandle) {
+    ownProfileRequested = false;
     window.authService.apiCall(`/api/users/handle/${encodeURIComponent(userHandle)}`)
       .then((response) => {
         if (!response.ok) {
@@ -1103,7 +1139,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
   }
 
-  function loadUserDataById(userId) {
+  function loadUserDataById(userId, own = false) {
+    ownProfileRequested = own;
     window.authService.apiCall(`/api/users/${encodeURIComponent(userId)}`)
       .then((response) => {
         if (!response.ok) {
@@ -1120,6 +1157,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   async function updateUserProfile(user) {
+    document.getElementById("ownProfileRecovery")?.remove();
     viewedUserId = user?.id ?? null;
     viewedUser = user || null;
     updateBackToOwnProfileButton();

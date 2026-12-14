@@ -23,7 +23,8 @@ The backend checks it on every `/api/admin/**` request; the browser only uses it
 the realm role `admin` (added together with PR #264). Keycloak imports a realm only when it does not exist yet; for an
 existing local realm create such a user in the Admin Console (http://localhost:8000, realm `partyhub` → Users → Add
 user, then Role mapping → Assign role → realm role `admin`). Sign in at http://localhost:8080 with that account; the
-app opens the admin area. `realm-staging.json` deliberately contains no dashboard admin, so no deployed realm gets one
+app opens the admin area. For convenience the local Keycloak admin `admin` / `admin` also has the realm role `admin`
+and opens the dashboard; this applies to `realm-dev.json` only. `realm-staging.json` deliberately contains no dashboard admin, so no deployed realm gets one
 with a password from the repository.
 
 ## Production

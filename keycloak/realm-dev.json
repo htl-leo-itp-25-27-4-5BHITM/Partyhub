@@ -76,6 +76,9 @@
           "temporary": false
         }
       ],
+      "realmRoles": [
+        "admin"
+      ],
       "clientRoles": {
         "realm-management": [
           "realm-admin"
