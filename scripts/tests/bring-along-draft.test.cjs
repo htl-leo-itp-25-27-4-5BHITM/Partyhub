@@ -2,6 +2,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { englishI18n } = require('../../src/test/js/i18n-test-helper.cjs');
+const { createFormatter } = require('../../src/main/resources/META-INF/resources/format.js');
+const englishFormat = () => createFormatter(() => ({ language: 'en', region: 'AT', prefs: {} }));
 
 test('resuming before DOM initialization restores staged and unfinished bring-along items', () => {
   let ready;
@@ -13,7 +16,7 @@ test('resuming before DOM initialization restores staged and unfinished bring-al
     getElementById(id) { if (!nodes.has(id)) nodes.set(id, element()); return nodes.get(id); },
     createElement: element,
   };
-  const window = {};
+  const window = { partyhubI18n: englishI18n(), partyhubFormat: englishFormat() };
   vm.runInNewContext(fs.readFileSync('src/main/resources/META-INF/resources/addParty/bringAlongStep.js', 'utf8'), { document, window });
   const saved = { items: [{name: 'Ice', quantity: 3, unit: 'bags', status: 'new'}],
     editingIndex: null, pending: {name: 'Chips', quantity: '2', unit: 'packs'} };

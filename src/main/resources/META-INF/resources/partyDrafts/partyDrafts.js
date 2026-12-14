@@ -1,8 +1,11 @@
 (function () {
   let ready = false;
   let elements;
+  const t = (key, options) => window.partyhubI18n.t(key, options);
 
   document.addEventListener("DOMContentLoaded", async () => {
+    await window.partyhubI18n.ready();
+    window.partyhubI18n.onChange(() => { if (ready) render(); });
     if (window.requireAuth && !(await window.requireAuth())) return;
     elements = {
       list: document.getElementById("draftsList"),
@@ -27,8 +30,8 @@
     return window.PartyDrafts.forUser(userId);
   }
 
-  function showError(message) {
-    elements.errorMessage.textContent = message;
+  function showError(key) {
+    window.partyhubI18n.bind(elements.errorMessage, key);
     elements.error.hidden = false;
     elements.empty.hidden = true;
   }
@@ -43,7 +46,7 @@
       elements.empty.hidden = drafts.length + unreadable.length > 0;
     } catch (error) {
       elements.list.replaceChildren();
-      showError("Drafts could not be loaded. Check that browser storage is available, then try again.");
+      showError("addParty.drafts.loadFailed");
     }
   }
 
@@ -51,19 +54,19 @@
     const row = document.createElement("li");
     row.className = "drafts-row";
     const label = document.createElement("span");
-    label.textContent = "Unreadable draft";
+    label.textContent = t("addParty.drafts.unreadable");
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "drafts-action drafts-delete";
-    remove.textContent = "Delete";
-    remove.setAttribute("aria-label", "Delete unreadable draft");
+    remove.textContent = t("addParty.drafts.delete");
+    remove.setAttribute("aria-label", t("addParty.drafts.deleteUnreadable"));
     remove.addEventListener("click", () => {
-      if (!window.confirm("Delete this unreadable draft? This cannot be undone.")) return;
+      if (!window.confirm(t("addParty.drafts.confirmDeleteUnreadable"))) return;
       try {
         const removed = currentStore().removeUnreadable(draft.id);
         render();
-        elements.status.textContent = removed ? "Draft deleted." : "Draft changed. The list has been refreshed.";
-      } catch { showError("Draft could not be deleted. Please try again."); }
+        elements.status.textContent = t(removed ? "addParty.drafts.deleted" : "addParty.drafts.changed");
+      } catch { showError("addParty.drafts.deleteFailed"); }
     });
     row.append(label, remove);
     return row;
@@ -71,7 +74,7 @@
 
   function makeRow(draft) {
     const title = typeof draft.fields?.title === "string" && draft.fields.title.trim()
-      ? draft.fields.title.trim() : "Untitled party";
+      ? draft.fields.title.trim() : t("addParty.drafts.untitled");
     const href = `/addParty/addParty.html?draft=${encodeURIComponent(draft.id)}`;
     const row = document.createElement("li");
     row.className = "drafts-row";
@@ -88,9 +91,7 @@
       const updated = document.createElement("time");
       updated.className = "drafts-updated";
       updated.dateTime = date.toISOString();
-      updated.textContent = `Edited ${new Intl.DateTimeFormat(undefined, {
-        dateStyle: "medium", timeStyle: "short",
-      }).format(date)}`;
+      updated.textContent = t("addParty.drafts.edited", { date: window.partyhubFormat.dateTime(date) });
       details.append(updated);
     }
 
@@ -99,21 +100,21 @@
     const resume = document.createElement("a");
     resume.className = "drafts-action";
     resume.href = href;
-    resume.textContent = "Continue editing";
-    resume.setAttribute("aria-label", `Continue editing ${title}`);
+    resume.textContent = t("addParty.drafts.continue");
+    resume.setAttribute("aria-label", t("addParty.drafts.continueNamed", { title }));
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "drafts-action drafts-delete";
-    remove.textContent = "Delete";
-    remove.setAttribute("aria-label", `Delete ${title}`);
+    remove.textContent = t("addParty.drafts.delete");
+    remove.setAttribute("aria-label", t("addParty.drafts.deleteNamed", { title }));
     remove.addEventListener("click", () => {
-      if (!window.confirm(`Delete “${title}”? This cannot be undone.`)) return;
+      if (!window.confirm(t("addParty.drafts.confirmDelete", { title }))) return;
       try {
         currentStore().remove(draft.id);
         render();
-        if (elements.error.hidden) elements.status.textContent = "Draft deleted.";
+        if (elements.error.hidden) elements.status.textContent = t("addParty.drafts.deleted");
       } catch (error) {
-        showError("Draft could not be deleted. Please try again.");
+        showError("addParty.drafts.deleteFailed");
       }
     });
     actions.append(resume, remove);

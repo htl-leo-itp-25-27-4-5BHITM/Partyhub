@@ -9,6 +9,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (window.requireAuth && !(await window.requireAuth())) {
     return;
   }
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
+  const format = window.partyhubFormat;
+  await i18n.ready();
 
   const form = document.querySelector(".party-form");
   const continueBtn = document.getElementById("continueBtn");
@@ -34,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const file = coverInput.files[0];
     if (file && (file.size === 0 || file.size > maxCoverSize)) {
       coverInput.value = "";
-      showFeedback("Choose an image up to 5 MiB.", "error");
+      showFeedback("addParty.form.coverTooLarge", "error");
     } else {
       clearFeedback();
     }
@@ -98,12 +102,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   const isEditMode = Boolean(editPartyId);
 
   const stepTitles = {
-    1: isEditMode ? "Edit Party" : "Add new Party",
-    2: "Who can attend the party?",
-    3: "Other Infos",
-    4: "What should guests bring?",
-    5: "Map Preview",
+    1: isEditMode ? "addParty.steps.edit" : "addParty.steps.create",
+    2: "addParty.steps.guests",
+    3: "addParty.steps.details",
+    4: "addParty.steps.bring",
+    5: "addParty.steps.map",
   };
+
+  // The hidden inputs keep the machine format ("d.m.Y H:i", also stored in drafts); the visible
+  // inputs show the date in the app language and formats. DISPLAY_FORMAT marks that case.
+  const INPUT_FORMAT = "d.m.Y H:i";
+  const DISPLAY_FORMAT = "partyhub-display";
 
   let draftStore = null;
   let activeDraftId = null;
@@ -117,8 +126,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupVisibilityButtons();
     setupAddressSearch();
 
+    i18n.onChange(() => {
+      setupFlatpickr();
+      if (userList?.childElementCount) loadUsers();
+    });
+
     if (isEditMode) {
-      continueBtn.textContent = "Continue";
+      i18n.bind(continueBtn, "addParty.form.continue");
       await loadPartyForEdit(editPartyId);
       await window.BringAlongStep?.load(editPartyId);
     }
@@ -178,19 +192,19 @@ document.addEventListener("DOMContentLoaded", async () => {
           activeDraftId = saved.id;
           restoreDraft(saved);
         } else {
-          showFeedback("Draft not found. You can start a new party.", "error");
+          showFeedback("addParty.form.draftNotFound", "error");
         }
       } catch (error) {
         console.warn("Draft could not be opened", error);
         // Do not overwrite a draft we could not load.
         save.disabled = true;
-        showFeedback("This draft could not be opened. Return to Drafts and try again.", "error");
+        showFeedback("addParty.form.draftUnreadable", "error");
       }
     }
     function showSavedState(saved) {
       save.dataset.saved = String(saved);
       save.setAttribute("aria-disabled", String(saved));
-      document.getElementById("draftSaveLabel").textContent = saved ? "Saved" : "Save draft";
+      i18n.bind(document.getElementById("draftSaveLabel"), saved ? "addParty.form.saved" : "addParty.form.saveDraft");
     }
     markDraftChanged = () => showSavedState(false);
     showSavedState(Boolean(activeDraftId) && !save.disabled);
@@ -220,7 +234,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         showSavedState(true);
       } catch {
         showSavedState(false);
-        showFeedback("Draft could not be saved. Please try again.", "error");
+        showFeedback("addParty.form.draftSaveFailed", "error");
       }
     });
   }
@@ -237,13 +251,40 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Drafts saved before currencies existed have no fee_currency and stay EUR.
     if (!Object.hasOwn(saved.fields, "fee_currency")) setInputValue("fee_currency", DEFAULT_CURRENCY);
     updateFeeStep();
-    fpStart?.setDate(saved.fields.time_start || null, false, "d.m.Y H:i");
-    fpEnd?.setDate(saved.fields.time_end || null, false, "d.m.Y H:i");
+    fpStart?.setDate(saved.fields.time_start || null, false, INPUT_FORMAT);
+    fpEnd?.setDate(saved.fields.time_end || null, false, INPUT_FORMAT);
     readFormIntoState();
     window.BringAlongStep?.restore(saved.bringAlong);
     currentStep = Math.min(LAST_STEP, Math.max(1, Number(saved.step) || 1));
   }
 
+  /**
+   * flatpickr locale built from the app language (task 8.3): month and weekday names, day
+   * periods, clock and first weekday from format.js, control labels from the catalog. This
+   * covers every registry language without loading flatpickr's own locale files.
+   */
+  function pickerLocale() {
+    return {
+      ...format.calendarNames(),
+      firstDayOfWeek: format.weekStart() % 7,
+      rangeSeparator: t("addParty.picker.rangeSeparator"),
+      weekAbbreviation: t("addParty.picker.weekAbbreviation"),
+      scrollTitle: t("addParty.picker.scrollTitle"),
+      toggleTitle: t("addParty.picker.toggleTitle"),
+      yearAriaLabel: t("addParty.picker.year"),
+      monthAriaLabel: t("addParty.picker.month"),
+      hourAriaLabel: t("addParty.picker.hour"),
+      minuteAriaLabel: t("addParty.picker.minute"),
+      time_24hr: !format.hour12(),
+      ordinal: () => "",
+    };
+  }
+
+  function formatPickerDate(date, pattern) {
+    return pattern === DISPLAY_FORMAT ? format.dateTime(date) : flatpickr.formatDate(date, pattern);
+  }
+
+  /** Creates the pickers, or re-creates them with the same dates after a language switch. */
   function setupFlatpickr() {
     if (typeof flatpickr === "undefined") {
       console.error("Flatpickr was not loaded.");
@@ -251,12 +292,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const earliestDate = isEditMode ? undefined : "today";
+    const startDates = fpStart?.selectedDates || [];
+    const endDates = fpEnd?.selectedDates || [];
+    fpStart?.destroy();
+    fpEnd?.destroy();
+    const common = {
+      enableTime: true,
+      dateFormat: INPUT_FORMAT,
+      altInput: true,
+      altFormat: DISPLAY_FORMAT,
+      formatDate: formatPickerDate,
+      locale: pickerLocale(),
+      time_24hr: !format.hour12(),
+      minDate: earliestDate,
+    };
 
     fpStart = flatpickr("#time_start", {
-      enableTime: true,
-      dateFormat: "d.m.Y H:i",
-      time_24hr: true,
-      minDate: earliestDate,
+      ...common,
       onChange: function (selectedDates) {
         state.time_start = selectedDates[0] ?? null;
         fpEnd?.set("minDate", state.time_start ?? earliestDate);
@@ -264,16 +316,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     fpEnd = flatpickr("#time_end", {
-      enableTime: true,
-      dateFormat: "d.m.Y H:i",
-      time_24hr: true,
-      minDate: earliestDate,
+      ...common,
+      minDate: state.time_start ?? earliestDate,
       onChange: function (selectedDates) {
         if (selectedDates.length > 0) {
           state.time_end = selectedDates[0];
         }
       },
     });
+
+    // The visible inputs are flatpickr's copies; their placeholders follow the language too.
+    i18n.bindAttr(fpStart.altInput, "placeholder", "addParty.form.startTime");
+    i18n.bindAttr(fpEnd.altInput, "placeholder", "addParty.form.endTime");
+    if (startDates.length) fpStart.setDate(startDates, false);
+    if (endDates.length) fpEnd.setDate(endDates, false);
   }
 
   function setupStepButtons() {
@@ -500,9 +556,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       users = uniqueUsersById(users);
 
       if (!users || users.length === 0) {
-        userList.innerHTML = currentUserId
-          ? "<p>No friends found.</p>"
-          : "<p>No users found.</p>";
+        showUserListMessage(currentUserId ? "addParty.form.noFriends" : "addParty.form.noUsers");
         return;
       }
 
@@ -515,7 +569,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           user.displayName ||
           user.name ||
           user.email ||
-          `User ${id}`;
+          t("addParty.form.userFallback", { id });
 
         if (!id) {
           return;
@@ -548,8 +602,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     } catch (error) {
       console.error("Error loading users:", error);
-      userList.innerHTML = "<p>Users could not be loaded.</p>";
+      showUserListMessage("addParty.form.usersFailed");
     }
+  }
+
+  function showUserListMessage(key) {
+    const message = document.createElement("p");
+    i18n.bind(message, key);
+    userList.replaceChildren(message);
   }
 
   async function fetchUsers(url) {
@@ -721,7 +781,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       await loadExistingInvitesForEdit(id, currentUserId);
     } catch (error) {
       console.error("Error loading party:", error);
-      showFeedback("Party could not be loaded.", "error");
+      showFeedback("addParty.form.loadFailed", "error");
     }
   }
 
@@ -1054,7 +1114,7 @@ function parseBackendDate(value) {
     });
 
     if (stepTitle) {
-      stepTitle.textContent = stepTitles[stepNumber] || "";
+      if (stepTitles[stepNumber]) i18n.bind(stepTitle, stepTitles[stepNumber]);
     }
 
     updateWizard(stepNumber);
@@ -1062,10 +1122,10 @@ function parseBackendDate(value) {
     if (markChanged) markDraftChanged();
 
     if (stepNumber === LAST_STEP) {
-      continueBtn.textContent = isEditMode ? "Save changes" : "Create party";
+      i18n.bind(continueBtn, isEditMode ? "addParty.form.saveChanges" : "addParty.form.createParty");
       showMapPreview();
     } else {
-      continueBtn.textContent = "Continue";
+      i18n.bind(continueBtn, "addParty.form.continue");
     }
   }
 
@@ -1092,32 +1152,32 @@ function parseBackendDate(value) {
 
     if (stepNumber === 1) {
       if (!state.title.trim()) {
-        showFeedback("Please enter a name for the party.", "error");
+        showFeedback("addParty.validation.name", "error");
         return false;
       }
 
       if (!state.description.trim()) {
-        showFeedback("Please enter a description.", "error");
+        showFeedback("addParty.validation.description", "error");
         return false;
       }
 
       if (!state.time_start) {
-        showFeedback("Please enter a start time.", "error");
+        showFeedback("addParty.validation.start", "error");
         return false;
       }
 
       if (!state.time_end) {
-        showFeedback("Please enter an end time.", "error");
+        showFeedback("addParty.validation.end", "error");
         return false;
       }
 
       if (state.time_end <= state.time_start) {
-        showFeedback("The end time must be after the start time.", "error");
+        showFeedback("addParty.validation.endBeforeStart", "error");
         return false;
       }
 
       if (!state.location_address.trim()) {
-        showFeedback("Please enter an address.", "error");
+        showFeedback("addParty.validation.address", "error");
         return false;
       }
 
@@ -1126,9 +1186,7 @@ function parseBackendDate(value) {
 
     if (stepNumber === 2) {
       if (visibility === "private" && selectedUsers.length === 0) {
-        const confirmPrivateWithoutUsers = confirm(
-          "You have not selected anyone. Do you still want to continue?"
-        );
+        const confirmPrivateWithoutUsers = confirm(t("addParty.validation.noGuests"));
 
         if (!confirmPrivateWithoutUsers) {
           return false;
@@ -1143,17 +1201,17 @@ function parseBackendDate(value) {
       const maxAge = state.max_age;
 
       if (minAge !== null && minAge < 0) {
-        showFeedback("The minimum age cannot be negative.", "error");
+        showFeedback("addParty.validation.minAgeNegative", "error");
         return false;
       }
 
       if (maxAge !== null && maxAge < 0) {
-        showFeedback("The maximum age cannot be negative.", "error");
+        showFeedback("addParty.validation.maxAgeNegative", "error");
         return false;
       }
 
       if (minAge !== null && maxAge !== null && maxAge < minAge) {
-        showFeedback("The maximum age cannot be lower than the minimum age.", "error");
+        showFeedback("addParty.validation.maxBelowMin", "error");
         return false;
       }
 
@@ -1235,8 +1293,7 @@ function parseBackendDate(value) {
 
       if (mapMessage) {
         mapMessage.style.display = "block";
-        mapMessage.textContent =
-          "Address could not be shown on the map.";
+        i18n.bind(mapMessage, "addParty.form.addressNotOnMap");
       }
 
       return;
@@ -1338,7 +1395,7 @@ function parseBackendDate(value) {
       addPartyMarker = L.marker(latLng).addTo(addPartyMap);
     }
 
-    addPartyMarker.bindPopup(state.location_address || "Party Location").openPopup();
+    addPartyMarker.bindPopup(state.location_address || t("addParty.form.partyLocation")).openPopup();
 
     setTimeout(() => {
       addPartyMap.invalidateSize();
@@ -1372,7 +1429,7 @@ function parseBackendDate(value) {
   const currentUserId = getCurrentUserIdSafe();
 
   if (!currentUserId) {
-    showFeedback("No user is logged in. Please log in again.", "error");
+    showFeedback("addParty.form.loggedOut", "error");
     return;
   }
 
@@ -1436,15 +1493,17 @@ function parseBackendDate(value) {
       let message;
       try {
         const problem = JSON.parse(responseText);
-        message = problem.message || problem.error;
+        if (problem && typeof problem === "object") {
+          message = problem.fields?.length ? i18n.fieldErrorText(problem.fields[0].code) : i18n.errorText(problem);
+        }
       } catch {}
-      if (cover && response.status === 413) message = "Choose an image up to 5 MiB.";
+      if (cover && response.status === 413) message = t("addParty.form.coverTooLarge");
       if (message) {
         if (cover) {
           currentStep = 1;
           showStep(currentStep, false);
         }
-        showFeedback(message, "error");
+        showFeedbackText(message, "error");
         setSavingState(false);
         return;
       }
@@ -1474,7 +1533,7 @@ function parseBackendDate(value) {
 
     if (bringAlong?.hasChanges()) {
       if (!partyId) {
-        showFeedback("Party was created, but the bring-along list could not be saved. Add it on the party page.", "error");
+        showFeedback("addParty.form.bringAlongNotSaved", "error");
         window.setTimeout(() => {
           window.location.href = "../listPartys/listPartys.html";
         }, 2500);
@@ -1485,10 +1544,7 @@ function parseBackendDate(value) {
 
       if (failed.length > 0) {
         // Send the host to the party page, where the list can be completed.
-        showFeedback(
-          `Party was saved, but these items could not be saved: ${failed.join(", ")}. Please add them on the party page.`,
-          "error"
-        );
+        showFeedback("addParty.form.itemsNotSaved", "error", { items: format.list(failed), count: failed.length });
         window.setTimeout(() => {
           window.location.href = `../advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(partyId)}`;
         }, 3000);
@@ -1496,25 +1552,38 @@ function parseBackendDate(value) {
       }
     }
 
-    showFeedback(isEditMode ? "Party was saved." : "Party was created.", "success");
+    showFeedback(isEditMode ? "addParty.form.partySaved" : "addParty.form.created", "success");
 
     window.setTimeout(() => {
       window.location.href = "../listPartys/listPartys.html";
     }, 900);
   } catch (error) {
     console.error("Error while saving:", error);
-    showFeedback("Party could not be saved. Please try again.", "error");
+    showFeedback("addParty.form.saveFailed", "error");
     setSavingState(false);
   }
 }
 
-  function showFeedback(message, type = "success") {
+  /** Shows a translated message (bound, so it follows a language switch). */
+  function showFeedback(key, type = "success", options) {
     if (!partyFeedback) {
       return;
     }
 
     partyFeedback.hidden = false;
-    partyFeedback.textContent = message;
+    i18n.bind(partyFeedback, key, options);
+    partyFeedback.className = `party-feedback ${type}`;
+  }
+
+  /** Shows an already translated message, e.g. from an API error code. */
+  function showFeedbackText(text, type = "success") {
+    if (!partyFeedback) {
+      return;
+    }
+
+    partyFeedback.hidden = false;
+    partyFeedback.removeAttribute("data-i18n");
+    partyFeedback.textContent = text;
     partyFeedback.className = `party-feedback ${type}`;
   }
 
@@ -1524,6 +1593,7 @@ function parseBackendDate(value) {
     }
 
     partyFeedback.hidden = true;
+    partyFeedback.removeAttribute("data-i18n");
     partyFeedback.textContent = "";
     partyFeedback.className = "party-feedback";
   }
@@ -1535,11 +1605,11 @@ function parseBackendDate(value) {
 
     continueBtn.disabled = isSaving;
     document.getElementById("saveDraft").disabled = isSaving;
-    continueBtn.textContent = isSaving
-      ? "Saving..."
+    i18n.bind(continueBtn, isSaving
+      ? "addParty.form.saving"
       : currentStep === LAST_STEP
-        ? isEditMode ? "Save changes" : "Create party"
-        : "Continue";
+        ? isEditMode ? "addParty.form.saveChanges" : "addParty.form.createParty"
+        : "addParty.form.continue");
   }
 
   function toBackendDate(date) {

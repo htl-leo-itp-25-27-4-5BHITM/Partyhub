@@ -16,7 +16,19 @@
       "soonest": "Soonest",
       "newest": "Newest",
       "title": "Title",
-      "loadingParties": "Loading parties..."
+      "loadingParties": "Loading parties...",
+      "loadFailed": "Error loading parties. Please try again.",
+      "noMatches": "No parties match your filters.",
+      "untitled": "Untitled party",
+      "hostingTitle": "You are hosting this party",
+      "hostedByYou": "Hosted by you",
+      "locationTba": "Location TBA",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Date TBA",
+      "todayAt": "Today, {{time}}",
+      "tomorrowAt": "Tomorrow, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "Drafts ({{count}})"
     }
   }
 }

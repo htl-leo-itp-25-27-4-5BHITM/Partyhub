@@ -1,8 +1,20 @@
 // Advanced Party Infos Page JavaScript
 
-document.addEventListener("DOMContentLoaded", function () {
+const t = (key, options) => window.partyhubI18n.t(key, options);
+const bindText = (element, key, options) => window.partyhubI18n.bind(element, key, options);
+const format = () => window.partyhubFormat;
+
+document.addEventListener("DOMContentLoaded", async function () {
   const urlParams = new URLSearchParams(window.location.search);
   const partyId = urlParams.get("id");
+  await window.partyhubI18n.ready();
+  // Dates, labels and member lists follow a language switch.
+  window.partyhubI18n.onChange(() => {
+    if (!currentParty) return;
+    updatePartyDisplay(currentParty);
+    checkAttendanceStatus(partyId, currentParty);
+    loadPartyMembers(partyId, currentParty);
+  });
 
   if (partyId) {
     loadPartyDetails(partyId);
@@ -11,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const titleElement = document.querySelector(".party-title");
 
     if (titleElement) {
-      titleElement.textContent = "Party Not Found";
+      bindText(titleElement, "party.details.notFound");
     }
 
     console.error("No party ID provided");
@@ -146,7 +158,7 @@ async function loadPartyDetails(partyId) {
     const titleElement = document.querySelector(".party-title");
 
     if (titleElement) {
-      titleElement.textContent = "Error loading party";
+      bindText(titleElement, "party.details.loadFailed");
     }
   }
 }
@@ -182,7 +194,7 @@ async function checkAttendanceStatus(partyId, party = null) {
       const text = joinBtn.querySelector(".btn-text");
 
       if (text) {
-        text.textContent = "Join Party";
+        bindText(text, "party.details.joinParty");
       }
     }
 
@@ -248,7 +260,7 @@ function updateJoinButton(isAttending, attendeeCount, isHost = false) {
     joinBtn.classList.add("is-host");
 
     if (textElement) {
-      textElement.textContent = "You're the host";
+      bindText(textElement, "party.details.youAreHost");
     }
 
     if (iconSvg) {
@@ -261,7 +273,7 @@ function updateJoinButton(isAttending, attendeeCount, isHost = false) {
     joinBtn.classList.add("joined");
 
     if (textElement) {
-      textElement.textContent = "Leave Party";
+      bindText(textElement, "party.details.leaveParty");
     }
 
     if (iconSvg) {
@@ -274,7 +286,7 @@ function updateJoinButton(isAttending, attendeeCount, isHost = false) {
     joinBtn.classList.remove("joined");
 
     if (textElement) {
-      textElement.textContent = "Join Party";
+      bindText(textElement, "party.details.joinParty");
     }
 
     if (iconSvg) {
@@ -296,7 +308,7 @@ async function handleJoinParty(partyId) {
   }
 
   if (!window.authService?.isLoggedIn?.()) {
-    alert("Please log in");
+    alert(t("party.details.loginRequired"));
     await window.authService?.login?.({ redirectTo: window.location.pathname + window.location.search });
     return;
   }
@@ -328,11 +340,11 @@ async function handleJoinParty(partyId) {
       const errorText = await response.text().catch(() => "");
       console.error("Failed to update party attendance:", response.status, errorText);
 
-      alert("Attendance could not be updated.");
+      alert(t("party.details.attendanceFailed"));
     }
   } catch (error) {
     console.error("Error updating party attendance:", error);
-    alert("Error while updating attendance.");
+    alert(t("party.details.attendanceError"));
   } finally {
     joinBtn.disabled = false;
     attendanceRequestInFlight = false;
@@ -431,13 +443,14 @@ function renderInvitedMembers(invitedMembers) {
   list.innerHTML = "";
 
   if (toggleText) {
-    toggleText.textContent = `Invited Members${invitedMembers.length ? ` (${invitedMembers.length})` : ""}`;
+    if (invitedMembers.length) bindText(toggleText, "party.details.invitedCount", { count: invitedMembers.length });
+    else bindText(toggleText, "party.details.invited");
   }
 
   if (!invitedMembers.length) {
     const empty = document.createElement("li");
     empty.className = "invited-empty";
-    empty.textContent = "No invited members";
+    empty.textContent = t("party.details.noInvited");
     list.appendChild(empty);
     return;
   }
@@ -470,12 +483,12 @@ function renderMembersLoginHint() {
   list.innerHTML = "";
 
   if (toggleText) {
-    toggleText.textContent = currentPartyIsPrivate ? "Invited Members" : "Joined Members";
+    bindText(toggleText, currentPartyIsPrivate ? "party.details.invited" : "party.details.joined");
   }
 
   const hint = document.createElement("li");
   hint.className = "invited-empty";
-  hint.textContent = "Log in to see who's going";
+  hint.textContent = t("party.details.loginToSeeGuests");
   list.appendChild(hint);
 }
 
@@ -490,13 +503,14 @@ function renderJoinedMembers(joinedMembers) {
   list.innerHTML = "";
 
   if (toggleText) {
-    toggleText.textContent = `Joined Members${joinedMembers.length ? ` (${joinedMembers.length})` : ""}`;
+    if (joinedMembers.length) bindText(toggleText, "party.details.joinedCount", { count: joinedMembers.length });
+    else bindText(toggleText, "party.details.joined");
   }
 
   if (!joinedMembers.length) {
     const empty = document.createElement("li");
     empty.className = "invited-empty";
-    empty.textContent = "No joined members";
+    empty.textContent = t("party.details.noJoined");
     list.appendChild(empty);
     return;
   }
@@ -553,7 +567,7 @@ function getInvitedMemberName(member) {
     member.displayName ||
     member.username ||
     member.distinctName ||
-    (member.userId ? `User#${member.userId}` : "Unknown user")
+    (member.userId ? t("party.details.userFallback", { id: member.userId }) : t("party.details.unknownUser"))
   );
 }
 
@@ -563,7 +577,7 @@ function normalizeInvitationStatus(status) {
   if (value === "ACCEPTED") {
     return {
       className: "accepted",
-      label: "Accepted",
+      label: t("enum.invitationStatus.ACCEPTED"),
       icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     };
   }
@@ -571,14 +585,14 @@ function normalizeInvitationStatus(status) {
   if (value === "DECLINED") {
     return {
       className: "declined",
-      label: "Declined",
+      label: t("enum.invitationStatus.DECLINED"),
       icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     };
   }
 
   return {
     className: "pending",
-    label: "Pending",
+    label: t("enum.invitationStatus.PENDING"),
     icon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   };
 }
@@ -615,7 +629,12 @@ function updatePartyTitle(party) {
     lockIcon.remove();
   }
 
-  titleElement.textContent = party.title || party.name || "Loading...";
+  if (party.title || party.name) {
+    titleElement.removeAttribute("data-i18n");
+    titleElement.textContent = party.title || party.name;
+  } else {
+    bindText(titleElement, "common.ui.loading");
+  }
 }
 
 function updateHostDisplay(party) {
@@ -627,7 +646,7 @@ function updateHostDisplay(party) {
     return;
   }
 
-  hostLink.textContent = host.displayName || host.distinctName || host.username || "Unknown user";
+  hostLink.textContent = host.displayName || host.distinctName || host.username || t("party.details.unknownUser");
 
   if (host.distinctName) {
     hostLink.href = `/profile/profile.html?handle=${encodeURIComponent(host.distinctName)}`;
@@ -650,14 +669,13 @@ function updateVisibilityDisplay(party) {
   const isPrivate = isPrivateParty(party);
   visibilityElement.classList.toggle("private", isPrivate);
   visibilityElement.classList.toggle("public", !isPrivate);
-  visibilityElement.setAttribute(
-    "aria-label",
-    isPrivate ? "Private party" : "Public party"
-  );
-  visibilityElement.title = isPrivate ? "Private party" : "Public party";
+  const label = t(isPrivate ? "party.details.privateParty" : "party.details.publicParty");
+  visibilityElement.setAttribute("aria-label", label);
+  visibilityElement.title = label;
   visibilityElement.innerHTML = isPrivate
-    ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-width="2" stroke-linecap="round"/></svg><span>Private</span>'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 7.25-2.34" stroke-width="2" stroke-linecap="round"/></svg><span>Public</span>';
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-width="2" stroke-linecap="round"/></svg><span></span>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 7.25-2.34" stroke-width="2" stroke-linecap="round"/></svg><span></span>';
+  visibilityElement.querySelector("span").textContent = t(`enum.partyVisibility.${isPrivate ? "PRIVATE" : "PUBLIC"}`);
 }
 
 // Non-members of a private party see a disabled gallery button with a join hint instead of the gallery.
@@ -667,8 +685,8 @@ function setGalleryLocked(locked) {
   const label = photosBtn.querySelector("span");
   photosBtn.disabled = locked;
   photosBtn.classList.toggle("is-locked", locked);
-  if (label) label.textContent = locked ? "Join the party to see the gallery" : "View Gallery";
-  photosBtn.title = locked ? "Only the host and guests who joined can see the gallery" : "";
+  if (label) bindText(label, locked ? "party.details.galleryLocked" : "party.details.viewGallery");
+  photosBtn.title = locked ? t("party.details.galleryLockedTitle") : "";
 }
 
 async function updateMediaCount(party) {
@@ -679,7 +697,7 @@ async function updateMediaCount(party) {
   }
 
   if (!party.id) {
-    mediaCountElement.textContent = "0 photos";
+    bindText(mediaCountElement, "party.details.photoCount", { count: 0 });
     return;
   }
 
@@ -692,17 +710,17 @@ async function updateMediaCount(party) {
     // 403: private party the user can see but has not joined yet (like the bring-along list)
     setGalleryLocked(mediaResponse.status === 403);
     if (mediaResponse.status === 403) {
-      mediaCountElement.textContent = "Photos after joining";
+      bindText(mediaCountElement, "party.details.photosAfterJoining");
     } else if (mediaResponse.ok) {
       const media = await mediaResponse.json();
       const count = Array.isArray(media) ? media.length : 0;
-      mediaCountElement.textContent = `${count} ${count === 1 ? "photo" : "photos"}`;
+      bindText(mediaCountElement, "party.details.photoCount", { count });
     } else {
-      mediaCountElement.textContent = "0 photos";
+      bindText(mediaCountElement, "party.details.photoCount", { count: 0 });
     }
   } catch (error) {
     console.error("Error fetching media count:", error);
-    mediaCountElement.textContent = "0 photos";
+    bindText(mediaCountElement, "party.details.photoCount", { count: 0 });
   }
 }
 
@@ -779,11 +797,15 @@ function updateLocationDisplay(party) {
   const longitude = getPartyLongitude(party);
 
   if (latitude !== null && longitude !== null) {
-    locationElement.textContent = `${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}`;
+    const digits = { minimumFractionDigits: 4, maximumFractionDigits: 4 };
+    locationElement.textContent = t("party.details.coordinates", {
+      latitude: format().number(Number(latitude), digits),
+      longitude: format().number(Number(longitude), digits),
+    });
     return;
   }
 
-  locationElement.textContent = "Location TBA";
+  locationElement.textContent = t("party.details.locationTba");
 }
 
 function updateDateDisplay(party) {
@@ -802,14 +824,14 @@ function updateDateDisplay(party) {
     null;
 
   if (!startValue) {
-    dateElement.textContent = "TBA";
+    dateElement.textContent = t("party.details.tba");
     return;
   }
 
   const partyDate = parseBackendDate(startValue);
 
   if (!partyDate || isNaN(partyDate.getTime())) {
-    dateElement.textContent = "TBA";
+    dateElement.textContent = t("party.details.tba");
     return;
   }
 
@@ -882,7 +904,7 @@ function updateTimeDisplay(party) {
     null;
 
   if (!startValue) {
-    partyTimeElement.textContent = "TBA";
+    partyTimeElement.textContent = t("party.details.tba");
     return;
   }
 
@@ -890,7 +912,7 @@ function updateTimeDisplay(party) {
   const endTime = endValue ? parseBackendDate(endValue) : null;
 
   if (!startTime || isNaN(startTime.getTime())) {
-    partyTimeElement.textContent = "TBA";
+    partyTimeElement.textContent = t("party.details.tba");
     return;
   }
 
@@ -907,15 +929,15 @@ function updateAgeRestriction(party) {
   const minAge = party.min_age ?? party.minAge ?? null;
   const maxAge = party.max_age ?? party.maxAge ?? null;
 
-  let ageText = "All ages";
+  let ageText = t("party.details.allAges");
 
   if (minAge || maxAge) {
     if (minAge && maxAge) {
-      ageText = `${minAge} - ${maxAge} years`;
+      ageText = t("party.details.ageRange", { min: format().number(minAge), max: format().number(maxAge), count: Number(maxAge) });
     } else if (minAge) {
-      ageText = `${minAge}+ years`;
+      ageText = t("party.details.ageMin", { min: format().number(minAge), count: Number(minAge) });
     } else if (maxAge) {
-      ageText = `Up to ${maxAge} years`;
+      ageText = t("party.details.ageMax", { max: format().number(maxAge), count: Number(maxAge) });
     }
   }
 
@@ -932,12 +954,12 @@ function updateHost(party) {
   const host = party.host_user ?? party.hostUser ?? null;
 
   if (!host) {
-    hostElement.textContent = "Unknown";
+    hostElement.textContent = t("party.details.unknownUser");
     hostElement.removeAttribute("href");
     return;
   }
 
-  hostElement.textContent = host.displayName || host.distinctName || "Unknown";
+  hostElement.textContent = host.displayName || host.distinctName || t("party.details.unknownUser");
   hostElement.href = getInvitedMemberProfileUrl({
     distinctName: host.distinctName,
     userId: host.id,
@@ -959,9 +981,9 @@ function updateMaxAttendees(party) {
     null;
 
   if (maxPeople) {
-    maxAttendeesElement.textContent = String(maxPeople);
+    maxAttendeesElement.textContent = format().number(Number(maxPeople));
   } else {
-    maxAttendeesElement.textContent = "Unlimited";
+    maxAttendeesElement.textContent = t("party.details.unlimited");
   }
 }
 
@@ -1022,36 +1044,25 @@ function formatPartyDate(date) {
   );
 
   if (isSameDay(partyDate, today)) {
-    return "Today";
+    return t("party.time.today");
   }
 
   if (isSameDay(partyDate, tomorrow)) {
-    return "Tomorrow";
+    return t("party.time.tomorrowDay");
   }
 
   if (isSameDay(partyDate, yesterday)) {
-    return "Yesterday";
+    return t("party.time.yesterday");
   }
 
-  const dayName = date.toLocaleDateString("en-US", {
-    weekday: "short",
+  return t("party.time.weekdayDate", {
+    day: format().date(date, { weekday: "short" }),
+    date: format().numericDate(date),
   });
-
-  const dateStr = date.toLocaleDateString("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-
-  return `${dayName}, ${dateStr}`;
 }
 
 function formatPartyTime(date) {
-  return date.toLocaleTimeString("de-DE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+  return format().time(date);
 }
 
 function getLocalCalendarDayDifference(date, referenceDate) {
@@ -1076,61 +1087,32 @@ function formatRelativeTime(date, now = new Date()) {
 
   if (diffMs > 0) {
     if (diffMinutes < 60) {
-      return `in ${Math.ceil(diffMinutes)} min`;
+      return compactDuration("future", 0, Math.ceil(diffMinutes));
     }
 
     if (diffHours < 24) {
       const hours = Math.floor(diffHours);
-      const minutes = Math.floor((diffHours - hours) * 60);
-
-      if (hours === 0) {
-        return `in ${minutes} min`;
-      }
-
-      if (minutes === 0) {
-        return `in ${hours}h`;
-      }
-
-      return `in ${hours}h ${minutes}m`;
+      return compactDuration("future", hours, Math.floor((diffHours - hours) * 60));
     }
 
     const calendarDayDifference = getLocalCalendarDayDifference(date, now);
 
-    if (calendarDayDifference === 1) {
-      return "tomorrow";
-    }
-
-    if (calendarDayDifference > 1) {
-      return `in ${calendarDayDifference} days`;
+    // Whole days come from Intl ("tomorrow", "in 3 days" with the language's plural forms).
+    if (calendarDayDifference >= 1) {
+      return format().relative(calendarDayDifference, "day");
     }
 
     const hours = Math.floor(diffHours);
-    const minutes = Math.floor((diffHours - hours) * 60);
-
-    if (minutes === 0) {
-      return `in ${hours}h`;
-    }
-
-    return `in ${hours}h ${minutes}m`;
+    return compactDuration("future", hours, Math.floor((diffHours - hours) * 60));
   }
 
   if (diffMinutes < 60) {
-    return `${Math.ceil(diffMinutes)} min ago`;
+    return compactDuration("past", 0, Math.ceil(diffMinutes));
   }
 
   if (Math.abs(diffHours) < 24) {
     const hours = Math.floor(Math.abs(diffHours));
-    const minutes = Math.floor((Math.abs(diffHours) - hours) * 60);
-
-    if (hours === 0) {
-      return `${minutes} min ago`;
-    }
-
-    if (minutes === 0) {
-      return `${hours}h ago`;
-    }
-
-    return `${hours}h ${minutes}m ago`;
+    return compactDuration("past", hours, Math.floor((Math.abs(diffHours) - hours) * 60));
   }
 
   const calendarDayDifference = Math.abs(
@@ -1138,17 +1120,19 @@ function formatRelativeTime(date, now = new Date()) {
   );
 
   if (calendarDayDifference > 0) {
-    return `${calendarDayDifference} days ago`;
+    return format().relative(-calendarDayDifference, "day", { numeric: "always" });
   }
 
   const hours = Math.floor(Math.abs(diffHours));
-  const minutes = Math.floor((Math.abs(diffHours) - hours) * 60);
+  return compactDuration("past", hours, Math.floor((Math.abs(diffHours) - hours) * 60));
+}
 
-  if (minutes === 0) {
-    return `${hours}h ago`;
-  }
-
-  return `${hours}h ${minutes}m ago`;
+/** Short hour/minute distance such as "in 1h 30m" or "45 min ago" (party.time.* keys). */
+function compactDuration(direction, hours, minutes) {
+  const numbers = { hours: format().number(hours), minutes: format().number(minutes) };
+  if (hours === 0) return t(`party.time.${direction}.minutes`, { ...numbers, count: minutes });
+  if (minutes === 0) return t(`party.time.${direction}.hours`, { ...numbers, count: hours });
+  return t(`party.time.${direction}.hoursMinutes`, numbers);
 }
 
 function formatTimeSpan(startDate, endDate) {
@@ -1156,45 +1140,17 @@ function formatTimeSpan(startDate, endDate) {
   const dateStr = formatPartyDate(startDate);
   const startTimeStr = formatPartyTime(startDate);
 
-  let timeRange = startTimeStr;
-
-  if (endDate && !isNaN(endDate.getTime())) {
-    const endTimeStr = formatPartyTime(endDate);
-    timeRange = `${startTimeStr} to ${endTimeStr}`;
-  } else {
-    timeRange = `${startTimeStr} onwards`;
-  }
-
-  let contextInfo = "";
+  const span = endDate && !isNaN(endDate.getTime())
+    ? t("party.time.span", { date: dateStr, start: startTimeStr, end: formatPartyTime(endDate) })
+    : t("party.time.spanOpen", { date: dateStr, start: startTimeStr });
 
   if (startDate > now) {
-    const relative = formatRelativeTime(startDate);
-    contextInfo = ` - ${relative}`;
-  } else if (startDate <= now && (!endDate || endDate > now)) {
-    const relative = formatRelativeTime(startDate);
-    contextInfo = ` - started ${relative}`;
+    return t("party.time.upcoming", { span, relative: formatRelativeTime(startDate) });
   }
-
-  return `${dateStr} from ${timeRange}${contextInfo}`;
-}
-
-function calculateDuration(startDate, endDate) {
-  const diffMs = endDate - startDate;
-  const diffHours = diffMs / (1000 * 60 * 60);
-  const diffMinutes = diffMs / (1000 * 60);
-
-  if (diffHours >= 1) {
-    const hours = Math.floor(diffHours);
-    const minutes = Math.floor((diffHours - hours) * 60);
-
-    if (minutes === 0) {
-      return `${hours}h`;
-    }
-
-    return `${hours}h ${minutes}m`;
+  if (startDate <= now && (!endDate || endDate > now)) {
+    return t("party.time.running", { span, relative: formatRelativeTime(startDate) });
   }
-
-  return `${Math.floor(diffMinutes)}m`;
+  return span;
 }
 
 function isSameDay(date1, date2) {
@@ -1215,10 +1171,11 @@ async function setupFavoriteButton() {
   const endpoint = `/api/parties/${encodeURIComponent(partyId)}/favorite`;
   const updateButton = () => {
     button.setAttribute("aria-pressed", String(saved));
-    const label = saved ? "Remove from favorites" : "Add to favorites";
+    const label = t(saved ? "party.details.removeFavorite" : "party.details.addToFavorites");
     button.setAttribute("aria-label", label);
     button.title = label;
   };
+  window.partyhubI18n.onChange(updateButton);
   const initialize = async () => {
     await window.authService.init({ requireLogin: false });
     if (getCurrentUserIdSafe()) {
@@ -1235,16 +1192,15 @@ async function setupFavoriteButton() {
       return;
     }
     button.disabled = true;
-    feedback.textContent = "";
+    window.partyhubI18n.clear(feedback);
     try {
       const response = await window.authService.apiCall(endpoint, { method: saved ? "DELETE" : "PUT" });
-      if (!response.ok) throw new Error("Could not update favorites. Please try again.");
+      if (!response.ok) throw new Error(`favorite update failed (${response.status})`);
       saved = !saved;
       if (saved) window.partyOnboarding?.complete("save");
       updateButton();
-      feedback.textContent = "";
     } catch (error) {
-      feedback.textContent = error.message;
+      bindText(feedback, "party.details.favoriteFailed");
     } finally {
       button.disabled = false;
     }
@@ -1252,7 +1208,7 @@ async function setupFavoriteButton() {
   try {
     await initialize();
   } catch (error) {
-    feedback.textContent = "Favorites could not be loaded. Reload the page to try again.";
+    bindText(feedback, "party.details.favoriteLoadFailed");
   }
 }
 

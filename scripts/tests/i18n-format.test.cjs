@@ -106,3 +106,15 @@ test('currency selector helpers: decimals and pinned-first localized list', () =
   assert.deepEqual(rest, [...rest].sort(new Intl.Collator('de', { sensitivity: 'base' }).compare));
   assert.ok(list.length > 100);
 });
+
+test('date picker names and clock follow language and time preference', () => {
+  const de = format('de', 'AT').calendarNames();
+  assert.equal(de.months.longhand[2], 'März');
+  assert.equal(de.weekdays.longhand[0], 'Sonntag');
+  assert.equal(de.weekdays.shorthand.length, 7);
+  assert.equal(format('ru').calendarNames().months.longhand[0], 'январь');
+  assert.equal(format('en', 'US').hour12(), true);
+  assert.equal(format('de', 'AT').hour12(), false);
+  assert.equal(format('en', 'US', { timeFormat: 'H24' }).hour12(), false);
+  assert.deepEqual(format('en', 'US').calendarNames().amPM, ['AM', 'PM']);
+});

@@ -136,6 +136,31 @@
       }
     }
 
+    /** True when times use a 12-hour clock (locale default or the time-format preference). */
+    function hour12() {
+      const cycle = cached(Intl.DateTimeFormat, localeTag(), { hour: "numeric" }).resolvedOptions().hourCycle;
+      return cycle === "h11" || cycle === "h12";
+    }
+
+    /**
+     * Names for date pickers: months and weekdays (from Sunday) in long and short form, and the
+     * two day periods (am/pm) of a 12-hour clock.
+     */
+    function calendarNames() {
+      const tag = localeTag();
+      const utc = (options) => cached(Intl.DateTimeFormat, tag, { ...options, timeZone: "UTC" });
+      const months = (month) => Array.from({ length: 12 }, (_, m) => utc({ month }).format(Date.UTC(2021, m, 1)));
+      // 3 Jan 2021 was a Sunday.
+      const weekdays = (weekday) => Array.from({ length: 7 }, (_, d) => utc({ weekday }).format(Date.UTC(2021, 0, 3 + d)));
+      const period = (hour) => utc({ hour: "numeric", hourCycle: "h12" }).formatToParts(Date.UTC(2021, 0, 1, hour))
+        .find((part) => part.type === "dayPeriod")?.value || (hour < 12 ? "AM" : "PM");
+      return {
+        months: { longhand: months("long"), shorthand: months("short") },
+        weekdays: { longhand: weekdays("long"), shorthand: weekdays("short") },
+        amPM: [period(1), period(13)],
+      };
+    }
+
     /** Localized display names, e.g. displayName("CHF", "currency"). */
     function displayName(code, type) {
       try {
@@ -195,7 +220,7 @@
 
     return {
       date, time, dateTime, numericDate, number, percent, currency, relative, list, plural,
-      weekStart, displayName, fractionDigits, currencies, regions, regionNumber,
+      weekStart, hour12, calendarNames, displayName, fractionDigits, currencies, regions, regionNumber,
       locale: localeTag, cacheSize: () => cache.size,
     };
   }

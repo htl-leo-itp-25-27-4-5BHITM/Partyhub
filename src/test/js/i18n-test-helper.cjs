@@ -30,6 +30,11 @@ function englishI18n() {
       el.textContent = t(key, options);
       return el;
     },
+    clear(el) {
+      el.removeAttribute?.('data-i18n');
+      el.textContent = '';
+      return el;
+    },
     bindAttr(el, name, key, options) {
       el.setAttribute(name, t(key, options));
       return el;

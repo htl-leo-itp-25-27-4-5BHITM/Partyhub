@@ -7,6 +7,8 @@
 //   content) with letters and no matching data-i18n-attr binding;
 // - a data-i18n binding on an element with child elements (setting textContent would remove them);
 // - a bound key that does not exist in the English catalogs the page loads (common + data-i18n-ns);
+// - an inline <script> with a sentence-like string literal (inline scripts are not linted by
+//   ESLint, so they get this simpler check);
 // - a key passed as a literal to t() in app JavaScript that no English catalog contains (keys
 //   whose first segment is no catalog area belong to local prefixing helpers and are skipped).
 // <script>, <style>, <noscript> and SVG internals are exempt; so are brand names in ALLOWED_TEXT
@@ -68,6 +70,13 @@ export function checkHtml(source, file, catalogs) {
   const report = (node, message) => findings.push({ file, line: node.sourceCodeLocation?.startLine ?? 0, message });
 
   function visit(node) {
+    if (node.nodeName === 'script' && !attr(node, 'src')) {
+      const code = node.childNodes?.map((c) => c.value || '').join('') || '';
+      for (const match of code.matchAll(/(['"`])([A-Z][a-z]*\s+[A-Za-z][^'"`\n]*)\1/g)) {
+        if (/console\.\w+\(\s*$/.test(code.slice(0, match.index))) continue; // log text
+        report(node, `literal text in inline script "${match[2].slice(0, 60)}"`);
+      }
+    }
     if (SKIPPED.has(node.nodeName) || attr(node, 'translate') === 'no') return;
     if (node.nodeName === '#text') {
       const parent = node.parentNode;

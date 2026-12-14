@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=f9e3122eb0"></script>
+    <script src="/i18n/boot.generated.js?v=ab60cd76c4"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
-    <script src="/i18n/i18n.js?v=9c90621577" defer></script>
-    <script src="/format.js?v=e1220e0635" defer></script>
+    <script src="/i18n/i18n.js?v=24c6ae58c5" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="auth.login.pageTitle">Login - PartyHub</title>
     <link rel="manifest" href="/manifest.json" />
@@ -295,14 +295,14 @@
             const postVerify = sessionStorage.getItem('partyhub_post_verify');
             if (postVerify === 'true') {
                 sessionStorage.removeItem('partyhub_post_verify');
-                showSuccess('Email verified! Please log in.');
+                showSuccess('auth.login.emailVerified');
             }
 
             // Show success message if redirected here after registration
             const postRegistration = sessionStorage.getItem('partyhub_post_registration');
             if (postRegistration === 'true') {
                 sessionStorage.removeItem('partyhub_post_registration');
-                showSuccess('Account created! Please log in.');
+                showSuccess('auth.login.accountCreated');
             }
 
             registerLink.addEventListener('click', async function(e) {
@@ -318,7 +318,7 @@
                 e.preventDefault();
 
                 loginBtn.disabled = true;
-                loginBtn.textContent = 'Redirecting...';
+                window.partyhubI18n.bind(loginBtn, 'auth.login.redirecting');
                 errorMsg.style.display = 'none';
                 successMsg.style.display = 'none';
 
@@ -326,20 +326,19 @@
                     await window.authService.login({ redirectTo: '/index.html' });
                 } catch (err) {
                     console.error('Login error:', err);
-                    const message = err.message || 'Login failed. Please try again.';
-                    showError(message);
+                    showError('auth.login.failed');
                     loginBtn.disabled = false;
-                    loginBtn.textContent = 'Continue to Partyhub';
+                    window.partyhubI18n.bind(loginBtn, 'auth.login.continueToPartyhub');
                 }
             });
 
-            function showError(message) {
-                errorMsg.textContent = message;
+            function showError(key) {
+                window.partyhubI18n.bind(errorMsg, key);
                 errorMsg.style.display = 'block';
             }
 
-            function showSuccess(message) {
-                successMsg.textContent = message;
+            function showSuccess(key) {
+                window.partyhubI18n.bind(successMsg, key);
                 successMsg.style.display = 'block';
             }
         });

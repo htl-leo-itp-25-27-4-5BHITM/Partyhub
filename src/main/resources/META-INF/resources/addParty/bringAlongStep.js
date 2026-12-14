@@ -7,6 +7,8 @@
   let editingIndex = null;
   let els = null;
   let pendingDraft = null;
+  const t = (key, options) => window.partyhubI18n.t(key, options);
+  const number = (value) => window.partyhubFormat.number(value);
 
   function init() {
     els = {
@@ -22,12 +24,13 @@
     if (!els.list) {
       return;
     }
+    window.partyhubI18n.onChange(render);
     els.add.addEventListener("click", submitForm);
     els.cancel.addEventListener("click", resetForm);
     [els.name, els.quantity, els.unit].forEach((input) => {
       input.addEventListener("input", () => {
         input.classList.remove("is-invalid");
-        els.error.textContent = "";
+        window.partyhubI18n.clear(els.error);
       });
       input.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
@@ -76,11 +79,7 @@
   function validate() {
     const pending = els && (els.name.value.trim() || els.unit.value.trim());
     if (pending) {
-      showError(
-        editingIndex === null
-          ? "Click “Add” to put this item on the list, or clear the fields."
-          : "Save or cancel the item you are editing first."
-      );
+      showError(editingIndex === null ? "addParty.bringAlong.pendingNew" : "addParty.bringAlong.pendingEdit");
       return false;
     }
     return true;
@@ -130,19 +129,19 @@
     const unit = els.unit.value.trim();
 
     if (!name) {
-      return invalid(els.name, "Enter what guests should bring.");
+      return invalid(els.name, "addParty.bringAlong.nameRequired");
     }
     if (name.length > 100) {
-      return invalid(els.name, "The name can be at most 100 characters.");
+      return invalid(els.name, "addParty.bringAlong.nameTooLong", { max: number(100) });
     }
     if (!/^\d+$/.test(rawQuantity) || Number(rawQuantity) < 1 || Number(rawQuantity) > 10000) {
-      return invalid(els.quantity, "Quantity must be a whole number from 1 to 10000.");
+      return invalid(els.quantity, "addParty.bringAlong.quantityRange", { min: number(1), max: number(10000) });
     }
     if (unit.length > 30) {
-      return invalid(els.unit, "The unit can be at most 30 characters.");
+      return invalid(els.unit, "addParty.bringAlong.unitTooLong", { max: number(30) });
     }
     if (/[<>]/.test(name) || /[<>]/.test(unit)) {
-      return invalid(/[<>]/.test(name) ? els.name : els.unit, "Please don't use < or >.");
+      return invalid(/[<>]/.test(name) ? els.name : els.unit, "addParty.bringAlong.noAngleBrackets");
     }
 
     const quantity = Number(rawQuantity);
@@ -165,9 +164,9 @@
     els.name.value = item.name;
     els.quantity.value = String(item.quantity);
     els.unit.value = item.unit;
-    els.add.textContent = "Save item";
+    window.partyhubI18n.bind(els.add, "addParty.bringAlong.saveItem");
     els.cancel.hidden = false;
-    els.error.textContent = "";
+    window.partyhubI18n.clear(els.error);
     render();
     els.name.focus();
   }
@@ -175,9 +174,9 @@
   function remove(index) {
     const item = items[index];
     if (item.pledgeCount > 0) {
-      const ok = window.confirm(
-        `Remove “${item.name}”? ${item.pledgeCount} guest pledge(s) (${item.pledged} in total) will be removed too.`
-      );
+      const ok = window.confirm(t("addParty.bringAlong.confirmRemove", {
+        name: item.name, count: item.pledgeCount, total: number(item.pledged),
+      }));
       if (!ok) {
         return;
       }
@@ -198,9 +197,9 @@
     els.name.value = "";
     els.quantity.value = "1";
     els.unit.value = "";
-    els.add.textContent = "Add";
+    window.partyhubI18n.bind(els.add, "addParty.form.add");
     els.cancel.hidden = true;
-    els.error.textContent = "";
+    window.partyhubI18n.clear(els.error);
     [els.name, els.quantity, els.unit].forEach((input) => input.classList.remove("is-invalid"));
     render();
   }
@@ -224,21 +223,23 @@
         name.textContent = item.name;
         const amount = document.createElement("span");
         amount.className = "ba-step-amount";
-        amount.textContent = `${item.quantity}${item.unit ? ` ${item.unit}` : ""}`;
+        amount.textContent = item.unit
+          ? t("addParty.bringAlong.amountWithUnit", { quantity: number(item.quantity), unit: item.unit })
+          : number(item.quantity);
         text.append(name, amount);
         if (item.pledged > 0) {
           const pledged = document.createElement("span");
           pledged.className = "ba-step-pledged";
-          pledged.textContent = `${item.pledged} pledged`;
+          pledged.textContent = t("addParty.bringAlong.pledged", { count: item.pledged, amount: number(item.pledged) });
           text.append(pledged);
         }
 
         const actions = document.createElement("div");
         actions.className = "ba-step-actions";
-        const edit = button("Edit", () => startEdit(index));
-        edit.setAttribute("aria-label", `Edit ${item.name}`);
-        const del = button("Remove", () => remove(index), "is-danger");
-        del.setAttribute("aria-label", `Remove ${item.name}`);
+        const edit = button(t("addParty.bringAlong.edit"), () => startEdit(index));
+        edit.setAttribute("aria-label", t("addParty.bringAlong.editNamed", { name: item.name }));
+        const del = button(t("addParty.bringAlong.remove"), () => remove(index), "is-danger");
+        del.setAttribute("aria-label", t("addParty.bringAlong.removeNamed", { name: item.name }));
         actions.append(edit, del);
 
         li.append(text, actions);
@@ -256,14 +257,14 @@
     return node;
   }
 
-  function invalid(input, message) {
+  function invalid(input, key, options) {
     input.classList.add("is-invalid");
     input.focus();
-    showError(message);
+    showError(key, options);
   }
 
-  function showError(message) {
-    els.error.textContent = message;
+  function showError(key, options) {
+    window.partyhubI18n.bind(els.error, key, options);
   }
 
   // The API HTML-encodes user text; decode it and render with textContent only.

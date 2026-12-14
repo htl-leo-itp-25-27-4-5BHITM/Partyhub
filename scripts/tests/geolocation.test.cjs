@@ -3,6 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const { englishI18n } = require('../../src/test/js/i18n-test-helper.cjs');
+const { createFormatter } = require('../../src/main/resources/META-INF/resources/format.js');
+const englishFormat = () => createFormatter(() => ({ language: 'en', region: 'AT', prefs: {} }));
 const source = fs.readFileSync(path.join(__dirname, '../../src/main/resources/META-INF/resources/index.js'), 'utf8');
 
 async function boot(mode) {
@@ -22,7 +25,7 @@ async function boot(mode) {
   const Control = {extend: () => class {addTo(){ return this; }}};
   const context = vm.createContext({
     document: { addEventListener(_, callback) { ready = callback; }, getElementById: element, querySelectorAll(){return []}, querySelector(){return element('locate')} },
-    window: { addEventListener(name, callback) { events[name] = callback; }, backend: { getAllParties: async () => [] } },
+    window: { partyhubI18n: englishI18n(), partyhubFormat: englishFormat(), addEventListener(name, callback) { events[name] = callback; }, backend: { getAllParties: async () => [] } },
     navigator, localStorage: { getItem() { return null; } },
     L: { Control, divIcon: () => ({}), map: () => chain, tileLayer: () => chain, layerGroup() { const layer = { addTo() { return this; }, clearLayers() { this.cleared = true; } }; layers.push(layer); return layer; }, marker(position) { markers.push(position); return chain; }, circle: () => chain, icon: () => ({}) },
     console: { debug() {}, warn() {} }, requestAnimationFrame() {}, setTimeout() {}, setInterval() {}, Date, Number

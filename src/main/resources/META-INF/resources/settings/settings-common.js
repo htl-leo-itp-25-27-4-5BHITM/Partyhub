@@ -19,7 +19,10 @@
   }
 
   /** Resolves true when the user confirms. Uses a native <dialog> so focus and Escape work. */
-  function confirmDialog({ title, message, confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false }) {
+  function confirmDialog({ title, message, confirmLabel, cancelLabel, danger = false }) {
+    const t = window.partyhubI18n.t;
+    confirmLabel ??= t("common.ui.confirm");
+    cancelLabel ??= t("common.ui.cancel");
     return new Promise((resolve) => {
       const dialog = document.createElement("dialog");
       dialog.className = "settings-dialog";

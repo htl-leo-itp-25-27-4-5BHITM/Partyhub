@@ -27,10 +27,10 @@ const TECHNICAL_WORDS = [
   '[0-9!-/:-@[-`{-~\\s]+', // no letters at all
   '[A-Z0-9_-]+', // enum values, constants, HTTP methods
   '[a-z][a-zA-Z0-9_:./+-]*', // identifiers, CSS classes, keys, event names, MIME types
-  '[a-z][a-zA-Z0-9_-]*(?:\\s+[a-z][a-zA-Z0-9_-]*)+', // class lists such as "btn btn-primary"
+  '(?=\\S*[-_])[a-z][a-zA-Z0-9_-]*(?:\\s+[a-z][a-zA-Z0-9_-]*)+', // class lists such as "btn btn-primary" (a hyphenated or underscored first class)
   '(?:[.#[:>*~+]|[a-z][a-z0-9-]*[.#[:]).*', // CSS selectors
   '(?:https?:|mailto:|tel:|data:|blob:|/|\\.\\.?/|\\?|#|&).*', // URLs, paths, query strings
-  '(?:Bearer|Content-Type|Authorization|Accept|Cache-Control|PartyHub|DOMContentLoaded)\\s*', // headers, brand, events
+  '(?:Bearer|Content-Type|Authorization|Accept|Cache-Control|Location|PartyHub|DOMContentLoaded)\\s*', // headers, brand, events
   '=?(?:;\\s*(?:Path|SameSite|Max-Age|Secure|Expires|Domain)(?:=[^;]*)?)+', // cookie attributes
   MARKUP_WITHOUT_TEXT,
   '[\\s"\'=a-z-]*', // attribute fragments between template expressions
@@ -50,7 +50,7 @@ const TECHNICAL_CALLEES = [
   'console\\.\\w+', 'scrollTo', 'replaceState', 'pushState', 'assign', 'open', 'importScripts',
   // Error messages are developer text for logs. They are never shown: ERROR_MESSAGE_SHOWN below
   // forbids reading error.message outside console calls, so the UI uses keys or errorText().
-  '\\w*Error',
+  'Error', '[A-Z]\\w*Error',
 ];
 
 const ERROR_MESSAGE_SHOWN = {

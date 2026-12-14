@@ -13,7 +13,8 @@
       "loading": "Loading…",
       "logOut": "Log out",
       "cancel": "Cancel",
-      "close": "Close"
+      "close": "Close",
+      "confirm": "Confirm"
     },
     "nav": {
       "label": "Bottom navigation",
@@ -152,6 +153,15 @@
       "MONTHS_6": "6 months",
       "YEAR_1": "1 year",
       "PERMANENT": "an unlimited time"
+    },
+    "partyVisibility": {
+      "PUBLIC": "Public",
+      "PRIVATE": "Private"
+    },
+    "invitationStatus": {
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "PENDING": "Pending"
     }
   }
 }

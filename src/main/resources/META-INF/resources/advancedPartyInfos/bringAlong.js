@@ -6,6 +6,13 @@
 
 (function () {
   const POLL_MS = 4000; // stays under the 5 s freshness target incl. request time
+  const i18n = window.partyhubI18n;
+  const t = (key, options) => i18n.t(key, options);
+  const number = (value) => window.partyhubFormat.number(Number(value));
+  /** "3" or "3 bottles": the unit is user text, the order comes from the catalog. */
+  const amount = (quantity, unit) => (unit
+    ? t("party.bringAlong.amountWithUnit", { quantity: number(quantity), unit })
+    : number(quantity));
   const REFRESH_DEBOUNCE_MS = 300;
   const MAX_BACKOFF_MS = 30000;
 
@@ -30,11 +37,13 @@
     live: false,
   };
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     state.partyId = new URLSearchParams(window.location.search).get("id");
     if (!state.partyId || !document.getElementById("bring-along-section")) {
       return;
     }
+    await i18n.ready();
+    i18n.onChange(() => { if (state.items.length) render(); });
     const toggle = document.getElementById("bring-along-toggle");
     const panel = document.getElementById("bring-along-section");
     toggle.addEventListener("click", () => {
@@ -96,17 +105,17 @@
 
     if (response.status === 401) {
       setMember(false);
-      showHint("Log in and join the party to see what to bring.");
+      showHint("party.bringAlong.hintLogin");
       return;
     }
     if (response.status === 403) {
       setMember(false);
-      showHint("Join the party to see the bring-along list.");
+      showHint("party.bringAlong.hintJoin");
       return;
     }
     if (response.status === 404) {
       setMember(false);
-      showHint("This party is no longer available.");
+      showHint("party.bringAlong.hintGone");
       return;
     }
     if (!response.ok) {
@@ -280,16 +289,16 @@
     }
     indicator.hidden = !visible || live;
     indicator.classList.toggle("is-live", live);
-    indicator.textContent = "Reconnecting…";
+    i18n.bind(indicator, "party.bringAlong.reconnecting");
   }
 
   // ---------- Rendering ----------
 
-  function showHint(text) {
+  function showHint(key) {
     const list = document.getElementById("bring-along-list");
     const hint = document.getElementById("bring-along-hint");
     list.replaceChildren();
-    hint.textContent = text;
+    i18n.bind(hint, key);
     hint.hidden = false;
   }
 
@@ -300,17 +309,15 @@
 
     if (state.readOnly) {
       list.replaceChildren(...state.items.map(renderReadOnlyItem));
-      hint.textContent = !state.items.length
-        ? "The host hasn't added anything to bring yet."
+      i18n.bind(hint, !state.items.length
+        ? "party.bringAlong.emptyGuest"
         : window.authService?.isLoggedIn?.()
-          ? "Join the party to pledge what you bring."
-          : "Log in and join the party to pledge what you bring.";
+          ? "party.bringAlong.joinToPledge"
+          : "party.bringAlong.loginToPledge");
       hint.hidden = false;
     } else if (!state.items.length) {
       list.replaceChildren();
-      hint.textContent = state.isHost
-        ? "Nothing on the list yet. Add what your guests should bring."
-        : "The host hasn't added anything to bring yet.";
+      i18n.bind(hint, state.isHost ? "party.bringAlong.emptyHost" : "party.bringAlong.emptyGuest");
       hint.hidden = false;
     } else {
       hint.hidden = true;
@@ -331,15 +338,14 @@
     }
 
     const own = item.pledges.find((pledge) => pledge.userId === state.userId);
-    const unit = item.unit ? ` ${decode(item.unit)}` : "";
+    const unit = item.unit ? decode(item.unit) : "";
 
     const row = el("div", "ba-item-row");
     const info = el("div", "ba-item-info");
-    const availability = item.fulfilled ? "All covered" : `${item.remaining}${unit} still needed`;
     info.append(
       el("span", "ba-name", decode(item.name)),
-      el("span", "ba-availability", availability),
-      el("span", "ba-total", `${item.quantity}${unit} needed in total`)
+      el("span", "ba-availability", availability(item, unit)),
+      el("span", "ba-total", t("party.bringAlong.totalNeeded", { amount: amount(item.quantity, unit) }))
     );
     row.append(info, renderPledgeControls(item, own));
     li.append(row);
@@ -351,7 +357,7 @@
         const entry = el("li", "ba-pledger");
         entry.append(
           el("span", "ba-pledger-name", decode(pledge.displayName)),
-          el("span", "ba-pledger-qty", `${pledge.quantity}${unit}`)
+          el("span", "ba-pledger-qty", amount(pledge.quantity, unit))
         );
         pledgers.append(entry);
       }
@@ -370,17 +376,23 @@
     const li = el("li", "ba-item");
     li.dataset.itemId = item.id;
     li.classList.toggle("is-fulfilled", item.fulfilled);
-    const unit = item.unit ? ` ${decode(item.unit)}` : "";
+    const unit = item.unit ? decode(item.unit) : "";
     const info = el("div", "ba-item-info");
     info.append(
       el("span", "ba-name", decode(item.name)),
-      el("span", "ba-availability", item.fulfilled ? "All covered" : `${item.remaining}${unit} still needed`),
-      el("span", "ba-total", `${item.pledged} / ${item.quantity}${unit}`)
+      el("span", "ba-availability", availability(item, unit)),
+      el("span", "ba-total", t("party.bringAlong.pledgedOfTotal", { pledged: number(item.pledged), total: amount(item.quantity, unit) }))
     );
     const row = el("div", "ba-item-row");
     row.append(info);
     li.append(row);
     return li;
+  }
+
+  function availability(item, unit) {
+    return item.fulfilled
+      ? t("party.bringAlong.allCovered")
+      : t("party.bringAlong.stillNeeded", { amount: amount(item.remaining, unit) });
   }
 
   function renderPledgeControls(item, own) {
@@ -393,21 +405,21 @@
     for (const button of [minus, plus]) button.type = "button";
     minus.dataset.focusKey = `pledge-minus-${item.id}`;
     plus.dataset.focusKey = `pledge-plus-${item.id}`;
-    minus.setAttribute("aria-label", `Bring one less: ${name}`);
-    plus.setAttribute("aria-label", `Bring one more: ${name}`);
+    minus.setAttribute("aria-label", t("party.bringAlong.bringLess", { name }));
+    plus.setAttribute("aria-label", t("party.bringAlong.bringMore", { name }));
     minus.disabled = pending || quantity === 0;
     plus.disabled = pending || item.remaining <= 0;
     minus.addEventListener("click", () => changePledge(item, quantity - 1));
     plus.addEventListener("click", () => changePledge(item, quantity + 1));
     const stepper = el("div", "ba-stepper");
-    stepper.append(minus, el("span", "ba-own-quantity", String(quantity)), plus);
-    controls.append(el("span", "ba-stepper-label", "You bring"), stepper);
+    stepper.append(minus, el("span", "ba-own-quantity", number(quantity)), plus);
+    controls.append(el("span", "ba-stepper-label", t("party.bringAlong.youBring")), stepper);
     return controls;
   }
 
   function renderHostControls(item) {
     const controls = el("div", "ba-host");
-    const edit = el("button", "ba-link", "Edit");
+    const edit = el("button", "ba-link", t("party.bringAlong.edit"));
     edit.type = "button";
     edit.addEventListener("click", () => {
       state.editingItemId = item.id;
@@ -416,7 +428,7 @@
       state.drafts.set(`edit-unit-${item.id}`, item.unit ? decode(item.unit) : "");
       render();
     });
-    const remove = el("button", "ba-link ba-link-danger", "Delete");
+    const remove = el("button", "ba-link ba-link-danger", t("party.bringAlong.delete"));
     remove.type = "button";
     remove.addEventListener("click", () => deleteItem(item));
     controls.append(edit, remove);
@@ -425,18 +437,18 @@
 
   function renderEditForm(item) {
     const form = el("div", "ba-edit");
-    const name = draftInput(`edit-name-${item.id}`, "text", "Item", 100);
-    const qty = draftInput(`edit-qty-${item.id}`, "number", "Qty");
+    const name = draftInput(`edit-name-${item.id}`, "text", t("party.bringAlong.item"), 100);
+    const qty = draftInput(`edit-qty-${item.id}`, "number", t("party.bringAlong.quantityShort"));
     qty.min = "1";
     qty.max = "10000";
     qty.step = "1";
     qty.inputMode = "numeric";
-    const unit = draftInput(`edit-unit-${item.id}`, "text", "Unit", 30);
+    const unit = draftInput(`edit-unit-${item.id}`, "text", t("party.bringAlong.unit"), 30);
 
-    const save = el("button", "ba-btn ba-btn-primary", "Save");
+    const save = el("button", "ba-btn ba-btn-primary", t("party.bringAlong.save"));
     save.type = "button";
     save.addEventListener("click", () => saveItem(item, name, qty, unit));
-    const cancel = el("button", "ba-btn ba-btn-ghost", "Cancel");
+    const cancel = el("button", "ba-btn ba-btn-ghost", t("common.ui.cancel"));
     cancel.type = "button";
     cancel.addEventListener("click", () => {
       state.editingItemId = null;
@@ -483,7 +495,7 @@
       const response = quantity === 0 ? await send(url, "DELETE") : await send(url, "PUT", { quantity });
       if (!response) return;
       if (response.status === 409) {
-        showItemError(item.id, "The available quantity changed. Check the updated list.");
+        showItemError(item.id, t("party.bringAlong.quantityChanged"));
         await reload();
         return;
       }
@@ -522,8 +534,8 @@
   async function deleteItem(item) {
     const name = decode(item.name);
     const warning = item.pledges.length
-      ? `Delete "${name}"? ${item.pledges.length} pledge(s) will be removed too.`
-      : `Delete "${name}"?`;
+      ? t("party.bringAlong.confirmDeletePledged", { name, count: item.pledges.length })
+      : t("party.bringAlong.confirmDelete", { name });
     if (!window.confirm(warning)) {
       return;
     }
@@ -548,7 +560,7 @@
       const qtyInput = form.elements.namedItem("quantity");
       const unitInput = form.elements.namedItem("unit");
       const error = document.getElementById("bring-along-add-error");
-      error.textContent = "";
+      i18n.clear(error);
 
       const body = readItemForm(null, nameInput, qtyInput, unitInput, (message) => {
         error.textContent = message;
@@ -589,11 +601,11 @@
     };
     const name = nameInput.value.trim();
     if (!name) {
-      return fail(nameInput, "Enter what should be brought.");
+      return fail(nameInput, t("party.bringAlong.nameRequired"));
     }
     const quantity = parseWholeNumber(qtyInput.value);
     if (quantity === null || quantity < 1 || quantity > 10000) {
-      return fail(qtyInput, "Quantity must be a whole number from 1 to 10000.");
+      return fail(qtyInput, t("party.bringAlong.quantityRange", { min: number(1), max: number(10000) }));
     }
     const unit = unitInput.value.trim();
     return { name, quantity, unit: unit || null };
@@ -607,7 +619,7 @@
       });
     } catch (error) {
       console.error("Bring-along request failed:", error);
-      alert("Connection problem – please try again.");
+      alert(t("party.bringAlong.connectionProblem"));
       return null;
     }
   }
@@ -615,14 +627,11 @@
   async function errorMessage(response) {
     if (response.status === 403) {
       reload();
-      return "You can't change this anymore.";
+      return t("party.bringAlong.noLongerAllowed");
     }
     const body = await response.json().catch(() => null);
-    return (
-      body?.violations?.[0]?.message ||
-      body?.error ||
-      (response.status === 400 ? "Please check your input." : "Something went wrong – please try again.")
-    );
+    if (body?.fields?.length) return i18n.fieldErrorText(body.fields[0].code);
+    return i18n.errorText(body, response.status === 400 ? "error.invalid_input" : "error.generic");
   }
 
   function showItemError(itemId, message) {

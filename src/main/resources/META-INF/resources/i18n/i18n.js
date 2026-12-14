@@ -103,6 +103,15 @@
     return el;
   }
 
+  /** Empties an element's text and removes its text binding, so a language switch keeps it empty. */
+  function clear(el) {
+    if (!el) return el;
+    el.removeAttribute("data-i18n");
+    el.removeAttribute("data-i18n-options");
+    el.textContent = "";
+    return el;
+  }
+
   /** Like bind() for one whitelisted text attribute; other attribute bindings stay. */
   function bindAttr(el, name, key, options) {
     if (!el) return el;
@@ -369,6 +378,7 @@
     translate,
     bind,
     bindAttr,
+    clear,
     errorText,
     fieldErrorText,
     ready: () => ready,

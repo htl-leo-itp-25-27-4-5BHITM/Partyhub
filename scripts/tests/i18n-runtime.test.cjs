@@ -37,6 +37,7 @@ function element(attrs = {}) {
     attributes, textContent: '',
     getAttribute: name => (attributes.has(name) ? attributes.get(name) : null),
     setAttribute: (name, value) => attributes.set(name, String(value)),
+    removeAttribute: name => attributes.delete(name),
     matches: () => false,
     set innerHTML(_) { throw new Error('innerHTML must not be used'); },
   };
@@ -151,6 +152,9 @@ test('bind() keeps script-rendered text bound across language switches', async (
   await page.api.setLanguage('de');
   assert.equal(count.textContent, '3 Gäste');
   assert.equal(button.getAttribute('aria-label'), 'Partys suchen');
+  page.api.clear(count);
+  await page.api.setLanguage('en');
+  assert.equal(count.textContent, '');
 });
 
 test('non-whitelisted attributes are ignored', async () => {

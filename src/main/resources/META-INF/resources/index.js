@@ -1,6 +1,10 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const mapEl = document.getElementById("map");
   if (!mapEl) return;
+  const i18n = window.partyhubI18n;
+  const t = i18n.t;
+  const format = window.partyhubFormat;
+  await i18n.ready();
 
   // Map initialisieren
   const map = L.map("map", {
@@ -38,9 +42,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   map.on("dragstart zoomstart", event => {
     if (event.originalEvent || event.type === "dragstart") userNavigated = true;
   });
-  const setStatus = message => { status.textContent = message; status.hidden = !message; };
+  /** Shows a translated status (bound, so it follows language switches); no key hides it. */
+  const setStatus = (key, options) => {
+    if (key) i18n.bind(status, key, options);
+    else { status.removeAttribute("data-i18n"); status.textContent = ""; }
+    status.hidden = !key;
+  };
   let tileFailures = 0;
-  tiles.on("tileerror", () => { if (++tileFailures >= 3) setStatus("Map unavailable. Check your connection and reload."); });
+  tiles.on("tileerror", () => { if (++tileFailures >= 3) setStatus("home.map.tilesFailed"); });
   tiles.on("load", () => { tileFailures = 0; });
   function closeSelection(restoreFocus = false) {
     selection.hidden = true;
@@ -68,8 +77,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const button = L.DomUtil.create("button", "map-locate", box);
       button.type = "button";
       button.disabled = true;
-      button.title = "Return to your location";
-      button.setAttribute("aria-label", "Return to your location");
+      i18n.bindAttr(button, "title", "home.map.locate");
+      i18n.bindAttr(button, "aria-label", "home.map.locate");
       button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>';
       button.addEventListener("click", () => { if (latestPosition) map.setView(latestPosition,15); });
       L.DomEvent.disableClickPropagation(box);
@@ -88,9 +97,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     return Number.isFinite(n) ? n : null;
   }
 
+  /** First non-null value among `keys`, each also tried capitalized (e.g. "Latitude"). */
   function pick(obj, keys) {
     if (!obj || typeof obj !== "object") return null;
-    for (const k of keys) {
+    for (const k of keys.flatMap(key => [key, key[0].toUpperCase() + key.slice(1)])) {
       if (obj[k] !== undefined && obj[k] !== null) return obj[k];
     }
     return null;
@@ -101,10 +111,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Direkt am Party-Objekt
     const latDirect = toNumber(
-      pick(party, ["lat", "latitude", "Latitude", "y"]),
+      pick(party, ["lat", "latitude", "y"]),
     );
     const lngDirect = toNumber(
-      pick(party, ["lng", "lon", "longitude", "Longitude", "x"]),
+      pick(party, ["lng", "lon", "longitude", "x"]),
     );
     if (latDirect !== null && lngDirect !== null)
       return { lat: latDirect, lng: lngDirect };
@@ -112,9 +122,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     // In party.location
     if (party.location && typeof party.location === "object") {
       const loc = party.location;
-      const latLoc = toNumber(pick(loc, ["lat", "latitude", "Latitude", "y"]));
+      const latLoc = toNumber(pick(loc, ["lat", "latitude", "y"]));
       const lngLoc = toNumber(
-        pick(loc, ["lng", "lon", "longitude", "Longitude", "x"]),
+        pick(loc, ["lng", "lon", "longitude", "x"]),
       );
       if (latLoc !== null && lngLoc !== null)
         return { lat: latLoc, lng: lngLoc };
@@ -140,7 +150,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function partyTitle(p) {
-    return p.title ?? p.name ?? `Party #${p.id ?? "?"}`;
+    return p.title ?? p.name ?? t("home.map.untitledParty", { id: p.id ?? "?" });
   }
 
   function showSelection(parties) {
@@ -157,16 +167,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const description = escapeHtml(p.description ?? "");
     const location = escapeHtml(p.location?.address ?? p.location?.name ?? p.location_address ?? "");
     const start = parsePartyStart(p);
-    const date = start ? escapeHtml(new Intl.DateTimeFormat("de-AT", {
+    const date = start ? escapeHtml(format.date(start, {
       weekday: "short", day: "numeric", month: "short", year: "numeric"
-    }).format(start)) : "";
-    const time = start ? escapeHtml(new Intl.DateTimeFormat("de-AT", {
-      hour: "2-digit", minute: "2-digit"
-    }).format(start)) : "";
+    })) : "";
+    const time = start ? escapeHtml(format.time(start)) : "";
     const fee = p.fee == null ? null : toNumber(p.fee);
-    const price = fee === null ? "" : fee === 0 ? "Free entry" : escapeHtml(
-      window.partyhubFormat.currency(fee, p.feeCurrency)
-    );
+    const price = fee === null ? "" : escapeHtml(fee === 0 ? t("home.map.freeEntry") : format.currency(fee, p.feeCurrency));
     const detailsUrl = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(String(p.id ?? ""))}`;
 
     return `
@@ -186,7 +192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${window.partySocial?.html(p) || ""}
         <footer class="map-event__footer">
           ${price ? `<span class="map-event__price">${price}</span>` : ""}
-          ${p.id != null ? `<a class="map-event__link" href="${detailsUrl}">View party <span aria-hidden="true">↗</span></a>` : ""}
+          ${p.id != null ? `<a class="map-event__link" href="${detailsUrl}">${escapeHtml(t("home.map.viewParty"))} <span aria-hidden="true">↗</span></a>` : ""}
         </footer>
       </article>
     `;
@@ -279,7 +285,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         : await getAllParties();
     } catch (error) {
       window.partyOnboarding?.setParties(null);
-      setStatus("Parties could not load. Reload to try again.");
+      setStatus("home.map.loadFailed");
       return;
     }
 
@@ -287,7 +293,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.debug("loadAllPartiesToMap: received parties:", parties);
     if (!Array.isArray(parties)) {
       window.partyOnboarding?.setParties(null);
-      setStatus("Parties could not load. Reload to try again.");
+      setStatus("home.map.loadFailed");
       return;
     }
 
@@ -340,8 +346,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         bounds.push(...points);
         const center = L.latLngBounds(points).getCenter();
         const friendParties = group.filter(party => (window.partySocial?.summary(party).count || 0) > 0).length;
-        const clusterLabel = `${group.length} parties. Zoom in to explore.${friendParties ? ` Friends are attending ${friendParties} of them.` : ""}`;
-        const cluster = L.marker(center, {icon:L.divIcon({className:"event-cluster",html:`<span>${group.length}</span>${friendParties ? `<span class="cluster-friends" aria-hidden="true">${friendParties} with friends</span>` : ""}`,iconSize:[48,48],iconAnchor:[24,24]}),title:clusterLabel,keyboard:true}).addTo(partyLayer);
+        const clusterLabel = friendParties
+          ? t("home.map.clusterWithFriends", { count: group.length, friends: friendParties })
+          : t("home.map.cluster", { count: group.length });
+        const cluster = L.marker(center, {icon:L.divIcon({className:"event-cluster",html:`<span>${escapeHtml(format.number(group.length))}</span>${friendParties ? `<span class="cluster-friends" aria-hidden="true">${escapeHtml(t("home.map.withFriends", { count: friendParties }))}</span>` : ""}`,iconSize:[48,48],iconAnchor:[24,24]}),title:clusterLabel,keyboard:true}).addTo(partyLayer);
         cluster.getElement()?.setAttribute("aria-label", clusterLabel);
         cluster.on("click", () => {
           if (map.getZoom() < 18) map.fitBounds(points, {padding:[70,70],maxZoom:Math.min(18,map.getZoom()+2)});
@@ -365,10 +373,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (Math.abs(ll.lat) > 90 || Math.abs(ll.lng) > 180) continue;
       const start = parsePartyStart(party);
-      const time = new Intl.DateTimeFormat("de-AT", {hour:"2-digit", minute:"2-digit"}).format(start);
-      const day = new Intl.DateTimeFormat("en-GB", {weekday:"short"}).format(start);
+      const time = format.time(start);
+      const day = format.date(start, {weekday:"short"});
       const friendCount = window.partySocial?.summary(party).count || 0;
-      const markerLabel = `${partyTitle(party)}, ${day} ${time}${friendCount ? `, ${friendCount} ${friendCount === 1 ? "friend" : "friends"} attending` : ""}`;
+      const markerLabel = friendCount
+        ? t("home.map.markerWithFriends", { party: partyTitle(party), day, time, count: friendCount })
+        : t("home.map.marker", { party: partyTitle(party), day, time });
       const marker = L.marker([ll.lat, ll.lng], {
         icon:L.divIcon({className:"event-pin",html:`<span class="event-pin__body"><span>${escapeHtml(day)}</span><strong>${escapeHtml(time)}</strong></span>${window.partySocial?.pinHtml(party) || ""}`,iconSize:[76,44],iconAnchor:[38,48]}),
         title:markerLabel, alt:partyTitle(party), keyboard:true
@@ -388,14 +398,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (searchStatus) {
-      searchStatus.textContent = query
-        ? `${bounds.length} ${bounds.length === 1 ? "party" : "parties"} on the map in the next 14 days`
-        : "";
+      searchStatus.textContent = query ? t("home.map.searchResults", { count: bounds.length }) : "";
     }
 
     matchingBounds = bounds;
     fitButton.disabled = bounds.length === 0;
-    setStatus(bounds.length ? "" : "No parties match. Try another date or search.");
+    setStatus(bounds.length ? null : "home.map.noMatches");
     if (!hasInitialView && bounds.length) {
       hasInitialView = true;
       map.fitBounds(bounds, {padding:[55,55], maxZoom:14});
@@ -403,6 +411,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   map.on("zoomend", () => { if (hasInitialView) renderPartiesOnMap(); });
+  // Pins, labels and the status follow a language switch.
+  i18n.onChange(() => renderPartiesOnMap());
 
   // ---------------------------
   // Show device location (client-side only, never sent to the server)
@@ -418,8 +428,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelector(".map-locate").disabled = false;
     L.marker([lat, lng], {
       icon:L.divIcon({className:"user-location",html:'<span></span>',iconSize:[22,22],iconAnchor:[11,11]}),
-      title:"Your location", alt:"Your location"
-    }).addTo(currentUserLayer).bindPopup("Your location");
+      title:t("home.map.yourLocation"), alt:t("home.map.yourLocation")
+    }).addTo(currentUserLayer).bindPopup(t("home.map.yourLocation"));
 
     if (Number.isFinite(accuracy) && accuracy > 0) {
       L.circle([lat, lng], { radius: accuracy, color:"#1a1040", weight:1, fillColor:"#4f3b9a", fillOpacity:0.08 }).addTo(currentUserLayer);
