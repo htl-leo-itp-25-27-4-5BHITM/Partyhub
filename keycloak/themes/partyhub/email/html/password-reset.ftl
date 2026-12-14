@@ -1,5 +1,5 @@
 <#ftl output_format="HTML" auto_esc=true>
-<html lang="en">
+<html lang="${locale.toLanguageTag()}" dir="${((properties.partyhubRtl!'')?split(',')?seq_contains(locale.language))?then('rtl','ltr')}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -98,42 +98,42 @@
     <div class="container">
         <div class="header">
             <h1>PartyHub</h1>
-            <p>Discover &amp; Share Amazing Events</p>
+            <p>${msg("partyHubEmailTagline")}</p>
         </div>
         <div class="body-content">
-            <p><strong>Hi ${user.firstName!}!</strong></p>
-            <p>We received a request to reset your PartyHub password. Click the button below to set a new password.</p>
+            <p><strong>${msg("partyHubEmailGreeting", user.firstName!user.username)}</strong></p>
+            <p>${msg("partyHubEmailResetIntro")}</p>
 
             <div class="actions">
                 <a href="${link}" class="btn-primary">
-                    Reset Password
+                    ${msg("partyHubEmailResetButton")}
                 </a>
             </div>
 
             <p style="font-size: 14px; color: #8880a8;">
-                Or copy this link into your browser:<br>
+                ${msg("partyHubEmailCopyLink")}<br>
                 <span style="word-break: break-all;">${link}</span>
             </p>
 
             <p style="font-size: 14px; color: #8880a8;">
-                This link will expire soon. If you didn't request a password reset, you can safely ignore this email.
+                ${msg("partyHubEmailResetExpiry")}
             </p>
 
             <div class="divider"></div>
 
-            <p><strong>Get the PartyHub App</strong></p>
+            <p><strong>${msg("partyHubEmailAppHeading")}</strong></p>
             <p style="font-size: 14px; color: #8880a8;">
-                Open the app on your iPhone.
+                ${msg("partyHubEmailAppHint")}
             </p>
             <div class="actions">
                 <a href="partyhub://" class="btn-secondary">
-                    Open PartyHub App
+                    ${msg("partyHubEmailAppButton")}
                 </a>
             </div>
         </div>
         <div class="footer">
             <p>
-                PartyHub &mdash; Discover and share amazing parties and events in your area.
+                ${msg("partyHubEmailFooter")}
             </p>
         </div>
     </div>

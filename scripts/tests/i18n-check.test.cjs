@@ -20,7 +20,7 @@ const KC_EN = 'phRuleLength=At least 8 characters\nwelcome=Hello {0}\nlocale_en=
  * Builds a temporary repo with a registry, catalogs and Keycloak bundles.
  * `langs` maps code -> { status, catalog?, kc?, raw? }.
  */
-function fixture(langs, { allowlist } = {}) {
+function fixture(langs, { allowlist, baseKeys } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-i18n-check-'));
   const write = (rel, text) => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -37,6 +37,7 @@ function fixture(langs, { allowlist } = {}) {
   }
   write(`${WEB}/i18n/registry.json`, JSON.stringify({ defaultLocale: 'en', languages }));
   if (allowlist) write(`${WEB}/i18n/untranslated-allowlist.json`, JSON.stringify(allowlist));
+  if (baseKeys) write('keycloak/i18n/required-base-keys.json', JSON.stringify(baseKeys));
   return root;
 }
 
@@ -176,6 +177,38 @@ test('Keycloak bundles use the registry Keycloak code with Java naming', () => {
   zh.catalog.party = { card: { guests_other: '{{count}} 位客人', host: '主办人 {{name}}' } };
   const r = check({ 'zh-Hans': zh }, { allowlist: { values: ['PartyHub'] } });
   assert.deepEqual(messages(r), []);
+});
+
+// Keycloak built-in keys: `hi` is not shipped at all, `fi` lacks one key.
+const BASE_KEYS = {
+  login: {
+    en: { doLogIn: 'Sign In', invalidUserMessage: 'Invalid username or password.', loginTitle: 'Sign in to {0}' },
+    missing: { hi: '*', fi: ['invalidUserMessage'] },
+  },
+  email: { en: {}, missing: {} },
+};
+const KC_HI = 'phRuleLength=कम से कम 8 अक्षर\nwelcome=नमस्ते {0}\nlocale_en=English\n';
+
+test('a language Keycloak does not ship must translate every built-in key', () => {
+  const options = { allowlist: { values: ['PartyHub'] }, baseKeys: BASE_KEYS };
+  const missing = check({ hi: { catalog: de(), kc: KC_HI } }, options);
+  assert.equal(missing.status, 1);
+  assert.deepEqual(missing.findings.filter(f => f.message === 'missing key (Keycloak has no translation)').map(f => f.key).sort(),
+    ['doLogIn', 'invalidUserMessage', 'loginTitle']);
+  const translated = check({ hi: { catalog: de(), kc: `${KC_HI}doLogIn=साइन इन करें\ninvalidUserMessage=अमान्य उपयोगकर्ता नाम या पासवर्ड।\nloginTitle={0} में साइन इन करें\n` } }, options);
+  assert.deepEqual(messages(translated), []);
+  const placeholder = check({ hi: { catalog: de(), kc: `${KC_HI}doLogIn=साइन इन करें\ninvalidUserMessage=अमान्य\nloginTitle=साइन इन करें\n` } }, options);
+  assert.deepEqual(messages(placeholder), ['hi loginTitle: missing placeholder {0}']);
+});
+
+test('a partially shipped language translates only its gaps and may override other built-in keys', () => {
+  const kc = 'phRuleLength=Vähintään 8 merkkiä\nwelcome=Hei {0}\nlocale_en=English\n';
+  const options = { allowlist: { values: ['PartyHub'] }, baseKeys: BASE_KEYS };
+  const gap = check({ fi: { catalog: de(), kc } }, options);
+  assert.deepEqual(gap.findings.filter(f => f.locale === 'fi').map(f => `${f.key}: ${f.message}`),
+    ['invalidUserMessage: missing key (Keycloak has no translation)']);
+  const filled = check({ fi: { catalog: de(), kc: `${kc}invalidUserMessage=Virheellinen käyttäjätunnus tai salasana.\ndoLogIn=Kirjaudu\n` } }, options);
+  assert.deepEqual(messages(filled), []);
 });
 
 test('the server bundle uses app codes and named placeholders', () => {

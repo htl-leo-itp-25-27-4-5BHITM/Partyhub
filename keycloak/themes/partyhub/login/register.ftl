@@ -9,16 +9,16 @@
     <#elseif section = "form">
         <div class="brand-header">
             <h1>PartyHub</h1>
-            <p class="brand-tagline">Discover &amp; Share</p>
+            <p class="brand-tagline">${msg("partyHubTagline")}</p>
         </div>
 
         <div class="registration-notice" role="status">
-            Du musst deine E-Mail bestätigen, bevor du deinen Account verwenden kannst.
+            ${msg("partyHubRegisterVerifyNotice")}
         </div>
 
         <#if hasFieldErrors>
         <div class="registration-error" role="alert">
-            Please correct the highlighted fields. If the username or email address is already registered, choose a different one.
+            ${msg("partyHubRegisterFieldErrors")}
         </div>
         </#if>
 

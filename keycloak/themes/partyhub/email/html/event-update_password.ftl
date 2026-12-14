@@ -1,5 +1,8 @@
+<#ftl output_format="HTML" auto_esc=true>
+<#-- Dates in the recipient's language (the HTML part otherwise renders them in English). -->
+<#setting locale=locale.toLanguageTag()>
 <#-- Sent by Keycloak's "email" event listener after every password change, including resets. -->
-<html lang="en">
+<html lang="${locale.toLanguageTag()}" dir="${((properties.partyhubRtl!'')?split(',')?seq_contains(locale.language))?then('rtl','ltr')}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,8 +15,8 @@
         .header h1 { color: #ffffff; font-size: 20px; margin: 12px 0 0; font-weight: 600; }
         .body-content { padding: 28px 32px; color: #241c3d; font-size: 15px; line-height: 1.6; }
         .details { background: #f4f2fa; border-radius: 10px; padding: 12px 16px; margin: 16px 0; font-size: 14px; }
-        .details td { padding: 2px 12px 2px 0; }
-        .warning { border-left: 4px solid #ff2e63; padding-left: 12px; }
+        .details td { padding-block: 2px; padding-inline: 0 12px; }
+        .warning { border-inline-start: 4px solid #ff2e63; padding-inline-start: 12px; }
         .actions { text-align: center; margin: 24px 0; }
         .btn { display: inline-block; padding: 13px 28px; background: #ff2e63; color: #ffffff !important; text-decoration: none; border-radius: 10px; font-weight: 600; }
         .muted { color: #6b6385; font-size: 13px; }
@@ -24,25 +27,25 @@
 <div class="container">
     <div class="header">
         <p class="brand">Party<span>Hub</span></p>
-        <h1>Your password was changed</h1>
+        <h1>${msg("partyHubEmailPasswordChangedTitle")}</h1>
     </div>
     <div class="body-content">
-        <p><strong>Hi ${(user.firstName)!user.username},</strong></p>
-        <p>The password of your PartyHub account was just changed.</p>
+        <p><strong>${msg("partyHubEmailPasswordChangedGreeting", (user.firstName)!user.username)}</strong></p>
+        <p>${msg("partyHubEmailPasswordChangedIntro")}</p>
         <table class="details">
-            <tr><td>When</td><td>${event.date?datetime}</td></tr>
-            <tr><td>From</td><td>IP address ${event.ipAddress}</td></tr>
+            <tr><td>${msg("partyHubEmailPasswordChangedWhen")}</td><td>${event.date?datetime}</td></tr>
+            <tr><td>${msg("partyHubEmailPasswordChangedFrom")}</td><td><bdi>${msg("partyHubEmailPasswordChangedIp", event.ipAddress)}</bdi></td></tr>
         </table>
-        <p>If this was you, there is nothing else to do.</p>
-        <p class="warning">If this wasn't you, reset your password right away so nobody else can use your account.</p>
+        <p>${msg("partyHubEmailPasswordChangedOk")}</p>
+        <p class="warning">${msg("partyHubEmailPasswordChangedWarning")}</p>
         <div class="actions">
-            <a href="${properties.partyhubResetUrl}" class="btn">This wasn't me</a>
+            <a href="${properties.partyhubResetUrl}" class="btn">${msg("partyHubEmailPasswordChangedButton")}</a>
         </div>
-        <p class="muted">Need help? Write to ${properties.partyhubSupportEmail}.</p>
+        <p class="muted">${msg("partyHubEmailHelp", properties.partyhubSupportEmail)}</p>
     </div>
     <div class="footer">
-        <p>This is a security message about your PartyHub account. It is sent even if you turned notifications off.</p>
-        <p>PartyHub never asks for your password by e-mail.</p>
+        <p>${msg("partyHubEmailSecurityNotice")}</p>
+        <p>${msg("partyHubEmailNoPassword")}</p>
     </div>
 </div>
 </body>

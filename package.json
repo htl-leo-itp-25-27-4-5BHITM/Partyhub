@@ -10,6 +10,7 @@
     "vendor": "node scripts/i18n/vendor.mjs",
     "i18n:generate": "node scripts/i18n/generate.mjs",
     "i18n:check": "node scripts/i18n/check.mjs",
+    "i18n:keycloak-keys": "node scripts/i18n/keycloak-base-keys.mjs",
     "test:i18n": "node --test scripts/tests/i18n-*.test.cjs",
     "lint:i18n": "eslint"
   },

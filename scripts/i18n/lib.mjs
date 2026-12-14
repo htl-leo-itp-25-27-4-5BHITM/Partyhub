@@ -9,6 +9,7 @@ export const ROOT = process.env.PARTYHUB_I18N_ROOT
 export const WEB = path.join(ROOT, 'src/main/resources/META-INF/resources');
 export const REGISTRY_PATH = path.join(WEB, 'i18n/registry.json');
 export const KC_THEME = path.join(ROOT, 'keycloak/themes/partyhub');
+export const BASE_KEYS_PATH = path.join(ROOT, 'keycloak/i18n/required-base-keys.json');
 
 export function readRegistry(file = REGISTRY_PATH) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -55,4 +56,16 @@ export function listFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter(d => d.isFile())
     .map(d => path.join(d.parentPath ?? d.path, d.name));
+}
+
+/**
+ * Keycloak built-in keys our bundle must translate for one Keycloak code, from
+ * keycloak/i18n/required-base-keys.json (scripts/i18n/keycloak-base-keys.mjs): [key, English][].
+ */
+export function requiredBaseKeys(baseKeys, type, code) {
+  const entry = baseKeys?.[type];
+  const missing = entry?.missing?.[code];
+  if (!missing) return [];
+  const keys = missing === '*' ? Object.keys(entry.en) : missing;
+  return keys.map(key => [key, entry.en[key]]);
 }

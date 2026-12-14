@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, WEB, KC_THEME, readRegistry, kcCode, listFiles } from './lib.mjs';
+import { ROOT, WEB, KC_THEME, BASE_KEYS_PATH, readRegistry, kcCode, listFiles, requiredBaseKeys } from './lib.mjs';
 
 const CLDR_ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
@@ -25,12 +25,16 @@ const GENERATED_PROPERTY = /^locale_/;
  */
 const kcBundleFile = lang => `messages_${kcCode(lang).replace('-', '_')}.properties`;
 export const PROPERTY_BUNDLES = [
-  { name: 'keycloak-login', dir: path.join(KC_THEME, 'login/messages'), file: kcBundleFile },
-  { name: 'keycloak-email', dir: path.join(KC_THEME, 'email/messages'), file: kcBundleFile },
+  { name: 'keycloak-login', dir: path.join(KC_THEME, 'login/messages'), file: kcBundleFile, base: 'login' },
+  { name: 'keycloak-email', dir: path.join(KC_THEME, 'email/messages'), file: kcBundleFile, base: 'email' },
   { name: 'server', dir: path.join(ROOT, 'src/main/resources/i18n/server'), file: lang => `messages_${lang.code}.properties` },
 ];
 
-export function validate({ registry = readRegistry(), web = WEB, bundles = PROPERTY_BUNDLES } = {}) {
+/**
+ * `baseKeys` (keycloak/i18n/required-base-keys.json) adds to each Keycloak bundle the built-in keys
+ * Keycloak itself does not translate for that language; any other built-in key may be overridden.
+ */
+export function validate({ registry = readRegistry(), web = WEB, bundles = PROPERTY_BUNDLES, baseKeys = readJson(BASE_KEYS_PATH) } = {}) {
   const findings = [];
   const add = (locale, file, key, message) => findings.push({ locale, file, key, message });
   const allowlist = readJson(path.join(web, 'i18n/untranslated-allowlist.json')) ?? {};
@@ -98,8 +102,13 @@ export function validate({ registry = readRegistry(), web = WEB, bundles = PROPE
       const file = path.join(bundle.dir, fileName);
       if (!fs.existsSync(file)) { add(lang.code, rel, null, 'bundle file missing'); continue; }
       const target = parseProperties(fs.readFileSync(file, 'utf8'));
-      for (const [key, enValue] of en) {
-        if (!target.has(key)) { add(lang.code, rel, key, 'missing key'); continue; }
+      const builtIn = requiredBaseKeys(baseKeys, bundle.base, kcCode(lang)).filter(([key]) => !en.has(key));
+      const builtInKeys = new Set(builtIn.map(([key]) => key));
+      for (const [key, enValue] of [...en, ...builtIn]) {
+        if (!target.has(key)) {
+          add(lang.code, rel, key, builtInKeys.has(key) ? 'missing key (Keycloak has no translation)' : 'missing key');
+          continue;
+        }
         const value = target.get(key);
         if (checkValue(lang.code, rel, key, value, add)) continue;
         comparePlaceholders(lang.code, rel, key, placeholders(enValue, PROPS_PLACEHOLDER), placeholders(value, PROPS_PLACEHOLDER), add);
@@ -107,7 +116,10 @@ export function validate({ registry = readRegistry(), web = WEB, bundles = PROPE
           add(lang.code, rel, key, 'untranslated (identical to English)');
         }
       }
-      for (const key of target.keys()) if (!en.has(key)) add(lang.code, rel, key, 'key does not exist in English');
+      const overridable = new Set(Object.keys(baseKeys?.[bundle.base]?.en ?? {}));
+      for (const key of target.keys()) {
+        if (!en.has(key) && !overridable.has(key)) add(lang.code, rel, key, 'key does not exist in English');
+      }
     }
   }
   return findings;

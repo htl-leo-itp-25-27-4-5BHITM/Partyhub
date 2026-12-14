@@ -8,7 +8,7 @@
     <#elseif section = "form">
         <div class="brand-header">
             <h1>PartyHub</h1>
-            <p class="brand-tagline">Discover &amp; Share</p>
+            <p class="brand-tagline">${msg("partyHubTagline")}</p>
             <p class="brand-subtitle">${msg("loginTitle",(realm.displayName!""))}</p>
         </div>
 

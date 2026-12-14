@@ -1,20 +1,22 @@
 <#ftl output_format="plainText">
-Your password was changed
+<#-- Dates in the recipient's language (the HTML part otherwise renders them in English). -->
+<#setting locale=locale.toLanguageTag()>
+${msg("partyHubEmailPasswordChangedTitle")}
 
-Hi ${(user.firstName)!user.username},
+${msg("partyHubEmailPasswordChangedGreeting", (user.firstName)!user.username)}
 
-The password of your PartyHub account was just changed.
+${msg("partyHubEmailPasswordChangedIntro")}
 
-When: ${event.date?datetime}
-From: IP address ${event.ipAddress}
+${msg("partyHubEmailPasswordChangedWhenLine", event.date?datetime)}
+${msg("partyHubEmailPasswordChangedFromLine", event.ipAddress)}
 
-If this was you, there is nothing else to do.
+${msg("partyHubEmailPasswordChangedOk")}
 
-If this wasn't you, reset your password right away so nobody else can use your account:
+${msg("partyHubEmailPasswordChangedWarningLink")}
 ${properties.partyhubResetUrl}
 
-Need help? Write to ${properties.partyhubSupportEmail}.
+${msg("partyHubEmailHelp", properties.partyhubSupportEmail)}
 
 ---
-This is a security message about your PartyHub account. It is sent even if you turned notifications off.
-PartyHub never asks for your password by e-mail.
+${msg("partyHubEmailSecurityNotice")}
+${msg("partyHubEmailNoPassword")}
