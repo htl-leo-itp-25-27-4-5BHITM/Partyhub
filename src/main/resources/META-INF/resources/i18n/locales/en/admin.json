@@ -78,7 +78,8 @@
       "MONTH_1": "1 month",
       "MONTHS_6": "6 months",
       "YEAR_1": "1 year",
-      "PERMANENT": "Permanent"
+      "PERMANENT": "Permanent",
+      "CUSTOM": "Custom length…"
     },
     "actions": {
       "SUSPEND_USER": "Suspended user",
@@ -87,7 +88,8 @@
       "CANCEL_PARTY": "Canceled party",
       "DELETE_MEDIA": "Removed photo",
       "START_REPORT_REVIEW": "Started report review",
-      "RESOLVE_REPORTS": "Resolved reports"
+      "RESOLVE_REPORTS": "Resolved reports",
+      "SET_REPORT_PRIORITY": "Changed report priority"
     },
     "targets": {
       "USER": "User",
@@ -179,14 +181,21 @@
       "imageUnavailable": "Image unavailable",
       "removePhotoOpen": "Remove photo…",
       "removePhoto": "Remove photo",
-      "confirmRemovePhoto": "Remove this photo ({{reason}})? The uploader will be notified. This cannot be undone."
+      "confirmRemovePhoto": "Remove this photo ({{reason}})? The uploader will be notified. This cannot be undone.",
+      "customAmount": "Custom length: number",
+      "customUnit": "Custom length: unit",
+      "customInvalid": "Enter a whole number of at least 1."
     },
     "audit": {
       "empty": "No admin actions yet.",
       "line": "{{action}}: {{type}} {{target}}",
       "reportsResolved": "{{reports}} resolved",
       "notified": "{{people}} notified",
-      "keycloak": "Keycloak: {{result}}"
+      "keycloak": "Keycloak: {{result}}",
+      "length": "Length: {{duration}}",
+      "lengthChanged": "Length: {{before}} → {{now}}",
+      "priorityChanged": "Priority: {{before}} → {{now}}",
+      "priorityAutomatic": "back to automatic"
     },
     "tiles": {
       "users": "Users",
@@ -229,6 +238,60 @@
       "noLimit": "No limit",
       "guests": "Guests",
       "favorites": "Favorites"
+    },
+    "customUnits": {
+      "MINUTES": "minutes",
+      "HOURS": "hours",
+      "DAYS": "days",
+      "MONTHS": "months"
+    },
+    "priority": {
+      "field": "Priority",
+      "label": "{{priority}} priority",
+      "HIGH": "High",
+      "NORMAL": "Normal",
+      "LOW": "Low",
+      "automatic": "Automatic ({{priority}})",
+      "manual": "Set by an admin"
+    },
+    "account": {
+      "tab": "Settings",
+      "loading": "Loading settings…",
+      "signedInAs": "Signed in as {{username}}",
+      "sessionsTitle": "Signed-in devices",
+      "sessionsHint": "A signed-out device can keep access for a few minutes.",
+      "unknownDevice": "Unknown device",
+      "thisDevice": "This device",
+      "sessionMeta": "IP {{ip}} · signed in {{started}} · last active {{active}}",
+      "signOut": "Sign out",
+      "signOutDevice": "Sign out {{device}}",
+      "signOutOthers": "Sign out all others",
+      "confirmSignOut": "Sign out {{device}}?",
+      "confirmSignOutOthers": "Sign out all other devices? Everyone else using this account has to sign in again.",
+      "signedOut": "Device signed out.",
+      "othersSignedOut": "All other devices were signed out.",
+      "authenticatorsTitle": "Allowed devices",
+      "authenticatorsHint": "Signing in needs the password and a code from one of these devices. Adding a device asks you to sign in again; then the new person scans the code with their phone.",
+      "noAuthenticator": "No device yet. The password alone is enough to sign in – add a device now.",
+      "unnamed": "Unnamed device",
+      "addedOn": "Added {{date}}",
+      "lastDevice": "The last device cannot be removed.",
+      "add": "Add device",
+      "remove": "Remove",
+      "removeDevice": "Remove {{device}}",
+      "confirmRemove": "Remove {{device}}? It can no longer be used to sign in.",
+      "removed": "Device removed. It may still be signed in: use “Sign out all others” to end that too.",
+      "confirmReauth": "For this you have to sign in again. Continue?",
+      "passwordTitle": "Password",
+      "passwordHint": "Change it when someone who knows it leaves the team, then sign out all other devices.",
+      "changePassword": "Change password",
+      "result": {
+        "add": "Device added.",
+        "password": "Password changed.",
+        "cancelled": "Canceled. Nothing was changed.",
+        "error": "That did not work. Please try again.",
+        "reauth": "You are signed in again. You can remove the device now."
+      }
     }
   }
 }

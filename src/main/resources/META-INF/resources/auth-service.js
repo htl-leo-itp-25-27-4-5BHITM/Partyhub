@@ -412,7 +412,7 @@
     if (isAdmin()) {
       // Admin accounts are not party users: they go straight to the admin area.
       const target = safeReturnPath(transaction.redirectTo);
-      window.location.replace(target.startsWith(ADMIN_AREA) ? target : ADMIN_HOME);
+      window.location.replace(target.startsWith(ADMIN_AREA) ? withActionStatus(target, params.get("kc_action_status")) : ADMIN_HOME);
       return;
     }
     await loadCurrentUser({ redirect: false });

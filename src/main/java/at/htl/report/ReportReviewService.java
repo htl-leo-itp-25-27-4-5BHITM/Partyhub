@@ -28,7 +28,7 @@ public class ReportReviewService {
     static final int FEEDBACK_LABEL_MAX = 80;
 
     public record QueueEntry(ReportTargetType targetType, long targetId, String label, String context,
-                             boolean targetExists, long reports, boolean inReview,
+                             boolean targetExists, ReportPriority priority, long reports, boolean inReview,
                              Map<ReportCategory, Long> categories, LocalDateTime oldest, LocalDateTime newest) {}
 
     public record QueuePage(int page, int size, long total, List<QueueEntry> items) {}
@@ -38,7 +38,11 @@ public class ReportReviewService {
                              LocalDateTime resolvedAt, String resolvedBy, String resolutionNote) {}
 
     public record TargetDetail(ReportTargetType targetType, long targetId, String label, String context,
-                               boolean targetExists, long pending, List<ReportView> reports) {}
+                               boolean targetExists, long pending, ReportPriority priority, boolean priorityManual,
+                               ReportPriority automaticPriority, List<ReportView> reports) {}
+
+    /** The priority before and after a change. */
+    public record PriorityChange(ReportPriority previous, ReportPriority priority, boolean manual) {}
 
     @Inject
     EntityManager em;
@@ -48,21 +52,31 @@ public class ReportReviewService {
 
     // ---------- queue ----------
 
-    /** Targets with pending reports: most reports first, then the oldest report first. */
-    public QueuePage queue(ReportTargetType type, ReportStatus status, int page, int size) {
-        List<ReportStatus> statuses = status == null ? PENDING : List.of(status);
-        String where = " WHERE r.status IN :statuses" + (type == null ? "" : " AND r.targetType = :type");
-        String group = " GROUP BY r.targetType, r.targetId";
+    /** Sort rank of one report, 0 = most urgent. Bound by {@link #bindRank}. */
+    private static final String RANK = "CASE WHEN r.priorityOverride = :high THEN 0 WHEN r.priorityOverride = :normal THEN 1 "
+            + "WHEN r.priorityOverride = :low THEN 2 WHEN r.category IN :highCategories THEN 0 "
+            + "WHEN r.category IN :lowCategories THEN 2 ELSE 1 END";
 
-        var count = em.createQuery("SELECT r.targetType, r.targetId FROM ContentReport r" + where + group, Object[].class)
-                .setParameter("statuses", statuses);
-        var rows = em.createQuery("SELECT r.targetType, r.targetId, COUNT(r) AS reports, MIN(r.createdAt) AS oldest, "
-                        + "MAX(r.createdAt) FROM ContentReport r" + where + group
-                        + " ORDER BY reports DESC, oldest ASC, r.targetType, r.targetId", Object[].class)
-                .setParameter("statuses", statuses);
-        if (type != null) {
-            count.setParameter("type", type);
-            rows.setParameter("type", type);
+    /**
+     * Targets with pending reports: highest priority first, then most reports, then the oldest report. The status
+     * selects targets and their counts; the priority always considers every pending report, as in the detail.
+     */
+    public QueuePage queue(ReportTargetType type, ReportStatus status, ReportPriority priority, int page, int size) {
+        String selected = "CASE WHEN r.status IN :statuses THEN 1 ELSE 0 END";
+        String from = " FROM ContentReport r WHERE r.status IN :pending" + (type == null ? "" : " AND r.targetType = :type")
+                + " GROUP BY r.targetType, r.targetId HAVING SUM(" + selected + ") > 0"
+                + (priority == null ? "" : " AND MIN(" + RANK + ") = :rank");
+        var count = em.createQuery("SELECT r.targetType, r.targetId" + from, Object[].class);
+        var rows = em.createQuery("SELECT r.targetType, r.targetId, MIN(" + RANK + ") AS urgency, SUM(" + selected + ") AS reports, "
+                + "MIN(CASE WHEN r.status IN :statuses THEN r.createdAt END) AS oldest, "
+                + "MAX(CASE WHEN r.status IN :statuses THEN r.createdAt END)" + from
+                + " ORDER BY urgency, reports DESC, oldest, r.targetType, r.targetId", Object[].class);
+        bindRank(rows);
+        if (priority != null) bindRank(count);
+        for (var query : List.of(count, rows)) {
+            query.setParameter("pending", PENDING).setParameter("statuses", status == null ? PENDING : List.of(status));
+            if (type != null) query.setParameter("type", type);
+            if (priority != null) query.setParameter("rank", priority.ordinal());
         }
         long total = count.getResultList().size();
 
@@ -75,11 +89,22 @@ public class ReportReviewService {
             reports.forEach(r -> categories.merge(r.getCategory(), 1L, Long::sum));
             ContentReport newest = reports.get(0);
             items.add(new QueueEntry(targetType, targetId, enc(newest.getSnapshotLabel()), enc(newest.getSnapshotContext()),
-                    targetExists(targetType, targetId), ((Number) row[2]).longValue(),
-                    reports.stream().anyMatch(r -> r.getStatus() == ReportStatus.IN_REVIEW),
-                    categories, (LocalDateTime) row[3], (LocalDateTime) row[4]));
+                    targetExists(targetType, targetId), ReportPriority.values()[((Number) row[2]).intValue()],
+                    ((Number) row[3]).longValue(), reports.stream().anyMatch(r -> r.getStatus() == ReportStatus.IN_REVIEW),
+                    categories, (LocalDateTime) row[4], (LocalDateTime) row[5]));
         }
         return new QueuePage(page, size, total, items);
+    }
+
+    private static void bindRank(jakarta.persistence.TypedQuery<Object[]> query) {
+        query.setParameter("high", ReportPriority.HIGH).setParameter("normal", ReportPriority.NORMAL)
+                .setParameter("low", ReportPriority.LOW)
+                .setParameter("highCategories", categories(ReportPriority.HIGH))
+                .setParameter("lowCategories", categories(ReportPriority.LOW));
+    }
+
+    private static List<ReportCategory> categories(ReportPriority priority) {
+        return java.util.Arrays.stream(ReportCategory.values()).filter(c -> c.priority() == priority).toList();
     }
 
     /** All reports about a target, newest first, or empty when it was never reported. */
@@ -93,9 +118,12 @@ public class ReportReviewService {
             return Optional.empty();
         }
         ContentReport newest = reports.get(0);
-        long pending = reports.stream().filter(r -> r.getStatus().isPending()).count();
+        List<ContentReport> pending = reports.stream().filter(r -> r.getStatus().isPending()).toList();
         return Optional.of(new TargetDetail(type, targetId, enc(newest.getSnapshotLabel()), enc(newest.getSnapshotContext()),
-                targetExists(type, targetId), pending, reports.stream().map(ReportReviewService::view).toList()));
+                targetExists(type, targetId), pending.size(), priorityOf(pending),
+                pending.stream().anyMatch(r -> r.priorityOverride != null),
+                pending.stream().map(r -> r.getCategory().priority()).reduce(ReportPriority::or).orElse(null),
+                reports.stream().map(ReportReviewService::view).toList()));
     }
 
     /** The reported target's display data from its newest report, unencoded, for the audit log. */
@@ -121,6 +149,25 @@ public class ReportReviewService {
                 .filter(r -> r.getStatus() == ReportStatus.OPEN)
                 .forEach(r -> r.startReview(adminSubject, adminName, now));
         return pending.size();
+    }
+
+    /**
+     * Sets the priority of the target's pending reports; null returns them to the priority of their category. Reports
+     * that arrive later are not affected, so a severe one can still raise the target. Empty when nothing is pending.
+     */
+    public Optional<PriorityChange> setPriority(ReportTargetType type, long targetId, ReportPriority priority) {
+        List<ContentReport> pending = pendingReports(type, targetId);
+        if (pending.isEmpty()) {
+            return Optional.empty();
+        }
+        ReportPriority previous = priorityOf(pending);
+        pending.forEach(r -> r.priorityOverride = priority);
+        return Optional.of(new PriorityChange(previous, priorityOf(pending), priority != null));
+    }
+
+    /** The most urgent priority among the reports, null when there are none. */
+    private static ReportPriority priorityOf(List<ContentReport> reports) {
+        return reports.stream().map(ContentReport::priority).reduce(ReportPriority::or).orElse(null);
     }
 
     /**

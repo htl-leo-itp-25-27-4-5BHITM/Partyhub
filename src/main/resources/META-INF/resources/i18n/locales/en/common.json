@@ -130,7 +130,13 @@
       "positive": "This value must be greater than zero.",
       "assert_true": "Please confirm this.",
       "report_request": "Please check your report."
-    }
+    },
+    "suspension_already_over": "Counted from the start, this length is already over. Lift the suspension instead.",
+    "suspension_too_long": "A custom length can be at most 5 years. Choose “Permanent” instead.",
+    "reauth_required": "Please sign in again first.",
+    "last_authenticator": "The last device cannot be removed.",
+    "current_session": "Use “Log out” to sign out this device.",
+    "keycloak_unavailable": "The login service is not available right now. Please try again later."
   },
   "enum": {
     "reportCategory": {
@@ -173,6 +179,16 @@
       "LIGHT": "Light",
       "DARK": "Dark",
       "SYSTEM": "System"
+    },
+    "suspensionCustom": {
+      "MINUTES_one": "{{amount}} minute",
+      "MINUTES_other": "{{amount}} minutes",
+      "HOURS_one": "{{amount}} hour",
+      "HOURS_other": "{{amount}} hours",
+      "DAYS_one": "{{amount}} day",
+      "DAYS_other": "{{amount}} days",
+      "MONTHS_one": "{{amount}} month",
+      "MONTHS_other": "{{amount}} months"
     }
   }
 }

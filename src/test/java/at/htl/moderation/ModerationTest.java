@@ -150,8 +150,12 @@ class ModerationTest extends TestBase {
     }
 
     ModerationService.SuspensionResult suspend(long userId, SuspensionDuration duration) {
+        return suspend(userId, SuspensionLength.of(duration));
+    }
+
+    ModerationService.SuspensionResult suspend(long userId, SuspensionLength length) {
         return QuarkusTransaction.requiringNew().call(() -> moderation.suspend(userId, new ModerationRequests.Suspend(
-                duration, ReportCategory.HARASSMENT, "Please be kind to others.", "internal: three complaints"),
+                length.duration(), length.amount(), length.unit(), ReportCategory.HARASSMENT, "Please be kind to others.", "internal: three complaints"),
                 LocalDateTime.now()));
     }
 
@@ -272,12 +276,12 @@ class ModerationTest extends TestBase {
         suspend(host, SuspensionDuration.DAYS_7);
         assertTrue(exists(Party.class, later));
 
-        var preview = QuarkusTransaction.requiringNew().call(() -> moderation.suspensionPreview(host, SuspensionDuration.MONTH_1, LocalDateTime.now()));
+        var preview = QuarkusTransaction.requiringNew().call(() -> moderation.suspensionPreview(host, SuspensionLength.of(SuspensionDuration.MONTH_1), LocalDateTime.now()));
         assertEquals(1, preview.parties());
         assertEquals(2, preview.people());
 
         var changed = QuarkusTransaction.requiringNew().call(() -> moderation.change(host,
-                new ModerationRequests.ChangeSuspension(SuspensionDuration.MONTH_1, null), LocalDateTime.now()));
+                new ModerationRequests.ChangeSuspension(SuspensionDuration.MONTH_1, null, null, null), LocalDateTime.now()));
         assertEquals(1, changed.canceledParties().size());
         assertFalse(exists(Party.class, later));
         given().header("X-User-Id", host).get("/api/account/suspension").then().statusCode(200)
@@ -287,7 +291,7 @@ class ModerationTest extends TestBase {
     @Test
     void expiredSuspensionsEndWithoutAnyAction() {
         QuarkusTransaction.requiringNew().run(() -> em.persist(new UserSuspension(em.find(User.class, guest),
-                LocalDateTime.now().minusDays(8), SuspensionDuration.DAYS_7, ReportCategory.SPAM, null, null, "s", "a")));
+                LocalDateTime.now().minusDays(8), SuspensionLength.of(SuspensionDuration.DAYS_7), ReportCategory.SPAM, null, null, "s", "a")));
         given().header("X-User-Id", guest).get("/api/users/me").then().statusCode(200);
     }
 
@@ -318,9 +322,82 @@ class ModerationTest extends TestBase {
     @Test
     void categoryMustFitUsers() {
         var invalid = assertThrows(jakarta.ws.rs.WebApplicationException.class, () -> QuarkusTransaction.requiringNew().run(() ->
-                moderation.suspend(host, new ModerationRequests.Suspend(SuspensionDuration.DAYS_7,
+                moderation.suspend(host, new ModerationRequests.Suspend(SuspensionDuration.DAYS_7, null, null,
                         ReportCategory.PRIVACY_VIOLATION, null, null), LocalDateTime.now())));
         assertEquals(400, invalid.getResponse().getStatus());
+    }
+
+    // ---------- custom lengths ----------
+
+    ModerationService.SuspensionResult change(long userId, SuspensionLength length, LocalDateTime now) {
+        return QuarkusTransaction.requiringNew().call(() -> moderation.change(userId, new ModerationRequests.ChangeSuspension(
+                length.duration(), length.amount(), length.unit(), null), now));
+    }
+
+    @Test
+    void customSuspensionIsShownAsEnteredAndCancelsOnlyPartiesDuringIt() {
+        long running = party("Running", -2, null);
+        long soon = party("Soon", 3, null);
+
+        LocalDateTime before = LocalDateTime.now();
+        var result = suspend(host, SuspensionLength.custom(5, SuspensionLength.Unit.MINUTES));
+        assertEquals("5 minutes", result.durationLabel());
+        assertEquals("NOT_NEEDED", result.keycloak());
+        Mockito.verifyNoInteractions(keycloak);
+        assertFalse(result.endsAt().isBefore(before.plusMinutes(5)));
+        assertFalse(result.endsAt().isAfter(LocalDateTime.now().plusMinutes(5)));
+        assertEquals(List.of(running), result.canceledParties().stream().map(ModerationService.CanceledParty::id).toList());
+        assertTrue(exists(Party.class, soon));
+
+        given().header("X-User-Id", host).get("/api/users/me").then().statusCode(403)
+                .body("permanent", is(false)).body("durationLabel", is("5 minutes"));
+        given().header("X-User-Id", host).get("/api/account/suspension").then().statusCode(200)
+                .body("durationLabel", is("5 minutes")).body("remainingSeconds", allOf(greaterThan(200), lessThanOrEqualTo(301)));
+        assertTrue(mailbox.getMailsSentTo("host_" + tag + "@example.test").get(0).getText().contains("for 5 minutes."));
+    }
+
+    @Test
+    void customSuspensionEndsByItself() {
+        QuarkusTransaction.requiringNew().run(() -> em.persist(new UserSuspension(em.find(User.class, guest),
+                LocalDateTime.now().minusMinutes(6), SuspensionLength.custom(5, SuspensionLength.Unit.MINUTES),
+                ReportCategory.SPAM, null, null, "s", "a")));
+        given().header("X-User-Id", guest).get("/api/users/me").then().statusCode(200);
+    }
+
+    @Test
+    void changingCountsFromTheStartAndRejectsLengthsThatAreOver() {
+        var original = suspend(host, SuspensionDuration.DAYS_7);
+        LocalDateTime nextDay = LocalDateTime.now().plusDays(1);
+
+        var changed = change(host, SuspensionLength.custom(3, SuspensionLength.Unit.DAYS), nextDay);
+        // The database keeps microseconds, the first result still has the clock's nanoseconds.
+        var difference = java.time.Duration.between(original.endsAt().minusDays(4), changed.endsAt()).abs();
+        assertTrue(difference.compareTo(java.time.Duration.ofMillis(1)) < 0, "off by " + difference);
+        long entries = auditEntries();
+
+        for (SuspensionLength over : List.of(SuspensionLength.custom(5, SuspensionLength.Unit.MINUTES),
+                SuspensionLength.custom(24, SuspensionLength.Unit.HOURS))) {
+            var rejected = assertThrows(jakarta.ws.rs.WebApplicationException.class, () -> change(host, over, nextDay));
+            assertEquals(400, rejected.getResponse().getStatus());
+            var preview = assertThrows(jakarta.ws.rs.WebApplicationException.class, () -> QuarkusTransaction.requiringNew()
+                    .call(() -> moderation.suspensionPreview(host, over, nextDay)));
+            assertEquals(400, preview.getResponse().getStatus());
+        }
+        assertEquals(entries, auditEntries(), "rejected changes are not audited");
+        given().header("X-User-Id", host).get("/api/account/suspension").then().statusCode(200)
+                .body("suspended", is(true)).body("durationLabel", is("3 days"));
+    }
+
+    @Test
+    void changingAPermanentSuspensionToACustomOneEnablesKeycloak() {
+        suspend(host, SuspensionDuration.PERMANENT);
+        assertEquals("ENABLED", change(host, SuspensionLength.custom(1, SuspensionLength.Unit.HOURS), LocalDateTime.now()).keycloak());
+        given().header("X-User-Id", host).get("/api/account/suspension").then().statusCode(200)
+                .body("permanent", is(false)).body("durationLabel", is("1 hour"));
+    }
+
+    long auditEntries() {
+        return QuarkusTransaction.requiringNew().call(() -> em.createQuery("SELECT count(a) FROM AdminAction a", Long.class).getSingleResult());
     }
 
     // ---------- parties and photos ----------

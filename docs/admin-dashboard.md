@@ -42,10 +42,37 @@ Console of the deployed realm:
 To remove someone's admin access, remove the realm role `admin` from their account; it takes effect when their
 current access token expires (a few minutes).
 
+## Settings: devices and password
+
+The **Settings** tab manages the signed-in admin account at Keycloak; PartyHub stores nothing of it.
+
+- **Signed-in devices** lists every session. Signing one out ends it at Keycloak; the device can keep access until its
+  access token expires (a few minutes).
+- **Allowed devices** lists the authenticator apps. Signing in needs the password and a code from any of them. Adding one
+  needs a new sign-in including a code from an already registered device, so an existing person approves the new one.
+  Removing one needs a sign-in within the last 5 minutes; the last device cannot be removed there.
+- **Password** opens Keycloak's password change.
+
+Several people can share one account, each with their own authenticator device. The audit log then shows only the account:
+write your name into the internal note. When someone leaves: remove their device, change the password, sign out all others.
+
+The deployed realm needs **Configure OTP** and **Update Password** enabled under Authentication → Required actions.
+
+## Report priorities
+
+The **Reports** tab lists urgent entries first. The priority follows from the most severe pending report:
+
+- **High:** violence, hate speech, harassment, nudity, drugs, not suitable for the age group
+- **Normal:** fake profile, fake party, privacy violation, other
+- **Low:** spam, wrong information
+
+Admins can change the priority in the report detail or return it to automatic; the audit log records it. A severe report
+that arrives later raises the entry again. Only admins see priorities. The mapping is in `ReportCategory`.
+
 ## Moderation
 
-- **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year or permanently, with a reason,
-  an optional message to the user and an internal note. The preview shows how many parties will be canceled.
+- **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year, a custom length
+  (a whole number of minutes, hours, days or months; 1 minute to 5 years) or permanently, with a reason, an optional message to the user and an internal note. The preview shows how many parties will be canceled.
   - The user can still sign in but only sees `/suspended/suspended.html` with the duration, reason, end date and message.
     Every other request is refused (403 `ACCOUNT_SUSPENDED`). They get one e-mail; other e-mails stop.
   - Their parties that are running or start before the suspension ends are canceled; guests and pending invitees are
@@ -54,6 +81,9 @@ current access token expires (a few minutes).
   - **Permanent** suspensions also disable the Keycloak account and end its sessions. If Keycloak cannot be reached the
     suspension still applies in PartyHub; the audit entry says `Keycloak: FAILED` — fix the account in the Admin Console.
   - Changing the length counts from the original start; extending cancels again, shortening and lifting restore nothing.
+    A length that would already be over is refused; lift the suspension instead.
+  - Short suspensions cancel parties too: every party that is running or starts before the end is gone for good.
+  - The open suspension page notices by itself when the suspension ends.
 - **Cancel a party** (party detail → Moderation): deletes it like a host deletion and notifies host, guests and pending
   invitees from "PartyHub" with the reason and message.
 - **Remove a photo** (party detail → Photos, or a reported photo in Reports): the uploader is notified.
@@ -61,6 +91,10 @@ current access token expires (a few minutes).
   the **Audit log** tab. The app has no way to change or delete audit entries.
 
 ### Rollback note
+
+Versions before `custom-suspension-duration` cannot read suspensions with a custom length. Before rolling back, lift them
+and convert their rows in `user_suspension` (also ended ones) to a preset. Without custom suspensions nothing is needed.
+Versions before `report-priorities` cannot read `SET_REPORT_PRIORITY` entries, so their audit log fails once one exists.
 
 If a deployment with `admin-moderation` is rolled back, suspensions are no longer enforced by the backend, but permanently
 suspended accounts stay **disabled in Keycloak**. Re-enable them by hand in the Admin Console (Users → user → Enabled)
@@ -76,6 +110,9 @@ if that is intended.
   which disables the Keycloak account) and lifts the suspension again; reports and audit entries stay in the
   database. Set `PARTYHUB_TEST_URL` for another port and `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your
   local realm's dashboard admin is not `partyhub-admin`.
+
+- Browser, devices: `npm --prefix scripts/browser run test:admin-devices` with the same server. It creates a throwaway admin
+  account in the local Keycloak (bootstrap admin `admin`, `KEYCLOAK_ADMIN_PASSWORD`) and deletes it afterwards.
 
 ## Endpoints
 

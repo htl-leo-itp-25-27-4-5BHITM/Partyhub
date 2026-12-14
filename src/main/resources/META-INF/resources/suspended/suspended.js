@@ -12,6 +12,10 @@
     return textarea.value;
   }
 
+  const MAX_TIMER_MS = 6 * 60 * 60 * 1000; // Browsers cannot time more than about 24 days; long waits are split.
+  const RETRY_MS = 30 * 1000;
+  let timer = null;
+
   document.addEventListener("DOMContentLoaded", async () => {
     $("logoutButton").addEventListener("click", () => window.authService.logout());
 
@@ -21,17 +25,57 @@
     if (!signedIn) return;
 
     try {
-      const response = await window.authService.apiCall("/api/account/suspension", { authRequired: true });
-      if (!response.ok) throw new Error();
-      render(await response.json());
+      show(await load());
     } catch (error) {
       i18n()?.bind($("suspendedLead"), "auth.suspended.loadFailed");
+      return;
     }
+    // Timers pause while a device sleeps, so also check when the page is looked at again.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && timer !== null) refresh();
+    });
   });
 
   /** Translated enum value, or the server's English label for values this app does not know. */
   function label(enumName, value, fallback) {
     return i18n()?.exists(`enum.${enumName}.${value}`) ? t(`enum.${enumName}.${value}`) : fallback;
+  }
+
+  /** "7 days" or "5 minutes" in the reader's language. */
+  function lengthText(s) {
+    if (s.duration === "CUSTOM" && i18n()?.exists(`enum.suspensionCustom.${s.customUnit}_other`)) {
+      return t(`enum.suspensionCustom.${s.customUnit}`, { count: s.customAmount, amount: window.partyhubFormat.number(s.customAmount) });
+    }
+    return label("suspensionDuration", s.duration, s.durationLabel);
+  }
+
+  async function load() {
+    const response = await window.authService.apiCall("/api/account/suspension", { authRequired: true });
+    if (!response.ok) throw new Error();
+    return response.json();
+  }
+
+  function show(s) {
+    render(s);
+    clearTimeout(timer);
+    timer = null;
+    // The server says how long is left, so the device's clock and time zone do not matter.
+    if (s.suspended && s.remainingSeconds) waitFor(s.remainingSeconds * 1000);
+  }
+
+  function waitFor(ms) {
+    clearTimeout(timer);
+    const step = Math.min(ms, MAX_TIMER_MS);
+    timer = setTimeout(refresh, step);
+  }
+
+  /** Asks again: shows the end of the suspension, or the new end when an admin changed it. */
+  async function refresh() {
+    try {
+      show(await load());
+    } catch (error) {
+      waitFor(RETRY_MS);
+    }
   }
 
   function render(s) {
@@ -43,6 +87,7 @@
       document.title = "PartyHub";
       i18n()?.bind($("suspendedTitle"), "auth.suspended.activeTitle");
       i18n()?.bind($("suspendedLead"), "auth.suspended.activeLead");
+      ["suspendedDetails", "suspendedMessageBox", "suspendedParties"].forEach((id) => { $(id).hidden = true; });
       $("backToApp").hidden = false;
       return;
     }
@@ -50,7 +95,7 @@
     $("suspendedLead").removeAttribute("data-i18n");
     $("suspendedLead").textContent = s.permanent
       ? t("auth.suspended.leadPermanent")
-      : t("auth.suspended.leadFor", { duration: label("suspensionDuration", s.duration, s.durationLabel) });
+      : t("auth.suspended.leadFor", { duration: lengthText(s) });
     $("suspendedReason").textContent = label("reportCategory", s.category, s.categoryLabel);
     $("suspendedUntil").textContent = s.permanent || !s.endsAt ? t("auth.suspended.noEndDate") : formatDate(s.endsAt);
     $("suspendedDetails").hidden = false;

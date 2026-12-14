@@ -35,6 +35,9 @@ public class AccountSuspensionResource {
                 .map(s -> {
                     Map<String, Object> body = new java.util.LinkedHashMap<>(AccountSuspendedException.details(s));
                     body.put("suspended", true);
+                    // Lets the page check again at the end, independent of the device's clock and time zone.
+                    body.put("remainingSeconds", s.getEndsAt() == null ? null
+                            : Math.max(1, java.time.Duration.between(now, s.getEndsAt()).toSeconds() + 1));
                     body.put("canceledParties", canceledParties(userId, s));
                     return Response.ok(body).header("Cache-Control", "no-store").build();
                 })
