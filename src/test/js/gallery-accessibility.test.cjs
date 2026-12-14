@@ -6,7 +6,7 @@ const { englishI18n } = require('./i18n-test-helper.cjs');
 const { createFormatter } = require('../../main/resources/META-INF/resources/format.js');
 
 // Small DOM fixture: exercise production handlers without fetching media or logging in.
-function fixture() {
+function fixture({ useImages = false } = {}) {
   const listeners = {};
   const document = {
     activeElement: null,
@@ -30,6 +30,7 @@ function fixture() {
       this.classList = { add: v => classes.add(v), remove: v => classes.delete(v), contains: v => classes.has(v) };
     }
     setAttribute(k, v) { this.attributes[k] = String(v); }
+    removeAttribute(k) { delete this.attributes[k]; }
     appendChild(child) { this.children.push(child); }
     addEventListener(type, fn) { this.handlers[type] = fn; }
     focus() { document.activeElement = this; }
@@ -52,8 +53,12 @@ function fixture() {
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('src/main/resources/META-INF/resources/gallery/gallery.js', 'utf8'), context);
-  context.loadMediaImage = () => Promise.resolve('blob:photo');
-  context.showModalImage = () => {};
+  if (useImages) {
+    context.showModalDetails = () => {};
+  } else {
+    context.loadMediaImage = () => Promise.resolve('blob:photo');
+    context.showModalImage = () => {};
+  }
   context.setupModal();
   document.createElement = tag => new Element(tag);
   return { context, document, modal, controls, listeners, Element, grid };
@@ -128,4 +133,27 @@ test('every signed-out thumbnail is a labelled native button wired to its own ph
     key(f, 'Escape');
     assert.equal(f.document.activeElement, opener);
   });
+});
+
+test('grid and viewer cache independent image requests and release both URLs', async () => {
+  const f = fixture({ useImages: true });
+  const calls = [];
+  const released = [];
+  f.context.window.authService = {
+    async apiCall(url) {
+      calls.push(url);
+      return { ok: true, blob: async () => url };
+    },
+  };
+  f.context.URL = { createObjectURL: value => 'blob:' + value, revokeObjectURL: url => released.push(url) };
+  f.context.displayGallery([{ id: 7 }]);
+  assert.deepEqual(calls, ['/api/media/7?variant=preview']);
+  f.grid.children[0].children[0].handlers.click();
+  await f.context.loadMediaImage(7);
+  await f.context.loadMediaImage(7, { preview: true });
+  assert.equal(f.controls['.modal-image'].src, 'blob:/api/media/7');
+  assert.deepEqual(calls, ['/api/media/7?variant=preview', '/api/media/7']);
+  f.context.revokeMediaImages();
+  await Promise.resolve();
+  assert.deepEqual(released, calls.map(url => 'blob:' + url));
 });

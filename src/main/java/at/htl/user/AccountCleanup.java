@@ -1,6 +1,7 @@
 package at.htl.user;
 
 import at.htl.security.KeycloakAccountService;
+import at.htl.media.ImageFiles;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -10,7 +11,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 import java.io.IOException;
-import java.nio.file.*;
 import java.time.Instant;
 
 @ApplicationScoped
@@ -18,8 +18,7 @@ public class AccountCleanup {
     @Inject EntityManager em;
     @Inject KeycloakAccountService keycloak;
     @ConfigProperty(name = "partyhub.keycloak.issuer") String issuer;
-    @ConfigProperty(name = "partyhub.media.upload-dir", defaultValue = "uploads/media") String media;
-    @ConfigProperty(name = "partyhub.profile-picture.upload-dir", defaultValue = "uploads/profiles") String profiles;
+    @Inject ImageFiles imageFiles;
 
     @Scheduled(every = "15s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     @Transactional(Transactional.TxType.NOT_SUPPORTED)
@@ -45,10 +44,7 @@ public class AccountCleanup {
                 job.issuer = null;
             }
             for (String file : job.files.lines().toList()) {
-                Path root = Path.of(file.startsWith("party") ? media : profiles).toAbsolutePath().normalize();
-                Path path = root.resolve(file).normalize();
-                if (!path.startsWith(root) || Files.isSymbolicLink(path.getParent())) throw new IOException();
-                Files.deleteIfExists(path);
+                imageFiles.removeAccountFile(file);
             }
             // Only the subject digest survives to prevent stale bearer tokens provisioning a new profile.
             job.files = null;

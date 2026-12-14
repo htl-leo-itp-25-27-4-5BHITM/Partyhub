@@ -789,7 +789,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           textParams,
           createdAt,
           actorAvatar: sender?.id
-            ? `/api/users/${sender.id}/profile-picture`
+            ? `/api/users/${sender.id}/profile-picture?variant=preview`
             : "/images/default_profile-picture.svg",
           actorProfile: sender?.distinctName
             ? `/profile/profile.html?handle=${sender.distinctName}`
@@ -845,7 +845,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           actorAvatar: fromPartyHub
             ? "/icons/icon-192.png"
             : sender?.id
-            ? `/api/users/${sender.id}/profile-picture`
+            ? `/api/users/${sender.id}/profile-picture?variant=preview`
             : "/images/default_profile-picture.svg",
           actorProfile: fromPartyHub
             ? null
@@ -870,7 +870,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           textParams: { actor: getUsername(sender, followerId) },
           createdAt: readCreatedAt(user),
           actorAvatar: sender?.id
-            ? `/api/users/${sender.id}/profile-picture`
+            ? `/api/users/${sender.id}/profile-picture?variant=preview`
             : "/images/default_profile-picture.svg",
           actorProfile: sender?.distinctName
             ? `/profile/profile.html?handle=${sender.distinctName}`
