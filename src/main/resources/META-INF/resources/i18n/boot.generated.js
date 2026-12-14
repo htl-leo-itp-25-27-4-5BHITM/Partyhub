@@ -200,7 +200,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "englishName": "Chinese (Simplified)",
       "flag": "cn",
       "dir": "ltr",
-      "keycloak": "zh-CN",
+      "keycloak": "zh-Hans",
       "aliases": [
         "zh"
       ],

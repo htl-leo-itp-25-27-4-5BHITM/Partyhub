@@ -21,7 +21,7 @@ const GENERATED_PROPERTY = /^locale_/;
 
 /**
  * .properties bundles, each checked against its messages_en.properties. Keycloak names its files
- * like Java locales with the Keycloak code (zh_CN); the server bundle uses the app code (zh-Hans).
+ * with the Keycloak code and `_` (zh_Hans, pt); the server bundle uses the app code (zh-Hans, pt-PT).
  */
 const kcBundleFile = lang => `messages_${kcCode(lang).replace('-', '_')}.properties`;
 export const PROPERTY_BUNDLES = [

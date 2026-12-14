@@ -23,6 +23,10 @@
         </#if>
 
         <form id="kc-register-form" action="${url.registrationAction}" method="post">
+            <#-- Stores the page language as the new user's locale, like base user-profile-commons.ftl. -->
+            <#if realm.internationalizationEnabled && locale.currentLanguageTag?has_content>
+            <input type="hidden" id="locale" name="locale" value="${locale.currentLanguageTag}"/>
+            </#if>
             <input type="text" id="firstName" name="firstName"
                    value="${(register.formData.firstName!'')}"
                    placeholder="${msg("firstName")}"

@@ -164,7 +164,6 @@
       "englishName": "Chinese (Simplified)",
       "flag": "cn",
       "dir": "ltr",
-      "keycloak": "zh-CN",
       "aliases": [
         "zh"
       ],
