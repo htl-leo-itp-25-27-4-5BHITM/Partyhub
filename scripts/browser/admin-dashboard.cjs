@@ -192,6 +192,13 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await suspended.page.getByText('An admin suspended your account for 7 days.').waitFor();
       await suspended.page.getByText('Please treat other guests with respect.').waitFor();
       assert.equal(await suspended.page.locator('#backToApp').isVisible(), false);
+      // On a small screen the card starts below the top edge and the wheel reaches the log out button.
+      await suspended.page.setViewportSize({width: 360, height: 300});
+      assert.ok((await suspended.page.locator('.suspended-card').boundingBox()).y >= 0, 'card is cut off at the top');
+      await suspended.page.mouse.move(180, 150);
+      await suspended.page.mouse.wheel(0, 5000);
+      await suspended.page.waitForFunction(() => window.scrollY > 0
+        && document.getElementById('logoutButton').getBoundingClientRect().bottom <= window.innerHeight, null, {timeout: 5000});
 
       await tools.locator('select').first().selectOption('PERMANENT');
       await admin.page.getByRole('button', {name: 'Change length'}).click();
