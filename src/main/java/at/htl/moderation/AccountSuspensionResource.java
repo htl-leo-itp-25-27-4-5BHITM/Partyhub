@@ -48,7 +48,7 @@ public class AccountSuspensionResource {
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> canceledParties(long userId, UserSuspension suspension) {
         List<Map<String, Object>> result = new ArrayList<>();
-        em.createQuery("SELECT a FROM AdminAction a WHERE a.targetType = at.htl.report.ReportTargetType.USER "
+        em.createQuery("SELECT a FROM AdminAction a WHERE a.targetType = at.htl.moderation.AuditTarget.USER "
                         + "AND a.targetId = :userId AND a.action IN :actions AND a.createdAt >= :since "
                         + "ORDER BY a.createdAt, a.id", AdminAction.class)
                 .setParameter("userId", userId)

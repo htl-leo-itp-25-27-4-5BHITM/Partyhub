@@ -3,7 +3,6 @@ package at.htl.moderation;
 import at.htl.auth.CurrentUserResolver;
 import at.htl.media.Media;
 import at.htl.media.MediaRepository;
-import at.htl.report.ReportTargetType;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -41,7 +40,7 @@ public class ModerationResource {
 
     public record GalleryItem(long id, String uploaderHandle, LocalDateTime uploadedAt) {}
 
-    public record AuditView(long id, String admin, AdminAction.Type action, ReportTargetType targetType, long targetId,
+    public record AuditView(long id, String admin, AdminAction.Type action, AuditTarget targetType, long targetId,
                             Map<String, Object> snapshot, String category, String userMessage, String internalNote,
                             Map<String, Object> affected, LocalDateTime createdAt) {}
 
@@ -183,7 +182,7 @@ public class ModerationResource {
                              @QueryParam("size") @DefaultValue("20") @Min(value = 1, message = "size must be at least 1")
                              @Max(value = 50, message = "size must be at most 50") int size) {
         Optional<AdminAction.Type> type = parse(AdminAction.Type.class, action);
-        Optional<ReportTargetType> target = parse(ReportTargetType.class, targetType);
+        Optional<AuditTarget> target = parse(AuditTarget.class, targetType);
         if ((action != null && !action.isBlank() && type.isEmpty()) || (targetType != null && !targetType.isBlank() && target.isEmpty())) {
             throw ModerationService.fail(Response.Status.BAD_REQUEST, "invalid_input", "Unknown action or targetType");
         }

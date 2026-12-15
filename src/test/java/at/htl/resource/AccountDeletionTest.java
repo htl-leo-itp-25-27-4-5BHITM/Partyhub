@@ -48,6 +48,9 @@ class AccountDeletionTest extends TestBase {
         given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(403);
         given().get("/api/users/me/deletion").then().statusCode(200);
         when(policy.recentlyAuthenticated()).thenReturn(true);
+        int ticketId = given().contentType("application/json")
+                .body(java.util.Map.of("category", "ACCOUNT", "subject", "Before I go", "message", "Please keep nothing."))
+                .post("/api/support/tickets").then().statusCode(201).extract().path("id");
         long hostedId = QuarkusTransaction.requiringNew().call(() -> {
             User actor = em.createQuery("from User where keycloakId = 'deletion-test'", User.class).getSingleResult();
             User other = new User();
@@ -82,6 +85,9 @@ class AccountDeletionTest extends TestBase {
         files.forEach(path -> assertFalse(Files.exists(path)));
         QuarkusTransaction.requiringNew().run(() -> {
             assertNull(em.find(Party.class, hostedId));
+            assertNull(em.find(at.htl.support.SupportTicket.class, (long) ticketId));
+            assertEquals(0L, em.createQuery("SELECT COUNT(m) FROM SupportMessage m WHERE m.ticket.id = :id", Long.class)
+                    .setParameter("id", (long) ticketId).getSingleResult());
             Party joined = em.createQuery("from Party where host_user.username = 'deletion_other'", Party.class).getSingleResult();
             assertTrue(joined.getUsers().isEmpty());
             User other = joined.getHost_user();
