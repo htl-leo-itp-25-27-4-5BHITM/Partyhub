@@ -1,14 +1,11 @@
 // Real browser + real bearer-authenticated API checks. Uses only the configured local test DB.
-const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const base = process.env.PARTYHUB_TEST_URL || 'http://localhost:8080';
-if (!['localhost', '127.0.0.1'].includes(new URL(base).hostname)) throw Error('Use a disposable local test server');
+const {base, launchBrowser} = require('./lib/test-server.cjs');
 const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {recursive:true});
 (async () => {
-  const browser = await chromium.launch({headless:true,
-    ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})});
+  const browser = await launchBrowser();
   const context = await browser.newContext(); const page = await context.newPage();
   const results = [], createdParties = [];
   async function check(name, fn) {

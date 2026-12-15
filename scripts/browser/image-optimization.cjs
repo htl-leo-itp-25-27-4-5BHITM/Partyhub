@@ -1,8 +1,8 @@
 // Run against the disposable local dev realm and database used by input-validation.cjs.
-const { chromium } = require('playwright');
+const testServer = require('./lib/test-server.cjs');
 const assert = require('node:assert/strict');
 
-const base = new URL(process.env.PARTYHUB_TEST_URL || 'http://localhost:8080');
+const base = new URL(testServer.base);
 const local = host => ['localhost', '127.0.0.1'].includes(host);
 assert.ok(local(base.hostname), 'Use a disposable local server');
 
@@ -31,7 +31,7 @@ async function cameraPhoto(page) {
   return { name: 'camera.jpg', mimeType: 'image/jpeg', buffer };
 }
 
-async function checkImage(locator, response, originalSize) {
+async function checkImage(locator, response, originalSize, api) {
   await locator.waitFor({ state: 'visible' });
   const dimensions = await locator.evaluate(async img => {
     await img.decode();
@@ -45,14 +45,17 @@ async function checkImage(locator, response, originalSize) {
   });
   assert.ok(dimensions.rotated && dimensions.height > dimensions.width, 'EXIF orientation preserved');
   assert.equal(response.status(), 200);
-  const bytes = await response.body();
+  let bytes = await response.body();
+  // Behind the port proxy of lib/test-server.cjs, Playwright returns an empty body for routed responses: fetch
+  // the same request again (same headers) when the server announced content.
+  if (!bytes.length && Number(response.headers()['content-length']) > 0) bytes = await (await api.fetch(response.request())).body();
   assert.ok(bytes.length < originalSize, 'High-resolution fixture was compressed');
   assert.ok(!bytes.includes('Exif\0\0') && !bytes.includes('private-camera-note'), 'Metadata stripped');
   return { height: dimensions.height, bytes: bytes.length };
 }
 
 async function main() {
-  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+  const browser = await testServer.launchBrowser();
   const context = await browser.newContext({ baseURL: base.href });
   const page = await context.newPage();
   const api = context.request;
@@ -91,12 +94,13 @@ async function main() {
     await page.goto('/listPartys/listPartys.html');
     const card = page.locator('[data-party-id="' + id + '"] .party-list-cover img');
     await card.waitFor({ state: 'visible' });
-    const preview = await checkImage(card, covers.at(-1), photo.buffer.length);
+    const preview = await checkImage(card, covers.at(-1), photo.buffer.length, api);
     await page.goto('/advancedPartyInfos/advancedPartyInfos.html?id=' + id);
     const detail = page.locator('#party-cover');
     await detail.waitFor({ state: 'visible' });
-    const cover = await checkImage(detail, covers.at(-1), photo.buffer.length);
-    assert.ok(preview.height < cover.height && preview.bytes < cover.bytes, 'Cover card uses preview');
+    const cover = await checkImage(detail, covers.at(-1), photo.buffer.length, api);
+    assert.ok(preview.height < cover.height && preview.bytes < cover.bytes,
+      `Cover card uses preview (card ${JSON.stringify(preview)}, detail ${JSON.stringify(cover)})`);
 
     await page.goto('/gallery/gallery.html?id=' + id);
     await page.locator('#addPhotosBtn').waitFor({ state: 'visible' });
@@ -108,11 +112,11 @@ async function main() {
     const thumbnail = page.locator('.gallery-open-btn img[src]');
     await thumbnail.waitFor({ state: 'visible' });
     assert.equal(images.length, 1, 'Only the preview should be requested before opening the photo');
-    const grid = await checkImage(thumbnail, images[0], photo.buffer.length);
+    const grid = await checkImage(thumbnail, images[0], photo.buffer.length, api);
     await page.click('.gallery-open-btn');
     const modal = page.locator('.modal-image[src]');
     await modal.waitFor({ state: 'visible' });
-    const full = await checkImage(modal, images.at(-1), photo.buffer.length);
+    const full = await checkImage(modal, images.at(-1), photo.buffer.length, api);
     assert.ok(grid.height < full.height && grid.bytes < full.bytes, 'Viewer loads the larger image');
     for (const response of [...covers, ...images]) {
       assert.equal((await api.get(response.url())).status(), 404, 'Private images hidden without bearer token');

@@ -1,8 +1,7 @@
 // Run only against the disposable local realm. Creates a fresh, random account for each run.
-const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
-const base = 'http://localhost:8080';
+const { base, launchBrowser } = require('./lib/test-server.cjs');
 const kc = 'http://localhost:8000';
 const username = 'erase_' + randomUUID().slice(0, 12);
 const password = randomUUID() + 'aA1!';
@@ -22,7 +21,7 @@ async function admin() {
   }) });
   assert.equal(created.status, 201);
   const subject = created.headers.get('location').split('/').pop();
-  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
     page.setDefaultTimeout(15000);

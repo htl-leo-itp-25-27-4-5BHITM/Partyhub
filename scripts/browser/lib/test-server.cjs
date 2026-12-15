@@ -43,13 +43,19 @@ function startProxy() {
     const [hostname, wanted] = req.url.split(':');
     const target = `${hostname}:${wanted}` === from.host || (hostname === from.hostname && Number(wanted) === port(from))
       ? {hostname: to.hostname, port: port(to)} : {hostname, port: Number(wanted)};
+    let connected = false;
     const upstream = track(net.connect(target.port, target.hostname, () => {
+      connected = true;
       client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
       if (head.length) upstream.write(head);
       upstream.pipe(client);
       client.pipe(upstream);
     }));
-    upstream.on('error', () => client.destroy());
+    // The server may answer and close before a large request body is sent (413): pass its answer on, then
+    // swallow the rest of the body instead of resetting the client mid-upload.
+    const drain = () => { client.unpipe(upstream); client.resume(); };
+    upstream.on('error', () => (connected ? drain() : client.destroy()));
+    upstream.on('end', drain);
     client.on('error', () => upstream.destroy());
   });
   proxy.stop = () => { proxy.close(); for (const socket of sockets) socket.destroy(); };

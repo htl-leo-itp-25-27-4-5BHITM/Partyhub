@@ -1,13 +1,12 @@
 // End-to-end check of the admin "Settings" tab with a real local Keycloak: sessions, two authenticator devices for one
 // account, removal and password change. Creates a throwaway admin account and deletes it afterwards.
 // Needs the local server (auth bypass off) and the local Keycloak with its bootstrap admin.
-const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const base = process.env.PARTYHUB_TEST_URL || 'http://localhost:8080';
+const {base, launchBrowser, uiText} = require('./lib/test-server.cjs');
 const keycloak = process.env.PARTYHUB_KEYCLOAK_URL || 'http://localhost:8000';
 for (const url of [base, keycloak])
   if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw Error('Use a disposable local test server');
@@ -45,8 +44,7 @@ function authenticator(base32) {
 }
 
 (async () => {
-  const browser = await chromium.launch({headless: true,
-    ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})});
+  const browser = await launchBrowser();
   const results = [];
   async function check(name, fn) {
     try { await fn(); results.push({name, pass: true}); }
@@ -145,14 +143,14 @@ function authenticator(base32) {
       // The 5-minute limit itself is covered by Java tests; here the refusal is simulated once.
       await page.route('**/api/admin/account/authenticators/*', route => route.fulfill({status: 409,
         contentType: 'application/json', body: '{"error":"reauth_required","code":"reauth_required"}'}), {times: 1});
-      await page.getByRole('button', {name: 'Remove Viki iPhone'}).click();
+      await page.getByRole('button', {name: uiText('Remove Viki iPhone')}).click();
       await signIn(page, carla, 'Carla Handy');
       await status(page, 'You are signed in again.');
       assert.equal(await page.locator('#accountAuthenticators li').count(), 2);
     });
 
     await check('A removed device is no longer accepted', async () => {
-      await page.getByRole('button', {name: 'Remove Viki iPhone'}).click();
+      await page.getByRole('button', {name: uiText('Remove Viki iPhone')}).click();
       await status(page, 'Device removed.');
       assert.equal(await page.locator('#accountAuthenticators li').count(), 1);
       const refused = await open();
