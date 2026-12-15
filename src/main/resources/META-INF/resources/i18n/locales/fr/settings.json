@@ -36,7 +36,9 @@
       "dashboard": "Tableau de bord",
       "statisticsForTheParties": "Statistiques des soirées que vous organisez",
       "logoutTitle": "Se déconnecter ?",
-      "logoutMessage": "Vous serez déconnecté de cet appareil. Vos paramètres restent enregistrés dans votre compte."
+      "logoutMessage": "Vous serez déconnecté de cet appareil. Vos paramètres restent enregistrés dans votre compte.",
+      "helpSupport": "Aide et assistance",
+      "helpSupportHint": "Posez une question à l’équipe PartyHub"
     },
     "language": {
       "pageTitle": "Langue et région - PartyHub",
@@ -304,6 +306,66 @@
       "disableMessage": "Votre calendrier ne recevra plus de mises à jour. Les événements déjà ajoutés peuvent encore apparaître.",
       "copied": "Lien du calendrier copié.",
       "selected": "Lien sélectionné. Copiez-le avec la commande de copie de votre navigateur."
+    },
+    "deletion": {
+      "title": "Supprimer le compte",
+      "hint": "Voir ce qui sera supprimé",
+      "blocked": "Vous organisez encore des soirées",
+      "manage": "Annulez ces soirées ou attendez qu’elles soient terminées avant de supprimer votre compte.",
+      "intro": "Cela supprime définitivement votre profil PartyHub, vos connexions, vos invitations, votre abonnement au calendrier et vos photos.",
+      "past": "Vos soirées passées et leurs galeries seront aussi supprimées, y compris les photos ajoutées par les invités.",
+      "keep": "Garder mon compte",
+      "note": "Votre compte Google reste intact. Des éléments de modération peuvent être conservés.",
+      "next": "Continuer vers la connexion",
+      "confirm": "Supprimer définitivement le compte",
+      "warning": "Cette action est irréversible. Supprimer ce compte PartyHub et ses soirées passées ?",
+      "failed": "Impossible de vérifier l’état du compte. Rechargez la page pour réessayer.",
+      "pending": "Suppression demandée. Vous êtes déconnecté. Nous terminons le nettoyage.",
+      "changed": "Votre compte a changé ou la confirmation a expiré. Recommencez.",
+      "home": "Retour à l’accueil"
+    },
+    "support": {
+      "pageTitle": "Aide et assistance - PartyHub",
+      "title": "Aide et assistance",
+      "intro": "Posez une question à l’équipe PartyHub, signalez un problème ou obtenez de l’aide pour votre compte. Nous répondons ici et dans votre boîte de réception.",
+      "newTicket": "Nouveau ticket",
+      "yourTickets": "Vos tickets",
+      "empty": "Vous n’avez encore aucun ticket.",
+      "loadFailed": "Vos tickets n’ont pas pu être chargés. Veuillez réessayer plus tard.",
+      "category": "Sujet",
+      "subject": "Objet",
+      "message": "Message",
+      "messageHint": "N’envoyez pas de mots de passe ni d’autres secrets.",
+      "send": "Envoyer",
+      "cancel": "Annuler",
+      "sent": "Votre ticket a été envoyé. Nous vous répondrons dès que possible.",
+      "sendFailed": "Votre ticket n’a pas pu être envoyé.",
+      "back": "Retour à vos tickets",
+      "you": "Vous",
+      "team": "Équipe PartyHub",
+      "reply": "Votre réponse",
+      "sendReply": "Envoyer la réponse",
+      "replySent": "Votre réponse a été envoyée.",
+      "close": "Fermer le ticket",
+      "closeTitle": "Fermer ce ticket ?",
+      "closeMessage": "Vous ne pourrez plus y écrire. Ouvrez un nouveau ticket si vous avez besoin d’aide.",
+      "closed": "Le ticket a été fermé.",
+      "closedNote": "Ce ticket est fermé. Ouvrez un nouveau ticket si vous avez besoin d’aide.",
+      "fullNote": "Ce ticket a atteint sa limite de messages. Ouvrez un nouveau ticket si vous avez besoin d’aide.",
+      "appealSubject": "Recours contre une suspension",
+      "lastActivity": "Dernière activité {{time}}",
+      "notFound": "Ce ticket n’est pas disponible.",
+      "remaining": "{{count}} caractères restants",
+      "statusHint": {
+        "OPEN": "En attente de l’équipe PartyHub.",
+        "IN_PROGRESS": "L’équipe PartyHub s’en occupe.",
+        "ANSWERED": "L’équipe a répondu. Répondez si vous avez besoin d’aide, ou fermez le ticket.",
+        "CLOSED": "Fermé."
+      },
+      "conversation": "Conversation",
+      "messages_one": "{{amount}} message",
+      "messages_many": "{{amount}} messages",
+      "messages_other": "{{amount}} messages"
     }
   }
 }

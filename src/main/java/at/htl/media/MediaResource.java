@@ -10,6 +10,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -30,10 +31,11 @@ public class MediaResource {
     @GET
     @Path("/{id}")
     @Transactional
-    public Response getMedia(@PathParam("id") @jakarta.validation.constraints.Positive long id) {
+    public Response getMedia(@PathParam("id") @jakarta.validation.constraints.Positive long id,
+                             @QueryParam("variant") String variant) {
         Long callerId = currentUserResolver.currentUserIdIfAuthenticated().orElse(null);
         return mediaRepository.findVisibleMedia(id, callerId)
-                .flatMap(mediaRepository::resolveStoredImage)
+                .flatMap(media -> mediaRepository.resolveStoredImage(media, "preview".equals(variant)))
                 .map(image -> Response.ok(image.path().toFile(), image.type().mediaType())
                         .header("X-Content-Type-Options", "nosniff")
                         .header("Cache-Control", "private, max-age=300")

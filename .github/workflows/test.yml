@@ -64,7 +64,7 @@ jobs:
       - name: Start databases and Keycloak
         run: |
           docker compose config --quiet
-          bash -n deploy-local.sh sync-import.sh scripts/migrate-keycloak-db.sh
+          for script in deploy-local.sh sync-import.sh scripts/migrate-keycloak-db.sh scripts/keycloak-image-tag.sh scripts/render-k8s.sh; do bash -n "$script"; done
           docker compose up -d --wait --wait-timeout 600
 
       - name: Build with Maven (run tests)

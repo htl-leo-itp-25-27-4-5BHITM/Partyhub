@@ -36,7 +36,9 @@
       "dashboard": "Dashboard",
       "statisticsForTheParties": "Statistiken zu den Partys, die du veranstaltest",
       "logoutTitle": "Abmelden?",
-      "logoutMessage": "Du wirst auf diesem Gerät abgemeldet. Deine Einstellungen bleiben in deinem Konto gespeichert."
+      "logoutMessage": "Du wirst auf diesem Gerät abgemeldet. Deine Einstellungen bleiben in deinem Konto gespeichert.",
+      "helpSupport": "Hilfe & Support",
+      "helpSupportHint": "Stell dem PartyHub-Team eine Frage"
     },
     "language": {
       "pageTitle": "Sprache & Region - PartyHub",
@@ -302,6 +304,65 @@
       "disableMessage": "Dein Kalender bekommt dann keine Updates mehr. Bereits hinzugefügte Termine können weiterhin angezeigt werden.",
       "copied": "Kalenderlink kopiert.",
       "selected": "Link markiert. Kopiere ihn mit dem Kopierbefehl deines Browsers."
+    },
+    "deletion": {
+      "title": "Konto löschen",
+      "hint": "Prüf, was entfernt wird",
+      "blocked": "Du veranstaltest noch Partys",
+      "manage": "Sag diese Partys ab oder warte, bis sie vorbei sind, bevor du dein Konto löschst.",
+      "intro": "Damit werden dein PartyHub-Profil, deine Verbindungen, Einladungen, dein Kalender-Abo und deine hochgeladenen Fotos dauerhaft entfernt.",
+      "past": "Auch deine vergangenen Partys und ihre Galerien werden gelöscht, einschließlich der Fotos, die Gäste hochgeladen haben.",
+      "keep": "Konto behalten",
+      "note": "Dein Google-Konto bleibt bestehen. Moderationseinträge können erhalten bleiben.",
+      "next": "Weiter zur Anmeldung",
+      "confirm": "Konto dauerhaft löschen",
+      "warning": "Das kann nicht rückgängig gemacht werden. Dieses PartyHub-Konto und seine vergangenen Partys löschen?",
+      "failed": "Der Kontostatus konnte nicht geprüft werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+      "pending": "Löschung angefordert. Du bist abgemeldet. Wir schließen die Bereinigung gerade ab.",
+      "changed": "Dein Konto hat sich geändert oder die Bestätigung ist abgelaufen. Fang noch einmal an.",
+      "home": "Zur Startseite"
+    },
+    "support": {
+      "pageTitle": "Hilfe & Support - PartyHub",
+      "title": "Hilfe & Support",
+      "intro": "Stell dem PartyHub-Team eine Frage, melde ein Problem oder hol dir Hilfe zu deinem Konto. Wir antworten hier und in deinem Posteingang.",
+      "newTicket": "Neues Ticket",
+      "yourTickets": "Deine Tickets",
+      "empty": "Du hast noch keine Tickets.",
+      "loadFailed": "Deine Tickets konnten nicht geladen werden. Bitte versuch es später noch einmal.",
+      "category": "Thema",
+      "subject": "Betreff",
+      "message": "Nachricht",
+      "messageHint": "Bitte schick keine Passwörter oder andere Geheimnisse.",
+      "send": "Senden",
+      "cancel": "Abbrechen",
+      "sent": "Dein Ticket wurde gesendet. Wir antworten so bald wie möglich.",
+      "sendFailed": "Dein Ticket konnte nicht gesendet werden.",
+      "back": "Zurück zu deinen Tickets",
+      "you": "Du",
+      "team": "PartyHub-Team",
+      "reply": "Deine Antwort",
+      "sendReply": "Antwort senden",
+      "replySent": "Deine Antwort wurde gesendet.",
+      "close": "Ticket schließen",
+      "closeTitle": "Dieses Ticket schließen?",
+      "closeMessage": "Du kannst darin dann nicht mehr schreiben. Eröffne ein neues Ticket, wenn du mehr Hilfe brauchst.",
+      "closed": "Das Ticket wurde geschlossen.",
+      "closedNote": "Dieses Ticket ist geschlossen. Eröffne ein neues Ticket, wenn du mehr Hilfe brauchst.",
+      "fullNote": "Dieses Ticket hat die maximale Anzahl an Nachrichten erreicht. Eröffne ein neues Ticket, wenn du mehr Hilfe brauchst.",
+      "appealSubject": "Einspruch gegen eine Sperre",
+      "lastActivity": "Letzte Aktivität {{time}}",
+      "notFound": "Dieses Ticket ist nicht verfügbar.",
+      "remaining": "Noch {{count}} Zeichen",
+      "statusHint": {
+        "OPEN": "Wartet auf das PartyHub-Team.",
+        "IN_PROGRESS": "Das PartyHub-Team kümmert sich darum.",
+        "ANSWERED": "Das Team hat geantwortet. Antworte, wenn du mehr Hilfe brauchst, oder schließ das Ticket.",
+        "CLOSED": "Geschlossen."
+      },
+      "conversation": "Unterhaltung",
+      "messages_one": "{{amount}} Nachricht",
+      "messages_other": "{{amount}} Nachrichten"
     }
   }
 }

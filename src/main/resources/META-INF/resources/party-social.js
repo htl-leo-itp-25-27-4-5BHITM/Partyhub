@@ -3,7 +3,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const validId = person => /^\d+$/.test(String(person?.id ?? '')) && Number(person.id) > 0;
   const personName = person => person?.name || person?.displayName || person?.handle || person?.distinctName || t('common.social.member');
-  const avatar = person => `<img class="social-avatar" src="${validId(person) ? `/api/users/${encodeURIComponent(person.id)}/profile-picture` : '/images/default_profile-picture.svg'}" alt="" loading="lazy" data-social-avatar>`;
+  const avatar = person => `<img class="social-avatar" src="${validId(person) ? `/api/users/${encodeURIComponent(person.id)}/profile-picture?variant=preview` : '/images/default_profile-picture.svg'}" alt="" loading="lazy" data-social-avatar>`;
   const link = person => validId(person) ? `/profile/profile.html?id=${encodeURIComponent(person.id)}` : null;
   const identity = person => link(person) ? `<a class="social-person" href="${link(person)}">${avatar(person)}<span>${escape(personName(person))}</span></a>` : `<span class="social-person">${avatar(person)}<span>${escape(personName(person))}</span></span>`;
   function summary(party) {

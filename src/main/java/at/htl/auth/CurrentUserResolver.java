@@ -162,6 +162,9 @@ public class CurrentUserResolver {
     }
 
     private User linkOrCreateUser(String subject) {
+        if (userRepository.wasDeleted(subject)) {
+            throw new NotAuthorizedException("Bearer");
+        }
         String username = claimAsString("preferred_username")
                 .or(() -> claimAsString("username"))
                 .or(this::principalName)
@@ -179,7 +182,7 @@ public class CurrentUserResolver {
 
         boolean googleRegistration;
         try {
-            googleRegistration = keycloakAccounts.registeredWithGoogle(safeString(jwt::getRawToken).orElse(null));
+            googleRegistration = registeredWithGoogle();
         } catch (KeycloakAccountService.KeycloakUnavailableException unavailable) {
             // Retry provisioning after Keycloak recovers instead of guessing and publishing imported names.
             throw new ServiceUnavailableException("Account setup is temporarily unavailable");
@@ -224,6 +227,15 @@ public class CurrentUserResolver {
     private String safeNameClaim(String claim) {
         return claimAsString(claim).filter(value -> at.htl.validation.InputPolicy.singleLine(value, 80))
                 .filter(value -> !value.contains("@")).orElse("");
+    }
+
+    public boolean registeredWithGoogle() {
+        return keycloakAccounts.registeredWithGoogle(safeString(jwt::getRawToken).orElse(null));
+    }
+
+    /** Compare a linked identity with the actual principal before destructive provider operations. */
+    public String authenticatedSubject() {
+        return currentSubject().orElseThrow(() -> new NotAuthorizedException("Bearer"));
     }
 
     private Optional<String> currentSubject() {

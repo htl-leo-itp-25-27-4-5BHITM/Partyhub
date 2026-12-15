@@ -3,7 +3,6 @@ package at.htl.moderation;
 import at.htl.auth.CurrentUserResolver;
 import at.htl.media.Media;
 import at.htl.media.MediaRepository;
-import at.htl.report.ReportTargetType;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -33,14 +32,15 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 public class ModerationResource {
 
-    public record SuspensionView(long id, SuspensionDuration duration, String durationLabel, LocalDateTime startsAt,
+    public record SuspensionView(long id, SuspensionDuration duration, Integer customAmount,
+                                 SuspensionLength.Unit customUnit, String durationLabel, LocalDateTime startsAt,
                                  LocalDateTime endsAt, boolean active, String category, String categoryLabel,
                                  String userMessage, String internalNote, String createdBy, LocalDateTime liftedAt,
                                  String liftedBy, String liftNote) {}
 
     public record GalleryItem(long id, String uploaderHandle, LocalDateTime uploadedAt) {}
 
-    public record AuditView(long id, String admin, AdminAction.Type action, ReportTargetType targetType, long targetId,
+    public record AuditView(long id, String admin, AdminAction.Type action, AuditTarget targetType, long targetId,
                             Map<String, Object> snapshot, String category, String userMessage, String internalNote,
                             Map<String, Object> affected, LocalDateTime createdAt) {}
 
@@ -65,14 +65,21 @@ public class ModerationResource {
     @GET
     @Path("/users/{id}/suspension-preview")
     public Response suspensionPreview(@PathParam("id") @Positive(message = "id must be positive") long id,
-                                      @QueryParam("duration") @NotNull(message = "duration is required") String duration) {
-        Optional<SuspensionDuration> parsed = Arrays.stream(SuspensionDuration.values())
-                .filter(d -> d.name().equalsIgnoreCase(duration.trim())).findFirst();
+                                      @QueryParam("duration") @NotNull(message = "duration is required") String duration,
+                                      @QueryParam("customAmount") String customAmount,
+                                      @QueryParam("customUnit") String customUnit) {
+        Optional<SuspensionDuration> parsed = parse(SuspensionDuration.class, duration);
         if (parsed.isEmpty()) {
             throw ModerationService.fail(Response.Status.BAD_REQUEST, "invalid_input",
-                    "duration must be DAYS_7, MONTH_1, MONTHS_6, YEAR_1 or PERMANENT");
+                    "duration must be DAYS_7, MONTH_1, MONTHS_6, YEAR_1, PERMANENT or CUSTOM");
         }
-        return ok(moderation.suspensionPreview(id, parsed.get(), LocalDateTime.now()));
+        Optional<SuspensionLength.Unit> unit = parse(SuspensionLength.Unit.class, customUnit);
+        if (customUnit != null && unit.isEmpty()) {
+            throw ModerationService.fail(Response.Status.BAD_REQUEST, "invalid_input",
+                    "customUnit must be MINUTES, HOURS, DAYS or MONTHS");
+        }
+        SuspensionLength length = new SuspensionLength(parsed.get(), wholeNumber(customAmount), unit.orElse(null));
+        return ok(moderation.suspensionPreview(id, length, LocalDateTime.now()));
     }
 
     @POST
@@ -170,11 +177,12 @@ public class ModerationResource {
                              @QueryParam("targetType") String targetType,
                              @QueryParam("targetId") @Positive(message = "targetId must be positive") Long targetId,
                              @QueryParam("admin") @Size(max = 100, message = "admin must be at most 100 characters") String adminName,
-                             @QueryParam("page") @DefaultValue("0") @Min(value = 0, message = "page must not be negative") int page,
+                             @QueryParam("page") @DefaultValue("0") @Min(value = 0, message = "page must not be negative")
+                             @Max(value = at.htl.admin.AdminResource.MAX_PAGE, message = "page is too large") int page,
                              @QueryParam("size") @DefaultValue("20") @Min(value = 1, message = "size must be at least 1")
                              @Max(value = 50, message = "size must be at most 50") int size) {
         Optional<AdminAction.Type> type = parse(AdminAction.Type.class, action);
-        Optional<ReportTargetType> target = parse(ReportTargetType.class, targetType);
+        Optional<AuditTarget> target = parse(AuditTarget.class, targetType);
         if ((action != null && !action.isBlank() && type.isEmpty()) || (targetType != null && !targetType.isBlank() && target.isEmpty())) {
             throw ModerationService.fail(Response.Status.BAD_REQUEST, "invalid_input", "Unknown action or targetType");
         }
@@ -191,7 +199,8 @@ public class ModerationResource {
     // ---------- mapping ----------
 
     private static SuspensionView view(UserSuspension s, LocalDateTime now) {
-        return new SuspensionView(s.getId(), s.getDuration(), s.getDuration().label(), s.getStartsAt(), s.getEndsAt(),
+        return new SuspensionView(s.getId(), s.getLength().duration(), s.getLength().amount(), s.getLength().unit(),
+                s.getLength().label(), s.getStartsAt(), s.getEndsAt(),
                 s.isActive(now), s.getCategory().name(), s.getCategory().label(), enc(s.getUserMessage()),
                 enc(s.getInternalNote()), enc(s.getCreatedByName()), s.getLiftedAt(), enc(s.getLiftedByName()),
                 enc(s.getLiftNote()));
@@ -222,6 +231,15 @@ public class ModerationResource {
 
     private static String enc(String value) {
         return value == null ? null : Encode.forHtml(value);
+    }
+
+    private static Integer wholeNumber(String value) {
+        if (value == null) return null;
+        try {
+            return Integer.valueOf(value.trim());
+        } catch (NumberFormatException e) {
+            throw ModerationService.fail(Response.Status.BAD_REQUEST, "invalid_input", "customAmount must be a whole number");
+        }
     }
 
     private static <E extends Enum<E>> Optional<E> parse(Class<E> type, String value) {

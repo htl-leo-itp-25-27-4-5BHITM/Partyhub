@@ -21,6 +21,10 @@ public class UserRepository {
 
     }
 
+    public boolean wasDeleted(String subject) {
+        return em.find(AccountDeletion.class, AccountDeletion.digest(subject)) != null;
+    }
+
     public List<User> getUsers() {
         return em.createQuery("SELECT u FROM User u ORDER BY u.id", User.class).setMaxResults(100).getResultList();
     }

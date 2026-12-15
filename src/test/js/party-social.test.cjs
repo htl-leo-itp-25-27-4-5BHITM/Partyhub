@@ -37,3 +37,18 @@ test('friends caption is natural English and names are encoded',()=>{
  assert.equal(social.attendingCaption([],4),'4 friends are attending');
  assert.equal(social.attendingCaption(f('<b>x</b>'),1),'&lt;b&gt;x&lt;/b&gt; is attending');
 });
+
+test('social avatars use previews', () => {
+  assert.ok(social.html({host_user:{id:12,displayName:'Alex'}}).includes('/api/users/12/profile-picture?variant=preview'));
+});
+
+test('cards fetch preview covers and detail can request the complete image', async () => {
+  const calls = [];
+  const window = { authService: { async apiCall(url) { calls.push(url); return { ok: false }; } } };
+  vm.runInNewContext(fs.readFileSync('src/main/resources/META-INF/resources/party-cover.js', 'utf8'), { window });
+  const party = { id: 12, hasCoverPhoto: true };
+  await window.loadPartyCover({}, party);
+  await window.loadPartyCover({}, party, { preview: false });
+  await window.loadPartyCover({}, { id: 13, hasCoverPhoto: false });
+  assert.deepEqual(calls, ['/api/parties/12/cover?variant=preview', '/api/parties/12/cover']);
+});

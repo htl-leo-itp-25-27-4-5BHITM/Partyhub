@@ -192,11 +192,11 @@ async function getUserById(id) {
 }
 
 function getProfilePictureUrl(id) {
-  return `/api/users/${id}/profile-picture`;
+  return `/api/users/${id}/profile-picture?variant=preview`;
 }
 
 async function getProfilePicture(id) {
-  return `/api/users/${id}/profile-picture`;
+  return `/api/users/${id}/profile-picture?variant=preview`;
 }
 
 async function invite(recipient, partyId) {

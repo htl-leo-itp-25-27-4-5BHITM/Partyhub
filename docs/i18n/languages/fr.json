@@ -83,6 +83,24 @@
     "settings.overview.outlook",
     "settings.notifications.pageTitle",
     "settings.profile.eMail",
-    "mail.notification.subjectNoParty"
+    "mail.notification.subjectNoParty",
+    "admin.page.tickets",
+    "admin.targets.TICKET",
+    "admin.customUnits.MINUTES",
+    "admin.tickets.conversation",
+    "admin.tickets.messages_one",
+    "admin.tickets.messages_many",
+    "admin.tickets.messages_other",
+    "enum.supportCategory.QUESTION",
+    "enum.suspensionCustom.MINUTES_one",
+    "enum.suspensionCustom.MINUTES_many",
+    "enum.suspensionCustom.MINUTES_other",
+    "settings.support.message",
+    "settings.support.conversation",
+    "settings.support.messages_one",
+    "settings.support.messages_many",
+    "settings.support.messages_other",
+    "enum.suspensionCustom.MINUTES.one",
+    "enum.suspensionCustom.MINUTES.other"
   ]
 }

@@ -67,6 +67,12 @@ function harness(initial={}, responder, {local={}, windowProps={}}={}) {
   assert.equal(adminCallback.auth.isAdmin(),true);
   assert.equal(adminCallback.auth.isLoggedIn(),true);
  }
+  // Keycloak's action result (e.g. a new authenticator) reaches the admin page.
+ const actionCallback=harness({'partyhub_oidc_transaction':JSON.stringify({state:'s',nonce:'n',codeVerifier:'v',redirectTo:'/admin/admin.html?tab=settings',createdAt:Date.now()})},
+  async (url) => String(url).includes('/api/') ? {ok:false,json:async()=>({})} : {ok:true,json:async()=>({access_token:adminToken,expires_in:300,id_token:jwt({nonce:'n'})})});
+ actionCallback.window.location.pathname='/auth/callback.html';actionCallback.window.location.search='?code=c&state=s&kc_action_status=success';
+ await actionCallback.auth.handleCallback();
+ assert.deepEqual(actionCallback.navigations,['/admin/admin.html?tab=settings&kc_action_status=success']);
  const adminSession={'partyhub_keycloak_session':JSON.stringify({accessToken:adminToken,expiresAt:Date.now()+300000})};
  const adminOnApp=harness(adminSession);
  assert.equal(await adminOnApp.auth.init(),false);

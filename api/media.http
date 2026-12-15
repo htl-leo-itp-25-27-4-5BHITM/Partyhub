@@ -152,13 +152,27 @@ Content-Type: image/jpeg
 
 
 ###########################################
-### Uploaded image is served with its detected type to a viewer
+### Opaque WebP upload is served as optimized JPEG to a viewer
 ###########################################
 GET {{host}}/api/media/{{uploaded[0].id}}
 X-User-Id: 1
 
 ?? status == 200
-?? header content-type == image/webp
+?? header content-type == image/jpeg
+?? header x-content-type-options == nosniff
+
+
+### Gallery preview uses the same visibility rules as the full image
+GET {{host}}/api/media/{{uploaded[0].id}}?variant=preview
+X-User-Id: 1
+
+?? status == 200
+?? header content-type == image/jpeg
+?? header x-content-type-options == nosniff
+
+GET {{host}}/api/media/{{uploaded[0].id}}?variant=preview
+
+?? status == 404
 
 
 ###########################################

@@ -47,7 +47,8 @@
       "partiesOverTime": "Erstellte Partys und Beitritte im Zeitverlauf",
       "subtitle": "Plattformübersicht, Meldungen und Moderation.",
       "popularHint": "Im Zeitraum erstellt, nach Gästen, dann nach Favoriten",
-      "topHostsHint": "Im Zeitraum erstellte Partys"
+      "topHostsHint": "Im Zeitraum erstellte Partys",
+      "tickets": "Tickets"
     },
     "range": {
       "7d": "letzte 7 Tage",
@@ -71,14 +72,17 @@
       "partiesCreated_one": "{{amount}} Party erstellt",
       "partiesCreated_other": "{{amount}} Partys erstellt",
       "joins_one": "{{amount}} Beitritt",
-      "joins_other": "{{amount}} Beitritte"
+      "joins_other": "{{amount}} Beitritte",
+      "signUps_one": "{{amount}} Registrierung",
+      "signUps_other": "{{amount}} Registrierungen"
     },
     "durations": {
       "DAYS_7": "7 Tage",
       "MONTH_1": "1 Monat",
       "MONTHS_6": "6 Monate",
       "YEAR_1": "1 Jahr",
-      "PERMANENT": "Dauerhaft"
+      "PERMANENT": "Dauerhaft",
+      "CUSTOM": "Eigene Dauer …"
     },
     "actions": {
       "SUSPEND_USER": "Person gesperrt",
@@ -87,12 +91,16 @@
       "CANCEL_PARTY": "Party abgesagt",
       "DELETE_MEDIA": "Foto entfernt",
       "START_REPORT_REVIEW": "Prüfung der Meldung gestartet",
-      "RESOLVE_REPORTS": "Meldungen abgeschlossen"
+      "RESOLVE_REPORTS": "Meldungen abgeschlossen",
+      "SET_REPORT_PRIORITY": "Priorität der Meldung geändert",
+      "REPLY_TICKET": "Ticket beantwortet",
+      "CHANGE_TICKET_STATUS": "Ticketstatus geändert"
     },
     "targets": {
       "USER": "Person",
       "PARTY": "Party",
-      "MEDIA": "Foto"
+      "MEDIA": "Foto",
+      "TICKET": "Ticket"
     },
     "errors": {
       "forbidden": "Dieses Konto darf den Admin-Bereich nicht nutzen.",
@@ -111,7 +119,9 @@
       "partiesCanceled": "{{parties}} abgesagt.",
       "keycloakFailed": "Keycloak konnte nicht aktualisiert werden: Die Sperre gilt in PartyHub trotzdem. Prüf das Konto in der Keycloak-Admin-Konsole.",
       "loadingAudit": "Aktionsprotokoll wird geladen …",
-      "noData": "Keine Daten in diesem Zeitraum."
+      "noData": "Keine Daten in diesem Zeitraum.",
+      "loadingTickets": "Tickets werden geladen …",
+      "noTickets": "Keine Tickets passen zum Filter."
     },
     "reports": {
       "reasonTimes": "{{reason}} ×{{times}}",
@@ -179,23 +189,34 @@
       "imageUnavailable": "Bild nicht verfügbar",
       "removePhotoOpen": "Foto entfernen …",
       "removePhoto": "Foto entfernen",
-      "confirmRemovePhoto": "Dieses Foto entfernen ({{reason}})? Die Person, die es hochgeladen hat, wird benachrichtigt. Das kann nicht rückgängig gemacht werden."
+      "confirmRemovePhoto": "Dieses Foto entfernen ({{reason}})? Die Person, die es hochgeladen hat, wird benachrichtigt. Das kann nicht rückgängig gemacht werden.",
+      "customAmount": "Eigene Dauer: Anzahl",
+      "customUnit": "Eigene Dauer: Einheit",
+      "customInvalid": "Gib eine ganze Zahl ab 1 ein."
     },
     "audit": {
       "empty": "Noch keine Admin-Aktionen.",
       "line": "{{action}}: {{type}} {{target}}",
       "reportsResolved": "{{reports}} abgeschlossen",
       "notified": "{{people}} benachrichtigt",
-      "keycloak": "Keycloak: {{result}}"
+      "keycloak": "Keycloak: {{result}}",
+      "length": "Dauer: {{duration}}",
+      "lengthChanged": "Dauer: {{before}} → {{now}}",
+      "priorityChanged": "Priorität: {{before}} → {{now}}",
+      "priorityAutomatic": "wieder automatisch",
+      "statusChanged": "Status: {{before}} → {{now}}",
+      "ticketTarget": "{{subject}} von @{{handle}}"
     },
     "tiles": {
       "users": "Personen",
       "parties": "Partys",
       "partiesHint": "{{public}} öffentlich · {{private}} privat",
-      "currentGuests": "Aktuelle Gäste",
-      "acrossAll": "Über alle Partys",
       "partiesCreated": "Erstellte Partys",
-      "joins": "Beitritte"
+      "joins": "Beitritte",
+      "activeGuests": "Gäste",
+      "activeGuestsHint": "{{joins}} für laufende und kommende Partys",
+      "waitingTickets": "Offene Tickets",
+      "waitingTicketsHint": "Offen oder in Bearbeitung"
     },
     "series": {
       "week": "Woche ab {{date}}: {{parties}}, {{joins}}",
@@ -228,7 +249,103 @@
       "capacity": "Kapazität",
       "noLimit": "Keine Grenze",
       "guests": "Gäste",
-      "favorites": "Favoriten"
+      "favorites": "Favoriten",
+      "noHost": "kein Gastgeber"
+    },
+    "customUnits": {
+      "MINUTES": "Minuten",
+      "HOURS": "Stunden",
+      "DAYS": "Tage",
+      "MONTHS": "Monate"
+    },
+    "priority": {
+      "field": "Priorität",
+      "label": "Priorität {{priority}}",
+      "HIGH": "Hoch",
+      "NORMAL": "Normal",
+      "LOW": "Niedrig",
+      "automatic": "Automatisch ({{priority}})",
+      "manual": "Von einem Admin festgelegt"
+    },
+    "account": {
+      "tab": "Einstellungen",
+      "loading": "Einstellungen werden geladen …",
+      "signedInAs": "Angemeldet als {{username}}",
+      "sessionsTitle": "Angemeldete Geräte",
+      "sessionsHint": "Ein abgemeldetes Gerät kann noch einige Minuten Zugriff haben.",
+      "unknownDevice": "Unbekanntes Gerät",
+      "thisDevice": "Dieses Gerät",
+      "sessionMeta": "IP {{ip}} · angemeldet {{started}} · zuletzt aktiv {{active}}",
+      "signOut": "Abmelden",
+      "signOutDevice": "{{device}} abmelden",
+      "signOutOthers": "Alle anderen abmelden",
+      "confirmSignOut": "{{device}} abmelden?",
+      "confirmSignOutOthers": "Alle anderen Geräte abmelden? Alle anderen, die dieses Konto nutzen, müssen sich neu anmelden.",
+      "signedOut": "Gerät abgemeldet.",
+      "othersSignedOut": "Alle anderen Geräte wurden abgemeldet.",
+      "authenticatorsTitle": "Zugelassene Geräte",
+      "authenticatorsHint": "Zum Anmelden braucht es das Passwort und einen Code von einem dieser Geräte. Wenn du ein Gerät hinzufügst, musst du dich neu anmelden; danach scannt die neue Person den Code mit ihrem Handy.",
+      "noAuthenticator": "Noch kein Gerät. Zum Anmelden reicht das Passwort allein – füg jetzt ein Gerät hinzu.",
+      "unnamed": "Gerät ohne Namen",
+      "addedOn": "Hinzugefügt am {{date}}",
+      "lastDevice": "Das letzte Gerät kann nicht entfernt werden.",
+      "add": "Gerät hinzufügen",
+      "remove": "Entfernen",
+      "removeDevice": "{{device}} entfernen",
+      "confirmRemove": "{{device}} entfernen? Damit kann man sich dann nicht mehr anmelden.",
+      "removed": "Gerät entfernt. Es kann noch angemeldet sein: Mit „Alle anderen abmelden“ beendest du auch das.",
+      "confirmReauth": "Dafür musst du dich neu anmelden. Fortfahren?",
+      "passwordTitle": "Passwort",
+      "passwordHint": "Ändere es, wenn jemand, der es kennt, das Team verlässt, und melde danach alle anderen Geräte ab.",
+      "changePassword": "Passwort ändern",
+      "result": {
+        "add": "Gerät hinzugefügt.",
+        "password": "Passwort geändert.",
+        "cancelled": "Abgebrochen. Es wurde nichts geändert.",
+        "error": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+        "reauth": "Du bist wieder angemeldet. Du kannst das Gerät jetzt entfernen."
+      }
+    },
+    "overview": {
+      "asOf": "Stand: {{time}}.",
+      "deletedNote": "Gelöschte und abgesagte Partys sind nicht enthalten."
+    },
+    "tickets": {
+      "status": "Status",
+      "notClosed": "Nicht geschlossen",
+      "category": "Thema",
+      "all": "Alle",
+      "select": "Wähle ein Ticket aus, um es zu lesen.",
+      "entryMeta": "@{{handle}} · {{messages}} · {{time}}",
+      "waitingSince": "Wartet seit {{time}}",
+      "user": "Person",
+      "userLine": "{{name}} (@{{handle}})",
+      "suspendedNow": "Derzeit gesperrt",
+      "opened": "Eröffnet",
+      "lastActivity": "Letzte Aktivität",
+      "appeal": "Einspruch gegen eine Sperre",
+      "appealedSuspension": "Angefochtene Sperre",
+      "suspensionLine": "{{category}} · {{duration}} · ab {{start}}",
+      "suspensionActive": "Noch aktiv",
+      "suspensionLifted": "Aufgehoben {{time}}",
+      "suspensionOver": "Abgelaufen",
+      "openUser": "Person anzeigen",
+      "fromUser": "@{{handle}}",
+      "fromTeam": "Team ({{admin}})",
+      "reply": "Antwort",
+      "replyHint": "Die Person sieht „PartyHub-Team“, nicht den Kontonamen.",
+      "sendReply": "Antwort senden",
+      "replied": "Antwort gesendet. Die Person wurde benachrichtigt.",
+      "markInProgress": "Als in Bearbeitung markieren",
+      "close": "Schließen",
+      "reopen": "Wieder öffnen",
+      "confirmClose": "Dieses Ticket schließen? Die Person wird benachrichtigt und kann darin nicht mehr schreiben.",
+      "closed": "Ticket geschlossen. Die Person wurde benachrichtigt.",
+      "reopened": "Ticket wieder geöffnet.",
+      "inProgress": "Als in Bearbeitung markiert.",
+      "conversation": "Unterhaltung",
+      "messages_one": "{{amount}} Nachricht",
+      "messages_other": "{{amount}} Nachrichten"
     }
   }
 }

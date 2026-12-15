@@ -4,11 +4,14 @@ import at.htl.admin.AdminDto.*;
 import at.htl.dashboard.DashboardRange;
 import at.htl.dashboard.RangeBuckets;
 import at.htl.history.AttendanceEventType;
+import at.htl.moderation.ModerationService;
 import at.htl.party.Party;
 import at.htl.user.User;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
+import org.hibernate.Session;
 import org.owasp.encoder.Encode;
 
 import java.time.LocalDateTime;
@@ -32,22 +35,48 @@ public class AdminService {
 
     // ---------- overview ----------
 
+    /** The whole overview tab from one database snapshot, so its figures always agree with each other. */
+    @Transactional
+    public Dashboard dashboard(DashboardRange range, LocalDateTime now, int limit) {
+        useOneSnapshot();
+        return new Dashboard(overview(range, now), topHosts(range, now, limit), topParties(range, now, limit), mostFollowed(limit));
+    }
+
+    /** PostgreSQL takes a new snapshot per statement by default. Must be the first statement of the transaction. */
+    private void useOneSnapshot() {
+        em.unwrap(Session.class).doWork(connection -> {
+            if ("PostgreSQL".equals(connection.getMetaData().getDatabaseProductName())) {
+                try (var statement = connection.createStatement()) {
+                    statement.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY");
+                }
+            }
+        });
+    }
+
+    /**
+     * Ranges include the whole current day. Times are local wall-clock times: in the hour that repeats when daylight
+     * saving ends, "until now" would leave out entries from its first pass.
+     */
+    private static LocalDateTime end(LocalDateTime now) {
+        return now.toLocalDate().plusDays(1).atStartOfDay();
+    }
+
     public Overview overview(DashboardRange range, LocalDateTime now) {
         LocalDateTime from = range.start(now);
 
         List<LocalDateTime> created = em.createQuery(
-                        "SELECT p.created_at FROM Party p WHERE p.created_at >= :from AND p.created_at <= :to",
+                        "SELECT p.created_at FROM Party p WHERE p.created_at >= :from AND p.created_at < :to",
                         LocalDateTime.class)
-                .setParameter("from", from).setParameter("to", now)
+                .setParameter("from", from).setParameter("to", end(now))
                 .getResultList();
 
         record Join(long partyId, long userId, LocalDateTime occurredAt) {}
         List<Join> joins = RangeBuckets.firstPerKey(em.createQuery(
                                 "SELECT e.party.id, e.user.id, e.occurredAt FROM AttendanceEvent e "
-                                        + "WHERE e.type = :type AND e.occurredAt >= :from AND e.occurredAt <= :to",
+                                        + "WHERE e.type = :type AND e.occurredAt >= :from AND e.occurredAt < :to",
                                 Object[].class)
                         .setParameter("type", AttendanceEventType.JOINED)
-                        .setParameter("from", from).setParameter("to", now)
+                        .setParameter("from", from).setParameter("to", end(now))
                         .getResultList().stream()
                         .map(r -> new Join((Long) r[0], (Long) r[1], (LocalDateTime) r[2]))
                         .toList(),
@@ -69,15 +98,25 @@ public class AdminService {
             series.add(new SeriesPoint(buckets.start(i), partiesPerBucket[i], joinsPerBucket[i]));
         }
 
-        return new Overview(range.key(), from, now, totals(), created.size(), joins.size(), buckets.bucket(), series);
+        return new Overview(range.key(), from, now, totals(now), created.size(), joins.size(), buckets.bucket(), series);
     }
 
-    private Totals totals() {
+    private Totals totals(LocalDateTime now) {
         long users = count("SELECT COUNT(u) FROM User u");
         long privateParties = count("SELECT COUNT(p) FROM Party p WHERE UPPER(p.visibility) = 'PRIVATE'");
         long parties = count("SELECT COUNT(p) FROM Party p");
         long joins = count("SELECT COUNT(u) FROM Party p JOIN p.users u");
-        return new Totals(users, parties, parties - privateParties, privateParties, joins);
+        // Same rule as the moderation: without an end time a party is over some hours after its start.
+        Object[] active = em.createQuery("SELECT COUNT(DISTINCT u.id), COUNT(u.id) FROM Party p JOIN p.users u "
+                        + "WHERE p.time_end > :now OR (p.time_end IS NULL AND p.time_start > :assumedEnd)", Object[].class)
+                .setParameter("now", now)
+                .setParameter("assumedEnd", now.minusHours(ModerationService.ASSUMED_PARTY_HOURS))
+                .getSingleResult();
+        long waitingTickets = em.createQuery("SELECT COUNT(t) FROM SupportTicket t WHERE t.status IN :waiting", Long.class)
+                .setParameter("waiting", java.util.List.of(at.htl.support.TicketStatus.OPEN, at.htl.support.TicketStatus.IN_PROGRESS))
+                .getSingleResult();
+        return new Totals(users, parties, parties - privateParties, privateParties, joins,
+                ((Number) active[0]).longValue(), ((Number) active[1]).longValue(), waitingTickets);
     }
 
     private long count(String jpql) {
@@ -89,27 +128,27 @@ public class AdminService {
     public List<HostRank> topHosts(DashboardRange range, LocalDateTime now, int limit) {
         return em.createQuery(
                         "SELECT u.id, u.distinctName, u.displayName, COUNT(p) AS parties FROM Party p JOIN p.host_user u "
-                                + "WHERE p.created_at >= :from AND p.created_at <= :to "
+                                + "WHERE p.created_at >= :from AND p.created_at < :to "
                                 + "GROUP BY u.id, u.distinctName, u.displayName "
                                 + "ORDER BY parties DESC, u.distinctName ASC, u.id ASC",
                         Object[].class)
-                .setParameter("from", range.start(now)).setParameter("to", now)
+                .setParameter("from", range.start(now)).setParameter("to", end(now))
                 .setMaxResults(limit)
                 .getResultList().stream()
                 .map(r -> new HostRank(userRef(r[0], r[1], r[2]), ((Number) r[3]).longValue()))
                 .toList();
     }
 
-    /** Most joined guests first, then most favorites, then the more recently created party. */
+    /** Most joined guests first, then most favorites, then the more recently created party. Includes parties without a host. */
     public List<PartyRank> topParties(DashboardRange range, LocalDateTime now, int limit) {
         return em.createQuery(
-                        "SELECT p.id, p.title, p.visibility, p.host_user.distinctName, p.time_start, "
+                        "SELECT p.id, p.title, p.visibility, h.distinctName, p.time_start, "
                                 + "SIZE(p.users) AS guests, "
                                 + "(SELECT COUNT(f) FROM Favorite f WHERE f.party = p) AS favorites, p.created_at AS created "
-                                + "FROM Party p WHERE p.created_at >= :from AND p.created_at <= :to "
+                                + "FROM Party p LEFT JOIN p.host_user h WHERE p.created_at >= :from AND p.created_at < :to "
                                 + "ORDER BY guests DESC, favorites DESC, created DESC, p.id DESC",
                         Object[].class)
-                .setParameter("from", range.start(now)).setParameter("to", now)
+                .setParameter("from", range.start(now)).setParameter("to", end(now))
                 .setMaxResults(limit)
                 .getResultList().stream()
                 .map(r -> new PartyRank((Long) r[0], enc(r[1]), (String) r[2], enc(r[3]), (LocalDateTime) r[4],

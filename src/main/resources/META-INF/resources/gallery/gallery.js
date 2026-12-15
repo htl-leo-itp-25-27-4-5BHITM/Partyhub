@@ -160,9 +160,10 @@ async function loadGallery(partyId) {
 // and an <img src> cannot send one), then shown through object URLs.
 const mediaObjectUrls = new Map();
 
-function loadMediaImage(mediaId) {
-  if (!mediaObjectUrls.has(mediaId)) {
-    const request = (window.authService?.apiCall || fetch)(`/api/media/${encodeURIComponent(mediaId)}`, {
+function loadMediaImage(mediaId, { preview = false } = {}) {
+  const url = `/api/media/${encodeURIComponent(mediaId)}${preview ? '?variant=preview' : ''}`;
+  if (!mediaObjectUrls.has(url)) {
+    const request = (window.authService?.apiCall || fetch)(url, {
       authRequired: false
     })
       .then(response => {
@@ -171,10 +172,12 @@ function loadMediaImage(mediaId) {
       })
       .then(blob => URL.createObjectURL(blob));
     // Drop failed requests so a later attempt can retry
-    request.catch(() => mediaObjectUrls.delete(mediaId));
-    mediaObjectUrls.set(mediaId, request);
+    request.catch(() => {
+      if (mediaObjectUrls.get(url) === request) mediaObjectUrls.delete(url);
+    });
+    mediaObjectUrls.set(url, request);
   }
-  return mediaObjectUrls.get(mediaId);
+  return mediaObjectUrls.get(url);
 }
 
 function revokeMediaImages() {
@@ -225,7 +228,7 @@ function displayGallery(mediaList) {
       opener.replaceChildren(unavailable);
     };
     img.onerror = showUnavailable;
-    loadMediaImage(media.id)
+    loadMediaImage(media.id, { preview: true })
       .then(url => { img.src = url; })
       .catch(error => {
         console.error('Error loading image:', error);

@@ -496,3 +496,80 @@ a.settings-row:hover, button.settings-row:hover { background: var(--bg-tertiary)
 
 /* The hidden attribute wins over the display of rows, buttons and boxes. */
 .settings-page [hidden] { display: none !important; }
+
+.deletion-card, .settings-dialog h2 { overflow-wrap: anywhere; }
+.deletion-card li { margin-block: 12px; }
+.deletion-card .settings-btn { text-decoration: none; }
+.settings-dialog .settings-btn.primary.danger-confirm {
+  background: #b51c40;
+  color: white;
+  border-color: transparent;
+}
+@media (max-width: 480px) {
+  .deletion-card .settings-actions, .settings-dialog:has(.danger-confirm) .settings-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.delete-account-section { margin-block-start: 32px; }
+.settings-btn.delete-account-link {
+  display: flex;
+  box-sizing: border-box;
+  min-block-size: 50px;
+  color: #ff6868;
+  border: 1px solid currentColor;
+  background: transparent;
+}
+[data-theme="light"] .settings-btn.delete-account-link { color: #be202b; }
+.delete-account-link svg { display: block; }
+.settings-btn.delete-account-link:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  outline-color: currentColor;
+}
+
+/* Help & support */
+.support-intro { margin: 0 4px 12px; }
+.support-new-action { justify-content: flex-start; margin: 0 0 18px; }
+.support-row .row-title { overflow-wrap: anywhere; }
+.support-status {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.support-status[data-status="ANSWERED"] { border-color: var(--accent-color-green, #56f27c); }
+.support-status[data-status="OPEN"], .support-status[data-status="IN_PROGRESS"] { border-color: var(--accent-color, #ff2e63); }
+.support-status[data-status="CLOSED"] { color: var(--text-secondary); }
+.support-ticket { display: grid; gap: 12px; }
+.support-ticket-title { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.support-ticket-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--text-secondary); font-size: .8125rem; }
+.support-conversation { display: grid; gap: 10px; margin: 4px 0; padding: 0; list-style: none; }
+.support-message {
+  max-inline-size: 88%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+}
+.support-message.from-user { justify-self: end; background: var(--bg-tertiary); }
+.support-message.from-team { justify-self: start; border-color: var(--accent-color, #ff2e63); }
+.support-message-author { margin: 0 0 4px; color: var(--text-secondary); font-size: .75rem; font-weight: 600; }
+.support-message-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.settings-form .form-group[hidden], .settings-form[hidden] { display: none; }
+
+/* Ticket progress */
+.ticket-progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0; padding: 0; list-style: none; counter-reset: none; }
+.ticket-progress li { position: relative; display: grid; justify-items: center; gap: 4px; text-align: center; font-size: .75rem; color: var(--text-muted, #aaa1bd); }
+.ticket-progress li:not(:first-child)::before { content: ""; position: absolute; inset-block-start: 13px; inset-inline-end: 50%; inline-size: 100%; block-size: 2px; background: var(--border-soft, rgba(216, 204, 245, .14)); z-index: 0; }
+.ticket-progress li.done:not(:first-child)::before, .ticket-progress li.current:not(:first-child)::before { background: var(--accent-color, #ff2e63); }
+.ticket-progress-dot { position: relative; z-index: 1; display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; border: 2px solid var(--border-soft, rgba(216, 204, 245, .3)); background: var(--bg-surface, #211b38); font-weight: 700; }
+.ticket-progress li.done .ticket-progress-dot { border-color: var(--accent-color, #ff2e63); background: var(--accent-color, #ff2e63); color: #fff; }
+.ticket-progress li.current .ticket-progress-dot { border-color: var(--accent-color, #ff2e63); color: var(--accent-color, #ff2e63); }
+.ticket-progress li.current { color: var(--text-primary, #f7f5fc); font-weight: 700; }
+.ticket-progress li.done.current .ticket-progress-dot { color: #fff; }

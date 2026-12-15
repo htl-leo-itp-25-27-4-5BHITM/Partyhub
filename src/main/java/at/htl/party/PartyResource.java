@@ -1,12 +1,12 @@
 package at.htl.party;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 
 import at.htl.auth.CurrentUserResolver;
 import at.htl.media.FileUploadInput;
+import at.htl.media.ImageOptimizer;
 import at.htl.media.ImageType;
 import at.htl.media.MediaRepository;
 import io.quarkus.security.Authenticated;
@@ -234,7 +234,7 @@ public class PartyResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     @Authenticated
-    public Response upload(@Valid FileUploadInput input,
+    public Response upload(@jakarta.validation.constraints.NotNull @Valid FileUploadInput input,
                            @PathParam("partyId") @jakarta.validation.constraints.Positive long partyId) {
         Long actualUserId = currentUserResolver.requireCurrentUserId();
 
@@ -310,21 +310,32 @@ public class PartyResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(at.htl.validation.ApiError.legacy("image_too_large", "Choose an image up to 5 MiB.")).build();
         }
+        Long callerId = currentUserResolver.requireCurrentUserId();
+        if (id != null) {
+            Party existing = em.find(Party.class, id);
+            if (existing == null) return Response.status(Response.Status.NOT_FOUND).build();
+            if (existing.getHost_user() == null || !callerId.equals(existing.getHost_user().getId())) {
+                return Response.status(Response.Status.FORBIDDEN).build();
+            }
+        }
         PartyCoverPhoto photo = new PartyCoverPhoto();
         try {
-            var type = ImageType.detect(cover.uploadedFile());
-            if (type.isEmpty()) {
+            var result = ImageOptimizer.process(cover.uploadedFile(), ImageOptimizer.Purpose.COVER);
+            if (result.isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity(at.htl.validation.ApiError.legacy("image_type_unsupported", "Choose a valid JPEG, PNG, GIF or WebP image.")).build();
             }
-            photo.contentType = type.get().mediaType();
-            photo.imageBytes = Files.readAllBytes(cover.uploadedFile());
+            photo.contentType = result.get().full().type().mediaType();
+            photo.imageBytes = result.get().full().bytes();
+            if (result.get().preview() != null) {
+                photo.previewType = result.get().preview().type().mediaType();
+                photo.previewBytes = result.get().preview().bytes();
+            }
         } catch (IOException e) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(at.htl.validation.ApiError.legacy("image_unreadable", "The uploaded image could not be read.")).build();
         }
 
-        Long callerId = currentUserResolver.requireCurrentUserId();
         Response response = id == null
                 ? partyRepository.addParty(party, callerId)
                 : partyRepository.updateParty(id, party, callerId);
@@ -348,19 +359,25 @@ public class PartyResource {
         return response;
     }
 
+    record CoverImage(byte[] bytes, String type) {}
+
     @GET
     @Path("/{id}/cover")
     @Transactional
-    public Response getPartyCover(@PathParam("id") @jakarta.validation.constraints.Positive long id) {
+    public Response getPartyCover(@PathParam("id") @jakarta.validation.constraints.Positive long id,
+                                  @QueryParam("variant") String variant) {
         Long callerId = currentUserResolver.currentUserIdIfAuthenticated().orElse(null);
         if (partyRepository.getPartyByIdIfVisible(id, callerId) == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        PartyCoverPhoto photo = em.find(PartyCoverPhoto.class, id);
-        if (photo == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-        return Response.ok(photo.imageBytes, photo.contentType)
+        // A card fetch should not transfer the full bytea column from PostgreSQL.
+        String query = "preview".equals(variant)
+                ? "select coalesce(c.previewBytes, c.imageBytes), coalesce(c.previewType, c.contentType) from PartyCoverPhoto c where c.partyId = :id"
+                : "select c.imageBytes, c.contentType from PartyCoverPhoto c where c.partyId = :id";
+        var photos = em.createQuery(query, CoverImage.class).setParameter("id", id).getResultList();
+        if (photos.isEmpty()) return Response.status(Response.Status.NOT_FOUND).build();
+        CoverImage photo = photos.getFirst();
+        return Response.ok(photo.bytes(), photo.type())
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Cache-Control", "private, no-store")
                 .build();

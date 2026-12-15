@@ -82,3 +82,46 @@ GET {{baseUrl}}/parties/1
 X-User-Id: 1
 
 ?? status == 403
+
+
+###
+### Admin account: anonymous is unauthenticated
+###
+GET {{host}}/api/admin/account/security
+
+?? status == 401
+
+
+###
+### Admin account: party users are forbidden
+###
+GET {{host}}/api/admin/account/security
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Admin account: party users cannot remove an authenticator
+###
+DELETE {{host}}/api/admin/account/authenticators/some-id
+X-User-Id: 1
+
+?? status == 403
+
+
+###
+### Admin dashboard figures: anonymous is unauthenticated
+###
+GET {{host}}/api/admin/stats/dashboard
+
+?? status == 401
+
+
+###
+### Admin dashboard figures: party users are forbidden
+###
+GET {{host}}/api/admin/stats/dashboard?range=7d
+X-User-Id: 1
+
+?? status == 403

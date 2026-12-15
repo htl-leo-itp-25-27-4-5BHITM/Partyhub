@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const item = document.createElement("div");
     item.className = "settings-row person-row";
     const avatar = document.createElement("img");
-    avatar.src = `/api/users/${person.id}/profile-picture`;
+    avatar.src = `/api/users/${person.id}/profile-picture?variant=preview`;
     avatar.alt = "";
     avatar.width = 40;
     avatar.height = 40;

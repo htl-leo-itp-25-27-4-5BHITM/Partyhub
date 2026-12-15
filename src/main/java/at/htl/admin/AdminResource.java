@@ -33,6 +33,8 @@ import java.util.Optional;
 public class AdminResource {
 
     static final int MAX_LIMIT = 50;
+    /** Far beyond any real list, but page * size still fits into an int. */
+    public static final int MAX_PAGE = 10_000_000;
 
     @Inject
     AdminService adminService;
@@ -41,6 +43,16 @@ public class AdminResource {
     @Path("/stats/overview")
     public Response overview(@QueryParam("range") String range) {
         return withRange(range, r -> adminService.overview(r, LocalDateTime.now()));
+    }
+
+    /** The overview tab: totals, series and rankings of the same moment. */
+    @GET
+    @Path("/stats/dashboard")
+    public Response dashboard(@QueryParam("range") String range,
+                              @QueryParam("limit") @DefaultValue("10")
+                              @Min(value = 1, message = "limit must be at least 1")
+                              @Max(value = MAX_LIMIT, message = "limit must be at most 50") int limit) {
+        return withRange(range, r -> adminService.dashboard(r, LocalDateTime.now(), limit));
     }
 
     @GET
@@ -76,7 +88,8 @@ public class AdminResource {
     public Response searchUsers(@QueryParam("q") @DefaultValue("")
                                 @Size(max = 100, message = "q must be at most 100 characters") @TextInput String query,
                                 @QueryParam("page") @DefaultValue("0")
-                                @Min(value = 0, message = "page must not be negative") int page,
+                                @Min(value = 0, message = "page must not be negative")
+                             @Max(value = MAX_PAGE, message = "page is too large") int page,
                                 @QueryParam("size") @DefaultValue("20")
                                 @Min(value = 1, message = "size must be at least 1")
                                 @Max(value = MAX_LIMIT, message = "size must be at most 50") int size) {
@@ -94,7 +107,8 @@ public class AdminResource {
     public Response searchParties(@QueryParam("q") @DefaultValue("")
                                   @Size(max = 100, message = "q must be at most 100 characters") @TextInput String query,
                                   @QueryParam("page") @DefaultValue("0")
-                                  @Min(value = 0, message = "page must not be negative") int page,
+                                  @Min(value = 0, message = "page must not be negative")
+                             @Max(value = MAX_PAGE, message = "page is too large") int page,
                                   @QueryParam("size") @DefaultValue("20")
                                   @Min(value = 1, message = "size must be at least 1")
                                   @Max(value = MAX_LIMIT, message = "size must be at most 50") int size) {

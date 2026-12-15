@@ -81,6 +81,13 @@
     "settings.overview.app",
     "settings.overview.dashboard",
     "settings.overview.outlook",
-    "settings.profile.optional"
+    "settings.profile.optional",
+    "admin.page.tickets",
+    "admin.targets.TICKET",
+    "admin.audit.statusChanged",
+    "admin.priority.NORMAL",
+    "admin.tickets.status",
+    "admin.tickets.fromTeam",
+    "auth.suspended.appeal.status"
   ]
 }

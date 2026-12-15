@@ -11,7 +11,8 @@
       "delete": "Supprimer",
       "newNotification": "Nouvelle notification",
       "userFallback": "Utilisateur n° {{id}}",
-      "empty": "Aucune notification"
+      "empty": "Aucune notification",
+      "openTicket": "Ouvrir le ticket"
     },
     "confirmDialog": {
       "confirm": "Confirmer",
@@ -39,6 +40,14 @@
           "actionTaken": "Merci d’avoir signalé une photo dans « {{label}} ». Nous avons examiné le signalement et pris des mesures.",
           "noViolation": "Merci d’avoir signalé une photo dans « {{label}} ». Nous avons examiné le signalement et n’avons constaté aucune infraction à nos règles."
         }
+      },
+      "support": {
+        "inProgress": "L’équipe PartyHub traite votre ticket « {{subject}} ».",
+        "inProgressAppeal": "L’équipe PartyHub traite votre recours.",
+        "answered": "L’équipe PartyHub a répondu à votre ticket « {{subject}} ».",
+        "answeredAppeal": "L’équipe PartyHub a répondu à votre recours.",
+        "closed": "L’équipe PartyHub a fermé votre ticket « {{subject}} ».",
+        "closedAppeal": "L’équipe PartyHub a clôturé votre recours."
       }
     },
     "invite": {

@@ -11,7 +11,8 @@
       "delete": "Delete",
       "newNotification": "New notification",
       "userFallback": "User #{{id}}",
-      "empty": "No notifications"
+      "empty": "No notifications",
+      "openTicket": "Open ticket"
     },
     "confirmDialog": {
       "confirm": "Confirm",
@@ -39,6 +40,14 @@
           "actionTaken": "Thanks for reporting a photo in \"{{label}}\". We reviewed it and took action.",
           "noViolation": "Thanks for reporting a photo in \"{{label}}\". We reviewed it and found no violation of our rules."
         }
+      },
+      "support": {
+        "inProgress": "The PartyHub team is working on your ticket \"{{subject}}\".",
+        "inProgressAppeal": "The PartyHub team is working on your appeal.",
+        "answered": "The PartyHub team answered your ticket \"{{subject}}\".",
+        "answeredAppeal": "The PartyHub team answered your appeal.",
+        "closed": "The PartyHub team closed your ticket \"{{subject}}\".",
+        "closedAppeal": "The PartyHub team closed your appeal."
       }
     },
     "invite": {

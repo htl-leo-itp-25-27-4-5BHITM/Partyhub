@@ -45,11 +45,11 @@ public class ModerationService {
     private static final Logger LOG = Logger.getLogger(ModerationService.class);
 
     /** A party without an end time counts as running for this long after its start. */
-    static final int ASSUMED_PARTY_HOURS = 12;
+    public static final int ASSUMED_PARTY_HOURS = 12;
 
     public record CanceledParty(long id, String title, LocalDateTime startsAt, int notified) {}
 
-    public record SuspensionResult(long suspensionId, SuspensionDuration duration, LocalDateTime endsAt,
+    public record SuspensionResult(long suspensionId, SuspensionDuration duration, String durationLabel, LocalDateTime endsAt,
                                    List<CanceledParty> canceledParties, int resolvedReports, String keycloak) {}
 
     public record Preview(int parties, int people, List<String> partyTitles) {}
@@ -72,11 +72,12 @@ public class ModerationService {
 
     public SuspensionResult suspend(long userId, ModerationRequests.Suspend request, LocalDateTime now) {
         requireCategory(request.category(), ReportTargetType.USER);
+        SuspensionLength length = request.length();
         User user = lockedUser(userId);
         if (suspensions.active(userId, now).isPresent()) {
             throw fail(Response.Status.CONFLICT, "already_suspended", "This user is already suspended; change the existing suspension");
         }
-        UserSuspension suspension = new UserSuspension(user, now, request.duration(), request.category(),
+        UserSuspension suspension = new UserSuspension(user, now, length, request.category(),
                 ModerationRequests.clean(request.userMessage()), ModerationRequests.clean(request.internalNote()),
                 admin.subject(), admin.username());
         em.persist(suspension);
@@ -87,20 +88,22 @@ public class ModerationService {
         userChanged.fire(new UserChanged(userId, UserChanged.SUSPENDED));
         at.htl.i18n.ServerMessages.Texts texts = messages.forUser(user, Map.of());
         afterCommit(() -> mail.sendSuspensionNotice(user, texts.get("mail.suspension.subject"), suspensionMail(texts, suspension)));
-        String keycloakResult = request.duration().isPermanent() ? disableInKeycloak(user) : "NOT_NEEDED";
+        String keycloakResult = length.isPermanent() ? disableInKeycloak(user) : "NOT_NEEDED";
 
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.SUSPEND_USER, ReportTargetType.USER, userId, userSnapshot(user),
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.SUSPEND_USER, AuditTarget.USER, userId, userSnapshot(user),
                 request.category(), suspension.getUserMessage(), suspension.getInternalNote(),
                 affected(suspension, canceled, resolved, keycloakResult)), now);
-        return new SuspensionResult(suspension.getId(), suspension.getDuration(), suspension.getEndsAt(), canceled, resolved, keycloakResult);
+        return result(suspension, canceled, resolved, keycloakResult);
     }
 
     public SuspensionResult change(long userId, ModerationRequests.ChangeSuspension request, LocalDateTime now) {
+        SuspensionLength length = request.length();
         User user = lockedUser(userId);
         UserSuspension suspension = activeOrFail(userId, now);
-        SuspensionDuration before = suspension.getDuration();
+        requireFutureEnd(length, suspension, now);
+        SuspensionLength before = suspension.getLength();
         LocalDateTime oldEnd = suspension.getEndsAt();
-        suspension.changeDuration(request.duration());
+        suspension.changeLength(length);
         LocalDateTime newEnd = suspension.getEndsAt();
 
         // Extending applies the cancellation rule again; shortening cancels nothing and restores nothing.
@@ -108,16 +111,17 @@ public class ModerationService {
         List<CanceledParty> canceled = extended ? cancelPartiesDuring(user, newEnd, now) : List.of();
 
         String keycloakResult = "NOT_NEEDED";
-        if (!before.isPermanent() && request.duration().isPermanent()) {
+        if (!before.isPermanent() && length.isPermanent()) {
             keycloakResult = disableInKeycloak(user);
-        } else if (before.isPermanent() && !request.duration().isPermanent()) {
+        } else if (before.isPermanent() && !length.isPermanent()) {
             keycloakResult = enableInKeycloak(user);
         }
         Map<String, Object> affected = affected(suspension, canceled, 0, keycloakResult);
-        affected.put("previousDuration", before.name());
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CHANGE_SUSPENSION, ReportTargetType.USER, userId,
+        affected.put("previousDuration", before.duration().name());
+        putCustom(affected, "previousCustomAmount", "previousCustomUnit", before);
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CHANGE_SUSPENSION, AuditTarget.USER, userId,
                 userSnapshot(user), suspension.getCategory(), null, ModerationRequests.clean(request.internalNote()), affected), now);
-        return new SuspensionResult(suspension.getId(), suspension.getDuration(), newEnd, canceled, 0, keycloakResult);
+        return result(suspension, canceled, 0, keycloakResult);
     }
 
     public SuspensionResult lift(long userId, ModerationRequests.Lift request, LocalDateTime now) {
@@ -125,20 +129,22 @@ public class ModerationService {
         UserSuspension suspension = activeOrFail(userId, now);
         String note = ModerationRequests.clean(request == null ? null : request.internalNote());
         suspension.lift(now, admin.subject(), admin.username(), note);
-        String keycloakResult = suspension.getDuration().isPermanent() ? enableInKeycloak(user) : "NOT_NEEDED";
+        String keycloakResult = suspension.getLength().isPermanent() ? enableInKeycloak(user) : "NOT_NEEDED";
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("suspensionId", suspension.getId());
         affected.put("keycloak", keycloakResult);
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.LIFT_SUSPENSION, ReportTargetType.USER, userId,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.LIFT_SUSPENSION, AuditTarget.USER, userId,
                 userSnapshot(user), suspension.getCategory(), null, note, affected), now);
-        return new SuspensionResult(suspension.getId(), suspension.getDuration(), suspension.getEndsAt(), List.of(), 0, keycloakResult);
+        return result(suspension, List.of(), 0, keycloakResult);
     }
 
-    /** What suspending (or extending to) {@code duration} would cancel, for the admin's confirmation. */
-    public Preview suspensionPreview(long userId, SuspensionDuration duration, LocalDateTime now) {
+    /** What suspending (or changing to) {@code length} would cancel, for the admin's confirmation. */
+    public Preview suspensionPreview(long userId, SuspensionLength length, LocalDateTime now) {
         User user = existingUser(userId);
-        LocalDateTime start = suspensions.active(userId, now).map(UserSuspension::getStartsAt).orElse(now);
-        List<Party> parties = partiesToCancel(user, duration.endsAt(start), now);
+        var active = suspensions.active(userId, now);
+        active.ifPresent(suspension -> requireFutureEnd(length, suspension, now));
+        LocalDateTime start = active.map(UserSuspension::getStartsAt).orElse(now);
+        List<Party> parties = partiesToCancel(user, length.endsAt(start), now);
         return preview(parties);
     }
 
@@ -204,7 +210,7 @@ public class ModerationService {
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("notified", notified + (host != null ? 1 : 0));
         affected.put("resolvedReports", resolved);
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CANCEL_PARTY, ReportTargetType.PARTY, partyId, snapshot,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CANCEL_PARTY, AuditTarget.PARTY, partyId, snapshot,
                 request.category(), message, ModerationRequests.clean(request.internalNote()), affected), now);
         return affected;
     }
@@ -245,7 +251,7 @@ public class ModerationService {
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("uploaderNotified", uploader != null);
         affected.put("resolvedReports", resolved);
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.DELETE_MEDIA, ReportTargetType.MEDIA, mediaId, snapshot,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.DELETE_MEDIA, AuditTarget.MEDIA, mediaId, snapshot,
                 request.category(), null, ModerationRequests.clean(request.internalNote()), affected), now);
         return affected;
     }
@@ -280,6 +286,20 @@ public class ModerationService {
     private UserSuspension activeOrFail(long userId, LocalDateTime now) {
         return suspensions.active(userId, now)
                 .orElseThrow(() -> fail(Response.Status.CONFLICT, "not_suspended", "This user is not suspended"));
+    }
+
+    /** Lengths count from the original start, so a short one may already be over; that would be a hidden lift. */
+    private static void requireFutureEnd(SuspensionLength length, UserSuspension suspension, LocalDateTime now) {
+        LocalDateTime end = length.endsAt(suspension.getStartsAt());
+        if (end != null && !end.isAfter(now)) {
+            throw fail(Response.Status.BAD_REQUEST, "suspension_already_over",
+                    "Counted from the start, this length is already over. Lift the suspension instead.");
+        }
+    }
+
+    private static SuspensionResult result(UserSuspension s, List<CanceledParty> canceled, int resolved, String keycloakResult) {
+        return new SuspensionResult(s.getId(), s.getLength().duration(), s.getLength().label(), s.getEndsAt(),
+                canceled, resolved, keycloakResult);
     }
 
     private static void requireCategory(ReportCategory category, ReportTargetType target) {
@@ -331,10 +351,19 @@ public class ModerationService {
         });
     }
 
+    /** "7 days" or "5 minutes" in the language of `t`. */
+    private static String lengthText(at.htl.i18n.ServerMessages.Texts t, SuspensionLength length) {
+        if (length.duration() != SuspensionDuration.CUSTOM) {
+            return t.label("enum.suspensionDuration", length.duration());
+        }
+        String form = length.amount() == 1 ? ".one" : ".other";
+        return t.format("enum.suspensionCustom." + length.unit().name() + form, Map.of("amount", length.amount()));
+    }
+
     /** The suspension notice in the language of `t`; the end date uses that language's format. */
     static String suspensionMail(at.htl.i18n.ServerMessages.Texts t, UserSuspension s) {
         StringBuilder text = new StringBuilder(t.format("mail.suspension.intro",
-                Map.of("duration", t.label("enum.suspensionDuration", s.getDuration()))))
+                Map.of("duration", lengthText(t, s.getLength()))))
                 .append("\n\n").append(t.format("mail.suspension.reason",
                         Map.of("category", t.label("enum.reportCategory", s.getCategory())))).append('\n');
         if (s.getUserMessage() != null) {
@@ -370,7 +399,8 @@ public class ModerationService {
     private static Map<String, Object> affected(UserSuspension s, List<CanceledParty> canceled, int resolved, String keycloakResult) {
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("suspensionId", s.getId());
-        affected.put("duration", s.getDuration().name());
+        affected.put("duration", s.getLength().duration().name());
+        putCustom(affected, "customAmount", "customUnit", s.getLength());
         affected.put("endsAt", s.getEndsAt() == null ? null : s.getEndsAt().toString());
         affected.put("canceledParties", canceled.stream().map(c -> {
             Map<String, Object> party = new LinkedHashMap<>();
@@ -383,6 +413,13 @@ public class ModerationService {
         affected.put("resolvedReports", resolved);
         affected.put("keycloak", keycloakResult);
         return affected;
+    }
+
+    private static void putCustom(Map<String, Object> target, String amountKey, String unitKey, SuspensionLength length) {
+        if (length.duration() == SuspensionDuration.CUSTOM) {
+            target.put(amountKey, length.amount());
+            target.put(unitKey, length.unit().name());
+        }
     }
 
     static WebApplicationException fail(Response.Status status, String code, String message) {

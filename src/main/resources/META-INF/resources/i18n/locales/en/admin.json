@@ -47,7 +47,8 @@
       "partiesOverTime": "Parties created and joins over time",
       "subtitle": "Platform overview, reports and moderation.",
       "popularHint": "Created in the range, by guests, then favorites",
-      "topHostsHint": "Parties created in the range"
+      "topHostsHint": "Parties created in the range",
+      "tickets": "Tickets"
     },
     "range": {
       "7d": "last 7 days",
@@ -71,14 +72,17 @@
       "partiesCreated_one": "{{amount}} party created",
       "partiesCreated_other": "{{amount}} parties created",
       "joins_one": "{{amount}} join",
-      "joins_other": "{{amount}} joins"
+      "joins_other": "{{amount}} joins",
+      "signUps_one": "{{amount}} sign-up",
+      "signUps_other": "{{amount}} sign-ups"
     },
     "durations": {
       "DAYS_7": "7 days",
       "MONTH_1": "1 month",
       "MONTHS_6": "6 months",
       "YEAR_1": "1 year",
-      "PERMANENT": "Permanent"
+      "PERMANENT": "Permanent",
+      "CUSTOM": "Custom length…"
     },
     "actions": {
       "SUSPEND_USER": "Suspended user",
@@ -87,12 +91,16 @@
       "CANCEL_PARTY": "Canceled party",
       "DELETE_MEDIA": "Removed photo",
       "START_REPORT_REVIEW": "Started report review",
-      "RESOLVE_REPORTS": "Resolved reports"
+      "RESOLVE_REPORTS": "Resolved reports",
+      "SET_REPORT_PRIORITY": "Changed report priority",
+      "REPLY_TICKET": "Replied to ticket",
+      "CHANGE_TICKET_STATUS": "Changed ticket status"
     },
     "targets": {
       "USER": "User",
       "PARTY": "Party",
-      "MEDIA": "Photo"
+      "MEDIA": "Photo",
+      "TICKET": "Ticket"
     },
     "errors": {
       "forbidden": "This account is not allowed to use the admin area.",
@@ -111,7 +119,9 @@
       "partiesCanceled": "{{parties}} canceled.",
       "keycloakFailed": "Keycloak could not be updated: the suspension still applies in PartyHub. Check the account in the Keycloak Admin Console.",
       "loadingAudit": "Loading audit log…",
-      "noData": "No data in this range."
+      "noData": "No data in this range.",
+      "loadingTickets": "Loading tickets…",
+      "noTickets": "No tickets match the filter."
     },
     "reports": {
       "reasonTimes": "{{reason}} ×{{times}}",
@@ -179,23 +189,34 @@
       "imageUnavailable": "Image unavailable",
       "removePhotoOpen": "Remove photo…",
       "removePhoto": "Remove photo",
-      "confirmRemovePhoto": "Remove this photo ({{reason}})? The uploader will be notified. This cannot be undone."
+      "confirmRemovePhoto": "Remove this photo ({{reason}})? The uploader will be notified. This cannot be undone.",
+      "customAmount": "Custom length: number",
+      "customUnit": "Custom length: unit",
+      "customInvalid": "Enter a whole number of at least 1."
     },
     "audit": {
       "empty": "No admin actions yet.",
       "line": "{{action}}: {{type}} {{target}}",
       "reportsResolved": "{{reports}} resolved",
       "notified": "{{people}} notified",
-      "keycloak": "Keycloak: {{result}}"
+      "keycloak": "Keycloak: {{result}}",
+      "length": "Length: {{duration}}",
+      "lengthChanged": "Length: {{before}} → {{now}}",
+      "priorityChanged": "Priority: {{before}} → {{now}}",
+      "priorityAutomatic": "back to automatic",
+      "statusChanged": "Status: {{before}} → {{now}}",
+      "ticketTarget": "{{subject}} by @{{handle}}"
     },
     "tiles": {
       "users": "Users",
       "parties": "Parties",
       "partiesHint": "{{public}} public · {{private}} private",
-      "currentGuests": "Current guests",
-      "acrossAll": "Across all parties",
       "partiesCreated": "Parties created",
-      "joins": "Joins"
+      "joins": "Joins",
+      "activeGuests": "Guests",
+      "activeGuestsHint": "{{joins}} for current and upcoming parties",
+      "waitingTickets": "Tickets waiting",
+      "waitingTicketsHint": "Open or in progress"
     },
     "series": {
       "week": "Week of {{date}}: {{parties}}, {{joins}}",
@@ -228,7 +249,103 @@
       "capacity": "Capacity",
       "noLimit": "No limit",
       "guests": "Guests",
-      "favorites": "Favorites"
+      "favorites": "Favorites",
+      "noHost": "no host"
+    },
+    "customUnits": {
+      "MINUTES": "minutes",
+      "HOURS": "hours",
+      "DAYS": "days",
+      "MONTHS": "months"
+    },
+    "priority": {
+      "field": "Priority",
+      "label": "{{priority}} priority",
+      "HIGH": "High",
+      "NORMAL": "Normal",
+      "LOW": "Low",
+      "automatic": "Automatic ({{priority}})",
+      "manual": "Set by an admin"
+    },
+    "account": {
+      "tab": "Settings",
+      "loading": "Loading settings…",
+      "signedInAs": "Signed in as {{username}}",
+      "sessionsTitle": "Signed-in devices",
+      "sessionsHint": "A signed-out device can keep access for a few minutes.",
+      "unknownDevice": "Unknown device",
+      "thisDevice": "This device",
+      "sessionMeta": "IP {{ip}} · signed in {{started}} · last active {{active}}",
+      "signOut": "Sign out",
+      "signOutDevice": "Sign out {{device}}",
+      "signOutOthers": "Sign out all others",
+      "confirmSignOut": "Sign out {{device}}?",
+      "confirmSignOutOthers": "Sign out all other devices? Everyone else using this account has to sign in again.",
+      "signedOut": "Device signed out.",
+      "othersSignedOut": "All other devices were signed out.",
+      "authenticatorsTitle": "Allowed devices",
+      "authenticatorsHint": "Signing in needs the password and a code from one of these devices. Adding a device asks you to sign in again; then the new person scans the code with their phone.",
+      "noAuthenticator": "No device yet. The password alone is enough to sign in – add a device now.",
+      "unnamed": "Unnamed device",
+      "addedOn": "Added {{date}}",
+      "lastDevice": "The last device cannot be removed.",
+      "add": "Add device",
+      "remove": "Remove",
+      "removeDevice": "Remove {{device}}",
+      "confirmRemove": "Remove {{device}}? It can no longer be used to sign in.",
+      "removed": "Device removed. It may still be signed in: use “Sign out all others” to end that too.",
+      "confirmReauth": "For this you have to sign in again. Continue?",
+      "passwordTitle": "Password",
+      "passwordHint": "Change it when someone who knows it leaves the team, then sign out all other devices.",
+      "changePassword": "Change password",
+      "result": {
+        "add": "Device added.",
+        "password": "Password changed.",
+        "cancelled": "Canceled. Nothing was changed.",
+        "error": "That did not work. Please try again.",
+        "reauth": "You are signed in again. You can remove the device now."
+      }
+    },
+    "overview": {
+      "asOf": "As of {{time}}.",
+      "deletedNote": "Deleted and canceled parties are not included."
+    },
+    "tickets": {
+      "status": "Status",
+      "notClosed": "Not closed",
+      "category": "Topic",
+      "all": "All",
+      "select": "Select a ticket to read it.",
+      "entryMeta": "@{{handle}} · {{messages}} · {{time}}",
+      "waitingSince": "Waiting since {{time}}",
+      "messages_one": "{{amount}} message",
+      "messages_other": "{{amount}} messages",
+      "user": "User",
+      "userLine": "{{name}} (@{{handle}})",
+      "suspendedNow": "Currently suspended",
+      "opened": "Opened",
+      "lastActivity": "Last activity",
+      "appeal": "Appeal against a suspension",
+      "appealedSuspension": "Appealed suspension",
+      "suspensionLine": "{{category}} · {{duration}} · from {{start}}",
+      "suspensionActive": "Still active",
+      "suspensionLifted": "Lifted {{time}}",
+      "suspensionOver": "Over",
+      "openUser": "Show user",
+      "fromUser": "@{{handle}}",
+      "fromTeam": "Team ({{admin}})",
+      "reply": "Reply",
+      "replyHint": "The user sees \"PartyHub team\", not the account name.",
+      "sendReply": "Send reply",
+      "replied": "Reply sent. The user was notified.",
+      "markInProgress": "Mark as in progress",
+      "close": "Close",
+      "reopen": "Reopen",
+      "confirmClose": "Close this ticket? The user is notified and can no longer write in it.",
+      "closed": "Ticket closed. The user was notified.",
+      "reopened": "Ticket reopened.",
+      "inProgress": "Marked as in progress.",
+      "conversation": "Conversation"
     }
   }
 }

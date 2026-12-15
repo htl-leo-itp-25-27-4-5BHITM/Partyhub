@@ -47,7 +47,8 @@
       "partiesOverTime": "Soirées créées et participations dans le temps",
       "subtitle": "Vue d’ensemble de la plateforme, signalements et modération.",
       "popularHint": "Créées dans la période, par nombre d’invités, puis de favoris",
-      "topHostsHint": "Soirées créées dans la période"
+      "topHostsHint": "Soirées créées dans la période",
+      "tickets": "Tickets"
     },
     "range": {
       "7d": "7 derniers jours",
@@ -79,14 +80,18 @@
       "partiesCreated_other": "{{amount}} soirées créées",
       "joins_one": "{{amount}} participation",
       "joins_many": "{{amount}} participations",
-      "joins_other": "{{amount}} participations"
+      "joins_other": "{{amount}} participations",
+      "signUps_one": "{{amount}} inscription",
+      "signUps_many": "{{amount}} inscriptions",
+      "signUps_other": "{{amount}} inscriptions"
     },
     "durations": {
       "DAYS_7": "7 jours",
       "MONTH_1": "1 mois",
       "MONTHS_6": "6 mois",
       "YEAR_1": "1 an",
-      "PERMANENT": "Définitive"
+      "PERMANENT": "Définitive",
+      "CUSTOM": "Durée personnalisée…"
     },
     "actions": {
       "SUSPEND_USER": "Utilisateur suspendu",
@@ -95,12 +100,16 @@
       "CANCEL_PARTY": "Soirée annulée",
       "DELETE_MEDIA": "Photo supprimée",
       "START_REPORT_REVIEW": "Examen de signalement commencé",
-      "RESOLVE_REPORTS": "Signalements traités"
+      "RESOLVE_REPORTS": "Signalements traités",
+      "SET_REPORT_PRIORITY": "Priorité du signalement modifiée",
+      "REPLY_TICKET": "Réponse au ticket",
+      "CHANGE_TICKET_STATUS": "Statut du ticket modifié"
     },
     "targets": {
       "USER": "Utilisateur",
       "PARTY": "Soirée",
-      "MEDIA": "Photo"
+      "MEDIA": "Photo",
+      "TICKET": "Ticket"
     },
     "errors": {
       "forbidden": "Ce compte n’a pas accès à l’espace d’administration.",
@@ -119,7 +128,9 @@
       "partiesCanceled": "Soirées annulées : {{parties}}.",
       "keycloakFailed": "Impossible de mettre à jour Keycloak : la suspension reste active dans PartyHub. Vérifiez le compte dans la console d’administration Keycloak.",
       "loadingAudit": "Chargement du journal d’audit…",
-      "noData": "Aucune donnée sur cette période."
+      "noData": "Aucune donnée sur cette période.",
+      "loadingTickets": "Chargement des tickets…",
+      "noTickets": "Aucun ticket ne correspond au filtre."
     },
     "reports": {
       "reasonTimes": "{{reason}} ×{{times}}",
@@ -187,23 +198,34 @@
       "imageUnavailable": "Image indisponible",
       "removePhotoOpen": "Supprimer la photo…",
       "removePhoto": "Supprimer la photo",
-      "confirmRemovePhoto": "Supprimer cette photo ({{reason}}) ? La personne qui l’a publiée sera prévenue. Cette action est irréversible."
+      "confirmRemovePhoto": "Supprimer cette photo ({{reason}}) ? La personne qui l’a publiée sera prévenue. Cette action est irréversible.",
+      "customAmount": "Durée personnalisée : nombre",
+      "customUnit": "Durée personnalisée : unité",
+      "customInvalid": "Saisissez un nombre entier supérieur ou égal à 1."
     },
     "audit": {
       "empty": "Aucune action d’administration pour l’instant.",
       "line": "{{action}} : {{type}} {{target}}",
       "reportsResolved": "Signalements traités : {{reports}}",
       "notified": "Personnes prévenues : {{people}}",
-      "keycloak": "Keycloak : {{result}}"
+      "keycloak": "Keycloak : {{result}}",
+      "length": "Durée : {{duration}}",
+      "lengthChanged": "Durée : {{before}} → {{now}}",
+      "priorityChanged": "Priorité : {{before}} → {{now}}",
+      "priorityAutomatic": "de nouveau automatique",
+      "statusChanged": "Statut : {{before}} → {{now}}",
+      "ticketTarget": "{{subject}} par @{{handle}}"
     },
     "tiles": {
       "users": "Utilisateurs",
       "parties": "Soirées",
       "partiesHint": "{{public}} publiques · {{private}} privées",
-      "currentGuests": "Invités actuels",
-      "acrossAll": "Sur toutes les soirées",
       "partiesCreated": "Soirées créées",
-      "joins": "Participations"
+      "joins": "Participations",
+      "activeGuests": "Invités",
+      "activeGuestsHint": "{{joins}} pour les soirées en cours et à venir",
+      "waitingTickets": "Tickets en attente",
+      "waitingTicketsHint": "Ouverts ou en cours"
     },
     "series": {
       "week": "Semaine du {{date}} : {{parties}}, {{joins}}",
@@ -236,7 +258,104 @@
       "capacity": "Capacité",
       "noLimit": "Sans limite",
       "guests": "Invités",
-      "favorites": "Favoris"
+      "favorites": "Favoris",
+      "noHost": "aucun organisateur"
+    },
+    "customUnits": {
+      "MINUTES": "minutes",
+      "HOURS": "heures",
+      "DAYS": "jours",
+      "MONTHS": "mois"
+    },
+    "priority": {
+      "field": "Priorité",
+      "label": "Priorité {{priority}}",
+      "HIGH": "Haute",
+      "NORMAL": "Normale",
+      "LOW": "Basse",
+      "automatic": "Automatique ({{priority}})",
+      "manual": "Définie par un admin"
+    },
+    "account": {
+      "tab": "Paramètres",
+      "loading": "Chargement des paramètres…",
+      "signedInAs": "Connecté en tant que {{username}}",
+      "sessionsTitle": "Appareils connectés",
+      "sessionsHint": "Un appareil déconnecté peut garder l’accès pendant quelques minutes.",
+      "unknownDevice": "Appareil inconnu",
+      "thisDevice": "Cet appareil",
+      "sessionMeta": "IP {{ip}} · connecté {{started}} · dernière activité {{active}}",
+      "signOut": "Déconnecter",
+      "signOutDevice": "Déconnecter {{device}}",
+      "signOutOthers": "Déconnecter tous les autres",
+      "confirmSignOut": "Déconnecter {{device}} ?",
+      "confirmSignOutOthers": "Déconnecter tous les autres appareils ? Toutes les autres personnes qui utilisent ce compte devront se reconnecter.",
+      "signedOut": "Appareil déconnecté.",
+      "othersSignedOut": "Tous les autres appareils ont été déconnectés.",
+      "authenticatorsTitle": "Appareils autorisés",
+      "authenticatorsHint": "La connexion nécessite le mot de passe et un code provenant de l’un de ces appareils. Pour ajouter un appareil, vous devez vous reconnecter ; la nouvelle personne scanne ensuite le code avec son téléphone.",
+      "noAuthenticator": "Aucun appareil pour l’instant. Le mot de passe suffit pour se connecter – ajoutez un appareil maintenant.",
+      "unnamed": "Appareil sans nom",
+      "addedOn": "Ajouté le {{date}}",
+      "lastDevice": "Le dernier appareil ne peut pas être supprimé.",
+      "add": "Ajouter un appareil",
+      "remove": "Supprimer",
+      "removeDevice": "Supprimer {{device}}",
+      "confirmRemove": "Supprimer {{device}} ? Il ne pourra plus servir à se connecter.",
+      "removed": "Appareil supprimé. Il peut encore être connecté : utilisez « Déconnecter tous les autres » pour y mettre fin aussi.",
+      "confirmReauth": "Pour cela, vous devez vous reconnecter. Continuer ?",
+      "passwordTitle": "Mot de passe",
+      "passwordHint": "Changez-le quand une personne qui le connaît quitte l’équipe, puis déconnectez tous les autres appareils.",
+      "changePassword": "Changer le mot de passe",
+      "result": {
+        "add": "Appareil ajouté.",
+        "password": "Mot de passe modifié.",
+        "cancelled": "Annulé. Rien n’a été modifié.",
+        "error": "Cela n’a pas fonctionné. Veuillez réessayer.",
+        "reauth": "Vous êtes de nouveau connecté. Vous pouvez maintenant supprimer l’appareil."
+      }
+    },
+    "overview": {
+      "asOf": "État au {{time}}.",
+      "deletedNote": "Les soirées supprimées et annulées ne sont pas comptées."
+    },
+    "tickets": {
+      "status": "Statut",
+      "notClosed": "Non fermés",
+      "category": "Sujet",
+      "all": "Tous",
+      "select": "Sélectionnez un ticket pour le lire.",
+      "entryMeta": "@{{handle}} · {{messages}} · {{time}}",
+      "waitingSince": "En attente depuis {{time}}",
+      "user": "Utilisateur",
+      "userLine": "{{name}} (@{{handle}})",
+      "suspendedNow": "Actuellement suspendu",
+      "opened": "Ouvert",
+      "lastActivity": "Dernière activité",
+      "appeal": "Recours contre une suspension",
+      "appealedSuspension": "Suspension contestée",
+      "suspensionLine": "{{category}} · {{duration}} · depuis {{start}}",
+      "suspensionActive": "Toujours active",
+      "suspensionLifted": "Levée {{time}}",
+      "suspensionOver": "Terminée",
+      "openUser": "Voir l’utilisateur",
+      "fromUser": "@{{handle}}",
+      "fromTeam": "Équipe ({{admin}})",
+      "reply": "Réponse",
+      "replyHint": "L’utilisateur voit « Équipe PartyHub », pas le nom du compte.",
+      "sendReply": "Envoyer la réponse",
+      "replied": "Réponse envoyée. L’utilisateur a été notifié.",
+      "markInProgress": "Marquer comme en cours",
+      "close": "Fermer",
+      "reopen": "Rouvrir",
+      "confirmClose": "Fermer ce ticket ? L’utilisateur est notifié et ne peut plus y écrire.",
+      "closed": "Ticket fermé. L’utilisateur a été notifié.",
+      "reopened": "Ticket rouvert.",
+      "inProgress": "Marqué comme en cours.",
+      "conversation": "Conversation",
+      "messages_one": "{{amount}} message",
+      "messages_many": "{{amount}} messages",
+      "messages_other": "{{amount}} messages"
     }
   }
 }

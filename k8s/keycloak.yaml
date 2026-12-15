@@ -25,6 +25,9 @@ spec:
     metadata:
       labels:
         app: keycloak
+      annotations:
+        # Filled in by scripts/render-k8s.sh: restarts Keycloak when the mounted ConfigMap changes.
+        partyhub/theme-divider: THEME_DIVIDER_CHECKSUM
     spec:
       volumes:
       - name: theme-divider

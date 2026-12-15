@@ -47,6 +47,18 @@ Content-Type: application/json
 
 
 ###
+### Party user: suspending for a custom length is forbidden
+###
+POST {{admin}}/users/2/suspensions
+X-User-Id: 1
+Content-Type: application/json
+
+{ "duration": "CUSTOM", "customAmount": 5, "customUnit": "MINUTES", "category": "SPAM" }
+
+?? status == 403
+
+
+###
 ### Party user: lifting is forbidden
 ###
 POST {{admin}}/users/2/suspensions/active/lift

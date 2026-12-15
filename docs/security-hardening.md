@@ -22,6 +22,8 @@ Scope: Quarkus APIs, browser pages, Keycloak templates, database queries, upload
 
 The upload count and aggregate limits are separate: 20 small files can fit; 20 files of 5 MiB cannot. Proxy and backend enforce the same 8 MiB aggregate cap. Gallery/member visibility rules remain the accepted product behavior.
 
+See [uploaded images](uploaded-images.md) for metadata handling, preview delivery and cleanup.
+
 ## Compatibility
 
 `POST /api/users` now returns 401 anonymously and 403 for authenticated callers. Accounts are provisioned from Keycloak through authenticated `/api/users/me`; profile changes use PUT for the caller's own ID. No browser flow needs arbitrary account creation. API fixtures are seeded locally instead of using an unsafe public account endpoint.

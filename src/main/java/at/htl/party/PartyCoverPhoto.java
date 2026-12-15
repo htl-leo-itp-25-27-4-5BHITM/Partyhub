@@ -18,6 +18,12 @@ class PartyCoverPhoto {
     @Column(name = "image_bytes", nullable = false, columnDefinition = "bytea")
     byte[] imageBytes;
 
+    @Column(name = "preview_type", length = 32)
+    String previewType;
+
+    @Column(name = "preview_bytes", columnDefinition = "bytea")
+    byte[] previewBytes;
+
     protected PartyCoverPhoto() {
     }
 }

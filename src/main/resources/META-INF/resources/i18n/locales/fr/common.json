@@ -69,6 +69,15 @@
       "blockToo": "Bloquer aussi",
       "blockQuestion": "Voulez-vous aussi bloquer cette personne ? Vous vous désabonnerez mutuellement et ne vous verrez plus.",
       "notNow": "Pas maintenant"
+    },
+    "ticketProgress": {
+      "label": "Progression",
+      "OPEN": "Envoyé",
+      "IN_PROGRESS": "En cours",
+      "ANSWERED": "Répondu",
+      "CLOSED": "Fermé",
+      "current": "{{step}} (étape actuelle)",
+      "done": "{{step}} (terminé)"
     }
   },
   "error": {
@@ -136,7 +145,20 @@
       "positive": "Cette valeur doit être supérieure à zéro.",
       "assert_true": "Veuillez confirmer.",
       "report_request": "Veuillez vérifier votre signalement."
-    }
+    },
+    "suspension_already_over": "Calculée depuis le début, cette durée est déjà écoulée. Levez plutôt la suspension.",
+    "suspension_too_long": "Une durée personnalisée ne peut pas dépasser 5 ans. Choisissez plutôt « Définitive ».",
+    "reauth_required": "Veuillez d’abord vous reconnecter.",
+    "last_authenticator": "Le dernier appareil ne peut pas être supprimé.",
+    "current_session": "Utilisez « Se déconnecter » pour déconnecter cet appareil.",
+    "keycloak_unavailable": "Le service de connexion n’est pas disponible pour le moment. Veuillez réessayer plus tard.",
+    "too_many_open_tickets": "Vous avez 5 tickets ouverts. Fermez-en un avant d’en ouvrir un nouveau.",
+    "too_many_tickets": "Vous avez ouvert trop de tickets aujourd’hui. Veuillez réessayer demain.",
+    "ticket_full": "Ce ticket a atteint sa limite de messages. Veuillez ouvrir un nouveau ticket.",
+    "ticket_closed": "Ce ticket est fermé. Ouvrez un nouveau ticket si vous avez besoin d’aide.",
+    "ticket_status_conflict": "Le statut du ticket a déjà changé. Rechargez la page pour voir l’état actuel.",
+    "appeal_exists": "Vous avez déjà fait un recours contre cette suspension.",
+    "not_suspended": "Votre compte n’est pas suspendu."
   },
   "enum": {
     "reportCategory": {
@@ -179,6 +201,33 @@
       "LIGHT": "Clair",
       "DARK": "Sombre",
       "SYSTEM": "Système"
+    },
+    "supportCategory": {
+      "QUESTION": "Question",
+      "PROBLEM": "Problème ou bug",
+      "ACCOUNT": "Compte",
+      "OTHER": "Autre",
+      "APPEAL": "Recours contre une suspension"
+    },
+    "ticketStatus": {
+      "OPEN": "Ouvert",
+      "IN_PROGRESS": "En cours",
+      "ANSWERED": "Répondu",
+      "CLOSED": "Fermé"
+    },
+    "suspensionCustom": {
+      "MINUTES_one": "{{amount}} minute",
+      "MINUTES_many": "{{amount}} minutes",
+      "MINUTES_other": "{{amount}} minutes",
+      "HOURS_one": "{{amount}} heure",
+      "HOURS_many": "{{amount}} heures",
+      "HOURS_other": "{{amount}} heures",
+      "DAYS_one": "{{amount}} jour",
+      "DAYS_many": "{{amount}} jours",
+      "DAYS_other": "{{amount}} jours",
+      "MONTHS_one": "{{amount}} mois",
+      "MONTHS_many": "{{amount}} mois",
+      "MONTHS_other": "{{amount}} mois"
     }
   }
 }

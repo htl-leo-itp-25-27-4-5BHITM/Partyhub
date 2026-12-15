@@ -1,5 +1,22 @@
 {
   "settings": {
+    "deletion": {
+      "title": "Delete account",
+      "hint": "Review what will be removed",
+      "blocked": "You’re still hosting parties",
+      "manage": "Cancel these parties or wait until they end before deleting your account.",
+      "intro": "This permanently removes your PartyHub profile, connections, invitations, calendar subscription and uploaded photos.",
+      "past": "Your past parties and their galleries will also be deleted, including photos uploaded by guests.",
+      "keep": "Keep my account",
+      "note": "Your Google account stays intact. Moderation records may remain.",
+      "next": "Continue to sign in",
+      "confirm": "Permanently delete account",
+      "warning": "This cannot be undone. Delete this PartyHub account and its past parties?",
+      "failed": "Couldn’t verify the account status. Reload to try again.",
+      "pending": "Deletion requested. You’re signed out. We’re finishing the cleanup.",
+      "changed": "Your account changed or the confirmation expired. Start again.",
+      "home": "Return home"
+    },
     "overview": {
       "languageRegion": "Language & Region",
       "pageTitle": "Settings - PartyHub",
@@ -36,7 +53,9 @@
       "dashboard": "Dashboard",
       "statisticsForTheParties": "Statistics for the parties you host",
       "logoutTitle": "Log out?",
-      "logoutMessage": "You will be logged out on this device. Your settings stay saved to your account."
+      "logoutMessage": "You will be logged out on this device. Your settings stay saved to your account.",
+      "helpSupport": "Help & support",
+      "helpSupportHint": "Ask the PartyHub team a question"
     },
     "language": {
       "pageTitle": "Language & Region - PartyHub",
@@ -302,6 +321,48 @@
       "disableMessage": "Your calendar will stop receiving updates. Events already added may still appear.",
       "copied": "Calendar link copied.",
       "selected": "Link selected. Copy it with your browser’s copy command."
+    },
+    "support": {
+      "pageTitle": "Help & support - PartyHub",
+      "title": "Help & support",
+      "intro": "Ask the PartyHub team a question, tell us about a problem or get help with your account. We answer here and in your inbox.",
+      "newTicket": "New ticket",
+      "yourTickets": "Your tickets",
+      "empty": "You have no tickets yet.",
+      "loadFailed": "Your tickets could not be loaded. Please try again later.",
+      "category": "Topic",
+      "subject": "Subject",
+      "message": "Message",
+      "messageHint": "Please do not send passwords or other secrets.",
+      "send": "Send",
+      "cancel": "Cancel",
+      "sent": "Your ticket was sent. We will answer as soon as we can.",
+      "sendFailed": "Your ticket could not be sent.",
+      "back": "Back to your tickets",
+      "you": "You",
+      "team": "PartyHub team",
+      "reply": "Your reply",
+      "sendReply": "Send reply",
+      "replySent": "Your reply was sent.",
+      "close": "Close ticket",
+      "closeTitle": "Close this ticket?",
+      "closeMessage": "You can no longer write in it. Open a new ticket if you need more help.",
+      "closed": "The ticket was closed.",
+      "closedNote": "This ticket is closed. Open a new ticket if you need more help.",
+      "fullNote": "This ticket has reached its message limit. Open a new ticket if you need more help.",
+      "appealSubject": "Appeal against a suspension",
+      "lastActivity": "Last activity {{time}}",
+      "messages_one": "{{amount}} message",
+      "messages_other": "{{amount}} messages",
+      "notFound": "This ticket is not available.",
+      "remaining": "{{count}} characters left",
+      "statusHint": {
+        "OPEN": "Waiting for the PartyHub team.",
+        "IN_PROGRESS": "The PartyHub team is working on it.",
+        "ANSWERED": "The team answered. Reply if you need more help, or close the ticket.",
+        "CLOSED": "Closed."
+      },
+      "conversation": "Conversation"
     }
   }
 }

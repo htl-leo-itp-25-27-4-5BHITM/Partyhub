@@ -282,7 +282,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
   ],
   "catalogs": {
     "en": {
-      "version": "432501b65e",
+      "version": "8c676315a7",
       "namespaces": [
         "addParty",
         "admin",
@@ -300,7 +300,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "de": {
-      "version": "7e8cdbb5aa",
+      "version": "c4e5205487",
       "namespaces": [
         "addParty",
         "admin",
@@ -318,7 +318,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "fr": {
-      "version": "c4a3b7b898",
+      "version": "d3189a0aaf",
       "namespaces": [
         "addParty",
         "admin",
