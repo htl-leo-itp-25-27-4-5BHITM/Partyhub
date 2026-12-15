@@ -26,6 +26,7 @@ class ImportedProfileInputTest {
             resolver.securityIdentity = mock(SecurityIdentity.class);
             when(resolver.securityIdentity.getPrincipal()).thenReturn(() -> "subject-unchanged");
             resolver.jwt = mock(JsonWebToken.class);
+            when(resolver.jwt.getSubject()).thenReturn("subject-unchanged");
             when(resolver.jwt.getClaim(anyString())).thenAnswer(call -> claims.get(call.getArgument(0)));
             when(resolver.userRepository.findByKeycloakId(anyString())).thenReturn(Optional.empty());
             when(resolver.userRepository.findUnlinkedByUsernameOrEmail(any(), any())).thenReturn(Optional.empty());

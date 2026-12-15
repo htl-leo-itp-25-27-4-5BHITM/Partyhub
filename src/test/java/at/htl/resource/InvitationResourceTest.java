@@ -1,7 +1,5 @@
 package at.htl.resource;
 
-import at.htl.security.KeycloakAccountService;
-import io.quarkus.test.junit.QuarkusMock;
 import at.htl.TestBase;
 import at.htl.invitation.Invitation;
 import at.htl.invitation.InvitationRepository;
@@ -23,10 +21,6 @@ import static org.hamcrest.Matchers.*;
 @Transactional
 public class InvitationResourceTest extends TestBase {
 
-    @org.junit.jupiter.api.BeforeAll
-    static void mockRegistrationProviderLookup() {
-        QuarkusMock.installMockForType(org.mockito.Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
-    }
 
     @Inject
     EntityManager em;
@@ -37,6 +31,7 @@ public class InvitationResourceTest extends TestBase {
     private Long senderId;
     private Long recipientId;
     private Long invitationId;
+    private Long otherId;
 
     @BeforeEach
     void setUp() {
@@ -59,7 +54,13 @@ public class InvitationResourceTest extends TestBase {
         recipient.setDistinctName("invite-recipient");
         userRepository.persist(recipient);
 
+        User other = new User();
+        other.setUsername("invite-other-" + System.nanoTime());
+        other.setDistinctName("invite-other");
+        userRepository.persist(other);
+
         em.flush();
+        otherId = other.getId();
         senderId = sender.getId();
         recipientId = recipient.getId();
 
@@ -149,7 +150,6 @@ public class InvitationResourceTest extends TestBase {
 
     @Test
     void testGetInvitationDetails_unauthorized() {
-        Long otherId = senderId + recipientId + 9999;
         given()
             .header("X-User-Id", otherId.toString())
             .when().get("/api/invitations/" + invitationId + "/details")
@@ -177,7 +177,6 @@ public class InvitationResourceTest extends TestBase {
 
     @Test
     void testAcceptInvitation_unauthorized() {
-        Long otherId = senderId + recipientId + 9999;
         given()
             .header("X-User-Id", otherId.toString())
             .when().post("/api/invitations/" + invitationId + "/accept")
@@ -196,7 +195,6 @@ public class InvitationResourceTest extends TestBase {
 
     @Test
     void testDeclineInvitation_unauthorized() {
-        Long otherId = senderId + recipientId + 9999;
         given()
             .header("X-User-Id", otherId.toString())
             .when().post("/api/invitations/" + invitationId + "/decline")

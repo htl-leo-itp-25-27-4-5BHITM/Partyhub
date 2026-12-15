@@ -67,12 +67,12 @@ class ProfileProvisioningTest {
     }
 
     @Test void missingClaimsAndHandleCollision() {
-        when(users.findByDistinctName(anyString())).thenReturn(new User(), (User) null);
+        when(users.handleTaken(anyString())).thenReturn(true, false);
         User user = resolver.requireCurrentUser();
         assertEquals("", resolver.profileNameSuggestions().get("firstName"));
         assertEquals("", resolver.profileNameSuggestions().get("lastName"));
         assertTrue(user.getDistinctName().matches("[A-Za-z0-9._]{3,30}"));
-        verify(users, times(2)).findByDistinctName(anyString());
+        verify(users, times(2)).handleTaken(anyString());
     }
 
     @Test void repeatLoginPreservesConfirmedValues() {
@@ -89,6 +89,8 @@ class ProfileProvisioningTest {
     @Test void linkingPreservesChosenProfile() {
         User user = new User();
         user.setDisplayName("Existing choice");
+        user.setEmail("PRIVATE@example.com");
+        when(jwt.getClaim("email_verified")).thenReturn(true);
         user.setDistinctName("existing.handle");
         when(users.findUnlinkedByUsernameOrEmail(any(), any())).thenReturn(Optional.of(user));
         when(users.linkKeycloakId(user, "google-subject")).thenReturn(user);
@@ -96,5 +98,34 @@ class ProfileProvisioningTest {
         assertEquals("Existing choice", user.getDisplayName());
         assertEquals("existing.handle", user.getDistinctName());
         assertFalse(user.isProfileConfirmationPending());
+    }
+
+    @Test void unverifiedOrMismatchedEmailCannotInheritAnExistingProfile() {
+        User profile = new User();
+        profile.setEmail("private@example.com");
+        when(users.findUnlinkedByUsernameOrEmail(any(), any())).thenReturn(Optional.of(profile));
+        when(jwt.getClaim("email_verified")).thenReturn(false);
+        assertNotSame(profile, resolver.requireCurrentUser());
+        when(jwt.getClaim("email_verified")).thenReturn(true);
+        profile.setEmail("another@example.com");
+        assertNotSame(profile, resolver.currentUserIfAuthenticated().orElseThrow());
+        verify(users, never()).linkKeycloakId(any(), any());
+        assertNull(profile.getKeycloakId());
+    }
+
+    @Test void deletedSubjectCannotProvisionOrScheduleWelcome() {
+        when(users.wasDeleted("google-subject")).thenReturn(true);
+        assertThrows(jakarta.ws.rs.NotAuthorizedException.class, resolver::requireCurrentUser);
+        verify(users, never()).findUnlinkedByUsernameOrEmail(any(), any());
+        verify(users, never()).persist(any());
+        verifyNoInteractions(resolver.welcomeEmailService);
+    }
+
+    @Test void repeatedResolutionSchedulesOnlyOneWelcome() {
+        User first = resolver.requireCurrentUser();
+        when(users.findByKeycloakId("google-subject")).thenReturn(Optional.of(first));
+        assertSame(first, resolver.currentUserIfAuthenticated().orElseThrow());
+        verify(resolver.welcomeEmailService, times(1)).scheduleWelcome(first);
+        verify(users, times(1)).persist(any());
     }
 }

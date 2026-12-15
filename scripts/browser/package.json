@@ -2,7 +2,7 @@
   "name": "partyhub-browser-regressions",
   "private": true,
   "scripts": {
-    "test": "node input-validation.cjs",
+    "test": "node authorization.cjs && node input-validation.cjs",
     "test:login-theme": "node login-theme.cjs",
     "test:login-theme-actions": "node login-theme-actions.cjs",
     "test:admin-dashboard": "node admin-dashboard.cjs",

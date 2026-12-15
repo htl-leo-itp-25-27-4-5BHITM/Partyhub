@@ -26,9 +26,7 @@ public class UserNotificationSettingsResource {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getSettings(@PathParam("id") Long userId) {
-        if (!currentUserResolver.requireCurrentUserId().equals(userId)) {
-            return Response.status(Response.Status.FORBIDDEN).build();
-        }
+        currentUserResolver.requireProfileOwner(userId);
         return Response.ok(own.get()).build();
     }
 
@@ -38,9 +36,7 @@ public class UserNotificationSettingsResource {
     @Transactional
     public Response updateSettings(@PathParam("id") Long userId,
                                    @Valid @NotNull(message = "Notification settings are required") NotificationSettingsDto dto) {
-        if (!currentUserResolver.requireCurrentUserId().equals(userId)) {
-            return Response.status(Response.Status.FORBIDDEN).build();
-        }
+        currentUserResolver.requireProfileOwner(userId);
         return Response.ok(own.update(dto)).build();
     }
 }

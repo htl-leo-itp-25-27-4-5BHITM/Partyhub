@@ -1,6 +1,8 @@
 package at.htl.user;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.jboss.logging.Logger;
@@ -80,13 +82,24 @@ public class UserRepository {
         return res.isEmpty() ? Optional.empty() : Optional.of(res.get(0));
     }
 
+    /** Legacy records can share a display handle. Only existence matters for provisioning. */
+    public boolean handleTaken(String handle) {
+        return !em.createQuery("""
+                        SELECT u.id FROM User u
+                        WHERE LOWER(u.username) = :handle OR LOWER(u.distinctName) = :handle
+                        """, Long.class)
+                .setParameter("handle", handle.toLowerCase(Locale.ROOT))
+                .setMaxResults(1)
+                .getResultList().isEmpty();
+    }
+
     public Optional<User> findUnlinkedByUsernameOrEmail(String username, String email) {
         if ((username == null || username.isBlank()) && (email == null || email.isBlank())) {
             return Optional.empty();
         }
 
-        String normalizedUsername = username != null ? username.trim().toLowerCase() : null;
-        String normalizedEmail = email != null ? email.trim().toLowerCase() : null;
+        String normalizedUsername = username != null ? username.trim().toLowerCase(Locale.ROOT) : null;
+        String normalizedEmail = email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
 
         List<User> res = em.createQuery(
                         "SELECT u FROM User u " +
@@ -97,14 +110,25 @@ public class UserRepository {
                         User.class)
                 .setParameter("username", normalizedUsername)
                 .setParameter("email", normalizedEmail)
-                .setMaxResults(1)
+                .setMaxResults(2)
                 .getResultList();
-        return res.isEmpty() ? Optional.empty() : Optional.of(res.get(0));
+        return res.size() == 1 ? Optional.of(res.get(0)) : Optional.empty();
     }
 
     public User linkKeycloakId(User user, String keycloakId) {
+        // The resolver checked this address before taking the lock. Re-read after waiting
+        // so an earlier login or profile change can never be overwritten by a stale entity.
+        String checkedEmail = user.getEmail();
+        em.refresh(user, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        if (keycloakId.equals(user.getKeycloakId())) {
+            return user;
+        }
+        if (user.getKeycloakId() != null || !Objects.equals(checkedEmail, user.getEmail())) {
+            throw new jakarta.ws.rs.ClientErrorException(Response.Status.CONFLICT);
+        }
         user.setKeycloakId(keycloakId);
-        return em.merge(user);
+        em.flush();
+        return user;
     }
 
     public void persist(User user) {

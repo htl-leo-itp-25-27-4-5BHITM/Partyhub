@@ -313,4 +313,24 @@ public class UserRepositoryTest {
         assertNotNull(user.getId());
         assertTrue(user.getId() > 0);
     }
+
+    @Test
+    void ambiguousClaimsLeaveBothProfilesUnlinked() {
+        User first = new User();
+        first.setUsername("first");
+        first.setDistinctName("shared.name");
+        first.setEmail("first@example.com");
+        User second = new User();
+        second.setUsername("second");
+        second.setEmail("second@example.com");
+        entityManager.persist(first);
+        entityManager.persist(second);
+        assertTrue(userRepository.findUnlinkedByUsernameOrEmail("SHARED.name", "SECOND@example.com").isEmpty());
+        assertEquals(first, userRepository.findUnlinkedByUsernameOrEmail("first", "FIRST@example.com").orElseThrow());
+        second.setDistinctName("shared.name");
+        assertTrue(userRepository.findUnlinkedByUsernameOrEmail("shared.name", null).isEmpty());
+        assertTrue(userRepository.handleTaken("SHARED.name"));
+        assertNull(first.getKeycloakId());
+        assertNull(second.getKeycloakId());
+    }
 }

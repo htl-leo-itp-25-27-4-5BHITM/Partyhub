@@ -20,6 +20,20 @@ class AuthenticationBoundaryTest {
         assertTrue(XUserIdAuthFilter.allowsBypass(true,LaunchMode.TEST));
         assertTrue(XUserIdAuthFilter.allowsBypass(true,LaunchMode.DEVELOPMENT));
     }
+    @Test void malformedBypassSubjectsAreRejectedBeforeDatabaseAccess() {
+        var resolver = new CurrentUserResolver();
+        resolver.userRepository = mock(UserRepository.class);
+        resolver.jwt = mock(JsonWebToken.class);
+        resolver.securityIdentity = mock(SecurityIdentity.class);
+        when(resolver.securityIdentity.getAttribute("partyhub.test-bypass")).thenReturn(true);
+        for (String subject : new String[]{"invalid", "9223372036854775808"}) {
+            when(resolver.jwt.getSubject()).thenReturn(subject);
+            var failure = assertThrows(jakarta.ws.rs.NotAuthorizedException.class, resolver::requireCurrentUser);
+            assertEquals(401, failure.getResponse().getStatus());
+        }
+        verifyNoInteractions(resolver.userRepository);
+    }
+
     @Test void numericBearerSubjectDoesNotBecomeSomeoneElsesDatabaseId() {
         try(var factory=Validation.buildDefaultValidatorFactory()) {
             var resolver=new CurrentUserResolver();resolver.validator=factory.getValidator();
