@@ -346,6 +346,16 @@
       "conversation": "Unterhaltung",
       "messages_one": "{{amount}} Nachricht",
       "messages_other": "{{amount}} Nachrichten"
+    },
+    "ticketAlerts": {
+      "waiting": "{{amount}} warten auf eine Antwort",
+      "newTicket": "Neu in Tickets: „{{subject}}“ von {{handle}}",
+      "newTickets": "Neu in Tickets. Warten auf eine Antwort: {{amount}}",
+      "open": "Öffnen",
+      "dismiss": "Ausblenden",
+      "desktop": "Desktop-Hinweise",
+      "desktopBlocked": "Der Browser blockiert Desktop-Hinweise für diese Seite.",
+      "desktopUnsupported": "Dieser Browser kann keine Desktop-Hinweise anzeigen."
     }
   }
 }

@@ -356,6 +356,16 @@
       "messages_one": "{{amount}} mesaj",
       "messages_few": "{{amount}} mesaje",
       "messages_other": "{{amount}} de mesaje"
+    },
+    "ticketAlerts": {
+      "waiting": "În așteptarea unui răspuns: {{amount}}",
+      "newTicket": "Nou în Tichete: „{{subject}}” de la {{handle}}",
+      "newTickets": "Nou în Tichete. În așteptarea unui răspuns: {{amount}}",
+      "open": "Deschide",
+      "dismiss": "Ascunde",
+      "desktop": "Alerte pe desktop",
+      "desktopBlocked": "Browserul blochează alertele pe desktop pentru această pagină.",
+      "desktopUnsupported": "Acest browser nu poate afișa alerte pe desktop."
     }
   }
 }

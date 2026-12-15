@@ -356,6 +356,16 @@
       "messages_one": "{{amount}} messaggio",
       "messages_many": "{{amount}} messaggi",
       "messages_other": "{{amount}} messaggi"
+    },
+    "ticketAlerts": {
+      "waiting": "{{amount}} in attesa di risposta",
+      "newTicket": "Nuovo in Ticket: «{{subject}}» da {{handle}}",
+      "newTickets": "Nuovo in Ticket. In attesa di risposta: {{amount}}",
+      "open": "Apri",
+      "dismiss": "Nascondi",
+      "desktop": "Avvisi sul desktop",
+      "desktopBlocked": "Il browser blocca gli avvisi sul desktop per questa pagina.",
+      "desktopUnsupported": "Questo browser non può mostrare avvisi sul desktop."
     }
   }
 }

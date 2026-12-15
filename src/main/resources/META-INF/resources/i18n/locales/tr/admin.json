@@ -346,6 +346,16 @@
       "reopened": "Talep yeniden açıldı.",
       "inProgress": "İşlemde olarak işaretlendi.",
       "conversation": "Yazışma"
+    },
+    "ticketAlerts": {
+      "waiting": "Yanıt bekleyen: {{amount}}",
+      "newTicket": "Taleplerde yeni: {{handle}} kullanıcısından “{{subject}}”",
+      "newTickets": "Taleplerde yeni. Yanıt bekleyen: {{amount}}",
+      "open": "Aç",
+      "dismiss": "Gizle",
+      "desktop": "Masaüstü uyarıları",
+      "desktopBlocked": "Tarayıcı bu sayfa için masaüstü uyarılarını engelliyor.",
+      "desktopUnsupported": "Bu tarayıcı masaüstü uyarılarını gösteremiyor."
     }
   }
 }

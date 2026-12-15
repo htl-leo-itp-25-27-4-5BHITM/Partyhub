@@ -336,6 +336,16 @@
       "reopened": "お問い合わせを再開しました。",
       "inProgress": "対応中にしました。",
       "conversation": "やり取り"
+    },
+    "ticketAlerts": {
+      "waiting": "回答待ち：{{amount}}",
+      "newTicket": "お問い合わせに新着：{{handle}} さんの「{{subject}}」",
+      "newTickets": "お問い合わせに新着があります。回答待ち：{{amount}}",
+      "open": "開く",
+      "dismiss": "非表示",
+      "desktop": "デスクトップ通知",
+      "desktopBlocked": "ブラウザーがこのページのデスクトップ通知をブロックしています。",
+      "desktopUnsupported": "このブラウザーはデスクトップ通知を表示できません。"
     }
   }
 }

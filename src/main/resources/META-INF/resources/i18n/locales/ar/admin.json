@@ -386,6 +386,16 @@
       "messages_few": "{{amount}} رسائل",
       "messages_many": "{{amount}} رسالةً",
       "messages_other": "{{amount}} رسالة"
+    },
+    "ticketAlerts": {
+      "waiting": "بانتظار الرد: {{amount}}",
+      "newTicket": "جديد في التذاكر: «{{subject}}» من {{handle}}",
+      "newTickets": "جديد في التذاكر. بانتظار الرد: {{amount}}",
+      "open": "فتح",
+      "dismiss": "إخفاء",
+      "desktop": "تنبيهات سطح المكتب",
+      "desktopBlocked": "يحظر المتصفح تنبيهات سطح المكتب لهذه الصفحة.",
+      "desktopUnsupported": "لا يستطيع هذا المتصفح عرض تنبيهات سطح المكتب."
     }
   }
 }

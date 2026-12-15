@@ -8,7 +8,7 @@
 
   /** helpers from admin.js */
   window.createAdminTickets = function ({ el, button, textarea, formatDateTime, formatNumber, setStatus, failureText, requestError,
-    decode, renderPagerFor, openUser }) {
+    decode, renderPagerFor, openUser, changed }) {
     const state = { page: 0, selected: null, request: 0, detailRequest: 0 };
 
     const statusLabel = (status) => (exists(`enum.ticketStatus.${status}`) ? t(`enum.ticketStatus.${status}`) : status);
@@ -165,6 +165,8 @@
     async function change(id, path, body, success) {
       try {
         await call("POST", `/${id}${path}`, body);
+        // An admin who reopens a ticket needs no alert about it.
+        changed?.({ reopened: body?.status === "OPEN" ? id : null });
         await show(id, success);
         await load(state.page);
         setStatus(success);
@@ -180,6 +182,7 @@
     });
 
     return {
+      open: (id) => show(id),
       load: () => {
         load(state.page);
         if (state.selected) show(state.selected);

@@ -346,6 +346,16 @@
       "conversation": "बातचीत",
       "messages_one": "{{amount}} संदेश",
       "messages_other": "{{amount}} संदेश"
+    },
+    "ticketAlerts": {
+      "waiting": "जवाब के इंतज़ार में: {{amount}}",
+      "newTicket": "टिकट में नया: {{handle}} से “{{subject}}”",
+      "newTickets": "टिकट में नया। जवाब के इंतज़ार में: {{amount}}",
+      "open": "खोलें",
+      "dismiss": "छिपाएँ",
+      "desktop": "डेस्कटॉप सूचनाएँ",
+      "desktopBlocked": "ब्राउज़र इस पेज के लिए डेस्कटॉप सूचनाएँ रोक रहा है।",
+      "desktopUnsupported": "यह ब्राउज़र डेस्कटॉप सूचनाएँ नहीं दिखा सकता।"
     }
   }
 }

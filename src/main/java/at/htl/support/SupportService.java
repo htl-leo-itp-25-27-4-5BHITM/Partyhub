@@ -51,6 +51,12 @@ public class SupportService {
 
     public record QueuePage(int page, int size, long total, List<QueueEntry> items) {}
 
+    /**
+     * Open tickets for the admins' alert: how many there are, how many became open after {@code since} (0 without
+     * it), the most recent one and the server time to send as the next {@code since}.
+     */
+    public record Attention(long open, long newSince, QueueEntry latest, LocalDateTime checkedAt) {}
+
     public record UserInfo(long id, String handle, String displayName, boolean suspended) {}
 
     public record AppealedSuspension(long id, LocalDateTime startsAt, LocalDateTime endsAt, boolean permanent,
@@ -164,11 +170,29 @@ public class SupportService {
         }
         if (status != TicketStatus.CLOSED) rows.setParameter("waiting", List.of(TicketStatus.OPEN, TicketStatus.IN_PROGRESS));
         List<QueueEntry> items = rows.setFirstResult(page * size).setMaxResults(size).getResultStream()
-                .map(t -> new QueueEntry(t.getId(), t.getCategory(), enc(t.getSubject()), t.getStatus(),
-                        t.getUser().getId(), enc(t.getUser().getDistinctName()), t.getMessageCount(), t.getCreatedAt(),
-                        t.getLastActivityAt(), t.getWaitingSince()))
+                .map(SupportService::entry)
                 .toList();
         return new QueuePage(page, size, count.getSingleResult(), items);
+    }
+
+    /** Open tickets (waiting for the team) for the admins' alert; see {@link Attention}. */
+    public Attention attention(LocalDateTime since, LocalDateTime now) {
+        long open = em.createQuery("SELECT COUNT(t) FROM SupportTicket t WHERE t.status = :open", Long.class)
+                .setParameter("open", TicketStatus.OPEN).getSingleResult();
+        long newSince = since == null || open == 0 ? 0 : em.createQuery(
+                        "SELECT COUNT(t) FROM SupportTicket t WHERE t.status = :open AND t.waitingSince > :since", Long.class)
+                .setParameter("open", TicketStatus.OPEN).setParameter("since", since).getSingleResult();
+        QueueEntry latest = open == 0 ? null : em.createQuery("SELECT t FROM SupportTicket t JOIN FETCH t.user "
+                        + "WHERE t.status = :open ORDER BY t.waitingSince DESC, t.id DESC", SupportTicket.class)
+                .setParameter("open", TicketStatus.OPEN).setMaxResults(1).getResultStream()
+                .map(SupportService::entry).findFirst().orElse(null);
+        return new Attention(open, newSince, latest, now);
+    }
+
+    private static QueueEntry entry(SupportTicket t) {
+        return new QueueEntry(t.getId(), t.getCategory(), enc(t.getSubject()), t.getStatus(),
+                t.getUser().getId(), enc(t.getUser().getDistinctName()), t.getMessageCount(), t.getCreatedAt(),
+                t.getLastActivityAt(), t.getWaitingSince());
     }
 
     public SupportTicket find(long ticketId, boolean forWriting) {

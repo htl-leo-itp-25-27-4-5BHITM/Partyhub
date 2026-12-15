@@ -366,6 +366,16 @@
       "reopened": "Zahtevek znova odprt.",
       "inProgress": "Označeno kot v obdelavi.",
       "conversation": "Pogovor"
+    },
+    "ticketAlerts": {
+      "waiting": "Čaka na odgovor: {{amount}}",
+      "newTicket": "Novo v Zahtevkih: »{{subject}}« od {{handle}}",
+      "newTickets": "Novo v Zahtevkih. Čaka na odgovor: {{amount}}",
+      "open": "Odpri",
+      "dismiss": "Skrij",
+      "desktop": "Namizna obvestila",
+      "desktopBlocked": "Brskalnik za to stran blokira namizna obvestila.",
+      "desktopUnsupported": "Ta brskalnik ne more prikazati namiznih obvestil."
     }
   }
 }

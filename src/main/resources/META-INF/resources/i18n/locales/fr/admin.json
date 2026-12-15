@@ -356,6 +356,16 @@
       "messages_one": "{{amount}} message",
       "messages_many": "{{amount}} messages",
       "messages_other": "{{amount}} messages"
+    },
+    "ticketAlerts": {
+      "waiting": "{{amount}} en attente de réponse",
+      "newTicket": "Nouveau dans Tickets : « {{subject}} » de {{handle}}",
+      "newTickets": "Nouveau dans Tickets. En attente de réponse : {{amount}}",
+      "open": "Ouvrir",
+      "dismiss": "Masquer",
+      "desktop": "Alertes sur le bureau",
+      "desktopBlocked": "Le navigateur bloque les alertes sur le bureau pour cette page.",
+      "desktopUnsupported": "Ce navigateur ne peut pas afficher d’alertes sur le bureau."
     }
   }
 }

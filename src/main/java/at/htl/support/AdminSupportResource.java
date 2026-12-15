@@ -25,6 +25,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
@@ -55,6 +56,25 @@ public class AdminSupportResource {
                             + "category must be QUESTION, PROBLEM, ACCOUNT, OTHER or APPEAL");
         }
         return SupportResource.ok(support.queue(parsedStatus.orElse(null), parsedCategory.orElse(null), page, size));
+    }
+
+    /**
+     * Open tickets for the admin area's alert. {@code since} is the {@code checkedAt} of the previous answer;
+     * without it nothing counts as new.
+     */
+    @GET
+    @Path("/attention")
+    public Response attention(@QueryParam("since") String since) {
+        LocalDateTime parsed = null;
+        if (since != null && !since.isBlank()) {
+            try {
+                parsed = LocalDateTime.parse(since.trim());
+            } catch (DateTimeParseException e) {
+                throw SupportService.fail(Response.Status.BAD_REQUEST, "invalid_input",
+                        "since must be a date and time like 2026-12-15T10:30:00");
+            }
+        }
+        return SupportResource.ok(support.attention(parsed, LocalDateTime.now()));
     }
 
     @GET

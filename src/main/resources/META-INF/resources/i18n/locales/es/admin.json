@@ -356,6 +356,16 @@
       "messages_one": "{{amount}} mensaje",
       "messages_many": "{{amount}} mensajes",
       "messages_other": "{{amount}} mensajes"
+    },
+    "ticketAlerts": {
+      "waiting": "{{amount}} esperando respuesta",
+      "newTicket": "Nuevo en Tickets: «{{subject}}» de {{handle}}",
+      "newTickets": "Nuevo en Tickets. Esperando respuesta: {{amount}}",
+      "open": "Abrir",
+      "dismiss": "Ocultar",
+      "desktop": "Avisos de escritorio",
+      "desktopBlocked": "El navegador bloquea los avisos de escritorio para esta página.",
+      "desktopUnsupported": "Este navegador no puede mostrar avisos de escritorio."
     }
   }
 }

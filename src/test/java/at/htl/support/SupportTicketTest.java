@@ -261,7 +261,7 @@ class SupportTicketTest extends TestBase {
 
     @Test
     void adminEndpointsAreRefusedToOthers() {
-        for (String path : List.of("/api/admin/tickets", "/api/admin/tickets/1")) {
+        for (String path : List.of("/api/admin/tickets", "/api/admin/tickets/1", "/api/admin/tickets/attention")) {
             given().get(path).then().statusCode(401);
             given().header("X-User-Id", alice).get(path).then().statusCode(403);
         }
@@ -295,6 +295,31 @@ class SupportTicketTest extends TestBase {
         given().get("/api/admin/tickets?category=SPAM").then().statusCode(400);
         given().get("/api/admin/tickets?size=51").then().statusCode(400);
         given().get("/api/admin/tickets/999999999").then().statusCode(404);
+    }
+
+    @Test
+    @TestSecurity(user = "support-admin", roles = "admin")
+    void attentionCountsOpenTicketsAndWhatIsNew() {
+        LocalDateTime now = LocalDateTime.now();
+        String since = now.minusHours(3).toString();
+        ValidatableResponse before = given().get("/api/admin/tickets/attention?since=" + since).then().statusCode(200)
+                .header("Cache-Control", containsString("no-store"));
+        int open = before.extract().path("open"), fresh = before.extract().path("newSince");
+
+        ticketAt(alice, SupportCategory.QUESTION, "Waiting long", now.minusHours(5), TicketStatus.OPEN);
+        ticketAt(alice, SupportCategory.PROBLEM, "Waiting a bit", now.minusHours(1), TicketStatus.OPEN);
+        ticketAt(bob, SupportCategory.ACCOUNT, "Someone works on it", now.minusMinutes(30), TicketStatus.IN_PROGRESS);
+        ticketAt(bob, SupportCategory.OTHER, "Answered", now.minusMinutes(20), TicketStatus.ANSWERED);
+        long newest = ticketAt(bob, SupportCategory.OTHER, "Newest <b>help</b>", now.plusMinutes(1), TicketStatus.OPEN);
+
+        String checkedAt = given().get("/api/admin/tickets/attention?since=" + since).then().statusCode(200)
+                .body("open", is(open + 3)).body("newSince", is(fresh + 2))
+                .body("latest.id", is((int) newest)).body("latest.subject", is("Newest &lt;b&gt;help&lt;/b&gt;"))
+                .body("latest.userHandle", is("bob_" + tag)).body("latest.status", is("OPEN"))
+                .body("checkedAt", notNullValue()).extract().path("checkedAt");
+        given().get("/api/admin/tickets/attention?since=" + checkedAt).then().statusCode(200).body("newSince", is(1));
+        given().get("/api/admin/tickets/attention").then().statusCode(200).body("open", is(open + 3)).body("newSince", is(0));
+        given().get("/api/admin/tickets/attention?since=yesterday").then().statusCode(400).body("code", is("invalid_input"));
     }
 
     long ticketAt(long userId, SupportCategory category, String subject, LocalDateTime at, TicketStatus status) {
