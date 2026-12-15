@@ -64,6 +64,15 @@
       "blockToo": "Block too",
       "blockQuestion": "Do you also want to block them? You will unfollow each other and won't see each other anymore.",
       "notNow": "Not now"
+    },
+    "ticketProgress": {
+      "label": "Progress",
+      "OPEN": "Sent",
+      "IN_PROGRESS": "In progress",
+      "ANSWERED": "Answered",
+      "CLOSED": "Closed",
+      "current": "{{step}} (current step)",
+      "done": "{{step}} (done)"
     }
   },
   "error": {
@@ -131,7 +140,20 @@
       "positive": "This value must be greater than zero.",
       "assert_true": "Please confirm this.",
       "report_request": "Please check your report."
-    }
+    },
+    "suspension_already_over": "Counted from the start, this length is already over. Lift the suspension instead.",
+    "suspension_too_long": "A custom length can be at most 5 years. Choose “Permanent” instead.",
+    "reauth_required": "Please sign in again first.",
+    "last_authenticator": "The last device cannot be removed.",
+    "current_session": "Use “Log out” to sign out this device.",
+    "keycloak_unavailable": "The login service is not available right now. Please try again later.",
+    "too_many_open_tickets": "You have 5 open tickets. Close one before you open a new one.",
+    "too_many_tickets": "You have opened too many tickets today. Please try again tomorrow.",
+    "ticket_full": "This ticket has reached its message limit. Please open a new ticket.",
+    "ticket_closed": "This ticket is closed. Open a new ticket if you need more help.",
+    "ticket_status_conflict": "The ticket's status has already changed. Reload to see the current state.",
+    "appeal_exists": "You have already appealed this suspension.",
+    "not_suspended": "Your account is not suspended."
   },
   "enum": {
     "reportCategory": {
@@ -174,6 +196,29 @@
       "LIGHT": "Light",
       "DARK": "Dark",
       "SYSTEM": "System"
+    },
+    "suspensionCustom": {
+      "MINUTES_one": "{{amount}} minute",
+      "MINUTES_other": "{{amount}} minutes",
+      "HOURS_one": "{{amount}} hour",
+      "HOURS_other": "{{amount}} hours",
+      "DAYS_one": "{{amount}} day",
+      "DAYS_other": "{{amount}} days",
+      "MONTHS_one": "{{amount}} month",
+      "MONTHS_other": "{{amount}} months"
+    },
+    "supportCategory": {
+      "QUESTION": "Question",
+      "PROBLEM": "Problem or bug",
+      "ACCOUNT": "Account",
+      "OTHER": "Other",
+      "APPEAL": "Appeal against a suspension"
+    },
+    "ticketStatus": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "ANSWERED": "Answered",
+      "CLOSED": "Closed"
     }
   }
 }

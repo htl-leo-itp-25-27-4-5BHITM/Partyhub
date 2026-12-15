@@ -15,11 +15,14 @@
     parties: { query: "", page: 0, selected: null },
   };
 
-  const reports = { page: 0, selected: null };
+  const reports = { page: 0, selected: null, request: 0 };
   const audit = { page: 0 };
-  const DURATIONS = ["DAYS_7", "MONTH_1", "MONTHS_6", "YEAR_1", "PERMANENT"];
+  const DURATIONS = ["DAYS_7", "MONTH_1", "MONTHS_6", "YEAR_1", "PERMANENT", "CUSTOM"];
+  const CUSTOM_UNITS = ["MINUTES", "HOURS", "DAYS", "MONTHS"];
   const durationOptions = () => DURATIONS.map((value) => [value, t(`admin.durations.${value}`)]);
   const actionLabel = (action) => (window.partyhubI18n.exists(`admin.actions.${action}`) ? t(`admin.actions.${action}`) : action);
+  const PRIORITIES = ["HIGH", "NORMAL", "LOW"];
+  const priorityLabel = (value) => (PRIORITIES.includes(value) ? t(`admin.priority.${value}`) : value);
   const targetLabel = (type) => (window.partyhubI18n.exists(`admin.targets.${type}`) ? t(`admin.targets.${type}`) : type);
   /** Report reasons from enum.reportCategory, else the server's English label. */
   const reasonLabel = (value, fallback) =>
@@ -41,7 +44,7 @@
     $("logoutButton").addEventListener("click", () => window.authService.logout());
     document.querySelectorAll(".admin-tabs [role=tab]").forEach((tab) => {
       tab.addEventListener("click", () => selectTab(tab));
-      tab.addEventListener("keydown", (event) => moveFocus(event, ".admin-tabs [role=tab]", selectTab));
+      tab.addEventListener("keydown", (event) => moveFocus(event, ".admin-tabs [role=tab]", (next) => selectTab(next)));
     });
     document.querySelectorAll(".admin-range button").forEach((button) => {
       button.addEventListener("click", () => selectRange(button));
@@ -64,12 +67,19 @@
       loadAudit(0);
     });
 
+    accountSettings = window.createAdminAccountSettings({ el, button, formatDateTime, setStatus, failureText, requestError });
+    tickets = window.createAdminTickets({ el, button, textarea, formatDateTime, formatNumber, setStatus, failureText, requestError,
+      decode, renderPagerFor, openUser: (id) => { selectTab($("tab-users")); showDetail("users", id); } });
+    if (new URLSearchParams(window.location.search).get("tab") === "settings") selectTab($("tab-settings"), accountSettings.takeResult());
     loadOverview();
   });
 
   // ---------- navigation ----------
 
-  function selectTab(tab) {
+  let accountSettings = null;
+  let tickets = null;
+
+  function selectTab(tab, message) {
     document.querySelectorAll(".admin-tabs [role=tab]").forEach((other) => {
       const selected = other === tab;
       other.setAttribute("aria-selected", String(selected));
@@ -81,7 +91,9 @@
     if (tab.id === "tab-users" && !$("userResults").childElementCount) runSearch("users", "", 0);
     if (tab.id === "tab-parties" && !$("partyResults").childElementCount) runSearch("parties", "", 0);
     if (tab.id === "tab-reports") loadReports(reports.page);
+    if (tab.id === "tab-tickets") tickets.load();
     if (tab.id === "tab-audit") loadAudit(audit.page);
+    if (tab.id === "tab-settings") accountSettings.load(message);
   }
 
   function selectRange(button) {
@@ -130,18 +142,15 @@
     setStatus(t("admin.status.loadingRange", { range: rangeLabel(currentRange) }));
     try {
       const range = encodeURIComponent(currentRange);
-      const [overview, hosts, parties, followed] = await Promise.all([
-        getJson(`/api/admin/stats/overview?range=${range}`),
-        getJson(`/api/admin/rankings/hosts?range=${range}&limit=${RANKING_LIMIT}`),
-        getJson(`/api/admin/rankings/parties?range=${range}&limit=${RANKING_LIMIT}`),
-        getJson(`/api/admin/rankings/followed?limit=${RANKING_LIMIT}`),
-      ]);
+      const { overview, topHosts, topParties, mostFollowed } =
+        await getJson(`/api/admin/stats/dashboard?range=${range}&limit=${RANKING_LIMIT}`);
       if (token !== requestToken) return;
       renderTiles(overview);
       renderSeries(overview);
-      renderRanking($("rankHosts"), hosts.entries, (e) => userLine(e.user), (e) => count("parties", e.parties));
-      renderRanking($("rankParties"), parties.entries, partyLine, (e) => count("guests", e.guests));
-      renderRanking($("rankFollowed"), followed.entries, (e) => userLine(e.user), (e) => count("followers", e.followers));
+      $("overviewTime").textContent = t("admin.overview.asOf", { time: formatDateTime(overview.to) });
+      renderRanking($("rankHosts"), topHosts, (e) => userLine(e.user), (e) => count("parties", e.parties));
+      renderRanking($("rankParties"), topParties, partyLine, (e) => count("guests", e.guests));
+      renderRanking($("rankFollowed"), mostFollowed, (e) => userLine(e.user), (e) => count("followers", e.followers));
       setStatus(null);
     } catch (error) {
       if (token === requestToken) setStatus(failureText(error));
@@ -196,16 +205,20 @@
 
   async function loadReports(page) {
     reports.page = page;
+    // Only the newest request may fill the list: a slow older answer must not undo a changed filter.
+    const request = ++reports.request;
     const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
     if ($("reportType").value) params.set("targetType", $("reportType").value);
     if ($("reportStatus").value) params.set("status", $("reportStatus").value);
+    if ($("reportPriority").value) params.set("priority", $("reportPriority").value);
     setStatus(t("admin.status.loadingReports"));
     try {
       const result = await getJson(`/api/admin/reports?${params}`);
+      if (request !== reports.request) return;
       renderReportResults(result);
       setStatus(result.total === 0 ? t("admin.status.noReports") : null);
     } catch (error) {
-      setStatus(failureText(error));
+      if (request === reports.request) setStatus(failureText(error));
     }
   }
 
@@ -227,12 +240,32 @@
       if (item.inReview) parts.push(t("admin.reports.inReviewShort"));
       if (!item.targetExists) parts.push(t("admin.reports.goneShort"));
       const meta = el("span", "admin-meta", parts.join(" · "));
-      button.append(head, document.createElement("br"), meta);
+      button.append(priorityChip(item.priority), head, document.createElement("br"), meta);
       button.addEventListener("click", () => showReportDetail(item.targetType, item.targetId));
       li.append(button);
       return li;
     }));
     renderPagerFor($("reportPager"), result, (page) => loadReports(page));
+  }
+
+  function priorityChip(priority) {
+    const chip = el("span", "admin-chip admin-priority", t("admin.priority.label", { priority: priorityLabel(priority) }));
+    chip.dataset.priority = priority;
+    return chip;
+  }
+
+  /** Sets the priority by hand or back to automatic; saved as soon as it is chosen. */
+  function priorityField(d) {
+    const automatic = t("admin.priority.automatic", { priority: priorityLabel(d.automaticPriority) });
+    const field = select("reportDetailPriority", t("admin.priority.field"),
+      [["AUTOMATIC", automatic], ...PRIORITIES.map((value) => [value, priorityLabel(value)])]);
+    field.input.value = d.priorityManual ? d.priority : "AUTOMATIC";
+    field.input.addEventListener("change", async () => {
+      field.input.disabled = true;
+      await act(d, () => postJson(`/api/admin/reports/${d.targetType}/${d.targetId}/priority`, { priority: field.input.value }));
+      $("reportDetailPriority")?.focus();
+    });
+    return field.wrap;
   }
 
   function describeTarget(item) {
@@ -262,6 +295,12 @@
     ];
     if (!d.targetExists) nodes.push(el("span", "admin-chip admin-chip-warning", t("admin.reports.gone")));
     nodes.push(el("p", "admin-meta", t("admin.reports.pendingOfTotal", { pending: formatNumber(d.pending), total: formatNumber(d.reports.length) })));
+
+    if (d.pending > 0) {
+      nodes.push(priorityChip(d.priority));
+      if (d.priorityManual) nodes.push(el("span", "admin-meta", ` ${t("admin.priority.manual")}`));
+      nodes.push(priorityField(d));
+    }
 
     const open = viewLink(d);
     if (open) nodes.push(open);
@@ -389,6 +428,76 @@
     return { wrap, input };
   }
 
+  /**
+   * The suspension length: presets, or a number and a unit. read() returns the request fields, or null
+   * after showing what is wrong. The server checks the limits again.
+   */
+  function lengthField(id, label, current) {
+    const { wrap, input } = select(id, label, durationOptions());
+    const custom = el("div", "admin-length");
+    const amount = el("input", "admin-select admin-length-amount");
+    amount.type = "number";
+    amount.id = `${id}Amount`;
+    amount.min = "1";
+    amount.step = "1";
+    amount.inputMode = "numeric";
+    amount.setAttribute("aria-label", t("admin.moderation.customAmount"));
+    const unit = select(`${id}Unit`, "", CUSTOM_UNITS.map((value) => [value, t(`admin.customUnits.${value}`)])).input;
+    unit.setAttribute("aria-label", t("admin.moderation.customUnit"));
+    const error = el("p", "admin-field-error");
+    error.id = `${id}Error`;
+    error.setAttribute("role", "alert");
+    amount.setAttribute("aria-describedby", error.id);
+    custom.append(amount, unit);
+    wrap.append(custom, error);
+
+    if (current) {
+      input.value = current.duration;
+      if (current.duration === "CUSTOM") {
+        amount.value = current.customAmount;
+        unit.value = current.customUnit;
+      }
+    }
+    const showError = (text) => { error.textContent = text; };
+    const update = () => {
+      custom.hidden = input.value !== "CUSTOM";
+      showError("");
+    };
+    input.addEventListener("change", update);
+    amount.addEventListener("input", () => showError(""));
+    unit.addEventListener("change", () => showError(""));
+    update();
+
+    function read() {
+      showError("");
+      if (input.value !== "CUSTOM") return { duration: input.value };
+      const value = Number(amount.value);
+      if (!amount.value || !Number.isInteger(value) || value < 1) {
+        showError(t("admin.moderation.customInvalid"));
+        amount.focus();
+        return null;
+      }
+      return { duration: "CUSTOM", customAmount: value, customUnit: unit.value };
+    }
+    return { wrap, read, showError };
+  }
+
+  /** Reads the length and loads what it would cancel; null when the length is refused (shown at the field). */
+  async function lengthWithPreview(field, userId) {
+    const length = field.read();
+    if (!length) return null;
+    try {
+      const response = await window.authService.apiCall(
+        `/api/admin/users/${userId}/suspension-preview?${new URLSearchParams(length)}`, { authRequired: true });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw requestError(response.status, data);
+      return { length, preview: data };
+    } catch (error) {
+      field.showError(failureText(error));
+      return null;
+    }
+  }
+
   function textarea(id, label, max) {
     const wrap = el("div", "admin-field");
     const labelEl = el("label", null, label);
@@ -422,20 +531,19 @@
 
     if (active) {
       container.append(el("p", "admin-chip admin-chip-warning", t(active.endsAt ? "admin.moderation.suspendedUntil" : "admin.moderation.suspendedNoEnd", {
-        duration: durationLabel(active.duration, active.durationLabel), date: active.endsAt ? formatDateTime(active.endsAt) : null,
+        duration: lengthText(active), date: active.endsAt ? formatDateTime(active.endsAt) : null,
       })));
-      const duration = select(`changeDuration${user.id}`, t("admin.moderation.changeLengthLabel"), durationOptions());
-      duration.input.value = active.duration;
+      const duration = lengthField(`changeDuration${user.id}`, t("admin.moderation.changeLengthLabel"), active);
       const note = textarea(`liftNote${user.id}`, t("admin.moderation.internalNote"), 1000);
       const actions = el("div", "admin-report-actions");
       actions.append(
         button(t("admin.moderation.changeLength"), false, async () => {
-          const value = duration.input.value;
-          const preview = await getJson(`/api/admin/users/${user.id}/suspension-preview?duration=${value}`);
-          const question = t("admin.moderation.confirmChange", { duration: durationLabel(value) });
-          if (!window.confirm([question, previewText(preview)].join("\n\n"))) return;
+          const chosen = await lengthWithPreview(duration, user.id);
+          if (!chosen) return;
+          const question = t("admin.moderation.confirmChange", { duration: lengthText(chosen.length) });
+          if (!window.confirm([question, previewText(chosen.preview)].join("\n\n"))) return;
           await moderate(() => send("PATCH", `/api/admin/users/${user.id}/suspensions/active`,
-            { duration: value, internalNote: optional(note.input.value) }), "users", user.id);
+            { ...chosen.length, internalNote: optional(note.input.value) }), "users", user.id);
         }),
         button(t("admin.moderation.lift"), true, async () => {
           if (!window.confirm(t("admin.moderation.confirmLift"))) return;
@@ -445,19 +553,19 @@
       container.append(duration.wrap, note.wrap, actions);
     } else {
       const categories = await categoriesFor("USER");
-      const duration = select(`suspendDuration${user.id}`, t("admin.moderation.length"), durationOptions());
+      const duration = lengthField(`suspendDuration${user.id}`, t("admin.moderation.length"));
       const category = select(`suspendCategory${user.id}`, t("admin.moderation.reason"), reasonOptions(categories));
       const message = textarea(`suspendMessage${user.id}`, t("admin.moderation.messageToUser"), 500);
       const note = textarea(`suspendNote${user.id}`, t("admin.moderation.internalNoteHidden"), 1000);
       const suspend = button(t("admin.moderation.suspend"), true, async () => {
-        const value = duration.input.value;
-        const preview = await getJson(`/api/admin/users/${user.id}/suspension-preview?duration=${value}`);
+        const chosen = await lengthWithPreview(duration, user.id);
+        if (!chosen) return;
         const name = decode(user.displayName);
-        const lines = [t("admin.moderation.confirmSuspend", { name, duration: durationLabel(value) }), previewText(preview)];
-        if (value === "PERMANENT") lines.push(t("admin.moderation.keycloakDisabled"));
+        const lines = [t("admin.moderation.confirmSuspend", { name, duration: lengthText(chosen.length) }), previewText(chosen.preview)];
+        if (chosen.length.duration === "PERMANENT") lines.push(t("admin.moderation.keycloakDisabled"));
         if (!window.confirm(lines.join("\n\n"))) return;
         await moderate(() => send("POST", `/api/admin/users/${user.id}/suspensions`, {
-          duration: value, category: category.input.value,
+          ...chosen.length, category: category.input.value,
           userMessage: optional(message.input.value), internalNote: optional(note.input.value),
         }), "users", user.id);
       });
@@ -471,7 +579,7 @@
       const list = el("ul", "admin-rank");
       history.forEach((s) => {
         const item = el("li");
-        const summary = [durationLabel(s.duration, s.durationLabel), reasonLabel(s.category, s.categoryLabel)];
+        const summary = [lengthText(s), reasonLabel(s.category, s.categoryLabel)];
         if (s.active) summary.push(t("admin.moderation.active"));
         const meta = [t("admin.moderation.startedBy", { date: formatDateTime(s.startsAt), admin: decode(s.createdBy) })];
         if (s.liftedAt) meta.push(t("admin.moderation.liftedBy", { date: formatDateTime(s.liftedAt), admin: decode(s.liftedBy) }));
@@ -483,8 +591,11 @@
     }
   }
 
-  /** A suspension length as running text ("7 days", "an unlimited time"). */
-  function durationLabel(duration, fallback) {
+  /** A suspension length as running text ("7 days", "5 minutes", "an unlimited time"). */
+  function lengthText({ duration, customAmount, customUnit, durationLabel: fallback }) {
+    if (duration === "CUSTOM" && CUSTOM_UNITS.includes(customUnit)) {
+      return t(`enum.suspensionCustom.${customUnit}`, { count: customAmount, amount: formatNumber(customAmount) });
+    }
     return window.partyhubI18n.exists(`enum.suspensionDuration.${duration}`) ? t(`enum.suspensionDuration.${duration}`) : fallback ?? duration;
   }
 
@@ -618,14 +729,30 @@
   function auditItem(a) {
     const item = el("li", "admin-report-item");
     const snapshot = a.snapshot || {};
-    const target = snapshot.title || snapshot.partyTitle || snapshot.handle || snapshot.label || `#${a.targetId}`;
+    const target = a.targetType === "TICKET"
+      ? t("admin.audit.ticketTarget", { subject: snapshot.appeal ? t("admin.tickets.appeal") : decode(String(snapshot.title ?? "")), handle: decode(String(snapshot.handle ?? "?")) })
+      : decode(String(snapshot.title || snapshot.partyTitle || snapshot.handle || snapshot.label || `#${a.targetId}`));
     const meta = [formatDateTime(a.createdAt), decode(a.admin)];
     if (a.category) meta.push(reasonLabel(a.category));
-    item.append(el("strong", null, t("admin.audit.line", { action: actionLabel(a.action), type: targetLabel(a.targetType), target: decode(String(target)) })),
+    item.append(el("strong", null, t("admin.audit.line", { action: actionLabel(a.action), type: targetLabel(a.targetType), target })),
       el("span", "admin-meta", ` · ${meta.join(" · ")}`));
     const affected = a.affected || {};
     const details = [];
+    if (affected.duration) {
+      const now = lengthText(affected);
+      const before = affected.previousDuration && lengthText({
+        duration: affected.previousDuration, customAmount: affected.previousCustomAmount, customUnit: affected.previousCustomUnit });
+      details.push(before ? t("admin.audit.lengthChanged", { before, now }) : t("admin.audit.length", { duration: now }));
+    }
     if (affected.canceledParties?.length) details.push(t("admin.status.partiesCanceled", { parties: count("parties", affected.canceledParties.length) }));
+    if (affected.previousPriority) {
+      details.push(t("admin.audit.priorityChanged", { before: priorityLabel(affected.previousPriority), now: priorityLabel(affected.priority) }));
+      if (!affected.manual) details.push(t("admin.audit.priorityAutomatic"));
+    }
+    if (affected.previousStatus && affected.status) {
+      const ticketStatus = (value) => (window.partyhubI18n.exists(`enum.ticketStatus.${value}`) ? t(`enum.ticketStatus.${value}`) : value);
+      details.push(t("admin.audit.statusChanged", { before: ticketStatus(affected.previousStatus), now: ticketStatus(affected.status) }));
+    }
     if (affected.resolvedReports) details.push(t("admin.audit.reportsResolved", { reports: count("reports", affected.resolvedReports) }));
     if (affected.notified) details.push(t("admin.audit.notified", { people: count("people", affected.notified) }));
     if (affected.keycloak && affected.keycloak !== "NOT_NEEDED") details.push(t("admin.audit.keycloak", { result: affected.keycloak }));
@@ -643,9 +770,10 @@
       tile(t("admin.tiles.users"), totals.users),
       tile(t("admin.tiles.parties"), totals.parties,
         t("admin.tiles.partiesHint", { public: formatNumber(totals.publicParties), private: formatNumber(totals.privateParties) })),
-      tile(t("admin.tiles.currentGuests"), totals.joins, t("admin.tiles.acrossAll")),
+      tile(t("admin.tiles.activeGuests"), totals.activeGuests, t("admin.tiles.activeGuestsHint", { joins: count("signUps", totals.activeJoins) })),
       tile(t("admin.tiles.partiesCreated"), o.partiesCreated, rangeLabel(o.range)),
       tile(t("admin.tiles.joins"), o.joins, rangeLabel(o.range)),
+      tile(t("admin.tiles.waitingTickets"), totals.waitingTickets, t("admin.tiles.waitingTicketsHint")),
     );
   }
 
@@ -657,7 +785,7 @@
   }
 
   function renderSeries(o) {
-    const max = Math.max(1, ...o.series.map((p) => Math.max(p.partiesCreated, p.joins)));
+    const max = Math.max(1, ...o.series.map((p) => Math.max(Number(p.partiesCreated) || 0, Number(p.joins) || 0)));
     const weekly = o.bucket === "WEEK";
     $("series").replaceChildren(...o.series.map((point) => {
       const bucket = el("div", "admin-bucket");
@@ -672,7 +800,7 @@
 
   function bar(className, value, max) {
     const node = el("div", `admin-bar ${className}`);
-    node.style.height = `${(100 * value) / max}%`;
+    node.style.height = `${(100 * (Number(value) || 0)) / max}%`;
     return node;
   }
 
@@ -692,7 +820,7 @@
 
   function userLine(user) {
     const node = el("span");
-    node.append(el("span", null, decode(user.displayName)), document.createElement("br"),
+    node.append(el("span", null, decode(user.displayName || user.handle)), document.createElement("br"),
       el("span", "admin-meta", `@${decode(user.handle)}`));
     return node;
   }
@@ -700,7 +828,7 @@
   function partyLine(entry) {
     const node = el("span");
     node.append(el("span", null, decode(entry.title)), document.createElement("br"),
-      el("span", "admin-meta", [visibilityLabel(entry.visibility), `@${decode(entry.hostHandle)}`, count("favorites", entry.favorites)].join(" · ")));
+      el("span", "admin-meta", [visibilityLabel(entry.visibility), entry.hostHandle ? `@${decode(entry.hostHandle)}` : t("admin.parties.noHost"), count("favorites", entry.favorites)].join(" · ")));
     return node;
   }
 
@@ -815,7 +943,8 @@
   }
 
   function formatNumber(value) {
-    return window.partyhubFormat.number(value ?? 0);
+    // A missing figure is unknown, not zero.
+    return typeof value === "number" && Number.isFinite(value) ? window.partyhubFormat.number(value) : "–";
   }
 
   function formatDate(value) {

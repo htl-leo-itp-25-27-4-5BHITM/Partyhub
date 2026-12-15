@@ -1,7 +1,6 @@
 package at.htl.moderation;
 
 import at.htl.report.ReportCategory;
-import at.htl.report.ReportTargetType;
 import jakarta.persistence.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -19,7 +18,8 @@ import java.util.Map;
 public class AdminAction {
 
     public enum Type {
-        SUSPEND_USER, CHANGE_SUSPENSION, LIFT_SUSPENSION, CANCEL_PARTY, DELETE_MEDIA, START_REPORT_REVIEW, RESOLVE_REPORTS
+        SUSPEND_USER, CHANGE_SUSPENSION, LIFT_SUSPENSION, CANCEL_PARTY, DELETE_MEDIA, START_REPORT_REVIEW,
+        SET_REPORT_PRIORITY, RESOLVE_REPORTS, REPLY_TICKET, CHANGE_TICKET_STATUS
     }
 
     @Id
@@ -38,7 +38,7 @@ public class AdminAction {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "target_type", nullable = false, length = 16, updatable = false)
-    ReportTargetType targetType;
+    AuditTarget targetType;
 
     @Column(name = "target_id", nullable = false, updatable = false)
     Long targetId;
@@ -67,7 +67,7 @@ public class AdminAction {
     protected AdminAction() {
     }
 
-    AdminAction(String adminSub, String adminUsername, Type action, ReportTargetType targetType, long targetId,
+    AdminAction(String adminSub, String adminUsername, Type action, AuditTarget targetType, long targetId,
                 Map<String, Object> snapshot, ReportCategory category, String userMessage, String internalNote,
                 Map<String, Object> affected, LocalDateTime createdAt) {
         this.adminSub = adminSub;
@@ -87,7 +87,7 @@ public class AdminAction {
     public String getAdminSub() { return adminSub; }
     public String getAdminUsername() { return adminUsername; }
     public Type getAction() { return action; }
-    public ReportTargetType getTargetType() { return targetType; }
+    public AuditTarget getTargetType() { return targetType; }
     public Long getTargetId() { return targetId; }
     public Map<String, Object> getSnapshot() { return fromJson(snapshot); }
     public ReportCategory getCategory() { return category; }

@@ -4,17 +4,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import at.htl.media.ImageType;
-import jakarta.transaction.Status;
-import jakarta.transaction.Synchronization;
-import jakarta.transaction.TransactionSynchronizationRegistry;
+import at.htl.media.ImageFiles;
+import at.htl.media.ImageOptimizer;
+import jakarta.persistence.LockModeType;
 
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
@@ -41,7 +38,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 @ApplicationScoped
 @jakarta.ws.rs.Path("/api/users")
@@ -66,11 +62,7 @@ public class UserResource {
     Logger logger;
 
     @Inject
-    TransactionSynchronizationRegistry transactions;
-
-    // Persistenter Upload-Pfad (prod/dev überschreibbar via Quarkus config)
-    @ConfigProperty(name = "partyhub.profile-picture.upload-dir", defaultValue = "uploads/profiles")
-    String uploadDir;
+    ImageFiles imageFiles;
 
     private static final String DEFAULT_IMAGE = "/META-INF/resources/images/default_profile-picture.svg";
 
@@ -315,29 +307,22 @@ public class UserResource {
         if (!currentUser.getId().equals(id)) {
             return Response.status(Response.Status.FORBIDDEN).build();
         }
+        em.refresh(currentUser, LockModeType.PESSIMISTIC_WRITE);
         ProfilePicture picture = currentUser.getProfilePicture();
         if (picture == null) {
             return Response.noContent().build();
         }
-        Path file = picture.getPicture_name() == null ? null : resolveExistingProfilePicturePath(picture.getPicture_name());
+        imageFiles.removeProfileAfterCommit(picture.getPicture_name());
         currentUser.setProfilePicture(null);
         em.remove(em.contains(picture) ? picture : em.merge(picture));
-        transactions.registerInterposedSynchronization(new Synchronization() {
-            @Override
-            public void beforeCompletion() {}
-
-            @Override
-            public void afterCompletion(int status) {
-                if (status == Status.STATUS_COMMITTED) deleteProfileFile(file);
-            }
-        });
         return Response.noContent().build();
     }
 
     @GET
     @jakarta.ws.rs.Path("/{id}/profile-picture")
     @Produces({"image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"})
-    public Response getProfilePicture(@PathParam("id") @jakarta.validation.constraints.Positive long id) {
+    public Response getProfilePicture(@PathParam("id") @jakarta.validation.constraints.Positive long id,
+                                      @QueryParam("variant") String variant) {
         User user = em.find(User.class, id);
         if (user == null) {
             logger.log(Logger.Level.WARN, "User not found with id: " + id);
@@ -352,7 +337,7 @@ public class UserResource {
         String filename = pic.getPicture_name();
 
         try {
-            Path picturePath = resolveExistingProfilePicturePath(filename);
+            Path picturePath = imageFiles.readProfile(filename, "preview".equals(variant));
             if (picturePath == null) {
                 return serveDefaultImage();
             }
@@ -360,21 +345,11 @@ public class UserResource {
             ImageType type = ImageType.storedType(picturePath).orElse(null);
             if (type == null) return serveDefaultImage();
             InputStream is = Files.newInputStream(picturePath);
-            return Response.ok(is, type.mediaType()).header("X-Content-Type-Options", "nosniff").build();
+            return Response.ok(is, type.mediaType()).header("X-Content-Type-Options", "nosniff")
+                    .header("Cache-Control", "private, no-cache").build();
         } catch (IOException e) {
             logger.log(Logger.Level.ERROR, "Failed to read profile picture: " + e.getMessage());
             return serveDefaultImage();
-        }
-    }
-
-    private Path resolveExistingProfilePicturePath(String filename) {
-        Path base = Paths.get(uploadDir).toAbsolutePath().normalize();
-        Path path = base.resolve(filename).normalize();
-        if (!path.startsWith(base) || !Files.isRegularFile(path)) return null;
-        try {
-            return path.toRealPath().startsWith(base.toRealPath()) ? path : null;
-        } catch (IOException e) {
-            return null;
         }
     }
 
@@ -418,63 +393,35 @@ public class UserResource {
                     .build();
         }
 
-        if (fileUpload == null || fileUpload.size() == 0 || fileUpload.size() > 5 * 1024 * 1024) {
+        if (fileUpload == null || fileUpload.size() == 0 || fileUpload.size() > ImageType.MAX_FILE_SIZE) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(at.htl.validation.ApiError.legacy("image_required", "An image file is required")).build();
         }
 
-        Path target = null;
         try {
-            ImageType type = ImageType.detect(fileUpload.uploadedFile()).orElse(null);
-            if (type == null) {
+            var result = ImageOptimizer.process(fileUpload.uploadedFile(), ImageOptimizer.Purpose.PROFILE);
+            if (result.isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity(at.htl.validation.ApiError.legacy("image_type_unsupported", "Upload a JPEG, PNG, GIF or WebP image")).build();
             }
 
-            Path base = Paths.get(uploadDir).toAbsolutePath().normalize();
-            Files.createDirectories(base);
-            String newFilename = "profile_" + id + "_" + UUID.randomUUID() + "." + type.extension();
-            target = base.resolve(newFilename);
-            Files.copy(fileUpload.uploadedFile(), target, StandardCopyOption.REPLACE_EXISTING);
-
+            String newFilename = imageFiles.storeProfile(id, result.get());
+            // Serialize replacements and reload the current reference after waiting for another writer.
+            em.refresh(currentUser, LockModeType.PESSIMISTIC_WRITE);
             ProfilePicture picture = currentUser.getProfilePicture();
-            Path previous = picture == null || picture.getPicture_name() == null
-                    ? null : resolveExistingProfilePicturePath(picture.getPicture_name());
-            Path uploaded = target;
-            // Only remove the previous file once its replacement is committed.
-            // If persistence fails, remove the new file instead.
-            transactions.registerInterposedSynchronization(new Synchronization() {
-                @Override
-                public void beforeCompletion() {}
-
-                @Override
-                public void afterCompletion(int status) {
-                    deleteProfileFile(status == Status.STATUS_COMMITTED ? previous : uploaded);
-                }
-            });
-
             if (picture == null) {
                 picture = new ProfilePicture(newFilename, currentUser);
                 em.persist(picture);
                 currentUser.setProfilePicture(picture);
             } else {
+                imageFiles.removeProfileAfterCommit(picture.getPicture_name());
                 picture.setPicture_name(newFilename);
             }
             return Response.ok(Map.of("filename", newFilename)).build();
         } catch (IOException e) {
-            deleteProfileFile(target);
             logger.error("Failed to store profile picture for user " + id, e);
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity(at.htl.validation.ApiError.legacy("image_store_failed", "Failed to store profile picture")).build();
-        }
-    }
-
-    private void deleteProfileFile(Path path) {
-        if (path == null) return;
-        try {
-            Files.deleteIfExists(path);
-        } catch (IOException e) {
-            logger.warn("Could not remove profile picture file " + path, e);
         }
     }
 

@@ -36,6 +36,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # A manual run may deploy the images of an older commit
+          fetch-depth: 0
 
       - name: Set up kubectl
         uses: azure/setup-kubectl@v3
@@ -56,16 +58,15 @@ jobs:
             exit 1
           }
 
+      # Keycloak restarts (and sign-in is down for about two minutes) only when its own files or manifest changed.
       - name: Apply manifests
         run: |
-          echo "Applying Kubernetes manifests"
-          kubectl apply -f k8s/postgres.yaml -f k8s/keycloak-db.yaml -f k8s/keycloak-theme-divider.yaml -f k8s/keycloak.yaml -f k8s/quarkus.yaml -f k8s/ingress.yaml
-
-      - name: Roll out images
-        run: |
-          echo "Deploying image tag $IMAGE_TAG"
-          kubectl set image deployment/keycloak "keycloak=$REGISTRY_PREFIX/partyhub-keycloak:$IMAGE_TAG"
-          kubectl set image deployment/quarkus "quarkus=$REGISTRY_PREFIX/partyhub-backend:$IMAGE_TAG"
+          keycloak_tag="$(scripts/keycloak-image-tag.sh "$IMAGE_TAG")"
+          # Commits built before content tags existed only have the commit tag.
+          docker manifest inspect "$REGISTRY_PREFIX/partyhub-keycloak:$keycloak_tag" > /dev/null || keycloak_tag="$IMAGE_TAG"
+          echo "Deploying backend $IMAGE_TAG and Keycloak $keycloak_tag"
+          scripts/render-k8s.sh rendered "$IMAGE_TAG" "$keycloak_tag"
+          kubectl apply -f rendered
 
       - name: Wait for rollouts
         run: |

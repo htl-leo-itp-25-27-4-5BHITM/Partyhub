@@ -67,7 +67,7 @@ public Response createParty(@Valid PartyCreateDto dto) { ... }
 - Strings -> `login/messages/messages_en.properties`. Emails -> `email/html/*.ftl` and `email/text/*.ftl`.
 
 ## Deployment (School Cloud)
-Persistent: https://it220274.cloud.htl-leonding.ac.at. Push to `main` -> Test -> Build and Push -> Deploy (`kubectl apply` on `k8s/` + image pinned to commit SHA). Rollback: `kubectl rollout undo deployment/quarkus`.
+Persistent: https://it220274.cloud.htl-leonding.ac.at. Push to `main` -> Test -> Build and Push -> Deploy (`scripts/render-k8s.sh` + `kubectl apply`; backend pinned to the commit SHA, Keycloak to a content tag so it restarts only when it changed). Rollback: `kubectl rollout undo deployment/quarkus`.
 
 **Never run `./sync-import.sh` without `--local-only`.** The default and `--k8s-only` truncate and reseed the production database. There is no backup.
 

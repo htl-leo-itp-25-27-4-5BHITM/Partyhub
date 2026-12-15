@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dbc789e7a3"></script>
+    <script src="/i18n/boot.generated.js?v=7cf1c4d7cc"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=38b0fe0584" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -16,10 +16,11 @@
     <link rel="stylesheet" href="../global.css" />
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./suspended.css?v=20261214-scroll" />
+    <link rel="stylesheet" href="./suspended.css?v=20261215-progress2" />
 
-    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
-    <script src="./suspended.js?v=20261210-moderation" defer></script>
+    <script src="../auth-service.js?v=20261214-admin-action" defer></script>
+    <script src="../ticket-progress.js?v=20261215-progress2" defer></script>
+    <script src="./suspended.js?v=20261215-progress" defer></script>
   </head>
 
   <body class="suspended-page">
@@ -44,6 +45,20 @@
         <h2 data-i18n="auth.suspended.canceledParties">Canceled parties</h2>
         <p class="suspended-note" data-i18n="auth.suspended.canceledPartiesNote">These parties of yours took place during the suspension and were canceled. Your guests were told the party was canceled, not why.</p>
         <ul id="suspendedPartyList"></ul>
+      </section>
+
+      <section id="appealBox" class="suspended-appeal" aria-labelledby="appealTitle" hidden>
+        <h2 id="appealTitle" data-i18n="auth.suspended.appeal.title">Appeal</h2>
+        <p id="appealIntro" class="suspended-note" data-i18n="auth.suspended.appeal.intro">If you think this suspension is a mistake, tell the PartyHub team why. You can send one appeal for this suspension.</p>
+        <div id="appealProgress" hidden></div>
+        <p id="appealStatus" class="suspended-note" hidden></p>
+        <ol id="appealConversation" class="appeal-conversation" hidden></ol>
+        <form id="appealForm" class="appeal-form" novalidate>
+          <label id="appealLabel" for="appealMessage" data-i18n="auth.suspended.appeal.message">Your appeal</label>
+          <textarea id="appealMessage" rows="4" maxlength="2000" aria-describedby="appealError"></textarea>
+          <p id="appealError" class="appeal-error" role="alert"></p>
+          <button id="appealSend" class="suspended-button" type="submit" data-i18n="auth.suspended.appeal.send">Send appeal</button>
+        </form>
       </section>
 
       <div class="suspended-actions">

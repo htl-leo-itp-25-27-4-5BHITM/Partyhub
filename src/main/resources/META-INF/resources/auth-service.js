@@ -242,6 +242,7 @@
       }
       // prompt=login + max_age=0 make Keycloak ask for the password again (fresh auth_time),
       // which the e-mail change requires.
+      if (options.reauthenticateGoogle === true) authUrl.searchParams.set("kc_idp_hint", "google");
       if (options.prompt) {
         authUrl.searchParams.set("prompt", options.prompt);
       }
@@ -267,6 +268,7 @@
       if (kcAction) {
         params.set("kc_action", kcAction);
       }
+      if (options.reauthenticateGoogle === true) params.set("kc_idp_hint", "google");
       if (options.prompt) {
         params.set("prompt", options.prompt);
       }
@@ -410,7 +412,7 @@
     if (isAdmin()) {
       // Admin accounts are not party users: they go straight to the admin area.
       const target = safeReturnPath(transaction.redirectTo);
-      window.location.replace(target.startsWith(ADMIN_AREA) ? target : ADMIN_HOME);
+      window.location.replace(target.startsWith(ADMIN_AREA) ? withActionStatus(target, params.get("kc_action_status")) : ADMIN_HOME);
       return;
     }
     await loadCurrentUser({ redirect: false });

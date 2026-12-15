@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-i18n-ns="settings">
+<head>
+    <meta charset="UTF-8">
+    <script src="/theme-boot.js?v=20261125-settings"></script>
+    <script src="/i18n/boot.generated.js?v=7cf1c4d7cc"></script>
+    <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
+    <script src="/i18n/i18n.js?v=38b0fe0584" defer></script>
+    <script src="/format.js?v=2e80bac68e" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="settings.support.pageTitle">Help &amp; support - PartyHub</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#1a1040" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PartyHub" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="stylesheet" href="../global.css">
+    <link rel="stylesheet" href="../index.css">
+    <script src="../auth-service.js?v=20261214-admin-action" defer></script>
+    <script src="../route-guard.js" defer></script>
+    <script src="../nav.js?v=20261125-settings" defer></script>
+    <script src="./settings-common.js?v=20261125-settings" defer></script>
+    <script src="../ticket-progress.js?v=20261215-progress2" defer></script>
+    <script src="./support.js?v=20261215-progress" defer></script>
+    <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
+    <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
+    <link rel="stylesheet" href="./settings.css?v=20261215-progress2">
+</head>
+<body class="settings-page" data-auth-required>
+    <div class="app-shell">
+      <main class="settings-main">
+        <header class="settings-header">
+          <a class="icon-button" href="index.html" data-back id="supportBack" aria-label="Back" data-i18n-attr="aria-label:common.ui.back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <h1 data-i18n="settings.support.title">Help &amp; support</h1>
+          <span aria-hidden="true"></span>
+        </header>
+
+        <section class="settings-section" id="supportOverview" aria-labelledby="supportListTitle">
+          <p class="settings-note support-intro" data-i18n="settings.support.intro">Ask the PartyHub team a question, tell us about a problem or get help with your account. We answer here and in your inbox.</p>
+          <div class="settings-actions support-new-action">
+            <button type="button" class="settings-btn primary" id="newTicketButton" data-i18n="settings.support.newTicket">New ticket</button>
+          </div>
+          <h2 id="supportListTitle" data-i18n="settings.support.yourTickets">Your tickets</h2>
+          <div class="settings-card" id="ticketList" aria-live="polite"></div>
+        </section>
+
+        <section class="settings-section" id="newTicketSection" aria-labelledby="newTicketTitle" hidden>
+          <h2 id="newTicketTitle" data-i18n="settings.support.newTicket">New ticket</h2>
+          <form class="settings-card padded settings-form" id="newTicketForm" novalidate>
+            <div class="form-group">
+              <label for="ticketCategory" data-i18n="settings.support.category">Topic</label>
+              <select id="ticketCategory" required></select>
+            </div>
+            <div class="form-group">
+              <label for="ticketSubject" data-i18n="settings.support.subject">Subject</label>
+              <input type="text" id="ticketSubject" maxlength="120" required autocomplete="off" aria-describedby="ticketSubjectError">
+              <p class="field-error" id="ticketSubjectError" role="alert"></p>
+            </div>
+            <div class="form-group">
+              <label for="ticketMessage" data-i18n="settings.support.message">Message</label>
+              <textarea id="ticketMessage" rows="6" maxlength="2000" required aria-describedby="ticketMessageHint ticketMessageCount ticketMessageError"></textarea>
+              <p class="field-hint" id="ticketMessageHint" data-i18n="settings.support.messageHint">Please do not send passwords or other secrets.</p>
+              <p class="field-hint" id="ticketMessageCount" aria-live="polite"></p>
+              <p class="field-error" id="ticketMessageError" role="alert"></p>
+            </div>
+            <div class="settings-actions">
+              <button type="button" class="settings-btn" id="cancelTicket" data-i18n="settings.support.cancel">Cancel</button>
+              <button type="submit" class="settings-btn primary" id="sendTicket" data-i18n="settings.support.send">Send</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="settings-section" id="ticketSection" aria-labelledby="ticketTitle" hidden>
+          <div class="settings-card padded support-ticket">
+            <h2 class="support-ticket-title" id="ticketTitle"></h2>
+            <p class="support-ticket-meta"><span class="support-status" id="ticketStatus"></span> <span id="ticketCategoryLabel"></span></p>
+            <div id="ticketProgress"></div>
+            <p class="field-hint" id="ticketStatusHint"></p>
+            <ol class="support-conversation" id="ticketConversation" aria-label="Conversation" data-i18n-attr="aria-label:settings.support.conversation"></ol>
+            <form class="settings-form" id="replyForm" novalidate>
+              <div class="form-group">
+                <label for="replyMessage" data-i18n="settings.support.reply">Your reply</label>
+                <textarea id="replyMessage" rows="4" maxlength="2000" aria-describedby="replyMessageCount replyMessageError"></textarea>
+                <p class="field-hint" id="replyMessageCount" aria-live="polite"></p>
+                <p class="field-error" id="replyMessageError" role="alert"></p>
+              </div>
+              <div class="settings-actions">
+                <button type="button" class="settings-btn" id="closeTicket" data-i18n="settings.support.close">Close ticket</button>
+                <button type="submit" class="settings-btn primary" id="sendReply" data-i18n="settings.support.sendReply">Send reply</button>
+              </div>
+            </form>
+            <p class="status-box" id="ticketNote" hidden></p>
+          </div>
+        </section>
+      </main>
+      <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">
+        <a class="nav-btn" href="/index.html" aria-label="Home" data-i18n-attr="aria-label:common.nav.home">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 6.5L8 4l7 2.5 6-2.5v11l-6 2.5L10 15 3 17.5v-11z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label" data-i18n="common.nav.home">Home</span>
+        </a>
+
+        <a class="nav-btn" href="/listPartys/listPartys.html" aria-label="Parties" data-i18n-attr="aria-label:common.nav.parties">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="8.5" cy="8.5" r="1.8" fill="currentColor" />
+            <path d="M21 21l-6-6-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-label" data-i18n="common.nav.parties">Parties</span>
+        </a>
+
+        <a class="nav-btn" href="/notifications/notifications.html" aria-label="Inbox" data-i18n-attr="aria-label:common.nav.inbox">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22z" fill="currentColor"/>
+            <path d="M18 8a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2V8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-label" data-i18n="common.nav.inbox">Inbox</span>
+        </a>
+
+        <a class="nav-btn active" href="/profile/profile.html" aria-label="Profile" aria-current="page" data-i18n-attr="aria-label:common.nav.profile">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="8.5" r="3" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-label" data-i18n="common.nav.profile">Profile</span>
+        </a>
+      </nav>
+    </div>
+</body>
+</html>

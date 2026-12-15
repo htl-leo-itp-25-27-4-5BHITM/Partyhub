@@ -30,7 +30,9 @@ jobs:
 
       - name: Determine image tag
         id: image-tag
-        run: echo "tag=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "tag=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          echo "keycloak=$(scripts/keycloak-image-tag.sh)" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -76,9 +78,11 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.KEYCLOAK_IMAGE }}
+          # The content tag is the one that gets deployed, see scripts/keycloak-image-tag.sh
           tags: |
             type=raw,value=latest
             type=raw,value=${{ steps.image-tag.outputs.tag }}
+            type=raw,value=${{ steps.image-tag.outputs.keycloak }}
           # github.sha is the default branch head on workflow_run, so tag and label the tested commit explicitly
           labels: |
             org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha || github.sha }}

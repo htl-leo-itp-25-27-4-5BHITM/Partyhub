@@ -65,14 +65,36 @@ public class ProfilePictureResourceTest extends TestBase {
     private void assertPicture(byte[] expected) {
         byte[] actual = given().when().get("/api/users/{id}/profile-picture", userId)
             .then().statusCode(200).contentType("image/png").extract().asByteArray();
-        assertArrayEquals(expected, actual);
+        var original = ImageFixtures.decode(expected);
+        var served = ImageFixtures.decode(actual);
+        assertEquals(original.getWidth(), served.getWidth());
+        assertEquals(original.getHeight(), served.getHeight());
+        assertEquals(original.getRGB(0, 0), served.getRGB(0, 0));
+    }
+
+    @Test
+    @TestSecurity(user = "picture-owner")
+    void previewTracksProfileReplacementsAndRemoval() throws Exception {
+        String first = upload(ImageFixtures.png(1200), "avatar.png");
+        String url = "/api/users/" + userId + "/profile-picture";
+        assertEquals(768, ImageFixtures.decode(given().get(url).asByteArray()).getWidth());
+        assertEquals(160, ImageFixtures.decode(given().get(url + "?variant=preview").asByteArray()).getWidth());
+        assertTrue(Files.exists(Path.of(uploadDir, first + ".preview")));
+        String second = upload(ImageFixtures.png(800), "replacement.png");
+        assertFalse(Files.exists(Path.of(uploadDir, first + ".preview")));
+        assertFalse(Files.exists(Path.of(uploadDir, first)));
+        assertTrue(Files.exists(Path.of(uploadDir, second + ".preview")));
+        given().delete(url).then().statusCode(204);
+        assertFalse(Files.exists(Path.of(uploadDir, second + ".preview")));
+        assertFalse(Files.exists(Path.of(uploadDir, second)));
+        given().get(url + "?variant=preview").then().statusCode(200).contentType("image/svg+xml");
     }
 
     @Test
     @TestSecurity(user = "picture-owner")
     void repeatedUploadUpdatesOneRecordAndServesNewContent() {
         String first = upload(PNG, "avatar.png");
-        byte[] replacement = java.util.Arrays.copyOf(PNG, PNG.length + 1);
+        byte[] replacement = ImageFixtures.png(32);
         String second = upload(replacement, "replacement.png");
         assertNotEquals(first, second);
         assertPicture(replacement);

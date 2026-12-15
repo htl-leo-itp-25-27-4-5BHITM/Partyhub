@@ -99,6 +99,34 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.setViewportSize({width: 1280, height: 720});
     });
 
+    await check('Figures agree with each other; a missing figure is shown as unknown', async () => {
+      const value = label => admin.page.locator('#tiles .admin-tile', {has: admin.page.getByText(label, {exact: true})}).locator('.admin-tile-value');
+      const data = await (await admin.context.request.get(base + '/api/admin/stats/dashboard?range=30d&limit=50', {headers: await bearer(admin)})).json();
+      const sum = key => data.overview.series.reduce((total, point) => total + point[key], 0);
+      assert.equal(data.overview.partiesCreated, sum('partiesCreated'));
+      assert.equal(data.overview.joins, sum('joins'));
+      assert.equal(data.overview.partiesCreated, data.topParties.length);
+      await admin.page.reload();
+      await admin.page.locator('#tiles .admin-tile').first().waitFor();
+      assert.equal(await value('Parties created').textContent(), String(data.overview.partiesCreated));
+      assert.equal(await value('Guests').textContent(), String(data.overview.totals.activeGuests));
+      await admin.page.getByText(/^As of /).waitFor();
+
+      await admin.page.route('**/api/admin/stats/dashboard?*', async route => {
+        const body = await (await route.fetch()).json();
+        delete body.overview.totals.activeGuests;
+        body.overview.totals.users = null;
+        await route.fulfill({json: body});
+      }, {times: 1});
+      await admin.page.reload();
+      await admin.page.locator('#tiles .admin-tile').first().waitFor();
+      assert.equal(await value('Guests').textContent(), '–');
+      assert.equal(await value('Users').textContent(), '–');
+      await admin.page.reload();
+      await admin.page.locator('#tiles .admin-tile').first().waitFor();
+      await admin.page.screenshot({path: path.join(evidence, 'admin-overview.png'), fullPage: true});
+    });
+
     await check('A party user is sent away from the admin area', async () => {
       await guest.page.goto(base + '/admin/admin.html');
       await guest.page.waitForURL(base + '/index.html');
@@ -133,6 +161,31 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await dialog.getByRole('button', {name: 'Send report'}).click();
       await dialog.getByRole('button', {name: 'Block too'}).waitFor();
       await dialog.getByRole('button', {name: 'Not now'}).click();
+    });
+
+    await check('Reports show a priority; admins change it, filter by it and return it to automatic', async () => {
+      await admin.page.locator('#tab-reports').click();
+      const entry = admin.page.locator('#reportResults button', {hasText: `Party: ${title}`});
+      await entry.getByText('Normal priority').waitFor();
+      await entry.click();
+      const priority = admin.page.locator('#reportDetailPriority');
+      await priority.waitFor();
+      assert.equal(await priority.inputValue(), 'AUTOMATIC');
+      await priority.selectOption('HIGH');
+      await admin.page.locator('#reportDetail').getByText('Set by an admin').waitFor();
+      await entry.getByText('High priority').waitFor();
+      await admin.page.locator('#reportPriority').selectOption('HIGH');
+      await admin.page.locator('#panel-reports form button[type=submit]').click();
+      await entry.waitFor();
+      await admin.page.locator('#reportPriority').selectOption('LOW');
+      await admin.page.locator('#panel-reports form button[type=submit]').click();
+      await entry.waitFor({state: 'detached'});
+      await admin.page.locator('#reportPriority').selectOption('');
+      await admin.page.locator('#panel-reports form button[type=submit]').click();
+      await entry.waitFor();
+      await admin.page.screenshot({path: path.join(evidence, 'admin-report-priority.png'), fullPage: true});
+      await priority.selectOption('AUTOMATIC');
+      await entry.getByText('Normal priority').waitFor();
     });
 
     await check('Admin resolves the party report; the reporter gets feedback without the internal note', async () => {
@@ -175,6 +228,42 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       partyId = null;
     });
 
+    await check('A custom length is checked, shown as entered and ends on the open suspension page', async () => {
+      await admin.page.locator('#tab-users').click();
+      await admin.page.locator('#userQuery').fill(accounts.suspended[0]);
+      await admin.page.locator('#userSearch button[type=submit]').click();
+      await admin.page.locator('#userResults button', {hasText: accounts.suspended[0]}).click();
+      const tools = admin.page.locator('#userDetail .admin-moderation');
+      const amount = tools.locator('input[type=number]');
+      await tools.locator('select').first().waitFor();
+      assert.equal(await amount.isVisible(), false);
+      await tools.locator('select').first().selectOption('CUSTOM');
+      const suspend = admin.page.getByRole('button', {name: 'Suspend user'});
+      for (const invalid of ['', '0', '1.5']) {
+        await amount.fill(invalid);
+        await suspend.click();
+        await tools.getByText('Enter a whole number of at least 1.').waitFor();
+      }
+      await amount.fill('61');
+      await tools.getByLabel('Custom length: unit').selectOption('MONTHS');
+      await suspend.click();
+      await tools.getByText(/at most 5 years/).waitFor();
+      await admin.page.screenshot({path: path.join(evidence, 'admin-custom-length.png'), fullPage: true});
+
+      await amount.fill('1');
+      await tools.getByLabel('Custom length: unit').selectOption('MINUTES');
+      await suspend.click();
+      await admin.page.getByText(/Suspended for 1 minute ·/).waitFor();
+      assert.equal(await amount.inputValue(), '1');
+      const waiting = await signIn(accounts.suspended);
+      await waiting.page.waitForURL(base + '/suspended/suspended.html');
+      await waiting.page.getByText('An admin suspended your account for 1 minute.').waitFor();
+      await waiting.page.getByText('Your account is active again').waitFor({timeout: 75000});
+      assert.equal(await waiting.page.locator('#suspendedDetails').isVisible(), false);
+      await waiting.page.locator('#backToApp').click();
+      await waiting.page.waitForURL(base + '/index.html');
+    });
+
     await check('A suspended user sees only the suspension page; permanent disables the Keycloak account', async () => {
       await admin.page.locator('#tab-users').click();
       await admin.page.locator('#userQuery').fill(accounts.suspended[0]);
@@ -182,7 +271,7 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.locator('#userResults button', {hasText: accounts.suspended[0]}).click();
       const tools = admin.page.locator('#userDetail .admin-moderation');
       await tools.locator('select').first().waitFor();
-      await tools.locator('select').nth(1).selectOption('HARASSMENT');
+      await tools.getByLabel('Reason').selectOption('HARASSMENT');
       await tools.locator('textarea').first().fill('Please treat other guests with respect.');
       await admin.page.getByRole('button', {name: 'Suspend user'}).click();
       await admin.page.getByText(/Suspended for 7 days/).waitFor();
@@ -215,7 +304,7 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.locator('#tab-audit').click();
       await admin.page.locator('#auditList .admin-report-item').first().waitFor();
       const log = await admin.page.locator('#auditList').textContent();
-      for (const label of ['Suspended user', 'Changed suspension', 'Lifted suspension', 'Canceled party', 'Removed photo', 'Resolved reports'])
+      for (const label of ['Suspended user', 'Changed suspension', 'Lifted suspension', 'Canceled party', 'Removed photo', 'Resolved reports', 'Changed report priority'])
         assert.ok(log.includes(label), label);
       await admin.page.screenshot({path: path.join(evidence, 'admin-audit-log.png'), fullPage: true});
     });

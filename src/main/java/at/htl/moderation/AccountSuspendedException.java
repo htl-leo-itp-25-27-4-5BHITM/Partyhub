@@ -24,9 +24,11 @@ public class AccountSuspendedException extends RuntimeException {
     public static Map<String, Object> details(UserSuspension s) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("error", "ACCOUNT_SUSPENDED");
-        body.put("permanent", s.getDuration().isPermanent());
-        body.put("duration", s.getDuration().name());
-        body.put("durationLabel", s.getDuration().label());
+        body.put("permanent", s.getLength().isPermanent());
+        body.put("duration", s.getLength().duration().name());
+        body.put("customAmount", s.getLength().amount());
+        body.put("customUnit", s.getLength().unit());
+        body.put("durationLabel", s.getLength().label());
         body.put("startsAt", s.getStartsAt());
         body.put("endsAt", s.getEndsAt());
         body.put("category", s.getCategory().name());

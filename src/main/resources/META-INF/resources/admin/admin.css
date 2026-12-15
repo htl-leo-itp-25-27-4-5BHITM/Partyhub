@@ -209,6 +209,8 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 @media (max-width: 720px) {
   .admin-split { grid-template-columns: 1fr; }
   .admin-top { align-items: flex-start; }
+  .admin-tabs { flex-wrap: wrap; }
+  .admin-tabs button { flex: 1 0 30%; }
 }
 
 /* Reports tab */
@@ -244,12 +246,20 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-report-item { padding: 10px 0; border-block-end: 1px solid var(--admin-border); }
 .admin-report-item:last-child { border-block-end: none; }
 .admin-report-text { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-priority { margin-inline-end: 8px; font-weight: 600; }
+.admin-priority[data-priority="HIGH"] { border-color: transparent; background: var(--admin-accent); color: #fff; }
+.admin-priority[data-priority="NORMAL"] { border-color: var(--admin-ink-2); color: var(--admin-ink); }
 .admin-chip-warning { border-color: var(--admin-accent); color: var(--admin-accent); }
 
 /* Moderation */
 .admin-moderation { margin-block-start: 16px; padding-block-start: 8px; border-block-start: 1px solid var(--admin-border); }
 .admin-field { display: flex; flex-direction: column; gap: 4px; margin-block-start: 10px; }
 .admin-field label { font-size: .85rem; color: var(--admin-muted); }
+.admin-length { display: flex; gap: 8px; margin-top: 4px; }
+.admin-length[hidden] { display: none; }
+.admin-length-amount { box-sizing: border-box; width: 7rem; }
+.admin-field-error { margin: 0; color: var(--admin-ink); font-size: .85rem; }
+.admin-field-error:not(:empty)::before { content: "⚠ "; }
 .admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .admin-photo { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .admin-photo img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--bg-tertiary, #2a2344); }
@@ -259,3 +269,23 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-detail > label { display: block; margin-block-start: 12px; font-size: .85rem; color: var(--admin-muted); }
 /* A single reported photo in the report detail stays compact. */
 .admin-detail > .admin-photo { max-inline-size: 320px; }
+
+/* Settings: the admin account's sessions and authenticator devices */
+.admin-account-card { margin-top: 16px; }
+.admin-account-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.admin-account-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.admin-account-item > div { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.admin-account-item p { margin: 2px 0 0; }
+
+/* Support tickets */
+.admin-ticket-status { margin-inline-end: 8px; font-weight: 600; }
+.admin-ticket-status[data-status="OPEN"] { border-color: transparent; background: var(--admin-accent); color: #fff; }
+.admin-ticket-status[data-status="IN_PROGRESS"] { border-color: var(--admin-accent); color: var(--admin-accent); }
+.admin-ticket-status[data-status="CLOSED"] { color: var(--admin-muted); }
+.admin-ticket-conversation { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.admin-ticket-message { padding: 8px 12px; border: 1px solid var(--admin-border); border-radius: 10px; }
+.admin-ticket-message.from-team { border-color: var(--admin-accent); margin-inline-start: 24px; }
+.admin-ticket-message .admin-meta { margin: 0; }
+.admin-ticket-suspension { margin: 8px 0 12px; }
+.admin-ticket-suspension h3 { margin: 0 0 4px; }
+.admin-ticket-suspension p { margin: 0; }

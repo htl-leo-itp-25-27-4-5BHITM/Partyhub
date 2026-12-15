@@ -1,0 +1,156 @@
+@host = http://localhost:8080
+@baseUrl = {{host}}/api/support
+@admin = {{host}}/api/admin/tickets
+
+# Support tickets of the dev users (X-User-Id). The run opens one ticket and closes it again, so repeated runs stay
+# below the limit of 5 open tickets; a user may open at most 10 tickets in 24 hours. The admin side needs a
+# Keycloak admin token and is covered by src/test/java/at/htl/support/SupportTicketTest.java and the browser test;
+# here only its refusals are checked. Appeals need a suspended user, so only the refusal for others is checked.
+
+###
+### Open a ticket
+###
+# @name ticket
+POST {{baseUrl}}/tickets
+X-User-Id: 3
+Content-Type: application/json
+
+{ "category": "QUESTION", "subject": "How do I invite friends?", "message": "I cannot find the invite button.\nWhere is it?" }
+
+?? status == 201
+?? body status == OPEN
+?? body category == QUESTION
+?? js response.parsedBody.conversation.length == 1
+?? js response.parsedBody.conversation[0].fromTeam == false
+
+
+###
+### The ticket is in the own list
+###
+GET {{baseUrl}}/tickets
+X-User-Id: 3
+
+?? status == 200
+?? js response.parsedBody.some(t => t.id === ticket.id) == true
+
+
+###
+### Nobody else can read or write it
+###
+GET {{baseUrl}}/tickets/{{ticket.id}}
+X-User-Id: 2
+
+?? status == 404
+?? body code == not_found
+
+
+###
+POST {{baseUrl}}/tickets/{{ticket.id}}/messages
+X-User-Id: 2
+Content-Type: application/json
+
+{ "message": "Let me in" }
+
+?? status == 404
+
+
+###
+### The owner adds a message
+###
+POST {{baseUrl}}/tickets/{{ticket.id}}/messages
+X-User-Id: 3
+Content-Type: application/json
+
+{ "message": "I found it, thanks." }
+
+?? status == 200
+?? js response.parsedBody.conversation.length == 2
+
+
+###
+### Invalid tickets: HTML, too long, appeal category
+###
+POST {{baseUrl}}/tickets
+X-User-Id: 3
+Content-Type: application/json
+
+{ "category": "QUESTION", "subject": "<b>Hi</b>", "message": "Hello" }
+
+?? status == 400
+
+
+###
+POST {{baseUrl}}/tickets
+X-User-Id: 3
+Content-Type: application/json
+
+{ "category": "APPEAL", "subject": "Hi", "message": "Hello" }
+
+?? status == 400
+?? body code == invalid_input
+
+
+###
+### Only suspended users can appeal
+###
+POST {{baseUrl}}/appeal
+X-User-Id: 3
+Content-Type: application/json
+
+{ "message": "Why?" }
+
+?? status == 409
+?? body code == not_suspended
+
+
+###
+GET {{baseUrl}}/appeal
+X-User-Id: 3
+
+?? status == 200
+?? body suspended == false
+
+
+###
+### The owner closes the ticket; writing afterwards is refused
+###
+POST {{baseUrl}}/tickets/{{ticket.id}}/close
+X-User-Id: 3
+
+?? status == 200
+?? body status == CLOSED
+?? body canWrite == false
+
+
+###
+POST {{baseUrl}}/tickets/{{ticket.id}}/messages
+X-User-Id: 3
+Content-Type: application/json
+
+{ "message": "One more thing" }
+
+?? status == 409
+?? body code == ticket_closed
+
+
+###
+### Anonymous callers need a login
+###
+GET {{baseUrl}}/tickets
+
+?? status == 401
+
+
+###
+### The admin queue is refused to party users and anonymous callers
+###
+GET {{admin}}
+X-User-Id: 3
+
+?? status == 403
+
+
+###
+GET {{admin}}
+
+?? status == 401

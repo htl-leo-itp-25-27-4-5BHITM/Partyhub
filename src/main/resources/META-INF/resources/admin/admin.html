@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dbc789e7a3"></script>
+    <script src="/i18n/boot.generated.js?v=7cf1c4d7cc"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=38b0fe0584" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -16,11 +16,13 @@
     <link rel="stylesheet" href="../global.css" />
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./admin.css?v=20261214-scroll" />
+    <link rel="stylesheet" href="./admin.css?v=20261215-tickets" />
 
-    <script src="../auth-service.js?v=20261213-ui-locales" defer></script>
+    <script src="../auth-service.js?v=20261214-admin-action" defer></script>
     <script src="../route-guard.js?v=20261209-admin" defer></script>
-    <script src="./admin.js?v=20261210-photo-form" defer></script>
+    <script src="./account-settings.js?v=20261214-devices" defer></script>
+    <script src="./tickets.js?v=20261215-tickets2" defer></script>
+    <script src="./admin.js?v=20261215-tickets" defer></script>
   </head>
 
   <body class="admin-page" data-admin-required>
@@ -37,7 +39,9 @@
       <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1" data-i18n="admin.page.users">Users</button>
       <button type="button" role="tab" id="tab-parties" aria-controls="panel-parties" aria-selected="false" tabindex="-1" data-i18n="common.nav.parties">Parties</button>
       <button type="button" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1" data-i18n="admin.page.reports">Reports</button>
+      <button type="button" role="tab" id="tab-tickets" aria-controls="panel-tickets" aria-selected="false" tabindex="-1" data-i18n="admin.page.tickets">Tickets</button>
       <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1" data-i18n="admin.page.auditLog">Audit log</button>
+      <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-i18n="admin.account.tab">Settings</button>
     </nav>
 
     <main class="admin-main">
@@ -51,6 +55,7 @@
           <button type="button" role="radio" data-range="6m" aria-checked="false" data-i18n="admin.page.n6Months">6 months</button>
         </div>
 
+        <p class="admin-meta"><span id="overviewTime"></span> <span data-i18n="admin.overview.deletedNote">Deleted and canceled parties are not included.</span></p>
         <div class="admin-tiles" id="tiles" aria-label="Key figures" data-i18n-attr="aria-label:admin.page.keyFigures"></div>
 
         <section class="admin-card" aria-labelledby="seriesTitle">
@@ -130,6 +135,13 @@
             <option value="OPEN" data-i18n="admin.page.open">Open</option>
             <option value="IN_REVIEW" data-i18n="admin.page.inReview">In review</option>
           </select>
+          <label for="reportPriority" data-i18n="admin.priority.field">Priority</label>
+          <select id="reportPriority" class="admin-select">
+            <option value="" data-i18n="admin.page.all">All</option>
+            <option value="HIGH" data-i18n="admin.priority.HIGH">High</option>
+            <option value="NORMAL" data-i18n="admin.priority.NORMAL">Normal</option>
+            <option value="LOW" data-i18n="admin.priority.LOW">Low</option>
+          </select>
           <button type="submit" class="admin-button" data-i18n="admin.page.apply">Apply</button>
         </form>
         <div class="admin-split">
@@ -139,6 +151,38 @@
           </div>
           <article class="admin-card admin-detail" id="reportDetail" aria-live="polite">
             <p class="admin-card-note" data-i18n="admin.page.selectAReportedItem">Select a reported item to review it.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-tickets" role="tabpanel" aria-labelledby="tab-tickets" hidden>
+        <form class="admin-search admin-filters" id="ticketFilters">
+          <label for="ticketStatusFilter" data-i18n="admin.tickets.status">Status</label>
+          <select id="ticketStatusFilter" class="admin-select">
+            <option value="" data-i18n="admin.tickets.notClosed">Not closed</option>
+            <option value="OPEN" data-i18n="enum.ticketStatus.OPEN">Open</option>
+            <option value="IN_PROGRESS" data-i18n="enum.ticketStatus.IN_PROGRESS">In progress</option>
+            <option value="ANSWERED" data-i18n="enum.ticketStatus.ANSWERED">Answered</option>
+            <option value="CLOSED" data-i18n="enum.ticketStatus.CLOSED">Closed</option>
+          </select>
+          <label for="ticketCategoryFilter" data-i18n="admin.tickets.category">Topic</label>
+          <select id="ticketCategoryFilter" class="admin-select">
+            <option value="" data-i18n="admin.tickets.all">All</option>
+            <option value="QUESTION" data-i18n="enum.supportCategory.QUESTION">Question</option>
+            <option value="PROBLEM" data-i18n="enum.supportCategory.PROBLEM">Problem or bug</option>
+            <option value="ACCOUNT" data-i18n="enum.supportCategory.ACCOUNT">Account</option>
+            <option value="OTHER" data-i18n="enum.supportCategory.OTHER">Other</option>
+            <option value="APPEAL" data-i18n="enum.supportCategory.APPEAL">Appeal against a suspension</option>
+          </select>
+          <button type="submit" class="admin-button" data-i18n="admin.page.apply">Apply</button>
+        </form>
+        <div class="admin-split">
+          <div>
+            <ul class="admin-results" id="ticketResults"></ul>
+            <div class="admin-pager" id="ticketPager"></div>
+          </div>
+          <article class="admin-card admin-detail" id="ticketDetail" aria-live="polite">
+            <p class="admin-card-note" data-i18n="admin.tickets.select">Select a ticket to read it.</p>
           </article>
         </div>
       </section>
@@ -154,7 +198,10 @@
             <option value="CANCEL_PARTY" data-i18n="admin.page.canceledParty">Canceled party</option>
             <option value="DELETE_MEDIA" data-i18n="admin.page.removedPhoto">Removed photo</option>
             <option value="START_REPORT_REVIEW" data-i18n="admin.page.startedReportReview">Started report review</option>
+            <option value="SET_REPORT_PRIORITY" data-i18n="admin.actions.SET_REPORT_PRIORITY">Changed report priority</option>
             <option value="RESOLVE_REPORTS" data-i18n="admin.page.resolvedReports">Resolved reports</option>
+            <option value="REPLY_TICKET" data-i18n="admin.actions.REPLY_TICKET">Replied to ticket</option>
+            <option value="CHANGE_TICKET_STATUS" data-i18n="admin.actions.CHANGE_TICKET_STATUS">Changed ticket status</option>
           </select>
           <label for="auditTarget" data-i18n="admin.page.target">Target</label>
           <select id="auditTarget" class="admin-select">
@@ -162,11 +209,37 @@
             <option value="USER" data-i18n="admin.page.users">Users</option>
             <option value="PARTY" data-i18n="common.nav.parties">Parties</option>
             <option value="MEDIA" data-i18n="admin.page.photos">Photos</option>
+            <option value="TICKET" data-i18n="admin.page.tickets">Tickets</option>
           </select>
           <button type="submit" class="admin-button" data-i18n="admin.page.apply">Apply</button>
         </form>
         <ul class="admin-card admin-audit" id="auditList"></ul>
         <div class="admin-pager" id="auditPager"></div>
+      </section>
+
+      <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <p class="admin-meta" id="accountName"></p>
+        <div class="admin-card admin-account-card">
+          <h2 class="admin-card-title" data-i18n="admin.account.sessionsTitle">Signed-in devices</h2>
+          <p class="admin-card-note" data-i18n="admin.account.sessionsHint">A signed-out device can keep access for a few minutes.</p>
+          <ul class="admin-account-list" id="accountSessions"></ul>
+          <div class="admin-report-actions" id="accountSessionActions"></div>
+        </div>
+        <div class="admin-card admin-account-card">
+          <h2 class="admin-card-title" data-i18n="admin.account.authenticatorsTitle">Allowed devices</h2>
+          <p class="admin-card-note" data-i18n="admin.account.authenticatorsHint">Signing in needs the password and a code from one of these devices. Adding a device asks you to sign in again; then the new person scans the code with their phone.</p>
+          <ul class="admin-account-list" id="accountAuthenticators"></ul>
+          <div class="admin-report-actions">
+            <button type="button" class="admin-button admin-button-primary" id="addAuthenticator" data-i18n="admin.account.add">Add device</button>
+          </div>
+        </div>
+        <div class="admin-card admin-account-card">
+          <h2 class="admin-card-title" data-i18n="admin.account.passwordTitle">Password</h2>
+          <p class="admin-card-note" data-i18n="admin.account.passwordHint">Change it when someone who knows it leaves the team, then sign out all other devices.</p>
+          <div class="admin-report-actions">
+            <button type="button" class="admin-button" id="changeAdminPassword" data-i18n="admin.account.changePassword">Change password</button>
+          </div>
+        </div>
       </section>
     </main>
   </body>
