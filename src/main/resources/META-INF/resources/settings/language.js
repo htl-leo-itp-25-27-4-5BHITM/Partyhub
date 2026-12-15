@@ -1,5 +1,5 @@
 /*
- * Language & Region (user-settings and regional-formatting specs). One dropdown, modelled on the
+ * Language settings page (user-settings and regional-formatting specs). One dropdown, modelled on the
  * login theme's language switcher: "Automatic" plus every complete language. The choice applies at
  * once and is saved to the account, or to this browser for guests. Regional formats follow the
  * language and the detected region; stored format preferences are kept unchanged. This is the only
