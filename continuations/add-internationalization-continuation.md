@@ -1,10 +1,10 @@
 # Continuation: full internationalization incl. Keycloak (`add-internationalization`)
 
-Last update: 2026-12-14 (after task group 8)
+Last update: 2026-12-15 (after task 9.2, German)
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (draft PR #270). Continue with `/opsx:apply add-internationalization` at task group 9. Follow `.claude/rules/rules.md`.
+> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (draft PR #270). Continue with `/opsx:apply add-internationalization` at task 9.3, one language at a time (see "Group 9 progress"). Follow `.claude/rules/rules.md`.
 
 ## Goal
 
@@ -12,9 +12,22 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Status
 
-- **50 of 62 tasks done** (groups 1–8 complete). Next: group 9 (translations), then group 10 (integration checks, cutover note).
-- Branch `carla/feat`, pushed (`main` merged in at `d3bea96`). **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). CI was green up to `e9fbd48`; check `gh pr checks 270` for `0c4432f` first (first run with the blocking `lint:i18n`/`lint:css` steps).
-- Only `en` is `complete` in the registry, so the app still looks English everywhere.
+- **52 of 62 tasks done** (groups 1–8, 9.1, 9.2). Next: 9.3–9.8 (remaining translations), then group 10 (integration checks, cutover note).
+- Branch `carla/feat`, pushed (`main` merged in at `d3bea96`). **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). Check `gh pr checks 270` for the latest commits.
+- `en` and `de` are `complete` in the registry. German (du) is the reference language.
+
+### Group 9 progress
+
+- **9.2 German (`a2f6f1e`):** all 13 app namespaces, Keycloak login and e-mail bundles and the server bundle. `i18n:check` reports 0 findings. German shows in both switchers (checked by hand: a `de-AT` browser gets German, and the Keycloak login switches to German). The local realm now has `supportedLocales en,de` (`scripts/keycloak-configure-i18n.sh --local`); production still needs the maintainer run (10.4).
+- **Validator fixes in the same commit:** placeholder names (`{{guests}}`) no longer trigger glossary terms. A `zero`/`one`/`two` plural form may drop any placeholder that the English form of the same category drops. German false positives for sentence-initial "Sie" (she/they) and "Ihr" (you all) were reworded, not allowlisted. Tests that assumed English is the only complete language now read the status from the registry: `LocaleRegistryTest`, `i18n-generate`, `i18n-resolve`.
+- **Other languages: uncommitted work in the working tree.** Six parallel translation agents (brief: `continuations/add-internationalization-translation-brief.md`) were cut off by the usage limit on 2026-12-15. The user then decided to do one language per session. Their files are untracked or modified (catalogs, login/e-mail/server bundles, `docs/i18n/languages/<code>.json` stem/allowlist edits) and none is in the registry yet. `npm run i18n:check -- --lang <code>` findings at that point:
+
+| 0 findings (review, mark complete, commit) | Remaining findings |
+|---|---|
+| fr, es, it, nl, sv, cs, sk, hu, el, ar | pt-PT 76, ro 30, da 215, fi 157, nb 334, pl 45, uk 90, ru 52, tr 26, bg 514, he 492, zh-Hans 19, ja 19, ko 24, hi 510 |
+
+  Most remaining findings are Keycloak built-in gaps (`bg`, `he`, `hi` ~500 each, `nb` ~320). nb and fi have hardly any app catalogs yet.
+- **Per language:** finish to 0 findings. Review the agent output (form of address, plurals, glossary, short labels, `untranslated`/`ignore` reasons), then set `status: complete` and `review: {by, date}` in the registry, run `npm run i18n:generate`, run the checks, and commit that language alone (registry, generated files, its catalogs, bundles and `docs/i18n/languages/<code>.json`).
 
 ### Group 8 as built
 
@@ -57,6 +70,9 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 | `e9fbd48` | 8.5: settings pages, API error/field codes, `i18n-pages.cjs` pseudo-language check |
 | `d3bea96` | Merge of `main` |
 | `0c4432f` | 8.6–8.7: logical app CSS, icon mirroring, bidi isolation, `i18n-rtl.cjs`, blocking lints |
+| `d58225a` | Continuation note after group 8 |
+| `f68362c` | 9.1: glossary, style guide, per-language checks |
+| `a2f6f1e` | 9.2: German (du), validator fixes, registry-independent tests |
 
 ## Decisions confirmed by the user (2026-12-13)
 
@@ -106,7 +122,7 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 | `npm ci` (root, Node 22) | i18n tooling |
 | `npm run vendor -- --check`, `npm run i18n:generate -- --check`, `npm run i18n:check` | CI gates |
 | `npm run lint:i18n` | ESLint (error level) + `check-html.mjs --strict`; blocking in CI |
-| `node --test $(ls scripts/tests/*.test.cjs src/test/js/*.test.cjs)` | 165 Node tests (also run with `npx -y node@22`) |
+| `node --test $(ls scripts/tests/*.test.cjs src/test/js/*.test.cjs)` | 170 Node tests (also run with `npx -y node@22`) |
 | `node scripts/browser/i18n-boot.cjs` | flicker-free boot on real pages (static server, no backend) |
 | `node scripts/browser/language-settings.cjs` | Language & Region page, guest/account persistence (static server, stubbed session) |
 | `node scripts/browser/party-currency.cjs` | currency UI against local `quarkus:dev` (auth stubbed with `X-User-Id`; not an auth proof) |
