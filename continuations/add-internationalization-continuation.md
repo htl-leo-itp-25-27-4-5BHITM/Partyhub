@@ -1,10 +1,10 @@
 # Continuation: full internationalization incl. Keycloak (`add-internationalization`)
 
-Last update: 2026-12-15 (after task 9.2, German)
+Last update: 2026-12-15 (after German, French, the language dropdown and the merge of `main`)
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (draft PR #270). Continue with `/opsx:apply add-internationalization` at task 9.3, one language at a time (see "Group 9 progress"). Follow `.claude/rules/rules.md`.
+> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (PR #270 is already merged; open a new PR for the rest). Continue with `/opsx:apply add-internationalization` at task 9.3 with Spanish, one language at a time (see "Group 9 progress"). Follow `.claude/rules/rules.md`.
 
 ## Goal
 
@@ -12,9 +12,9 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Status
 
-- **52 of 62 tasks done** (groups 1–8, 9.1, 9.2). Next: 9.3–9.8 (remaining translations), then group 10 (integration checks, cutover note).
-- Branch `carla/feat`, pushed (`main` merged in at `d3bea96`). **Draft PR #270** against `main` (do not merge; a merge to `main` deploys). Check `gh pr checks 270` for the latest commits.
-- `en` and `de` are `complete` in the registry. German (du) is the reference language.
+- **52 of 62 tasks done** (groups 1–8, 9.1, 9.2; French of 9.3 done). Next: 9.3–9.8 (remaining translations), then group 10 (integration checks, cutover note).
+- Branch `carla/feat`, pushed (latest `main` merged in at `aa89dee`). **PR #270 was merged into `main` on 2026-12-14 at state `d3bea96`** (groups 1–8.5 are in production). The later commits (8.6/8.7, 9.1, German, French, language dropdown) are only on `carla/feat`: open a new PR against `main` for them. Pushes to `carla/feat` start no CI run until that PR exists.
+- `en`, `de` and `fr` are `complete` in the registry. German (du) is the reference language.
 
 ### Group 9 progress
 
@@ -27,6 +27,10 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 | fr, es, it, nl, sv, cs, sk, hu, el, ar | pt-PT 76, ro 30, da 215, fi 157, nb 334, pl 45, uk 90, ru 52, tr 26, bg 514, he 492, zh-Hans 19, ja 19, ko 24, hi 510 |
 
   Most remaining findings are Keycloak built-in gaps (`bg`, `he`, `hi` ~500 each, `nb` ~320). nb and fi have hardly any app catalogs yet.
+- **French (`2b8aac6`):** vous form, reviewed; "QR code" spelled one way. `ServerMessagesTest` now uses Esperanto (only in the test registry) as the complete language without server texts.
+- **Language dropdown (`b8788a1`, product owner request 2026-12-15):** the start page has no "Language:" link any more; Language & Region is one flag + endonym dropdown modelled on the Keycloak switcher (no search, no format selects; stored format prefs still apply). Spec deltas (`user-settings`, `regional-formatting`) and `design.md` updated; unused search/format keys removed from every catalog. Currency and number formatting verified per language on the real page (de-AT `€ 1.234,50`, de-DE `1.234,50 €`, fr `1 234,50 €`) plus `party-currency.cjs` against `quarkus:dev`.
+- **Merge of `main` (`aa89dee`):** support tickets/appeals, account deletion, admin devices, report priorities, custom suspension lengths. German and French got the ~220 new keys; the other languages' uncommitted work lacks them (each now has those as extra findings). New CSS was made logical and two JS strings fixed for the blocking lints. `settings/support.html` is not yet in `i18n-pages.cjs`.
+- **Generated files pitfall:** `i18n/boot.generated.js` and the page `?v=` stamps hash every catalog folder on disk, including uncommitted languages. Before `npm run i18n:generate` + commit, stash the other languages' work (`git stash push -u -- <their files>`), regenerate, commit, then `git stash pop`. Check with `node scripts/i18n/generate.mjs --check` in a clean `git worktree` of `HEAD`. (`a2f6f1e` and `2b8aac6` had wrong hashes; fixed in `b8788a1`.)
 - **Per language:** finish to 0 findings. Review the agent output (form of address, plurals, glossary, short labels, `untranslated`/`ignore` reasons), then set `status: complete` and `review: {by, date}` in the registry, run `npm run i18n:generate`, run the checks, and commit that language alone (registry, generated files, its catalogs, bundles and `docs/i18n/languages/<code>.json`).
 
 ### Group 8 as built
