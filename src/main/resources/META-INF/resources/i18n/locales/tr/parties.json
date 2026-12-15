@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "Tüm partiler",
+      "discoverAmazingEventsNear": "Yakınındaki harika etkinlikleri keşfet",
+      "createNewParty": "Yeni parti oluştur",
+      "partyFilters": "Parti filtreleri",
+      "filter": "Filtrele",
+      "all": "Tümü",
+      "public": "Herkese açık",
+      "private": "Özel",
+      "invited": "Davetli",
+      "hosted": "Düzenlediklerim",
+      "free": "Ücretsiz",
+      "sort": "Sırala",
+      "soonest": "En yakın tarih",
+      "newest": "En yeni",
+      "title": "Başlık",
+      "loadingParties": "Partiler yükleniyor…",
+      "loadFailed": "Partiler yüklenirken hata oluştu. Lütfen tekrar dene.",
+      "noMatches": "Filtrelerine uyan parti yok.",
+      "untitled": "Adsız parti",
+      "hostingTitle": "Bu partinin ev sahibi sensin",
+      "hostedByYou": "Ev sahibi sensin",
+      "locationTba": "Yer daha sonra açıklanacak",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Tarih daha sonra açıklanacak",
+      "todayAt": "Bugün, {{time}}",
+      "tomorrowAt": "Yarın, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "Taslaklar ({{count}})"
+    }
+  }
+}

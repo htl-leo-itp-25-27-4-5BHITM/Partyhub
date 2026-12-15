@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "Partiler yükleniyor…",
+      "failed": "Partiler yüklenemedi. Tekrar denemek için sayfayı yenile.",
+      "empty": "Eşleşen parti yok. İlgi alanlarını düzenlemeyi dene.",
+      "untitled": "Parti",
+      "view": "Partiyi gör",
+      "viewNamed": "{{party}} partisini gör"
+    },
+    "backToInterests": "İlgi alanlarına dön",
+    "backToStart": "Başa dön",
+    "skip": "Kurulumu atla",
+    "done": {
+      "button": "Bitti",
+      "generic": "Her şey hazır.",
+      "published": "İlk partin yayınlandı.",
+      "saved": "Parti favorilerine kaydedildi.",
+      "joined": "Partiye katıldın."
+    },
+    "choose": {
+      "title": "Başla",
+      "find": "Parti bul",
+      "host": "Parti düzenle"
+    },
+    "interests": {
+      "title": "Neleri seversin?",
+      "liveMusic": "Canlı müzik",
+      "djNights": "DJ geceleri",
+      "meetups": "Buluşmalar",
+      "show": "Partileri göster"
+    },
+    "findProgress": "Parti bul · {{step}}/{{total}}",
+    "hostProgress": "Parti düzenle · {{step}}/{{total}}",
+    "browse": {
+      "forYou": "Sana özel",
+      "upcoming": "Yaklaşan partiler"
+    },
+    "host": {
+      "title": "Parti düzenle",
+      "create": "Parti oluştur",
+      "drafts": "Taslakları aç"
+    },
+    "party": {
+      "title": "Kaydet veya katıl",
+      "save": "Kaydet'e git",
+      "join": "Katıl'a git",
+      "back": "Partilere dön"
+    }
+  }
+}

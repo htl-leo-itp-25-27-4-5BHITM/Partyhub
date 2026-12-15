@@ -1,0 +1,59 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Parti galerisi",
+      "n0Photos": "0 fotoğraf",
+      "galleryActions": "Galeri işlemleri",
+      "addPhotos": "Fotoğraf ekle",
+      "logInToAdd": "Fotoğraf eklemek için giriş yap",
+      "loadingGallery": "Galeri yükleniyor…",
+      "uploadsClosed": "Fotoğraf yükleme, parti bittikten 48 saat sonra kapandı.",
+      "noPartyId": "Parti kimliği belirtilmedi",
+      "lockedText": "Bu özel partinin fotoğraflarını yalnızca ev sahibi ve katılan misafirler görebilir.",
+      "joinToSee": "Galeriyi görmek için partiye katıl",
+      "photoCount_one": "{{count}} fotoğraf",
+      "photoCount_other": "{{count}} fotoğraf",
+      "loadFailed": "Galeri yüklenemedi",
+      "empty": "Bu parti için henüz fotoğraf yok.",
+      "openPhoto": "{{number}}. parti fotoğrafını aç",
+      "photoAlt": "Parti fotoğrafı {{number}}",
+      "imageUnavailable": "Görsel kullanılamıyor",
+      "deletePhoto": "Fotoğrafı sil",
+      "confirmDelete": "Bu fotoğraf parti galerisinden silinsin mi? Bu işlem geri alınamaz.",
+      "deleteFailed": "Fotoğraf silinemedi: {{reason}}",
+      "deleted": "Fotoğraf silindi."
+    },
+    "viewer": {
+      "label": "Fotoğraf görüntüleyici",
+      "previous": "Önceki görsel",
+      "next": "Sonraki görsel",
+      "report": "Fotoğrafı şikayet et",
+      "photo": "Fotoğraf",
+      "photoBy": "Fotoğraf: @{{handle}}",
+      "unknownUser": "Bilinmeyen kullanıcı",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "yalnızca JPEG, PNG, GIF veya WebP görsellere izin veriliyor",
+      "empty": "dosya boş",
+      "tooLarge": "{{size}} MB, {{max}} MB sınırından büyük",
+      "tooMany_one": "Tek seferde en fazla {{max}} fotoğraf yükleyebilirsin ({{selected}} tane seçtin).",
+      "tooMany_other": "Tek seferde en fazla {{max}} fotoğraf yükleyebilirsin ({{selected}} tane seçtin).",
+      "rejected": "Hiçbir şey yüklenmedi. Lütfen şu dosyaları düzelt:",
+      "progress": "{{current}}/{{total}} yükleniyor…",
+      "networkError": "ağ hatası",
+      "done_one": "{{amount}} fotoğraf yüklendi.",
+      "done_other": "{{amount}} fotoğraf yüklendi.",
+      "partlyFailed_one": "{{done}} {{amount}} fotoğraf yüklenemedi:",
+      "partlyFailed_other": "{{done}} {{amount}} fotoğraf yüklenemedi:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "lütfen tekrar giriş yap",
+      "notAllowed": "bunu yapma iznin yok",
+      "notFound": "bulunamadı",
+      "tooLarge": "dosya çok büyük",
+      "server": "sunucu hatası"
+    }
+  }
+}

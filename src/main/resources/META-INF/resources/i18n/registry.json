@@ -148,7 +148,11 @@
       "englishName": "Turkish",
       "flag": "tr",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "uk",
