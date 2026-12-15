@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "Se încarcă petrecerile…",
+      "failed": "Petrecerile nu au putut fi încărcate. Reîncarcă pentru a încerca din nou.",
+      "empty": "Nicio petrecere potrivită. Încearcă să-ți schimbi interesele.",
+      "untitled": "Petrecere",
+      "view": "Vezi petrecerea",
+      "viewNamed": "Vezi {{party}}"
+    },
+    "backToInterests": "Înapoi la interese",
+    "backToStart": "Înapoi la început",
+    "skip": "Sari peste configurare",
+    "done": {
+      "button": "Gata",
+      "generic": "Totul e pregătit.",
+      "published": "Prima ta petrecere a fost publicată.",
+      "saved": "Petrecerea a fost salvată la favorite.",
+      "joined": "Participi la petrecere."
+    },
+    "choose": {
+      "title": "Să începem",
+      "find": "Găsește o petrecere",
+      "host": "Organizează o petrecere"
+    },
+    "interests": {
+      "title": "Ce îți place?",
+      "liveMusic": "Muzică live",
+      "djNights": "Seri cu DJ",
+      "meetups": "Întâlniri",
+      "show": "Arată petrecerile"
+    },
+    "findProgress": "Găsește o petrecere · {{step}} din {{total}}",
+    "hostProgress": "Organizează o petrecere · {{step}} din {{total}}",
+    "browse": {
+      "forYou": "Pentru tine",
+      "upcoming": "Petreceri viitoare"
+    },
+    "host": {
+      "title": "Organizează o petrecere",
+      "create": "Creează o petrecere",
+      "drafts": "Deschide ciornele"
+    },
+    "party": {
+      "title": "Salvează sau participă",
+      "save": "Mergi la Salvează",
+      "join": "Mergi la Participă",
+      "back": "Înapoi la petreceri"
+    }
+  }
+}

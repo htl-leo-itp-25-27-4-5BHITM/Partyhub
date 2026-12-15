@@ -11,20 +11,20 @@
       "n6Months": "6 Monate",
       "keyFigures": "Kennzahlen",
       "show": "Anzeigen",
-      "followersJoinsOverTime": "Follower & Teilnahmen im Zeitverlauf",
+      "followersJoinsOverTime": "Folgende & Teilnahmen im Zeitverlauf",
       "privateVsPublic": "Privat vs. öffentlich",
       "invitationResponses": "Antworten auf Einladungen",
       "capacityPerParty": "Auslastung pro Party",
       "guestsByGender": "Gäste nach Geschlecht",
       "guestsByAge": "Gäste nach Alter",
       "showAsTable": "Als Tabelle anzeigen",
-      "dataNote": "Frühere Follower, angenommene Einladungen und Gäste, die gegangen sind, stammen aus deinen Benachrichtigungen. Entfolgen und Teilnahmen an öffentlichen Partys ohne Einladung werden erst seit dem Start des Dashboards gezählt. Geschlecht und Alter werden erst als Prozentwerte angezeigt, wenn mindestens 5 Gäste sie angegeben haben.",
+      "dataNote": "Frühere Folgende, angenommene Einladungen und Gäste, die gegangen sind, stammen aus deinen Benachrichtigungen. Entfolgen und Teilnahmen an öffentlichen Partys ohne Einladung werden erst seit dem Start des Dashboards gezählt. Geschlecht und Alter werden erst als Prozentwerte angezeigt, wenn mindestens 5 Gäste sie angegeben haben.",
       "subtitle": "So laufen deine Partys und dein Profil",
       "loadFailed": "Deine Statistiken konnten nicht geladen werden. Bitte versuch es noch einmal."
     },
     "series": {
-      "gained": "Neue Follower",
-      "lost": "Verlorene Follower",
+      "gained": "Neue Folgende",
+      "lost": "Verlorene Folgende",
       "joins": "Teilnahmen"
     },
     "tiles": {
@@ -47,7 +47,7 @@
       "6m": "letzte 6 Monate"
     },
     "charts": {
-      "timeline": "Follower & Teilnahmen im Zeitverlauf",
+      "timeline": "Folgende & Teilnahmen im Zeitverlauf",
       "timelineSubWeek": "Pro Woche, {{period}}",
       "timelineSubDay": "Pro Tag, {{period}}",
       "visibility": "Privat vs. öffentlich",
@@ -68,7 +68,7 @@
       "weekOf": "Woche vom",
       "day": "Tag",
       "weekOfDate": "Woche vom {{date}}",
-      "lineLabel": "Liniendiagramm mit neuen Followern, verlorenen Followern und Teilnahmen",
+      "lineLabel": "Liniendiagramm mit neuen Folgenden, verlorenen Folgenden und Teilnahmen",
       "value": "Wert",
       "valueWithDetail": "{{value}} ({{detail}})",
       "guests": "Gäste",

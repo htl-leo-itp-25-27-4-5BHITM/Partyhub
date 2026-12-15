@@ -14,6 +14,9 @@ const web = path.resolve(__dirname, '../../src/main/resources/META-INF/resources
 const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-language-settings-'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const COMPLETE = ['de', 'es', 'fr', 'sv'];
+// A language that stays incomplete in the served registry, to check it is not offered (none once all are done).
+const INCOMPLETE = JSON.parse(fs.readFileSync(path.join(web, 'i18n/registry.json'), 'utf8'))
+  .languages.find(l => l.status !== 'complete' && !COMPLETE.includes(l.code));
 const STUB_CATALOGS = {
   de: { common: { common: { languageLink: { label: 'Sprache:' } } }, settings: { settings: { language: { title: 'Sprache' } } } },
   es: { common: { common: { languageLink: { label: 'Idioma:' } } }, settings: { settings: { language: { title: 'Idioma' } } } },
@@ -116,7 +119,9 @@ async function pick(page, name) {
       await settled(page);
       assert.equal(await page.locator('#language-back').getAttribute('href'), '/index.html');
       assert.equal(await currentValue(page), '', 'Automatic until chosen');
-      assert.equal(await page.locator('.language-option', { hasText: 'हिन्दी' }).count(), 0, 'incomplete languages are not listed');
+      if (INCOMPLETE) {
+        assert.equal(await page.locator('.language-option', { hasText: INCOMPLETE.endonym }).count(), 0, `incomplete ${INCOMPLETE.code} is not listed`);
+      }
       assert.equal(await page.locator('select, input[type="search"]').count(), 0, 'one dropdown, no other controls');
       assert.deepEqual(Object.keys(await storageOf(page)).filter(k => k.startsWith('partyhub_locale')), [], 'nothing stored before a choice');
 

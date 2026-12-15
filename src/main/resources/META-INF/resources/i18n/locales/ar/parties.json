@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "كل الحفلات",
+      "discoverAmazingEventsNear": "اكتشاف فعاليات رائعة بالقرب منك",
+      "createNewParty": "إنشاء حفل جديد",
+      "partyFilters": "عوامل تصفية الحفلات",
+      "filter": "تصفية",
+      "all": "الكل",
+      "public": "عام",
+      "private": "خاص",
+      "invited": "مدعو",
+      "hosted": "باستضافتي",
+      "free": "مجاني",
+      "sort": "ترتيب",
+      "soonest": "الأقرب موعدًا",
+      "newest": "الأحدث",
+      "title": "العنوان",
+      "loadingParties": "جارٍ تحميل الحفلات...",
+      "loadFailed": "خطأ في تحميل الحفلات. يُرجى المحاولة مجددًا.",
+      "noMatches": "لا توجد حفلات تطابق عوامل التصفية.",
+      "untitled": "حفل بلا عنوان",
+      "hostingTitle": "أنت المضيف لهذا الحفل",
+      "hostedByYou": "باستضافتك",
+      "locationTba": "المكان سيُعلن لاحقًا",
+      "coordinates": "{{latitude}}، {{longitude}}",
+      "dateTba": "الموعد سيُعلن لاحقًا",
+      "todayAt": "اليوم، {{time}}",
+      "tomorrowAt": "غدًا، {{time}}",
+      "dateAt": "{{day}}، {{date}}، {{time}}",
+      "draftsCount": "المسودات ({{count}})"
+    }
+  }
+}

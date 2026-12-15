@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "Toate petrecerile",
+      "discoverAmazingEventsNear": "Descoperă evenimente grozave lângă tine",
+      "createNewParty": "Creează o petrecere",
+      "partyFilters": "Filtre pentru petreceri",
+      "filter": "Filtru",
+      "all": "Toate",
+      "public": "Publice",
+      "private": "Private",
+      "invited": "Invitat",
+      "hosted": "Organizate",
+      "free": "Gratuite",
+      "sort": "Sortare",
+      "soonest": "Cele mai apropiate",
+      "newest": "Cele mai noi",
+      "title": "Titlu",
+      "loadingParties": "Se încarcă petrecerile…",
+      "loadFailed": "Eroare la încărcarea petrecerilor. Încearcă din nou.",
+      "noMatches": "Nicio petrecere nu se potrivește cu filtrele tale.",
+      "untitled": "Petrecere fără titlu",
+      "hostingTitle": "Tu organizezi această petrecere",
+      "hostedByYou": "Organizată de tine",
+      "locationTba": "Locul va fi anunțat",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Data va fi anunțată",
+      "todayAt": "Azi, {{time}}",
+      "tomorrowAt": "Mâine, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "Ciorne ({{count}})"
+    }
+  }
+}

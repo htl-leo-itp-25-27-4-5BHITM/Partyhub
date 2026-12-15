@@ -1,0 +1,123 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "Будь в курсе своих событий",
+      "notification": "Уведомление",
+      "profilePicture": "Фото профиля",
+      "message": "Сообщение",
+      "justNow": "только что",
+      "viewPartyDetails": "Подробнее о вечеринке",
+      "accept": "Принять",
+      "delete": "Удалить",
+      "newNotification": "Новое уведомление",
+      "userFallback": "Пользователь №{{id}}",
+      "empty": "Уведомлений нет",
+      "openTicket": "Открыть обращение"
+    },
+    "confirmDialog": {
+      "confirm": "Подтвердить",
+      "message": "Ты точно хочешь это сделать?",
+      "cancel": "Отмена"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "Администратор удалил твоё фото в «{{party}}». Причина: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub отменил твою вечеринку «{{party}}». Причина: {{category}}.",
+        "guest": "Вечеринка «{{party}}» отменена PartyHub. Причина: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "Вечеринка «{{party}}» отменена.",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "Спасибо за жалобу на пользователя @{{label}}. Мы её проверили и приняли меры.",
+          "noViolation": "Спасибо за жалобу на пользователя @{{label}}. Мы её проверили и не нашли нарушений наших правил."
+        },
+        "party": {
+          "actionTaken": "Спасибо за жалобу на вечеринку «{{label}}». Мы её проверили и приняли меры.",
+          "noViolation": "Спасибо за жалобу на вечеринку «{{label}}». Мы её проверили и не нашли нарушений наших правил."
+        },
+        "media": {
+          "actionTaken": "Спасибо за жалобу на фото в «{{label}}». Мы её проверили и приняли меры.",
+          "noViolation": "Спасибо за жалобу на фото в «{{label}}». Мы её проверили и не нашли нарушений наших правил."
+        }
+      },
+      "support": {
+        "inProgress": "Команда PartyHub работает над твоим обращением «{{subject}}».",
+        "inProgressAppeal": "Команда PartyHub рассматривает твою апелляцию.",
+        "answered": "Команда PartyHub ответила на твоё обращение «{{subject}}».",
+        "answeredAppeal": "Команда PartyHub ответила на твою апелляцию.",
+        "closed": "Команда PartyHub закрыла твоё обращение «{{subject}}».",
+        "closedAppeal": "Команда PartyHub закрыла твою апелляцию."
+      }
+    },
+    "invite": {
+      "received": "{{actor}} приглашает тебя на «{{party}}»",
+      "receivedNoParty": "{{actor}} приглашает тебя на мероприятие",
+      "sent": "{{actor}} отправил(а) {{recipient}} приглашение на {{party}}",
+      "sentNoParty": "{{actor}} отправил(а) {{recipient}} приглашение"
+    },
+    "follow": {
+      "request": "{{actor}} хочет подписаться на тебя",
+      "followsYou": "{{actor}} теперь подписан(а) на тебя.",
+      "requestAccepted": "{{actor}} принял(а) твой запрос на подписку.",
+      "unfollowed": "{{actor}} отписался(-ась) от тебя."
+    },
+    "invitation": {
+      "received": "{{actor}} приглашает тебя на вечеринку «{{party}}»",
+      "accepted": "{{actor}} принял(а) твоё приглашение на вечеринку «{{party}}»",
+      "declined": "{{actor}} отклонил(а) твоё приглашение на вечеринку «{{party}}»"
+    },
+    "party": {
+      "updated": "Вечеринка «{{party}}» обновлена. Посмотри новые детали в PartyHub.",
+      "canceled": "Вечеринка «{{party}}» отменена.",
+      "guestLeft": "{{actor}} покинул(а) вечеринку «{{party}}»."
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}} принесёт {{amount}} × {{item}}.",
+      "pledged_few": "{{actor}} принесёт {{amount}} × {{item}}.",
+      "pledged_many": "{{actor}} принесёт {{amount}} × {{item}}.",
+      "pledged_other": "{{actor}} принесёт {{amount}} × {{item}}.",
+      "pledgedWithUnit_one": "{{actor}} принесёт {{amount}} {{unit}} {{item}}.",
+      "pledgedWithUnit_few": "{{actor}} принесёт {{amount}} {{unit}} {{item}}.",
+      "pledgedWithUnit_many": "{{actor}} принесёт {{amount}} {{unit}} {{item}}.",
+      "pledgedWithUnit_other": "{{actor}} принесёт {{amount}} {{unit}} {{item}}.",
+      "withdrawn": "{{actor}} больше не принесёт {{item}}."
+    },
+    "toast": {
+      "noParty": "Нет информации о вечеринке",
+      "followAccepted": "Запрос на подписку принят ✓",
+      "inviteAccepted": "Приглашение принято ✓",
+      "acceptFailed": "Ошибка при принятии",
+      "removeFailed": "Не удалось удалить уведомление",
+      "followDeclined": "Запрос на подписку отклонён",
+      "deleted": "Уведомление удалено",
+      "inviteDeclined": "Приглашение отклонено",
+      "declineFailed": "Ошибка при отклонении"
+    },
+    "actions": {
+      "acceptInvite": "Принять приглашение",
+      "acceptFollow": "Принять запрос на подписку",
+      "dismissLabel": "Скрыть уведомление",
+      "dismiss": "Скрыть",
+      "decline": "Отклонить"
+    },
+    "confirm": {
+      "declineTitle": "Отклонить приглашение?",
+      "declineMessage": "Ты точно хочешь отклонить это приглашение?",
+      "declineSureTitle": "Точно отклонить?",
+      "declineSureMessage": "Ты уверен(а)? Приглашение будет отклонено.",
+      "declineSure": "Да, отклонить",
+      "deleteTitle": "Удалить уведомление?",
+      "deleteMessage": "Ты точно хочешь удалить это уведомление?",
+      "deleteSureTitle": "Удалить навсегда?",
+      "deleteSureMessage": "Ты уверен(а)? Уведомление будет удалено навсегда.",
+      "deleteSure": "Да, удалить"
+    },
+    "groups": {
+      "open": "Открытые запросы",
+      "earlier": "Ранее",
+      "today": "Сегодня",
+      "yesterday": "Вчера"
+    }
+  }
+}

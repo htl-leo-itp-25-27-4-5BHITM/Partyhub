@@ -14,7 +14,12 @@
     "fr",
     "es",
     "it",
-    "pt"
+    "pt",
+    "ro",
+    "ru",
+    "ar",
+    "zh-Hans",
+    "hi"
   ],
   "defaultLocale": "en",
   "roles": {

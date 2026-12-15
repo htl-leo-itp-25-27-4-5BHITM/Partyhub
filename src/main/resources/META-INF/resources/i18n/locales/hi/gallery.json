@@ -1,0 +1,59 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "पार्टी गैलरी",
+      "n0Photos": "0 फ़ोटो",
+      "galleryActions": "गैलरी के विकल्प",
+      "addPhotos": "फ़ोटो जोड़ें",
+      "logInToAdd": "फ़ोटो जोड़ने के लिए लॉग इन करें",
+      "loadingGallery": "गैलरी लोड हो रही है…",
+      "uploadsClosed": "पार्टी खत्म होने के 48 घंटे बाद फ़ोटो अपलोड बंद हो गए।",
+      "noPartyId": "कोई पार्टी ID नहीं दी गई",
+      "lockedText": "इस निजी पार्टी की फ़ोटो सिर्फ़ होस्ट और जुड़े हुए मेहमान देख सकते हैं।",
+      "joinToSee": "गैलरी देखने के लिए पार्टी से जुड़ें",
+      "photoCount_one": "{{count}} फ़ोटो",
+      "photoCount_other": "{{count}} फ़ोटो",
+      "loadFailed": "गैलरी लोड नहीं हो सकी",
+      "empty": "इस पार्टी के लिए अभी कोई फ़ोटो नहीं है।",
+      "openPhoto": "पार्टी फ़ोटो {{number}} खोलें",
+      "photoAlt": "पार्टी फ़ोटो {{number}}",
+      "imageUnavailable": "इमेज उपलब्ध नहीं",
+      "deletePhoto": "फ़ोटो हटाएँ",
+      "confirmDelete": "यह फ़ोटो पार्टी गैलरी से हटाएँ? इसे पहले जैसा नहीं किया जा सकता।",
+      "deleteFailed": "फ़ोटो हटाई नहीं जा सकी: {{reason}}",
+      "deleted": "फ़ोटो हटा दी गई।"
+    },
+    "viewer": {
+      "label": "फ़ोटो व्यूअर",
+      "previous": "पिछली इमेज",
+      "next": "अगली इमेज",
+      "report": "फ़ोटो की रिपोर्ट करें",
+      "photo": "फ़ोटो",
+      "photoBy": "@{{handle}} की फ़ोटो",
+      "unknownUser": "अज्ञात उपयोगकर्ता",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "सिर्फ़ JPEG, PNG, GIF या WebP इमेज की अनुमति है",
+      "empty": "फ़ाइल खाली है",
+      "tooLarge": "{{size}} MB, {{max}} MB से बड़ा है",
+      "tooMany_one": "आप एक बार में अधिकतम {{max}} फ़ोटो अपलोड कर सकते हैं (आपने {{selected}} चुनीं)।",
+      "tooMany_other": "आप एक बार में अधिकतम {{max}} फ़ोटो अपलोड कर सकते हैं (आपने {{selected}} चुनीं)।",
+      "rejected": "कुछ भी अपलोड नहीं हुआ। कृपया इन फ़ाइलों को ठीक करें:",
+      "progress": "{{total}} में से {{current}} अपलोड हो रही है…",
+      "networkError": "नेटवर्क त्रुटि",
+      "done_one": "{{amount}} फ़ोटो अपलोड हुई।",
+      "done_other": "{{amount}} फ़ोटो अपलोड हुईं।",
+      "partlyFailed_one": "{{done}} {{amount}} अपलोड नहीं हो सकी:",
+      "partlyFailed_other": "{{done}} {{amount}} अपलोड नहीं हो सकीं:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "कृपया फिर से लॉग इन करें",
+      "notAllowed": "आपको यह करने की अनुमति नहीं है",
+      "notFound": "नहीं मिला",
+      "tooLarge": "फ़ाइल बहुत बड़ी है",
+      "server": "सर्वर त्रुटि"
+    }
+  }
+}

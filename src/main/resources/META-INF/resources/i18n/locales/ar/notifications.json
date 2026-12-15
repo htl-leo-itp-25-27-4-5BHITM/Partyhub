@@ -1,0 +1,127 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "آخر المستجدات حول فعالياتك",
+      "notification": "إشعار",
+      "profilePicture": "صورة الملف الشخصي",
+      "message": "الرسالة",
+      "justNow": "الآن",
+      "viewPartyDetails": "عرض تفاصيل الحفل",
+      "accept": "قبول",
+      "delete": "حذف",
+      "newNotification": "إشعار جديد",
+      "userFallback": "المستخدم رقم {{id}}",
+      "empty": "لا توجد إشعارات",
+      "openTicket": "فتح التذكرة"
+    },
+    "confirmDialog": {
+      "confirm": "تأكيد",
+      "message": "هل تريد فعلًا القيام بذلك؟",
+      "cancel": "إلغاء"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "أزال أحد المشرفين صورتك في «{{party}}». السبب: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "ألغى PartyHub حفلك «{{party}}». السبب: {{category}}.",
+        "guest": "ألغى PartyHub الحفل «{{party}}». السبب: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "أُلغي الحفل «{{party}}».",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "شكرًا على الإبلاغ عن المستخدم ‎@{{label}}. راجعنا البلاغ واتخذنا إجراءً.",
+          "noViolation": "شكرًا على الإبلاغ عن المستخدم ‎@{{label}}. راجعنا البلاغ ولم نجد أي مخالفة لقواعدنا."
+        },
+        "party": {
+          "actionTaken": "شكرًا على الإبلاغ عن الحفل «{{label}}». راجعنا البلاغ واتخذنا إجراءً.",
+          "noViolation": "شكرًا على الإبلاغ عن الحفل «{{label}}». راجعنا البلاغ ولم نجد أي مخالفة لقواعدنا."
+        },
+        "media": {
+          "actionTaken": "شكرًا على الإبلاغ عن صورة في «{{label}}». راجعنا البلاغ واتخذنا إجراءً.",
+          "noViolation": "شكرًا على الإبلاغ عن صورة في «{{label}}». راجعنا البلاغ ولم نجد أي مخالفة لقواعدنا."
+        }
+      },
+      "support": {
+        "inProgress": "يعمل فريق PartyHub على التذكرة «{{subject}}».",
+        "inProgressAppeal": "يعمل فريق PartyHub على الاعتراض.",
+        "answered": "ردّ فريق PartyHub على التذكرة «{{subject}}».",
+        "answeredAppeal": "ردّ فريق PartyHub على الاعتراض.",
+        "closed": "أغلق فريق PartyHub التذكرة «{{subject}}».",
+        "closedAppeal": "أغلق فريق PartyHub الاعتراض."
+      }
+    },
+    "invite": {
+      "received": "دعاك {{actor}} إلى «{{party}}»",
+      "receivedNoParty": "دعاك {{actor}} إلى فعالية",
+      "sent": "أرسل {{actor}} دعوة إلى {{recipient}} لحضور {{party}}",
+      "sentNoParty": "أرسل {{actor}} دعوة إلى {{recipient}}"
+    },
+    "follow": {
+      "request": "يريد {{actor}} متابعتك",
+      "followsYou": "يتابعك {{actor}} الآن.",
+      "requestAccepted": "قبِل {{actor}} طلب المتابعة الذي أرسلته.",
+      "unfollowed": "ألغى {{actor}} متابعتك."
+    },
+    "invitation": {
+      "received": "دعاك {{actor}} إلى الحفل «{{party}}»",
+      "accepted": "قبِل {{actor}} دعوتك إلى الحفل «{{party}}»",
+      "declined": "رفض {{actor}} دعوتك إلى الحفل «{{party}}»"
+    },
+    "party": {
+      "updated": "تم تحديث «{{party}}». يمكن الاطلاع على التفاصيل الجديدة في PartyHub.",
+      "canceled": "أُلغي الحفل «{{party}}».",
+      "guestLeft": "غادر {{actor}} الحفل «{{party}}»."
+    },
+    "bringAlong": {
+      "pledged_zero": "سيُحضر {{actor}} {{amount}} من {{item}}.",
+      "pledged_one": "سيُحضر {{actor}} {{amount}} من {{item}}.",
+      "pledged_two": "سيُحضر {{actor}} {{amount}} من {{item}}.",
+      "pledged_few": "سيُحضر {{actor}} {{amount}} من {{item}}.",
+      "pledged_many": "سيُحضر {{actor}} {{amount}} من {{item}}.",
+      "pledged_other": "سيُحضر {{actor}} {{amount}} من {{item}}.",
+      "pledgedWithUnit_zero": "سيُحضر {{actor}} {{amount}} {{unit}} من {{item}}.",
+      "pledgedWithUnit_one": "سيُحضر {{actor}} {{amount}} {{unit}} من {{item}}.",
+      "pledgedWithUnit_two": "سيُحضر {{actor}} {{amount}} {{unit}} من {{item}}.",
+      "pledgedWithUnit_few": "سيُحضر {{actor}} {{amount}} {{unit}} من {{item}}.",
+      "pledgedWithUnit_many": "سيُحضر {{actor}} {{amount}} {{unit}} من {{item}}.",
+      "pledgedWithUnit_other": "سيُحضر {{actor}} {{amount}} {{unit}} من {{item}}.",
+      "withdrawn": "لن يُحضر {{actor}} {{item}} بعد الآن."
+    },
+    "toast": {
+      "noParty": "لا تتوفر معلومات عن الحفل",
+      "followAccepted": "تم قبول طلب المتابعة ✓",
+      "inviteAccepted": "تم قبول الدعوة ✓",
+      "acceptFailed": "حدث خطأ أثناء القبول",
+      "removeFailed": "تعذّرت إزالة الإشعار",
+      "followDeclined": "تم رفض طلب المتابعة",
+      "deleted": "تم حذف الإشعار",
+      "inviteDeclined": "تم رفض الدعوة",
+      "declineFailed": "حدث خطأ أثناء الرفض"
+    },
+    "actions": {
+      "acceptInvite": "قبول الدعوة",
+      "acceptFollow": "قبول طلب المتابعة",
+      "dismissLabel": "تجاهل الإشعار",
+      "dismiss": "تجاهل",
+      "decline": "رفض"
+    },
+    "confirm": {
+      "declineTitle": "رفض الدعوة؟",
+      "declineMessage": "هل تريد فعلًا رفض هذه الدعوة؟",
+      "declineSureTitle": "الرفض نهائيًا؟",
+      "declineSureMessage": "سيتم رفض هذه الدعوة. هل تريد المتابعة؟",
+      "declineSure": "نعم، رفض",
+      "deleteTitle": "حذف الإشعار؟",
+      "deleteMessage": "هل تريد فعلًا حذف هذا الإشعار؟",
+      "deleteSureTitle": "الحذف نهائيًا؟",
+      "deleteSureMessage": "سيُحذف هذا الإشعار نهائيًا. هل تريد المتابعة؟",
+      "deleteSure": "نعم، حذف"
+    },
+    "groups": {
+      "open": "الطلبات المفتوحة",
+      "earlier": "سابقًا",
+      "today": "اليوم",
+      "yesterday": "أمس"
+    }
+  }
+}

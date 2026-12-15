@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "所有派对",
+      "discoverAmazingEventsNear": "发现你附近的精彩活动",
+      "createNewParty": "创建新派对",
+      "partyFilters": "派对筛选",
+      "filter": "筛选",
+      "all": "全部",
+      "public": "公开",
+      "private": "私密",
+      "invited": "受邀",
+      "hosted": "我主办的",
+      "free": "免费",
+      "sort": "排序",
+      "soonest": "最近开始",
+      "newest": "最新",
+      "title": "标题",
+      "loadingParties": "正在加载派对…",
+      "loadFailed": "派对加载出错，请重试。",
+      "noMatches": "没有符合筛选条件的派对。",
+      "untitled": "未命名派对",
+      "hostingTitle": "你是这个派对的主办人",
+      "hostedByYou": "由你主办",
+      "locationTba": "地点待定",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "日期待定",
+      "todayAt": "今天 {{time}}",
+      "tomorrowAt": "明天 {{time}}",
+      "dateAt": "{{date}} {{day}} {{time}}",
+      "draftsCount": "草稿（{{count}}）"
+    }
+  }
+}

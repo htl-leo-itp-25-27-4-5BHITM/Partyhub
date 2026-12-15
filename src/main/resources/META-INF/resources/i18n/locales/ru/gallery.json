@@ -1,0 +1,67 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Галерея вечеринки",
+      "n0Photos": "0 фото",
+      "galleryActions": "Действия с галереей",
+      "addPhotos": "Добавить фото",
+      "logInToAdd": "Войди, чтобы добавить фото",
+      "loadingGallery": "Загрузка галереи…",
+      "uploadsClosed": "Загрузка фото закрылась через 48 часов после окончания вечеринки.",
+      "noPartyId": "Не указан ID вечеринки",
+      "lockedText": "Фото этой закрытой вечеринки видят только организатор и гости, которые участвуют.",
+      "joinToSee": "Присоединись к вечеринке, чтобы увидеть галерею",
+      "photoCount_one": "{{count}} фото",
+      "photoCount_few": "{{count}} фото",
+      "photoCount_many": "{{count}} фото",
+      "photoCount_other": "{{count}} фото",
+      "loadFailed": "Не удалось загрузить галерею",
+      "empty": "Для этой вечеринки пока нет фото.",
+      "openPhoto": "Открыть фото вечеринки {{number}}",
+      "photoAlt": "Фото вечеринки {{number}}",
+      "imageUnavailable": "Изображение недоступно",
+      "deletePhoto": "Удалить фото",
+      "confirmDelete": "Удалить это фото из галереи вечеринки? Это действие нельзя отменить.",
+      "deleteFailed": "Не удалось удалить фото: {{reason}}",
+      "deleted": "Фото удалено."
+    },
+    "viewer": {
+      "label": "Просмотр фото",
+      "previous": "Предыдущее изображение",
+      "next": "Следующее изображение",
+      "report": "Пожаловаться на фото",
+      "photo": "Фото",
+      "photoBy": "Фото @{{handle}}",
+      "unknownUser": "Неизвестный пользователь",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "разрешены только изображения JPEG, PNG, GIF или WebP",
+      "empty": "файл пустой",
+      "tooLarge": "{{size}} МБ больше лимита в {{max}} МБ",
+      "tooMany_one": "За один раз можно загрузить не больше {{max}} фото (ты выбрал {{selected}}).",
+      "tooMany_few": "За один раз можно загрузить не больше {{max}} фото (ты выбрал {{selected}}).",
+      "tooMany_many": "За один раз можно загрузить не больше {{max}} фото (ты выбрал {{selected}}).",
+      "tooMany_other": "За один раз можно загрузить не больше {{max}} фото (ты выбрал {{selected}}).",
+      "rejected": "Ничего не загружено. Исправь эти файлы:",
+      "progress": "Загружается {{current}} из {{total}}…",
+      "networkError": "ошибка сети",
+      "done_one": "Загружено {{amount}} фото.",
+      "done_few": "Загружено {{amount}} фото.",
+      "done_many": "Загружено {{amount}} фото.",
+      "done_other": "Загружено {{amount}} фото.",
+      "partlyFailed_one": "{{done}} Не удалось загрузить {{amount}}:",
+      "partlyFailed_few": "{{done}} Не удалось загрузить {{amount}}:",
+      "partlyFailed_many": "{{done}} Не удалось загрузить {{amount}}:",
+      "partlyFailed_other": "{{done}} Не удалось загрузить {{amount}}:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "войди ещё раз",
+      "notAllowed": "у тебя нет прав на это",
+      "notFound": "не найдено",
+      "tooLarge": "файл слишком большой",
+      "server": "ошибка сервера"
+    }
+  }
+}
