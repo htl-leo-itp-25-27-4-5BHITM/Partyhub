@@ -1,0 +1,66 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for zh-Hans. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "你",
+    "forbidden": "您"
+  },
+  "terms": {
+    "party": [
+      "派对"
+    ],
+    "host": [
+      "主办"
+    ],
+    "guest": [
+      "宾"
+    ],
+    "bring-along": [
+      "带"
+    ],
+    "follow": [
+      "关注",
+      "粉丝"
+    ],
+    "invitation": [
+      "邀请",
+      "受邀"
+    ],
+    "inbox": [
+      "收件箱"
+    ],
+    "gallery": [
+      "相册"
+    ],
+    "draft": [
+      "草稿"
+    ],
+    "fee": [
+      "费"
+    ],
+    "currency": [
+      "货币",
+      "币种"
+    ],
+    "profile": [
+      "主页",
+      "资料",
+      "头像"
+    ],
+    "notification": [
+      "通知"
+    ],
+    "block": [
+      "屏蔽",
+      "拉黑"
+    ],
+    "report": [
+      "举报"
+    ]
+  },
+  "ignore": {},
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "settings.overview.outlook",
+    "mail.notification.subjectNoParty"
+  ]
+}

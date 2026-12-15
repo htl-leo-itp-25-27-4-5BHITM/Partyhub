@@ -11,6 +11,7 @@ const LOGIN = 'keycloak/themes/partyhub/login/messages';
 const EN = {
   settings: { title: 'Settings', language: { searchHint: 'Search languages' } },
   party: { card: { guests_one: '{{count}} guest', guests_other: '{{count}} guests', host: 'Hosted by {{name}}' } },
+  inbox: { stats: '{{guests}} · {{hosts}}', requests_one: 'Your open request will be accepted', requests_other: 'Your {{amount}} open requests will be accepted' },
   brand: 'PartyHub',
   separator: '·',
 };
@@ -20,7 +21,7 @@ const KC_EN = 'phRuleLength=At least 8 characters\nwelcome=Hello {0}\nlocale_en=
  * Builds a temporary repo with a registry, catalogs and Keycloak bundles.
  * `langs` maps code -> { status, catalog?, kc?, raw? }.
  */
-function fixture(langs, { allowlist, baseKeys } = {}) {
+function fixture(langs, { allowlist, baseKeys, glossary, languageFiles = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-i18n-check-'));
   const write = (rel, text) => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -38,13 +39,15 @@ function fixture(langs, { allowlist, baseKeys } = {}) {
   write(`${WEB}/i18n/registry.json`, JSON.stringify({ defaultLocale: 'en', languages }));
   if (allowlist) write(`${WEB}/i18n/untranslated-allowlist.json`, JSON.stringify(allowlist));
   if (baseKeys) write('keycloak/i18n/required-base-keys.json', JSON.stringify(baseKeys));
+  if (glossary) write('docs/i18n/glossary.json', JSON.stringify(glossary));
+  for (const [code, file] of Object.entries(languageFiles)) write(`docs/i18n/languages/${code}.json`, JSON.stringify(file));
   return root;
 }
 
-function check(langs, options) {
+function check(langs, options, args = []) {
   const root = fixture(langs, options);
   try {
-    const result = spawnSync(process.execPath, [script, '--json'],
+    const result = spawnSync(process.execPath, [script, '--json', ...args],
       { env: { ...process.env, PARTYHUB_I18N_ROOT: root }, encoding: 'utf8' });
     return { status: result.status, findings: JSON.parse(result.stdout), stderr: result.stderr };
   } finally {
@@ -55,6 +58,7 @@ function check(langs, options) {
 const de = (overrides = {}) => structuredClone({
   settings: { title: 'Einstellungen', language: { searchHint: 'Sprachen suchen' } },
   party: { card: { guests_one: '{{count}} Gast', guests_other: '{{count}} Gäste', host: 'Veranstaltet von {{name}}' } },
+  inbox: { stats: '{{guests}} · {{hosts}}', requests_one: 'Deine offene Anfrage wird angenommen', requests_other: 'Deine {{amount}} offenen Anfragen werden angenommen' },
   brand: 'PartyHub',
   separator: '·',
   ...overrides,
@@ -109,6 +113,13 @@ test('the one form may omit {{count}}, unknown placeholders fail', () => {
   catalog.settings.title = 'Einstellungen {{user}}';
   const r = check({ de: { catalog, kc: KC_DE } }, { allowlist: { values: ['PartyHub'] } });
   assert.deepEqual(messages(r), ['de settings.title: unknown placeholder {{user}}']);
+});
+
+test('the one form may omit a placeholder that the English one form omits too', () => {
+  const catalog = de();
+  catalog.inbox.requests_other = 'Deine offenen Anfragen werden angenommen';
+  const r = check({ de: { catalog, kc: KC_DE } }, { allowlist: { values: ['PartyHub'] } });
+  assert.deepEqual(messages(r), ['de inbox.requests_other: missing placeholder {{amount}}']);
 });
 
 test('an incomplete Arabic plural lists the missing CLDR categories', () => {
@@ -175,6 +186,7 @@ test('Keycloak bundles use the registry Keycloak code with Java naming', () => {
   const zh = { catalog: { ...de(), settings: { title: '设置', language: { searchHint: '搜索语言' } } }, keycloak: 'zh-CN',
     kc: 'phRuleLength=至少 8 个字符\nwelcome=你好 {0}\nlocale_en=English\n' };
   zh.catalog.party = { card: { guests_other: '{{count}} 位客人', host: '主办人 {{name}}' } };
+  zh.catalog.inbox = { stats: '{{guests}} · {{hosts}}', requests_other: '你的 {{amount}} 个请求将被接受' };
   const r = check({ 'zh-Hans': zh }, { allowlist: { values: ['PartyHub'] } });
   assert.deepEqual(messages(r), []);
 });
@@ -253,4 +265,47 @@ test('catalog folders for unregistered languages fail', () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+const GLOSSARY = { terms: [{ id: 'host', match: '\\bhost(s|ed|ing)?\\b' }, { id: 'guest', match: '\\bguests?\\b', ignore: ['settings.title'] }] };
+const DE_TERMS = { address: { form: 'du', forbidden: '(?<![\\p{L}\\p{M}])(Sie|Ihr|Ihre)(?![\\p{L}\\p{M}])' }, terms: { host: ['gastgeb', 'veranstalt'], guest: ['gast', 'gäste'] } };
+
+test('glossary terms and the form of address are enforced for complete languages', () => {
+  const options = { allowlist: { values: ['PartyHub'] }, glossary: GLOSSARY, languageFiles: { de: DE_TERMS } };
+  assert.deepEqual(check({ de: { catalog: de(), kc: KC_DE } }, options).findings, []);
+  const wrong = de({ party: { card: { guests_one: '{{count}} Besucher', guests_other: '{{count}} Gäste', host: 'Organisiert von {{name}}' } } });
+  const r = check({ de: { catalog: wrong, kc: KC_DE } }, options);
+  assert.equal(r.status, 1);
+  assert.deepEqual(messages(r).sort(), [
+    'de party.card.guests_one: glossary: "guest" must use "gast" or "gäste"',
+    'de party.card.host: glossary: "host" must use "gastgeb" or "veranstalt"',
+  ]);
+  const formal = de({ settings: { title: 'Ihre Einstellungen', language: { searchHint: 'Sprachen suchen' } } });
+  assert.deepEqual(messages(check({ de: { catalog: formal, kc: KC_DE } }, options)), ['de settings.title: form of address: "Ihre" (du required)']);
+});
+
+test('placeholder names in the English text do not trigger glossary terms', () => {
+  const options = { allowlist: { values: ['PartyHub'] }, glossary: GLOSSARY, languageFiles: { de: DE_TERMS } };
+  // inbox.stats is '{{guests}} · {{hosts}}' in both languages: no "guest" or "host" finding.
+  assert.deepEqual(check({ de: { catalog: de(), kc: KC_DE } }, options).findings, []);
+});
+
+test('glossary findings of an incomplete language are not checked; --lang checks it as complete', () => {
+  const wrong = de({ party: { card: { guests_one: '{{count}} Gast', guests_other: '{{count}} Gäste', host: 'Organisiert von {{name}}' } } });
+  const options = { allowlist: { values: ['PartyHub'] }, glossary: GLOSSARY, languageFiles: { de: DE_TERMS } };
+  const langs = { de: { status: 'incomplete', catalog: wrong, kc: KC_DE }, fr: { status: 'incomplete' } };
+  const relaxed = check(langs, options);
+  assert.equal(relaxed.status, 0);
+  assert.ok(!messages(relaxed).some(m => m.includes('glossary')));
+  const strict = check(langs, options, ['--lang', 'de']);
+  assert.equal(strict.status, 1);
+  assert.deepEqual(messages(strict), ['de party.card.host: glossary: "host" must use "gastgeb" or "veranstalt"']);
+});
+
+test('a language file may allowlist keys that are rightly identical to English', () => {
+  const same = de({ settings: { title: 'Settings', language: { searchHint: 'Sprachen suchen' } } });
+  const options = { allowlist: { values: ['PartyHub'] } };
+  assert.match(messages(check({ de: { catalog: same, kc: KC_DE } }, options)).join(), /untranslated/);
+  const allowed = check({ de: { catalog: same, kc: KC_DE } }, { ...options, languageFiles: { de: { untranslated: ['settings.title'] } } });
+  assert.deepEqual(allowed.findings, []);
 });

@@ -13,6 +13,7 @@
     "test:login-theme-locale": "node login-theme-locale.cjs",
     "test:login-theme-form-keep": "node login-theme-form-keep.cjs",
     "test:i18n-pages": "node i18n-pages.cjs",
+    "test:i18n-rtl": "node i18n-rtl.cjs",
     "test:support-tickets": "node support-tickets.cjs"
   },
   "devDependencies": {

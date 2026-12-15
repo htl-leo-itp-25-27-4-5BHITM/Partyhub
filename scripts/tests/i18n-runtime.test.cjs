@@ -105,6 +105,13 @@ test('translates data-i18n text and whitelisted attributes, then reveals the pag
   assert.ok(page.revealed());
 });
 
+test('translates data-label attributes that CSS shows via attr()', async () => {
+  const counter = element({ 'data-i18n-attr': 'data-label:nav.inbox;data-empty-label:nav.search' });
+  await load({ locale: 'de', elements: [counter] });
+  assert.equal(counter.getAttribute('data-label'), 'Posteingang');
+  assert.equal(counter.getAttribute('data-empty-label'), 'Partys suchen');
+});
+
 test('a key missing in German falls back to English and warns in development', async () => {
   const el = element({ 'data-i18n': 'nav.onlyEnglish' });
   const dev = await load({ locale: 'de', elements: [el], hostname: 'localhost' });
@@ -127,9 +134,16 @@ test('markup in a translation is rendered as literal text', async () => {
 
 test('interpolated values are inserted as text, not HTML-escaped twice', async () => {
   const { api } = await load({ locale: 'de' });
-  assert.equal(api.t('party.card.host', { name: 'Tom & <Jerry>' }), 'Veranstaltet von Tom & <Jerry>');
+  assert.equal(api.t('party.card.host', { name: 'Tom & <Jerry>' }), 'Veranstaltet von \u2068Tom & <Jerry>\u2069');
   assert.equal(api.t('party.card.guests', { count: 1 }), '1 Gast');
   assert.equal(api.t('party.card.guests', { count: 3 }), '3 Gäste');
+});
+
+test('interpolated strings are bidi-isolated, numbers and option names are not', async () => {
+  const { api } = await load({ locale: 'ar' });
+  const text = api.t('party.card.host', { name: 'Tom', context: undefined, defaultValue: 'x' });
+  assert.ok(text.includes('\u2068Tom\u2069'), JSON.stringify(text));
+  assert.equal(api.t('party.card.guests', { count: 2 }), 'two');
 });
 
 test('Arabic selects all six CLDR plural forms', async () => {

@@ -1,0 +1,49 @@
+{
+  "home": {
+    "map": {
+      "pageTitle": "PartyHub – Startseite",
+      "findYourNextParty": "Finde deine nächste Party",
+      "searchPartiesOrLocations": "Partys oder Orte suchen",
+      "partyMap": "Partykarte",
+      "partyDates": "Partytermine",
+      "next14Days": "Nächste 14 Tage",
+      "today": "Heute",
+      "thisWeekend": "Dieses Wochenende",
+      "showAllResults": "Alle Ergebnisse anzeigen",
+      "upcomingPartiesMap": "Karte der kommenden Partys",
+      "selectedParty": "Ausgewählte Party",
+      "closePartyPreview": "Party-Vorschau schließen",
+      "subtitle": "Entdecke kommende Partys direkt auf der Karte.",
+      "tilesFailed": "Karte nicht verfügbar. Prüf deine Verbindung und lade neu.",
+      "locate": "Zu deinem Standort",
+      "untitledParty": "Party Nr. {{id}}",
+      "freeEntry": "Freier Eintritt",
+      "viewParty": "Party ansehen",
+      "loadFailed": "Partys konnten nicht geladen werden. Lade neu, um es noch einmal zu versuchen.",
+      "cluster_one": "{{count}} Party. Zoom hinein, um mehr zu sehen.",
+      "cluster_other": "{{count}} Partys. Zoom hinein, um mehr zu sehen.",
+      "clusterWithFriends_one": "{{count}} Party. Zoom hinein, um mehr zu sehen. Freunde sind bei {{friends}} davon dabei.",
+      "clusterWithFriends_other": "{{count}} Partys. Zoom hinein, um mehr zu sehen. Freunde sind bei {{friends}} davon dabei.",
+      "withFriends_one": "{{count}} mit Freunden",
+      "withFriends_other": "{{count}} mit Freunden",
+      "marker": "{{party}}, {{day}} {{time}}",
+      "markerWithFriends_one": "{{party}}, {{day}} {{time}}, {{count}} Freund ist dabei",
+      "markerWithFriends_other": "{{party}}, {{day}} {{time}}, {{count}} Freunde sind dabei",
+      "searchResults_one": "{{count}} Party auf der Karte in den nächsten 14 Tagen",
+      "searchResults_other": "{{count}} Partys auf der Karte in den nächsten 14 Tagen",
+      "noMatches": "Keine passenden Partys. Probier ein anderes Datum oder eine andere Suche.",
+      "yourLocation": "Dein Standort",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern"
+    },
+    "placeholder": {
+      "pageTitle": "Startseite",
+      "welcomeToPartyhub": "Willkommen bei PartyHub",
+      "myLeafletMap": "Meine Leaflet-Karte",
+      "note": "Willkommen – das ist der Platzhalter für die Startseite.",
+      "startingPoint": "Startpunkt",
+      "latitude": "Breite: {{value}}",
+      "longitude": "Länge: {{value}}"
+    }
+  }
+}

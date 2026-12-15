@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Settings area is reached from the own profile
-The browser SHALL offer a settings area made of an overview page with one entry per section (Appearance, Language & Region, Edit profile, E-mail, Password, Notifications, Privacy, Blocked accounts, Share profile, Dashboard, Logout) and one sub-page per section. Every sub-page SHALL have a back control that returns to the overview, and the overview SHALL have a back control that returns to the own profile. The own profile SHALL show a gear icon at the top inline-end corner that opens the overview; another user's profile SHALL NOT show it. The settings pages SHALL be reachable only with a valid login, except the Language & Region sub-page. Visitors without a login SHALL reach that sub-page from the app's start page, and its back control SHALL return them to the page they came from.
+The browser SHALL offer a settings area made of an overview page with one entry per section (Appearance, Language, Edit profile, E-mail, Password, Notifications, Privacy, Blocked accounts, Share profile, Dashboard, Logout) and one sub-page per section. Every sub-page SHALL have a back control that returns to the overview, and the overview SHALL have a back control that returns to the own profile. The own profile SHALL show a gear icon at the top inline-end corner that opens the overview; another user's profile SHALL NOT show it. The settings pages SHALL be reachable only with a valid login, except the Language sub-page. Visitors without a login SHALL reach that sub-page from the app's login and register pages, and its back control SHALL return them to the page they came from. The app's start page SHALL NOT show a language link; guests get the detected language there.
 
 #### Scenario: User opens settings from their profile
 - **WHEN** a logged-in user opens their own profile and presses the gear icon
@@ -14,12 +14,12 @@ The browser SHALL offer a settings area made of an overview page with one entry 
 - **THEN** the profile SHALL NOT show the gear icon
 
 #### Scenario: Logged-out visitor opens a settings URL
-- **WHEN** a visitor without a valid login opens any settings page other than Language & Region directly
+- **WHEN** a visitor without a valid login opens any settings page other than Language directly
 - **THEN** the browser SHALL send them to login and return them to that settings page after a successful login
 
-#### Scenario: Guest opens Language & Region
-- **WHEN** a visitor without a login follows the language link on the start page
-- **THEN** the browser SHALL show the Language & Region sub-page without asking for login, and its back control SHALL return to the start page
+#### Scenario: Guest opens Language
+- **WHEN** a visitor without a login follows the language link on the app's login page
+- **THEN** the browser SHALL show the Language sub-page without asking for login, and its back control SHALL return to the login page
 
 #### Scenario: User navigates back from a sub-page
 - **WHEN** a logged-in user presses the back control on a settings sub-page
@@ -58,11 +58,11 @@ The browser SHALL cache the theme, language and regional format preferences of t
 
 ## ADDED Requirements
 
-### Requirement: Language & Region settings category
-The settings overview SHALL contain a "Language & Region" entry in the App section, showing the current language's endonym as its hint. Its sub-page SHALL offer the application language as a list generated from the complete registry languages. Each option SHALL show a decorative SVG flag hidden from assistive technology and the always-visible endonym marked with that language's `lang`. The current language SHALL be visibly highlighted and exposed as selected to assistive technology. The list SHALL offer a search field that filters by endonym, English name and code. The sub-page SHALL also offer the regional format preferences. It SHALL reuse the existing settings and design-system components unchanged, be fully keyboard operable, announce the selection to screen readers and work on all supported widths. Selecting an option SHALL apply immediately without a reload and SHALL be saved: to the account when signed in, to browser storage for guests. A failed account save SHALL roll back the selection and show a translated error.
+### Requirement: Language settings category
+The settings overview SHALL contain a "Language" entry in the App section, showing the current language's endonym as its hint. Its sub-page SHALL offer the application language as a single dropdown, styled like the language dropdown of the PartyHub login theme: a toggle showing the current language's flag and endonym, opening a list with "Automatic" (naming the detected language) and every complete registry language. Each option SHALL show a decorative SVG flag hidden from assistive technology and the always-visible endonym marked with that language's `lang`. The current option SHALL be visibly highlighted and exposed as current to assistive technology. The sub-page SHALL offer no other controls; regional formats follow the language and the detected region automatically. It SHALL be fully keyboard operable (Enter/Space opens, arrow keys move, Escape closes and returns focus to the toggle), announce the selection to screen readers and work on all supported widths. Selecting an option SHALL apply immediately without a reload and SHALL be saved: to the account when signed in, to browser storage for guests. A failed account save SHALL roll back the selection and show a translated error.
 
 #### Scenario: Keyboard user selects Svenska
-- **WHEN** a keyboard user types "sv" into the search field, moves to "Svenska" and selects it
+- **WHEN** a keyboard user opens the language dropdown, moves to "Svenska" with the arrow keys and selects it
 - **THEN** the page SHALL switch to Swedish immediately, "Svenska" SHALL be announced as selected, and the choice SHALL be saved
 
 #### Scenario: Save fails

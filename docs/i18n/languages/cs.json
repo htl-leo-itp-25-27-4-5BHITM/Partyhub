@@ -1,0 +1,58 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for cs. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "ty",
+    "forbidden": "(?<![\\p{L}\\p{M}])(Vy|Vás|Vám|Vámi|Váš|Vaše|Vašeho|Vaši|Vašich)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "večír"
+    ],
+    "host": [
+      "pořad",
+      "pořád"
+    ],
+    "guest": [
+      "host"
+    ],
+    "bring-along": [
+      "přin"
+    ],
+    "follow": [
+      "sled"
+    ],
+    "invitation": [
+      "pozv"
+    ],
+    "inbox": [
+      "schránk"
+    ],
+    "gallery": [
+      "galeri"
+    ],
+    "draft": [
+      "koncept"
+    ],
+    "fee": [
+      "vstup",
+      "poplat"
+    ],
+    "currency": [
+      "měn"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "oznámen"
+    ],
+    "block": [
+      "blok"
+    ],
+    "report": [
+      "nahlás"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

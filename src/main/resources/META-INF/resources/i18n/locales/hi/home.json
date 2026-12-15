@@ -1,0 +1,49 @@
+{
+  "home": {
+    "map": {
+      "pageTitle": "PartyHub – होमपेज",
+      "findYourNextParty": "अपनी अगली पार्टी खोजें",
+      "searchPartiesOrLocations": "पार्टियाँ या जगहें खोजें",
+      "partyMap": "पार्टी नक्शा",
+      "partyDates": "पार्टी की तारीखें",
+      "next14Days": "अगले 14 दिन",
+      "today": "आज",
+      "thisWeekend": "इस सप्ताहांत",
+      "showAllResults": "सभी नतीजे दिखाएँ",
+      "upcomingPartiesMap": "आने वाली पार्टियों का नक्शा",
+      "selectedParty": "चुनी गई पार्टी",
+      "closePartyPreview": "पार्टी पूर्वावलोकन बंद करें",
+      "subtitle": "आने वाली पार्टियाँ सीधे नक्शे पर खोजें।",
+      "tilesFailed": "नक्शा उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पेज फिर से लोड करें।",
+      "locate": "अपने स्थान पर लौटें",
+      "untitledParty": "पार्टी #{{id}}",
+      "freeEntry": "मुफ़्त प्रवेश",
+      "viewParty": "पार्टी देखें",
+      "loadFailed": "पार्टियाँ लोड नहीं हो सकीं। फिर से कोशिश करने के लिए पेज रीलोड करें।",
+      "cluster_one": "{{count}} पार्टी। देखने के लिए ज़ूम इन करें।",
+      "cluster_other": "{{count}} पार्टियाँ। देखने के लिए ज़ूम इन करें।",
+      "clusterWithFriends_one": "{{count}} पार्टी। देखने के लिए ज़ूम इन करें। इनमें से {{friends}} में दोस्त आ रहे हैं।",
+      "clusterWithFriends_other": "{{count}} पार्टियाँ। देखने के लिए ज़ूम इन करें। इनमें से {{friends}} में दोस्त आ रहे हैं।",
+      "withFriends_one": "{{count}} में दोस्त",
+      "withFriends_other": "{{count}} में दोस्त",
+      "marker": "{{party}}, {{day}} {{time}}",
+      "markerWithFriends_one": "{{party}}, {{day}} {{time}}, {{count}} दोस्त आ रहा है",
+      "markerWithFriends_other": "{{party}}, {{day}} {{time}}, {{count}} दोस्त आ रहे हैं",
+      "searchResults_one": "अगले 14 दिनों में नक्शे पर {{count}} पार्टी",
+      "searchResults_other": "अगले 14 दिनों में नक्शे पर {{count}} पार्टियाँ",
+      "noMatches": "कोई पार्टी मेल नहीं खाती। कोई दूसरी तारीख या खोज आज़माएँ।",
+      "yourLocation": "आपका स्थान",
+      "zoomIn": "ज़ूम इन",
+      "zoomOut": "ज़ूम आउट"
+    },
+    "placeholder": {
+      "pageTitle": "होमपेज",
+      "welcomeToPartyhub": "PartyHub में आपका स्वागत है",
+      "myLeafletMap": "मेरा Leaflet नक्शा",
+      "note": "स्वागत है — यह होमपेज का प्लेसहोल्डर है।",
+      "startingPoint": "शुरुआती बिंदु",
+      "latitude": "अक्षांश: {{value}}",
+      "longitude": "देशांतर: {{value}}"
+    }
+  }
+}

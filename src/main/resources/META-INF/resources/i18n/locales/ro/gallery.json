@@ -1,0 +1,63 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Galeria petrecerii",
+      "n0Photos": "0 fotografii",
+      "galleryActions": "Acțiuni pentru galerie",
+      "addPhotos": "Adaugă fotografii",
+      "logInToAdd": "Conectează-te pentru a adăuga fotografii",
+      "loadingGallery": "Se încarcă galeria…",
+      "uploadsClosed": "Încărcarea fotografiilor s-a închis la 48 de ore după încheierea petrecerii.",
+      "noPartyId": "Nu a fost indicat niciun ID de petrecere",
+      "lockedText": "Doar gazda și invitații care participă pot vedea fotografiile acestei petreceri private.",
+      "joinToSee": "Participă la petrecere pentru a vedea galeria",
+      "photoCount_one": "{{count}} fotografie",
+      "photoCount_few": "{{count}} fotografii",
+      "photoCount_other": "{{count}} de fotografii",
+      "loadFailed": "Galeria nu a putut fi încărcată",
+      "empty": "Încă nu există fotografii pentru această petrecere.",
+      "openPhoto": "Deschide fotografia {{number}} a petrecerii",
+      "photoAlt": "Fotografia {{number}} a petrecerii",
+      "imageUnavailable": "Imagine indisponibilă",
+      "deletePhoto": "Șterge fotografia",
+      "confirmDelete": "Ștergi această fotografie din galeria petrecerii? Acțiunea nu poate fi anulată.",
+      "deleteFailed": "Fotografia nu a putut fi ștearsă: {{reason}}",
+      "deleted": "Fotografia a fost ștearsă."
+    },
+    "viewer": {
+      "label": "Vizualizator de fotografii",
+      "previous": "Imaginea anterioară",
+      "next": "Imaginea următoare",
+      "report": "Raportează fotografia",
+      "photo": "Fotografie",
+      "photoBy": "Fotografie de @{{handle}}",
+      "unknownUser": "Utilizator necunoscut",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "sunt permise doar imagini JPEG, PNG, GIF sau WebP",
+      "empty": "fișierul este gol",
+      "tooLarge": "{{size}} MB depășește limita de {{max}} MB",
+      "tooMany_one": "Poți încărca cel mult {{max}} fotografie odată (ai selectat {{selected}}).",
+      "tooMany_few": "Poți încărca cel mult {{max}} fotografii odată (ai selectat {{selected}}).",
+      "tooMany_other": "Poți încărca cel mult {{max}} de fotografii odată (ai selectat {{selected}}).",
+      "rejected": "Nu s-a încărcat nimic. Corectează aceste fișiere:",
+      "progress": "Se încarcă {{current}} din {{total}}…",
+      "networkError": "eroare de rețea",
+      "done_one": "{{amount}} fotografie încărcată.",
+      "done_few": "{{amount}} fotografii încărcate.",
+      "done_other": "{{amount}} de fotografii încărcate.",
+      "partlyFailed_one": "{{done}} {{amount}} nu a putut fi încărcată:",
+      "partlyFailed_few": "{{done}} {{amount}} nu au putut fi încărcate:",
+      "partlyFailed_other": "{{done}} {{amount}} nu au putut fi încărcate:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "conectează-te din nou",
+      "notAllowed": "nu ai voie să faci asta",
+      "notFound": "nu a fost găsit",
+      "tooLarge": "fișierul este prea mare",
+      "server": "eroare de server"
+    }
+  }
+}

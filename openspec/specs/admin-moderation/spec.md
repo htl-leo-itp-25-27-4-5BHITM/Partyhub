@@ -44,7 +44,7 @@ An admin SHALL be able to change the duration of an active suspension to any sup
 - **THEN** the system SHALL reject the change, keep the suspension as it was and point to lifting it
 
 ### Requirement: Suspended users see why and can do nothing else
-While a user is suspended, the backend SHALL refuse every request that needs an acting party user with a forbidden response that identifies the suspension and contains its end (or that it is permanent), its category and the message to the user, but not the internal note or the admin's identity. The suspended user SHALL be able to read their own suspension details. The browser SHALL show a suspension page instead of the app with the text "An admin suspended your account for <duration>", the reason, the end date and a logout. Push and e-mail notifications other than the suspension notice SHALL NOT be sent to a suspended user. When a suspension starts, the user SHALL receive an e-mail with the same information; a failure to send it SHALL NOT undo the suspension. A permanent suspension SHALL also disable the account in Keycloak and end its sessions; lifting a permanent suspension SHALL enable it again.
+While a user is suspended, the backend SHALL refuse every request that needs an acting party user with a forbidden response that identifies the suspension and contains its end (or that it is permanent), its category and the message to the user, but not the internal note or the admin's identity. The suspended user SHALL be able to read their own suspension details and to send, read and continue their appeal as described in the support-tickets capability; every other ticket request SHALL be refused with the suspension response. The browser SHALL show a suspension page instead of the app with the text "An admin suspended your account for <duration>", the reason, the end date, the appeal and a logout. Push and e-mail notifications other than the suspension notice SHALL NOT be sent to a suspended user. When a suspension starts, the user SHALL receive an e-mail with the same information; a failure to send it SHALL NOT undo the suspension. A permanent suspension SHALL also disable the account in Keycloak and end its sessions; lifting a permanent suspension SHALL enable it again.
 
 #### Scenario: Suspended user opens the app
 - **WHEN** a user who is suspended for 7 days signs in and opens PartyHub
@@ -121,7 +121,7 @@ When an admin suspends a user, cancels a party or deletes a photo that has open 
 - **THEN** the three reports SHALL be resolved as action taken and each reporter SHALL receive feedback
 
 ### Requirement: Every admin action is recorded in an audit log
-Every admin write action — suspend, change suspension, lift suspension, cancel party, delete photo, start report review, set report priority, resolve reports — SHALL be recorded in the same transaction as the action, with the admin's account identity and username, the action, the target type and ID, a snapshot of the target's display data, the category, the message to the user, the internal note, the affected objects (for example the canceled party IDs) and the time. An action whose audit entry cannot be written SHALL NOT take effect. Admins SHALL be able to browse the log newest first, filtered by action, target or admin, paged with at most 50 entries. The app SHALL offer no way to change or delete audit entries.
+Every admin write action — suspend, change suspension, lift suspension, cancel party, delete photo, start report review, set report priority, resolve reports, reply to a ticket, change a ticket's status — SHALL be recorded in the same transaction as the action, with the admin's account identity and username, the action, the target type (user, party, photo or ticket) and ID, a snapshot of the target's display data, the category, the message to the user, the internal note, the affected objects (for example the canceled party IDs) and the time. An action whose audit entry cannot be written SHALL NOT take effect. Admins SHALL be able to browse the log newest first, filtered by action, target or admin, paged with at most 50 entries. The app SHALL offer no way to change or delete audit entries.
 
 #### Scenario: Admin suspends a user
 - **WHEN** an admin suspends a user and two of their parties are canceled
@@ -134,6 +134,10 @@ Every admin write action — suspend, change suspension, lift suspension, cancel
 #### Scenario: Admin changes a report priority
 - **WHEN** an admin changes the priority of a reported party from low to high
 - **THEN** the audit log SHALL contain the party with the old and the new priority
+
+#### Scenario: Admin closes a ticket
+- **WHEN** an admin closes a user's ticket
+- **THEN** the audit log SHALL contain the ticket with its subject, the user's handle and the old and the new status
 
 ### Requirement: The suspension page reacts when the suspension ends
 While the suspension page is open, it SHALL check again when the shown end time has passed and, if the account is no longer suspended, SHALL show that the account is active again with a way back to PartyHub, without the user reloading the page.

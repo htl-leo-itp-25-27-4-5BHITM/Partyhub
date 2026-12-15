@@ -1,0 +1,57 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for tr. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "sen"
+  },
+  "terms": {
+    "party": [
+      "parti"
+    ],
+    "host": [
+      "düzenle",
+      "ev sahib"
+    ],
+    "guest": [
+      "misafir"
+    ],
+    "bring-along": [
+      "getir"
+    ],
+    "follow": [
+      "takip"
+    ],
+    "invitation": [
+      "davet"
+    ],
+    "inbox": [
+      "gelen kutu"
+    ],
+    "gallery": [
+      "galeri"
+    ],
+    "draft": [
+      "taslak"
+    ],
+    "fee": [
+      "ücret"
+    ],
+    "currency": [
+      "para birim"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "bildirim"
+    ],
+    "block": [
+      "engel"
+    ],
+    "report": [
+      "şikayet",
+      "bildir"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

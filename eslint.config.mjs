@@ -8,11 +8,10 @@
 //   per-line suppressions.
 // - no-restricted-syntax: formatting goes through format.js, never toLocale* or Intl directly.
 //
-// RULE_LEVEL is "warn" (report mode) while task group 8 migrates the app; task 8.7 switches it
-// to "error" and makes the step blocking in CI.
+// Both rules are errors; `npm run lint:i18n` is a blocking CI step.
 import i18next from 'eslint-plugin-i18next';
 
-const RULE_LEVEL = 'warn';
+const RULE_LEVEL = 'error';
 const APP = 'src/main/resources/META-INF/resources';
 
 const FORMATTING_MESSAGE = 'Format through window.partyhubFormat (format.js), not directly with Intl or toLocale*.';

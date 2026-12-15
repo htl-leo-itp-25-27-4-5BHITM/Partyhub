@@ -1,0 +1,69 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for pt-PT. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "impersonal / tu-free neutral forms, no \"você\"",
+    "forbidden": "(?<![\\p{L}\\p{M}])(você|vocês|Você|Vocês)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "festa"
+    ],
+    "host": [
+      "anfitri",
+      "organiz"
+    ],
+    "guest": [
+      "convidad"
+    ],
+    "bring-along": [
+      "levar"
+    ],
+    "follow": [
+      "segu",
+      "sigu"
+    ],
+    "invitation": [
+      "convit",
+      "convid"
+    ],
+    "inbox": [
+      "caixa de entrada"
+    ],
+    "gallery": [
+      "galeria"
+    ],
+    "draft": [
+      "rascunho"
+    ],
+    "fee": [
+      "entrada"
+    ],
+    "currency": [
+      "moeda"
+    ],
+    "profile": [
+      "perfil"
+    ],
+    "notification": [
+      "notifica"
+    ],
+    "block": [
+      "bloque"
+    ],
+    "report": [
+      "denunci",
+      "denúnci"
+    ]
+  },
+  "ignore": {},
+  "untranslated": [
+    "admin.audit.keycloak",
+    "admin.users.email",
+    "admin.priority.NORMAL",
+    "settings.overview.googleCalendar",
+    "settings.overview.outlook",
+    "settings.profile.eMail",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "Fii la curent cu evenimentele tale",
+      "notification": "Notificare",
+      "profilePicture": "Fotografie de profil",
+      "message": "Mesaj",
+      "justNow": "chiar acum",
+      "viewPartyDetails": "Vezi detaliile petrecerii",
+      "accept": "Acceptă",
+      "delete": "Șterge",
+      "newNotification": "Notificare nouă",
+      "userFallback": "Utilizatorul nr. {{id}}",
+      "empty": "Nicio notificare",
+      "openTicket": "Deschide tichetul"
+    },
+    "confirmDialog": {
+      "confirm": "Confirmă",
+      "message": "Sigur vrei să faci asta?",
+      "cancel": "Anulează"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "Un admin ți-a eliminat fotografia din „{{party}}”. Motiv: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub ți-a anulat petrecerea „{{party}}”. Motiv: {{category}}.",
+        "guest": "Petrecerea „{{party}}” a fost anulată de PartyHub. Motiv: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "Petrecerea „{{party}}” a fost anulată.",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "Mulțumim că l-ai raportat pe utilizatorul @{{label}}. Am verificat raportul și am luat măsuri.",
+          "noViolation": "Mulțumim că l-ai raportat pe utilizatorul @{{label}}. Am verificat raportul și nu am găsit nicio încălcare a regulilor noastre."
+        },
+        "party": {
+          "actionTaken": "Mulțumim că ai raportat petrecerea „{{label}}”. Am verificat raportul și am luat măsuri.",
+          "noViolation": "Mulțumim că ai raportat petrecerea „{{label}}”. Am verificat raportul și nu am găsit nicio încălcare a regulilor noastre."
+        },
+        "media": {
+          "actionTaken": "Mulțumim că ai raportat o fotografie din „{{label}}”. Am verificat raportul și am luat măsuri.",
+          "noViolation": "Mulțumim că ai raportat o fotografie din „{{label}}”. Am verificat raportul și nu am găsit nicio încălcare a regulilor noastre."
+        }
+      },
+      "support": {
+        "inProgress": "Echipa PartyHub lucrează la tichetul tău „{{subject}}”.",
+        "inProgressAppeal": "Echipa PartyHub lucrează la contestația ta.",
+        "answered": "Echipa PartyHub a răspuns la tichetul tău „{{subject}}”.",
+        "answeredAppeal": "Echipa PartyHub a răspuns la contestația ta.",
+        "closed": "Echipa PartyHub a închis tichetul tău „{{subject}}”.",
+        "closedAppeal": "Echipa PartyHub a închis contestația ta."
+      }
+    },
+    "invite": {
+      "received": "{{actor}} te-a invitat la „{{party}}”",
+      "receivedNoParty": "{{actor}} te-a invitat la un eveniment",
+      "sent": "{{actor}} i-a trimis lui {{recipient}} o invitație la {{party}}",
+      "sentNoParty": "{{actor}} i-a trimis lui {{recipient}} o invitație"
+    },
+    "follow": {
+      "request": "{{actor}} vrea să te urmărească",
+      "followsYou": "{{actor}} te urmărește acum.",
+      "requestAccepted": "{{actor}} ți-a acceptat cererea de urmărire.",
+      "unfollowed": "{{actor}} nu te mai urmărește."
+    },
+    "invitation": {
+      "received": "{{actor}} te-a invitat la petrecerea „{{party}}”",
+      "accepted": "{{actor}} a acceptat invitația ta la petrecerea „{{party}}”",
+      "declined": "{{actor}} a refuzat invitația ta la petrecerea „{{party}}”"
+    },
+    "party": {
+      "updated": "„{{party}}” a fost actualizată. Vezi noile detalii în PartyHub.",
+      "canceled": "Petrecerea „{{party}}” a fost anulată.",
+      "guestLeft": "{{actor}} a părăsit petrecerea „{{party}}”."
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}} va aduce {{amount}} × {{item}}.",
+      "pledged_few": "{{actor}} va aduce {{amount}} × {{item}}.",
+      "pledged_other": "{{actor}} va aduce {{amount}} × {{item}}.",
+      "pledgedWithUnit_one": "{{actor}} va aduce {{amount}} {{unit}} de {{item}}.",
+      "pledgedWithUnit_few": "{{actor}} va aduce {{amount}} {{unit}} de {{item}}.",
+      "pledgedWithUnit_other": "{{actor}} va aduce {{amount}} {{unit}} de {{item}}.",
+      "withdrawn": "{{actor}} nu mai aduce {{item}}."
+    },
+    "toast": {
+      "noParty": "Nu sunt disponibile informații despre petrecere",
+      "followAccepted": "Cerere de urmărire acceptată ✓",
+      "inviteAccepted": "Invitație acceptată ✓",
+      "acceptFailed": "Eroare la acceptare",
+      "removeFailed": "Notificarea nu a putut fi eliminată",
+      "followDeclined": "Cerere de urmărire refuzată",
+      "deleted": "Notificare ștearsă",
+      "inviteDeclined": "Invitație refuzată",
+      "declineFailed": "Eroare la refuzare"
+    },
+    "actions": {
+      "acceptInvite": "Acceptă invitația",
+      "acceptFollow": "Acceptă cererea de urmărire",
+      "dismissLabel": "Ignoră notificarea",
+      "dismiss": "Ignoră",
+      "decline": "Refuză"
+    },
+    "confirm": {
+      "declineTitle": "Refuzi invitația?",
+      "declineMessage": "Sigur vrei să refuzi această invitație?",
+      "declineSureTitle": "Refuzi sigur?",
+      "declineSureMessage": "Ești sigur? Această invitație va fi refuzată.",
+      "declineSure": "Da, refuză",
+      "deleteTitle": "Ștergi notificarea?",
+      "deleteMessage": "Sigur vrei să ștergi această notificare?",
+      "deleteSureTitle": "Ștergi definitiv?",
+      "deleteSureMessage": "Ești sigur? Această notificare va fi ștearsă definitiv.",
+      "deleteSure": "Da, șterge"
+    },
+    "groups": {
+      "open": "Cereri deschise",
+      "earlier": "Mai devreme",
+      "today": "Azi",
+      "yesterday": "Ieri"
+    }
+  }
+}

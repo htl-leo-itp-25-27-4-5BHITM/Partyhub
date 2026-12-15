@@ -1,17 +1,17 @@
-.party-social { display:grid;gap:16px;margin-top:16px;font:400 13px/1.4 var(--font-body);color:#f7f5fc; }
+.party-social { display:grid;gap:16px;margin-block-start:16px;font:400 13px/1.4 var(--font-body);color:#f7f5fc; }
 .social-host,.social-friends { display:grid;gap:7px; }
 .social-caption { color:#c6bfd7;font-size:12px; }
-.social-person { display:inline-flex;align-items:center;gap:9px;color:#f7f5fc!important;text-decoration:none;font-weight:600;min-height:36px;max-width:100%; }
+.social-person { display:inline-flex;align-items:center;gap:9px;color:#f7f5fc!important;text-decoration:none;font-weight:600;min-block-size:36px;max-inline-size:100%; }
 .social-person span { overflow-wrap:anywhere; }
 .social-person:hover { text-decoration:underline;text-underline-offset:3px; }
 .social-person:focus-visible { outline:2px solid #56f27c;outline-offset:3px;border-radius:6px; }
-.social-avatar { width:32px;height:32px;object-fit:cover;border-radius:50%;border:1px solid #aaa1bd;background:#2a2344;flex:none; }
+.social-avatar { inline-size:32px;block-size:32px;object-fit:cover;border-radius:50%;border:1px solid #aaa1bd;background:#2a2344;flex:none; }
 .social-friend-list { display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px; }
 .social-more { color:#c6bfd7;font-size:12px; }
-.pin-friends { position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;padding:2px 5px 2px 2px;border:2px solid #fff;outline:1px solid #1a1040;border-radius:16px;background:#1a1040;color:#fff;box-shadow:0 3px 8px #08051440;font:700 11px/1 var(--font-body); }
-.pin-friends .social-avatar { width:18px;height:18px;min-width:18px;border:1px solid #fff;margin:0; }
+.pin-friends { position:absolute;inset-block-end:-13px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;padding:2px 5px 2px 2px;border:2px solid #fff;outline:1px solid #1a1040;border-radius:16px;background:#1a1040;color:#fff;box-shadow:0 3px 8px #08051440;font:700 11px/1 var(--font-body); }
+.pin-friends .social-avatar { inline-size:18px;block-size:18px;min-inline-size:18px;border:1px solid #fff;margin:0; }
 .event-pin .pin-friends { pointer-events:none; }
-.event-cluster .cluster-friends { position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:auto;height:22px;min-width:26px;padding:0 6px;border:2px solid #fff;border-radius:12px;background:#1a1040;color:#fff;outline:1px solid #1a1040;font:700 11px/1 var(--font-body);white-space:nowrap; }
+.event-cluster .cluster-friends { position:absolute;inset-block-end:-12px;transform:translateX(-50%);inline-size:auto;block-size:22px;min-inline-size:26px;padding:0 6px;border:2px solid #fff;border-radius:12px;background:#1a1040;color:#fff;outline:1px solid #1a1040;font:700 11px/1 var(--font-body);white-space:nowrap; }
 /* Keep the selected event above Leaflet controls and compact on small screens. */
 .map-selection { z-index:1100; }
 .map-selection .social-host { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
@@ -22,13 +22,16 @@
 }
 /* Single-party preview: event facts first, social context grouped below. */
 .map-selection .map-event { padding:20px; }
-.map-selection .map-event__title { padding-right:36px;font-size:21px;line-height:1.25; }
-.map-selection .map-event__meta { gap:8px;margin-top:12px; }
-.map-selection .map-event__time { display:inline;margin-left:8px;color:#f7f5fc;font-weight:600; }
-.map-selection .party-social { margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);gap:12px; }
+.map-selection .map-event__title { padding-inline-end:36px;font-size:21px;line-height:1.25; }
+.map-selection .map-event__meta { gap:8px;margin-block-start:12px; }
+.map-selection .map-event__time { display:inline;margin-inline-start:8px;color:#f7f5fc;font-weight:600; }
+.map-selection .party-social { margin-block-start:16px;padding-block-start:14px;border-block-start:1px solid var(--border-soft);gap:12px; }
 .map-selection .social-host { display:flex;align-items:center;gap:10px; }
 .map-selection .social-caption { font-size:12px; }
 .map-selection .social-friend-list { gap:6px 12px; }
-.map-selection .social-friends .social-person { min-height:28px;font-size:12px; }
-.map-selection .social-friends .social-avatar { width:24px;height:24px; }
-.map-selection .map-event__footer { margin-top:14px;padding-top:0;border-top:0; }
+.map-selection .social-friends .social-person { min-block-size:28px;font-size:12px; }
+.map-selection .social-friends .social-avatar { inline-size:24px;block-size:24px; }
+.map-selection .map-event__footer { margin-block-start:14px;padding-block-start:0;border-block-start:0; }
+
+/* stylelint-disable-next-line logical-css/require-logical-properties -- centred with translateX(-50%), the same in both directions */
+.pin-friends, .event-cluster .cluster-friends { left: 50%; }

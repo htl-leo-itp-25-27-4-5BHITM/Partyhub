@@ -13,14 +13,14 @@
 //   whose first segment is no catalog area belong to local prefixing helpers and are skipped).
 // <script>, <style>, <noscript> and SVG internals are exempt; so are brand names in ALLOWED_TEXT
 // and elements marked translate="no" (data placeholders, language endonyms, demo credentials).
-// Without --strict the script only reports (task group 8 migrates the app); with it, any finding
-// exits non-zero.
+// Without --strict the script only reports; with it (as in `npm run lint:i18n` and CI), any
+// finding exits non-zero.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'parse5';
 import { WEB, ROOT, listFiles } from './lib.mjs';
 
-const TEXT_ATTRIBUTES = ['aria-label', 'aria-description', 'title', 'alt', 'placeholder'];
+const TEXT_ATTRIBUTES = ['aria-label', 'aria-description', 'title', 'alt', 'placeholder', 'data-label', 'data-empty-label'];
 const META_TEXT = new Set(['description', 'og:title', 'og:description', 'twitter:title', 'twitter:description']);
 const SKIPPED = new Set(['script', 'style', 'noscript', 'svg', 'template']);
 const ALLOWED_TEXT = new Set(['PartyHub', '© OpenStreetMap']);

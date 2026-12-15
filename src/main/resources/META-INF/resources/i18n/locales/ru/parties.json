@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "Все вечеринки",
+      "discoverAmazingEventsNear": "Находи классные события рядом",
+      "createNewParty": "Новая вечеринка",
+      "partyFilters": "Фильтры вечеринок",
+      "filter": "Фильтр",
+      "all": "Все",
+      "public": "Открытые",
+      "private": "Закрытые",
+      "invited": "Приглашения",
+      "hosted": "Организую",
+      "free": "Бесплатные",
+      "sort": "Сортировка",
+      "soonest": "Ближайшие",
+      "newest": "Новые",
+      "title": "Название",
+      "loadingParties": "Загружаем вечеринки…",
+      "loadFailed": "Ошибка при загрузке вечеринок. Попробуй ещё раз.",
+      "noMatches": "Нет вечеринок, подходящих под фильтры.",
+      "untitled": "Вечеринка без названия",
+      "hostingTitle": "Ты организатор этой вечеринки",
+      "hostedByYou": "Ты организатор",
+      "locationTba": "Место уточняется",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Дата уточняется",
+      "todayAt": "Сегодня, {{time}}",
+      "tomorrowAt": "Завтра, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "Черновики ({{count}})"
+    }
+  }
+}

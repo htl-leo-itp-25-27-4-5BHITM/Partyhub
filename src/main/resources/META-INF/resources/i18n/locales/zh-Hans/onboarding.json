@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "正在加载派对…",
+      "failed": "无法加载派对。请重新加载后重试。",
+      "empty": "没有匹配的派对。试试修改你的兴趣。",
+      "untitled": "派对",
+      "view": "查看派对",
+      "viewNamed": "查看 {{party}}"
+    },
+    "backToInterests": "返回兴趣",
+    "backToStart": "返回开始",
+    "skip": "跳过设置",
+    "done": {
+      "button": "完成",
+      "generic": "一切就绪。",
+      "published": "你的第一个派对已发布。",
+      "saved": "派对已保存到你的收藏。",
+      "joined": "你已加入这个派对。"
+    },
+    "choose": {
+      "title": "开始使用",
+      "find": "找派对",
+      "host": "主办派对"
+    },
+    "interests": {
+      "title": "你喜欢什么？",
+      "liveMusic": "现场音乐",
+      "djNights": "DJ 之夜",
+      "meetups": "聚会交流",
+      "show": "显示派对"
+    },
+    "findProgress": "找派对 · 第 {{step}} 步，共 {{total}} 步",
+    "hostProgress": "主办派对 · 第 {{step}} 步，共 {{total}} 步",
+    "browse": {
+      "forYou": "为你推荐",
+      "upcoming": "即将举行的派对"
+    },
+    "host": {
+      "title": "主办派对",
+      "create": "创建派对",
+      "drafts": "打开草稿"
+    },
+    "party": {
+      "title": "收藏或加入",
+      "save": "去收藏",
+      "join": "去加入",
+      "back": "返回派对"
+    }
+  }
+}

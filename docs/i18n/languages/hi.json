@@ -1,0 +1,88 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for hi. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "आप",
+    "forbidden": "(?<![\\p{L}\\p{M}])(तुम|तू|तुम्हारा|तुम्हारी|तुम्हारे|तेरा|तेरी)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "पार्टी",
+      "पार्टियाँ",
+      "पार्टियां",
+      "पार्टियों"
+    ],
+    "host": [
+      "होस्ट",
+      "मेज़बान",
+      "मेजबान"
+    ],
+    "guest": [
+      "मेहमान",
+      "अतिथि"
+    ],
+    "bring-along": [
+      "लाने",
+      "लाएं",
+      "लाएँ",
+      "लाना",
+      "लाई"
+    ],
+    "follow": [
+      "फ़ॉलो",
+      "फॉलो"
+    ],
+    "invitation": [
+      "आमंत्र",
+      "निमंत्र"
+    ],
+    "inbox": [
+      "इनबॉक्स"
+    ],
+    "gallery": [
+      "गैलरी"
+    ],
+    "draft": [
+      "ड्राफ़्ट",
+      "ड्राफ्ट",
+      "मसौद"
+    ],
+    "fee": [
+      "शुल्क",
+      "फ़ीस",
+      "फीस"
+    ],
+    "currency": [
+      "मुद्रा"
+    ],
+    "profile": [
+      "प्रोफ़ाइल",
+      "प्रोफाइल"
+    ],
+    "notification": [
+      "सूचना",
+      "नोटिफ़",
+      "नोटिफ"
+    ],
+    "block": [
+      "ब्लॉक"
+    ],
+    "report": [
+      "रिपोर्ट"
+    ]
+  },
+  "ignore": {},
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "admin.audit.keycloak",
+    "settings.overview.outlook",
+    "browserContinueAnswer",
+    "console-accept",
+    "nfc",
+    "totpAppFreeOTPName",
+    "totpAppGoogleName",
+    "totpAppMicrosoftAuthenticatorName",
+    "usb",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty"
+  ]
+}

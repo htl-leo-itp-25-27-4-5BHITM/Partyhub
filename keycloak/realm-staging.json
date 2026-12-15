@@ -9,7 +9,17 @@
   "duplicateEmailsAllowed": false,
   "internationalizationEnabled": true,
   "supportedLocales": [
-    "en"
+    "en",
+    "de",
+    "fr",
+    "es",
+    "it",
+    "pt",
+    "ro",
+    "ru",
+    "ar",
+    "zh-Hans",
+    "hi"
   ],
   "defaultLocale": "en",
   "requiredActions": [

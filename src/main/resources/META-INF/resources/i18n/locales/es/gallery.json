@@ -1,0 +1,63 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Galería de la fiesta",
+      "n0Photos": "0 fotos",
+      "galleryActions": "Acciones de la galería",
+      "addPhotos": "Añadir fotos",
+      "logInToAdd": "Inicia sesión para añadir fotos",
+      "loadingGallery": "Cargando galería...",
+      "uploadsClosed": "La subida de fotos se cerró 48 horas después del final de la fiesta.",
+      "noPartyId": "No se ha indicado ningún ID de fiesta",
+      "lockedText": "Solo el anfitrión y los invitados que se han unido pueden ver las fotos de esta fiesta privada.",
+      "joinToSee": "Únete a la fiesta para ver la galería",
+      "photoCount_one": "{{count}} foto",
+      "photoCount_many": "{{count}} fotos",
+      "photoCount_other": "{{count}} fotos",
+      "loadFailed": "No se ha podido cargar la galería",
+      "empty": "Aún no hay fotos de esta fiesta.",
+      "openPhoto": "Abrir foto {{number}} de la fiesta",
+      "photoAlt": "Foto {{number}} de la fiesta",
+      "imageUnavailable": "Imagen no disponible",
+      "deletePhoto": "Eliminar foto",
+      "confirmDelete": "¿Eliminar esta foto de la galería de la fiesta? No se puede deshacer.",
+      "deleteFailed": "No se ha podido eliminar la foto: {{reason}}",
+      "deleted": "Foto eliminada."
+    },
+    "viewer": {
+      "label": "Visor de fotos",
+      "previous": "Imagen anterior",
+      "next": "Imagen siguiente",
+      "report": "Denunciar foto",
+      "photo": "Foto",
+      "photoBy": "Foto de @{{handle}}",
+      "unknownUser": "Usuario desconocido",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "solo se permiten imágenes JPEG, PNG, GIF o WebP",
+      "empty": "el archivo está vacío",
+      "tooLarge": "{{size}} MB supera los {{max}} MB",
+      "tooMany_one": "Puedes subir como máximo {{max}} fotos a la vez (has seleccionado {{selected}}).",
+      "tooMany_many": "Puedes subir como máximo {{max}} fotos a la vez (has seleccionado {{selected}}).",
+      "tooMany_other": "Puedes subir como máximo {{max}} fotos a la vez (has seleccionado {{selected}}).",
+      "rejected": "No se ha subido nada. Corrige estos archivos:",
+      "progress": "Subiendo {{current}} de {{total}}…",
+      "networkError": "error de red",
+      "done_one": "{{amount}} foto subida.",
+      "done_many": "{{amount}} fotos subidas.",
+      "done_other": "{{amount}} fotos subidas.",
+      "partlyFailed_one": "{{done}} No se ha podido subir {{amount}}:",
+      "partlyFailed_many": "{{done}} No se han podido subir {{amount}}:",
+      "partlyFailed_other": "{{done}} No se han podido subir {{amount}}:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "vuelve a iniciar sesión",
+      "notAllowed": "no tienes permiso para hacer esto",
+      "notFound": "no encontrado",
+      "tooLarge": "el archivo es demasiado grande",
+      "server": "error del servidor"
+    }
+  }
+}

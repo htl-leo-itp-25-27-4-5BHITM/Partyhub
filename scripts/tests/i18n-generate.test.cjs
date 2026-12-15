@@ -33,6 +33,8 @@ test('a registry change without regeneration fails --check, regeneration fixes i
   try {
     const registryFile = path.join(dir, web, 'i18n/registry.json');
     const registry = JSON.parse(fs.readFileSync(registryFile, 'utf8'));
+    // Start from English only, whatever the real registry has completed.
+    for (const l of registry.languages) if (l.code !== 'en') { l.status = 'incomplete'; delete l.review; }
     Object.assign(registry.languages.find(l => l.code === 'nb'),
       { status: 'complete', review: { by: 'test', date: '2026-12-13' } });
     fs.writeFileSync(registryFile, JSON.stringify(registry, null, 2));

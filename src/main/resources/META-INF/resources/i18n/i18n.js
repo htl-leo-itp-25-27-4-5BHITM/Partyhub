@@ -20,7 +20,8 @@
   const i18next = window.i18next;
   const root = document.documentElement;
   const FALLBACK = registry.defaultLocale || "en";
-  const TEXT_ATTRIBUTES = new Set(["aria-label", "aria-description", "title", "alt", "placeholder", "content"]);
+  const TEXT_ATTRIBUTES = new Set(["aria-label", "aria-description", "title", "alt", "placeholder", "content",
+    "data-label", "data-empty-label"]);
   const isDev = ["localhost", "127.0.0.1"].includes(window.location?.hostname);
   const listeners = new Set();
 
@@ -41,10 +42,23 @@
     }
   }
 
+  // i18next option names that are not interpolation values.
+  const RESERVED_OPTIONS = new Set(["context", "defaultValue", "lng", "lngs", "ns", "fallbackLng", "keySeparator", "nsSeparator", "postProcess", "joinArrays", "replace"]);
+
+  /** Wraps string values in FSI…PDI so a name or number in another script keeps its own direction inside the sentence. */
+  function isolateValues(options) {
+    if (!options) return options;
+    const result = { ...options };
+    for (const [name, value] of Object.entries(options)) {
+      if (typeof value === "string" && value && !RESERVED_OPTIONS.has(name)) result[name] = `\u2068${value}\u2069`;
+    }
+    return result;
+  }
+
   /** Translated text for text sinks. Interpolated values are inserted raw because the sink is text. */
   function t(key, options) {
     if (!i18next?.isInitialized) return String(key);
-    const text = i18next.t(key, { ...options, interpolation: { ...(options?.interpolation), escapeValue: false } });
+    const text = i18next.t(key, { ...isolateValues(options), interpolation: { ...(options?.interpolation), escapeValue: false } });
     if (isDev && !i18next.exists(key, { ...options, lngs: [current] })) {
       warn(`missing key "${key}" for ${current} (namespaces ${boot.namespaces.join(", ")})`);
     }

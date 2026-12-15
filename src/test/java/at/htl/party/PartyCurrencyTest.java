@@ -45,7 +45,8 @@ public class PartyCurrencyTest extends TestBase {
     }
 
     private static String body(String title, Object fee, String currency) {
-        String start = LocalDateTime.now().plusDays(3).withNano(0).toString();
+        // A fixed pattern: LocalDateTime.toString() drops ":00" seconds, which the API rejects.
+        String start = LocalDateTime.now().plusDays(3).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
         return "{\"title\":\"" + title + "\",\"time_start\":\"" + start + "\",\"latitude\":48.3,\"longitude\":14.3,"
                 + "\"location_address\":\"Linz\",\"visibility\":\"PUBLIC\""
                 + (fee == null ? "" : ",\"fee\":" + fee)

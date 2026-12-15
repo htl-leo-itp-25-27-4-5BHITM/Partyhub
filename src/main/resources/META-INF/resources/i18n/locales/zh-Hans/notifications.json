@@ -1,0 +1,117 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "随时了解你的活动动态",
+      "notification": "通知",
+      "profilePicture": "头像",
+      "message": "消息",
+      "justNow": "刚刚",
+      "viewPartyDetails": "查看派对详情",
+      "accept": "接受",
+      "delete": "删除",
+      "newNotification": "新通知",
+      "userFallback": "用户 #{{id}}",
+      "empty": "没有通知",
+      "openTicket": "打开工单"
+    },
+    "confirmDialog": {
+      "confirm": "确认",
+      "message": "确定要这样做吗？",
+      "cancel": "取消"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "管理员移除了你在“{{party}}”中的照片。原因：{{category}}。",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub 取消了你的派对“{{party}}”。原因：{{category}}。",
+        "guest": "派对“{{party}}”已被 PartyHub 取消。原因：{{category}}。"
+      },
+      "partyCanceledHostUnavailable": "派对“{{party}}”已取消。",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "感谢你举报用户 @{{label}}。我们已审核并采取了措施。",
+          "noViolation": "感谢你举报用户 @{{label}}。我们已审核，未发现违反规则的情况。"
+        },
+        "party": {
+          "actionTaken": "感谢你举报派对“{{label}}”。我们已审核并采取了措施。",
+          "noViolation": "感谢你举报派对“{{label}}”。我们已审核，未发现违反规则的情况。"
+        },
+        "media": {
+          "actionTaken": "感谢你举报“{{label}}”中的一张照片。我们已审核并采取了措施。",
+          "noViolation": "感谢你举报“{{label}}”中的一张照片。我们已审核，未发现违反规则的情况。"
+        }
+      },
+      "support": {
+        "inProgress": "PartyHub 团队正在处理你的工单“{{subject}}”。",
+        "inProgressAppeal": "PartyHub 团队正在处理你的申诉。",
+        "answered": "PartyHub 团队已回复你的工单“{{subject}}”。",
+        "answeredAppeal": "PartyHub 团队已回复你的申诉。",
+        "closed": "PartyHub 团队已关闭你的工单“{{subject}}”。",
+        "closedAppeal": "PartyHub 团队已关闭你的申诉。"
+      }
+    },
+    "invite": {
+      "received": "{{actor}} 邀请你参加“{{party}}”",
+      "receivedNoParty": "{{actor}} 邀请你参加一个活动",
+      "sent": "{{actor}} 向 {{recipient}} 发送了 {{party}} 的邀请",
+      "sentNoParty": "{{actor}} 向 {{recipient}} 发送了邀请"
+    },
+    "follow": {
+      "request": "{{actor}} 想关注你",
+      "followsYou": "{{actor}} 关注了你。",
+      "requestAccepted": "{{actor}} 接受了你的关注请求。",
+      "unfollowed": "{{actor}} 取消关注了你。"
+    },
+    "invitation": {
+      "received": "{{actor}} 邀请你参加派对“{{party}}”",
+      "accepted": "{{actor}} 接受了你的派对“{{party}}”邀请",
+      "declined": "{{actor}} 拒绝了你的派对“{{party}}”邀请"
+    },
+    "party": {
+      "updated": "“{{party}}”已更新。请在 PartyHub 中查看最新详情。",
+      "canceled": "派对“{{party}}”已取消。",
+      "guestLeft": "{{actor}} 退出了派对“{{party}}”。"
+    },
+    "bringAlong": {
+      "pledged_other": "{{actor}} 会带 {{amount}} 份{{item}}。",
+      "pledgedWithUnit_other": "{{actor}} 会带 {{amount}} {{unit}}{{item}}。",
+      "withdrawn": "{{actor}} 不再带{{item}}了。"
+    },
+    "toast": {
+      "noParty": "没有派对信息",
+      "followAccepted": "已接受关注请求 ✓",
+      "inviteAccepted": "已接受邀请 ✓",
+      "acceptFailed": "接受时出错",
+      "removeFailed": "无法移除该通知",
+      "followDeclined": "已拒绝关注请求",
+      "deleted": "通知已删除",
+      "inviteDeclined": "已拒绝邀请",
+      "declineFailed": "拒绝时出错"
+    },
+    "actions": {
+      "acceptInvite": "接受邀请",
+      "acceptFollow": "接受关注请求",
+      "dismissLabel": "忽略通知",
+      "dismiss": "忽略",
+      "decline": "拒绝"
+    },
+    "confirm": {
+      "declineTitle": "拒绝邀请？",
+      "declineMessage": "确定要拒绝这个邀请吗？",
+      "declineSureTitle": "确定拒绝？",
+      "declineSureMessage": "确定吗？这个邀请将被拒绝。",
+      "declineSure": "是，拒绝",
+      "deleteTitle": "删除通知？",
+      "deleteMessage": "确定要删除这条通知吗？",
+      "deleteSureTitle": "永久删除？",
+      "deleteSureMessage": "确定吗？这条通知将被永久删除。",
+      "deleteSure": "是，删除"
+    },
+    "groups": {
+      "open": "待处理请求",
+      "earlier": "更早",
+      "today": "今天",
+      "yesterday": "昨天"
+    }
+  }
+}

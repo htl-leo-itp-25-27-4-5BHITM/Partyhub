@@ -1,0 +1,44 @@
+{
+  "home": {
+    "map": {
+      "pageTitle": "PartyHub – 首页",
+      "findYourNextParty": "找到你的下一个派对",
+      "searchPartiesOrLocations": "搜索派对或地点",
+      "partyMap": "派对地图",
+      "partyDates": "派对日期",
+      "next14Days": "未来 14 天",
+      "today": "今天",
+      "thisWeekend": "本周末",
+      "showAllResults": "显示全部结果",
+      "upcomingPartiesMap": "即将举行的派对地图",
+      "selectedParty": "已选派对",
+      "closePartyPreview": "关闭派对预览",
+      "subtitle": "直接在地图上发现即将举行的派对。",
+      "tilesFailed": "地图不可用。请检查网络连接后重新加载。",
+      "locate": "回到你的位置",
+      "untitledParty": "派对 #{{id}}",
+      "freeEntry": "免费入场",
+      "viewParty": "查看派对",
+      "loadFailed": "派对加载失败。请重新加载后重试。",
+      "cluster_other": "{{count}} 个派对。放大查看。",
+      "clusterWithFriends_other": "{{count}} 个派对。放大查看。其中 {{friends}} 个有好友参加。",
+      "withFriends_other": "{{count}} 个有好友参加",
+      "marker": "{{party}}，{{day}} {{time}}",
+      "markerWithFriends_other": "{{party}}，{{day}} {{time}}，{{count}} 位好友参加",
+      "searchResults_other": "未来 14 天地图上有 {{count}} 个派对",
+      "noMatches": "没有符合条件的派对。试试其他日期或搜索词。",
+      "yourLocation": "你的位置",
+      "zoomIn": "放大",
+      "zoomOut": "缩小"
+    },
+    "placeholder": {
+      "pageTitle": "首页",
+      "welcomeToPartyhub": "欢迎来到 PartyHub",
+      "myLeafletMap": "我的 Leaflet 地图",
+      "note": "欢迎——这是首页的占位页面。",
+      "startingPoint": "起点",
+      "latitude": "纬度：{{value}}",
+      "longitude": "经度：{{value}}"
+    }
+  }
+}

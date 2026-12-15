@@ -136,7 +136,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   $("ticketMessage").addEventListener("input", () => counter($("ticketMessage"), $("ticketMessageCount")));
   $("replyMessage").addEventListener("input", () => counter($("replyMessage"), $("replyMessageCount")));
-  $("newTicketButton").addEventListener("click", () => go("new=1"));
+  $("newTicketButton").addEventListener("click", () => go(new URLSearchParams({ new: "1" }).toString()));
   $("cancelTicket").addEventListener("click", () => go(""));
 
   /** Shows a field error next to the field; returns whether the value may be sent. */

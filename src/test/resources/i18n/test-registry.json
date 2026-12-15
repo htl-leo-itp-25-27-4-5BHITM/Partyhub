@@ -9,6 +9,7 @@
     { "code": "es", "dir": "ltr", "status": "complete" },
     { "code": "nb", "dir": "ltr", "keycloak": "no", "status": "complete" },
     { "code": "zh-Hans", "dir": "ltr", "keycloak": "zh-CN", "status": "complete" },
+    { "code": "eo", "dir": "ltr", "status": "complete" },
     { "code": "ko", "dir": "ltr", "status": "incomplete" }
   ]
 }

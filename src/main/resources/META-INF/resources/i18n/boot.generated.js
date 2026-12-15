@@ -20,7 +20,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "de",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "fr",
@@ -30,7 +30,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "fr",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "es",
@@ -40,7 +40,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "es",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "it",
@@ -50,7 +50,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "it",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "pt-PT",
@@ -62,7 +62,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "aliases": [
         "pt"
       ],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "nl",
@@ -122,7 +122,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "ro",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "bg",
@@ -172,7 +172,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "ru",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "ar",
@@ -182,7 +182,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "rtl",
       "keycloak": "ar",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "he",
@@ -204,7 +204,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "aliases": [
         "zh"
       ],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "ja",
@@ -234,7 +234,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "hi",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "sv",
@@ -282,7 +282,187 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
   ],
   "catalogs": {
     "en": {
-      "version": "e22eba0048",
+      "version": "73e0bf2e5f",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "de": {
+      "version": "a1974dd336",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "fr": {
+      "version": "1675a41adf",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "es": {
+      "version": "90613a3804",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "it": {
+      "version": "1c47d7aa27",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "pt-PT": {
+      "version": "260d3e92d6",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "ro": {
+      "version": "092f41c335",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "ru": {
+      "version": "6c35d457ad",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "ar": {
+      "version": "5b2b5ae809",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "zh-Hans": {
+      "version": "b815a04b93",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "hi": {
+      "version": "663dbc6200",
       "namespaces": [
         "addParty",
         "admin",

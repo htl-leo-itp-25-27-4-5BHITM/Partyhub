@@ -1,0 +1,59 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for bg. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "ти",
+    "forbidden": "(?<![\\p{L}\\p{M}])(Вие|Вас|Ваш|Ваша|Ваше|Вашия|Вашите|Ви)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "парти"
+    ],
+    "host": [
+      "домакин",
+      "организ"
+    ],
+    "guest": [
+      "гост"
+    ],
+    "bring-along": [
+      "донес"
+    ],
+    "follow": [
+      "следв",
+      "следов"
+    ],
+    "invitation": [
+      "покан"
+    ],
+    "inbox": [
+      "входящ"
+    ],
+    "gallery": [
+      "галери"
+    ],
+    "draft": [
+      "чернов"
+    ],
+    "fee": [
+      "такс",
+      "вход"
+    ],
+    "currency": [
+      "валут"
+    ],
+    "profile": [
+      "профил"
+    ],
+    "notification": [
+      "извест"
+    ],
+    "block": [
+      "блок"
+    ],
+    "report": [
+      "сигнал"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}
