@@ -112,7 +112,7 @@ public class AdminReportResource {
         if (inReview == 0) {
             return nothingPending();
         }
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.START_REPORT_REVIEW, type.get(), targetId,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.START_REPORT_REVIEW, at.htl.moderation.AuditTarget.of(type.get()), targetId,
                 reviewService.snapshot(type.get(), targetId), null, null, null, Map.of("reports", inReview)), now);
         return ok(Map.of("inReview", inReview));
     }
@@ -134,7 +134,7 @@ public class AdminReportResource {
         if (change.isEmpty()) {
             return nothingPending();
         }
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.SET_REPORT_PRIORITY, type.get(), targetId,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.SET_REPORT_PRIORITY, at.htl.moderation.AuditTarget.of(type.get()), targetId,
                 reviewService.snapshot(type.get(), targetId), null, null, null,
                 Map.of("previousPriority", change.get().previous().name(), "priority", change.get().priority().name(),
                         "manual", change.get().manual())), LocalDateTime.now());
@@ -159,7 +159,7 @@ public class AdminReportResource {
         if (resolved == 0) {
             return nothingPending();
         }
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.RESOLVE_REPORTS, type.get(), targetId,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.RESOLVE_REPORTS, at.htl.moderation.AuditTarget.of(type.get()), targetId,
                 reviewService.snapshot(type.get(), targetId), null, null, note,
                 Map.of("reports", resolved, "outcome", request.outcome().name())), now);
         return ok(Map.of("resolved", resolved));

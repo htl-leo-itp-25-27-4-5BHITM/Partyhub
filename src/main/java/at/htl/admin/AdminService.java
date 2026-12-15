@@ -112,8 +112,11 @@ public class AdminService {
                 .setParameter("now", now)
                 .setParameter("assumedEnd", now.minusHours(ModerationService.ASSUMED_PARTY_HOURS))
                 .getSingleResult();
+        long waitingTickets = em.createQuery("SELECT COUNT(t) FROM SupportTicket t WHERE t.status IN :waiting", Long.class)
+                .setParameter("waiting", java.util.List.of(at.htl.support.TicketStatus.OPEN, at.htl.support.TicketStatus.IN_PROGRESS))
+                .getSingleResult();
         return new Totals(users, parties, parties - privateParties, privateParties, joins,
-                ((Number) active[0]).longValue(), ((Number) active[1]).longValue());
+                ((Number) active[0]).longValue(), ((Number) active[1]).longValue(), waitingTickets);
     }
 
     private long count(String jpql) {

@@ -978,7 +978,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         card.classList.add(`status-${String(item.status ?? "PENDING").toLowerCase()}`);
       }
 
-      if (viewBtn) {
+      const ticketId = String(item.textKey || "").startsWith("notifications.system.support.")
+        && /^[1-9][0-9]{0,18}$/.test(String(item.textParams?.ticket ?? "")) ? item.textParams.ticket : null;
+
+      if (viewBtn && ticketId) {
+        // Support answers lead to the ticket instead of a party.
+        viewBtn.style.display = "";
+        viewBtn.setAttribute("aria-label", t("notifications.page.openTicket"));
+        viewBtn.setAttribute("title", t("notifications.page.openTicket"));
+        viewBtn.removeAttribute("data-i18n-attr");
+        viewBtn.addEventListener("click", () => {
+          window.location.href = `/settings/support.html?ticket=${ticketId}`;
+        });
+      } else if (viewBtn) {
         if ((item.type === "invite" || item.type === "notification") && item.partyId) {
           viewBtn.style.display = "";
           viewBtn.addEventListener("click", () => {

@@ -109,6 +109,8 @@ public class AccountDeletionResource {
             "delete from FollowEvent where follower.id = :id or followed.id = :id",
             "delete from UserBlock where blockerId = :id or blockedId = :id",
             "delete from ContentReport where reporter.id = :id",
+            "delete from SupportMessage where ticket.id in (select t.id from SupportTicket t where t.user.id = :id)",
+            "delete from SupportTicket where user.id = :id",
             "delete from UserSuspension where user.id = :id",
             "delete from QrLogin where userId = :id",
             "delete from EmailChangeAttempt where userId = :id",

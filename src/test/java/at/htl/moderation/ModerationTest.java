@@ -475,7 +475,7 @@ class ModerationTest extends TestBase {
         // The audit entry joins the action's transaction: it cannot be written on its own.
         AdminAuditLog log = io.quarkus.arc.Arc.container().instance(AdminAuditLog.class).get();
         assertThrows(jakarta.transaction.TransactionalException.class, () -> log.record(new AdminAuditLog.Entry(
-                AdminAction.Type.LIFT_SUSPENSION, at.htl.report.ReportTargetType.USER, 1, null, null, null, null, null),
+                AdminAction.Type.LIFT_SUSPENSION, at.htl.moderation.AuditTarget.USER, 1, null, null, null, null, null),
                 LocalDateTime.now()));
     }
 }

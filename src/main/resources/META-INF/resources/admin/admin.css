@@ -276,3 +276,16 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-account-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .admin-account-item > div { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
 .admin-account-item p { margin: 2px 0 0; }
+
+/* Support tickets */
+.admin-ticket-status { margin-inline-end: 8px; font-weight: 600; }
+.admin-ticket-status[data-status="OPEN"] { border-color: transparent; background: var(--admin-accent); color: #fff; }
+.admin-ticket-status[data-status="IN_PROGRESS"] { border-color: var(--admin-accent); color: var(--admin-accent); }
+.admin-ticket-status[data-status="CLOSED"] { color: var(--admin-muted); }
+.admin-ticket-conversation { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.admin-ticket-message { padding: 8px 12px; border: 1px solid var(--admin-border); border-radius: 10px; }
+.admin-ticket-message.from-team { border-color: var(--admin-accent); margin-inline-start: 24px; }
+.admin-ticket-message .admin-meta { margin: 0; }
+.admin-ticket-suspension { margin: 8px 0 12px; }
+.admin-ticket-suspension h3 { margin: 0 0 4px; }
+.admin-ticket-suspension p { margin: 0; }

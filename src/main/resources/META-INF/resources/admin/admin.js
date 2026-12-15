@@ -68,6 +68,8 @@
     });
 
     accountSettings = window.createAdminAccountSettings({ el, button, formatDateTime, setStatus, failureText, requestError });
+    tickets = window.createAdminTickets({ el, button, textarea, formatDateTime, formatNumber, setStatus, failureText, requestError,
+      decode, renderPagerFor, openUser: (id) => { selectTab($("tab-users")); showDetail("users", id); } });
     if (new URLSearchParams(window.location.search).get("tab") === "settings") selectTab($("tab-settings"), accountSettings.takeResult());
     loadOverview();
   });
@@ -75,6 +77,7 @@
   // ---------- navigation ----------
 
   let accountSettings = null;
+  let tickets = null;
 
   function selectTab(tab, message) {
     document.querySelectorAll(".admin-tabs [role=tab]").forEach((other) => {
@@ -88,6 +91,7 @@
     if (tab.id === "tab-users" && !$("userResults").childElementCount) runSearch("users", "", 0);
     if (tab.id === "tab-parties" && !$("partyResults").childElementCount) runSearch("parties", "", 0);
     if (tab.id === "tab-reports") loadReports(reports.page);
+    if (tab.id === "tab-tickets") tickets.load();
     if (tab.id === "tab-audit") loadAudit(audit.page);
     if (tab.id === "tab-settings") accountSettings.load(message);
   }
@@ -725,10 +729,12 @@
   function auditItem(a) {
     const item = el("li", "admin-report-item");
     const snapshot = a.snapshot || {};
-    const target = snapshot.title || snapshot.partyTitle || snapshot.handle || snapshot.label || `#${a.targetId}`;
+    const target = a.targetType === "TICKET"
+      ? t("admin.audit.ticketTarget", { subject: snapshot.appeal ? t("admin.tickets.appeal") : decode(String(snapshot.title ?? "")), handle: decode(String(snapshot.handle ?? "?")) })
+      : decode(String(snapshot.title || snapshot.partyTitle || snapshot.handle || snapshot.label || `#${a.targetId}`));
     const meta = [formatDateTime(a.createdAt), decode(a.admin)];
     if (a.category) meta.push(reasonLabel(a.category));
-    item.append(el("strong", null, t("admin.audit.line", { action: actionLabel(a.action), type: targetLabel(a.targetType), target: decode(String(target)) })),
+    item.append(el("strong", null, t("admin.audit.line", { action: actionLabel(a.action), type: targetLabel(a.targetType), target })),
       el("span", "admin-meta", ` · ${meta.join(" · ")}`));
     const affected = a.affected || {};
     const details = [];
@@ -742,6 +748,10 @@
     if (affected.previousPriority) {
       details.push(t("admin.audit.priorityChanged", { before: priorityLabel(affected.previousPriority), now: priorityLabel(affected.priority) }));
       if (!affected.manual) details.push(t("admin.audit.priorityAutomatic"));
+    }
+    if (affected.previousStatus && affected.status) {
+      const ticketStatus = (value) => (window.partyhubI18n.exists(`enum.ticketStatus.${value}`) ? t(`enum.ticketStatus.${value}`) : value);
+      details.push(t("admin.audit.statusChanged", { before: ticketStatus(affected.previousStatus), now: ticketStatus(affected.status) }));
     }
     if (affected.resolvedReports) details.push(t("admin.audit.reportsResolved", { reports: count("reports", affected.resolvedReports) }));
     if (affected.notified) details.push(t("admin.audit.notified", { people: count("people", affected.notified) }));
@@ -763,6 +773,7 @@
       tile(t("admin.tiles.activeGuests"), totals.activeGuests, t("admin.tiles.activeGuestsHint", { joins: count("signUps", totals.activeJoins) })),
       tile(t("admin.tiles.partiesCreated"), o.partiesCreated, rangeLabel(o.range)),
       tile(t("admin.tiles.joins"), o.joins, rangeLabel(o.range)),
+      tile(t("admin.tiles.waitingTickets"), totals.waitingTickets, t("admin.tiles.waitingTicketsHint")),
     );
   }
 

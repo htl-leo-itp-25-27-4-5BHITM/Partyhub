@@ -2,7 +2,6 @@ package at.htl.moderation;
 
 import at.htl.admin.AdminIdentity;
 import at.htl.report.ReportCategory;
-import at.htl.report.ReportTargetType;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -20,10 +19,10 @@ import java.util.Map;
 @ApplicationScoped
 public class AdminAuditLog {
 
-    public record Entry(AdminAction.Type action, ReportTargetType targetType, long targetId, Map<String, Object> snapshot,
+    public record Entry(AdminAction.Type action, AuditTarget targetType, long targetId, Map<String, Object> snapshot,
                         ReportCategory category, String userMessage, String internalNote, Map<String, Object> affected) {}
 
-    public record Filter(AdminAction.Type action, ReportTargetType targetType, Long targetId, String admin) {}
+    public record Filter(AdminAction.Type action, AuditTarget targetType, Long targetId, String admin) {}
 
     public record Page(int page, int size, long total, List<AdminAction> items) {}
 

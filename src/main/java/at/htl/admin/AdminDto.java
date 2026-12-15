@@ -17,10 +17,10 @@ public final class AdminDto {
 
     /**
      * {@code joins} counts the guests of all parties; {@code activeGuests} (different people) and {@code activeJoins}
-     * (sign-ups) only those of parties that are not over.
+     * (sign-ups) only those of parties that are not over. {@code waitingTickets}: support tickets waiting for the team.
      */
     public record Totals(long users, long parties, long publicParties, long privateParties, long joins,
-                         long activeGuests, long activeJoins) {}
+                         long activeGuests, long activeJoins, long waitingTickets) {}
 
     /** Everything the overview tab shows, taken at the same moment ({@code overview.to}). */
     public record Dashboard(Overview overview, List<HostRank> topHosts, List<PartyRank> topParties,

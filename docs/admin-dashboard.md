@@ -79,6 +79,21 @@ The **Reports** tab lists urgent entries first. The priority follows from the mo
 Admins can change the priority in the report detail or return it to automatic; the audit log records it. A severe report
 that arrives later raises the entry again. Only admins see priorities. The mapping is in `ReportCategory`.
 
+## Support tickets
+
+Users open tickets under **Settings → Help & support** (topics: question, problem, account, other) and follow the
+conversation there. Suspended users can send one **appeal** per suspension from the suspension page; that is the only
+thing they can do besides reading their suspension. The **Tickets** tab lists waiting tickets (open or in progress)
+first, the longest waiting at the top, then answered ones; filter by status (including closed) and topic. In the
+detail admins reply, mark a ticket as in progress, close it or reopen it. Users see replies as from the
+"PartyHub team", never the account name; they get a notification when the team starts working on, answers or closes a ticket, and the ticket shows its
+progress (sent → in progress → answered → closed). Every
+reply and status change is in the audit log (target "Ticket"). The overview tile **Tickets waiting** counts open and
+in-progress tickets.
+
+Limits: 5 tickets that are not closed per user, 10 new tickets in 24 hours, 100 messages per ticket, 2000 characters
+per message, no HTML. Deleting an account deletes its tickets.
+
 ## Moderation
 
 - **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year, a custom length
@@ -112,8 +127,9 @@ if that is intended.
 
 ## Testing
 
-- Backend: `src/test/java/at/htl/admin`, `…/report` and `…/moderation` (part of `./mvnw clean test`).
-- HTTP: `api/admin.http`, `api/reports.http`, `api/moderation.http` (refusals and the unsuspended account state).
+- Backend: `src/test/java/at/htl/admin`, `…/report`, `…/moderation` and `…/support` (part of `./mvnw clean test`).
+- HTTP: `api/admin.http`, `api/reports.http`, `api/moderation.http` (refusals and the unsuspended account state),
+  `api/support.http` (a user's ticket from opening to closing).
 - Browser, with real Keycloak logins: `npm --prefix scripts/browser run test:admin-dashboard`. It needs a disposable
   local server with the dev seed and the local realm (see `docs/security-hardening.md` for the Playwright setup).
   It creates its own party and photo, reports, removes and cancels them, suspends `michael_wagner` (also permanently,
@@ -121,9 +137,14 @@ if that is intended.
   database. Set `PARTYHUB_TEST_URL` for another port and `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your
   local realm's dashboard admin is not `partyhub-admin`.
 
+- Browser, tickets: `npm --prefix scripts/browser run test:support-tickets` with the same server. A user opens, answers
+  and closes a ticket, the admin answers it, `michael_wagner` is suspended for 7 days, appeals and the suspension is
+  lifted again. If port 8080 is taken, run the server on another port and set `PARTYHUB_SERVER_URL` (for example
+  `http://localhost:8081`): the test browser then uses a small proxy, so Keycloak still sees `localhost:8080`.
+
 - Browser, devices: `npm --prefix scripts/browser run test:admin-devices` with the same server. It creates a throwaway admin
   account in the local Keycloak (bootstrap admin `admin`, `KEYCLOAK_ADMIN_PASSWORD`) and deletes it afterwards.
 
 ## Endpoints
 
-See rows 78–103 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).
+See rows 78–121 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).

@@ -90,7 +90,7 @@ public class ModerationService {
         afterCommit(() -> mail.sendSuspensionNotice(user, texts.get("mail.suspension.subject"), suspensionMail(texts, suspension)));
         String keycloakResult = length.isPermanent() ? disableInKeycloak(user) : "NOT_NEEDED";
 
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.SUSPEND_USER, ReportTargetType.USER, userId, userSnapshot(user),
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.SUSPEND_USER, AuditTarget.USER, userId, userSnapshot(user),
                 request.category(), suspension.getUserMessage(), suspension.getInternalNote(),
                 affected(suspension, canceled, resolved, keycloakResult)), now);
         return result(suspension, canceled, resolved, keycloakResult);
@@ -119,7 +119,7 @@ public class ModerationService {
         Map<String, Object> affected = affected(suspension, canceled, 0, keycloakResult);
         affected.put("previousDuration", before.duration().name());
         putCustom(affected, "previousCustomAmount", "previousCustomUnit", before);
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CHANGE_SUSPENSION, ReportTargetType.USER, userId,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CHANGE_SUSPENSION, AuditTarget.USER, userId,
                 userSnapshot(user), suspension.getCategory(), null, ModerationRequests.clean(request.internalNote()), affected), now);
         return result(suspension, canceled, 0, keycloakResult);
     }
@@ -133,7 +133,7 @@ public class ModerationService {
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("suspensionId", suspension.getId());
         affected.put("keycloak", keycloakResult);
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.LIFT_SUSPENSION, ReportTargetType.USER, userId,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.LIFT_SUSPENSION, AuditTarget.USER, userId,
                 userSnapshot(user), suspension.getCategory(), null, note, affected), now);
         return result(suspension, List.of(), 0, keycloakResult);
     }
@@ -210,7 +210,7 @@ public class ModerationService {
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("notified", notified + (host != null ? 1 : 0));
         affected.put("resolvedReports", resolved);
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CANCEL_PARTY, ReportTargetType.PARTY, partyId, snapshot,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.CANCEL_PARTY, AuditTarget.PARTY, partyId, snapshot,
                 request.category(), message, ModerationRequests.clean(request.internalNote()), affected), now);
         return affected;
     }
@@ -251,7 +251,7 @@ public class ModerationService {
         Map<String, Object> affected = new LinkedHashMap<>();
         affected.put("uploaderNotified", uploader != null);
         affected.put("resolvedReports", resolved);
-        audit.record(new AdminAuditLog.Entry(AdminAction.Type.DELETE_MEDIA, ReportTargetType.MEDIA, mediaId, snapshot,
+        audit.record(new AdminAuditLog.Entry(AdminAction.Type.DELETE_MEDIA, AuditTarget.MEDIA, mediaId, snapshot,
                 request.category(), null, ModerationRequests.clean(request.internalNote()), affected), now);
         return affected;
     }

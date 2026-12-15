@@ -87,7 +87,7 @@ X-User-Id: 1
 ###
 ### Admin account: anonymous is unauthenticated
 ###
-GET http://localhost:8080/api/admin/account/security
+GET {{host}}/api/admin/account/security
 
 ?? status == 401
 
@@ -95,7 +95,7 @@ GET http://localhost:8080/api/admin/account/security
 ###
 ### Admin account: party users are forbidden
 ###
-GET http://localhost:8080/api/admin/account/security
+GET {{host}}/api/admin/account/security
 X-User-Id: 1
 
 ?? status == 403
@@ -104,7 +104,7 @@ X-User-Id: 1
 ###
 ### Admin account: party users cannot remove an authenticator
 ###
-DELETE http://localhost:8080/api/admin/account/authenticators/some-id
+DELETE {{host}}/api/admin/account/authenticators/some-id
 X-User-Id: 1
 
 ?? status == 403
@@ -113,7 +113,7 @@ X-User-Id: 1
 ###
 ### Admin dashboard figures: anonymous is unauthenticated
 ###
-GET http://localhost:8080/api/admin/stats/dashboard
+GET {{host}}/api/admin/stats/dashboard
 
 ?? status == 401
 
@@ -121,7 +121,7 @@ GET http://localhost:8080/api/admin/stats/dashboard
 ###
 ### Admin dashboard figures: party users are forbidden
 ###
-GET http://localhost:8080/api/admin/stats/dashboard?range=7d
+GET {{host}}/api/admin/stats/dashboard?range=7d
 X-User-Id: 1
 
 ?? status == 403

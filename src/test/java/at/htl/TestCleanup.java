@@ -16,6 +16,8 @@ public final class TestCleanup {
         }
         em.createQuery("DELETE FROM Notification n WHERE n.recipient.id IN :ids OR n.sender.id IN :ids")
                 .setParameter("ids", ids).executeUpdate();
+        em.createQuery("DELETE FROM SupportMessage m WHERE m.ticket.id IN (SELECT t.id FROM SupportTicket t WHERE t.user.id IN :ids)").setParameter("ids", ids).executeUpdate();
+        em.createQuery("DELETE FROM SupportTicket t WHERE t.user.id IN :ids").setParameter("ids", ids).executeUpdate();
         em.createQuery("DELETE FROM FollowEvent e WHERE e.follower.id IN :ids OR e.followed.id IN :ids")
                 .setParameter("ids", ids).executeUpdate();
         em.createQuery("DELETE FROM Follow f WHERE f.user1_id IN :ids OR f.user2_id IN :ids")
