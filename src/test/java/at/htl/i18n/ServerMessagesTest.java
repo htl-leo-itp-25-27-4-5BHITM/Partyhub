@@ -129,7 +129,7 @@ public class ServerMessagesTest extends TestBase {
     @Test
     void unknownOrIncompleteLanguagesFallBackToEnglish() {
         assertEquals("en", messages.localeOf(user("ko", "Kim")), "ko is incomplete in the test registry");
-        assertEquals("en", messages.localeOf(user("fr", "Fay")), "fr is complete but has no server texts");
+        assertEquals("en", messages.localeOf(user("eo", "Eli")), "eo is complete in the test registry but has no server texts");
         assertEquals("en", messages.localeOf((Long) null));
         assertEquals("PartyHub-Neuigkeit", messages.forLocale("de", Map.of()).get("push.title"));
         assertEquals("PartyHub Update", messages.forLocale("xx", Map.of()).get("push.title"));

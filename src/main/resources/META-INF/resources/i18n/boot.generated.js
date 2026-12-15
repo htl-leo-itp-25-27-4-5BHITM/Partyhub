@@ -30,7 +30,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "fr",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "es",
@@ -318,7 +318,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "fr": {
-      "version": "08a4cf9620",
+      "version": "57396d62ea",
       "namespaces": [
         "addParty",
         "admin",
@@ -329,11 +329,50 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
         "home",
         "notifications",
         "onboarding",
-        "parties"
+        "parties",
+        "party",
+        "profile",
+        "settings"
       ]
     },
     "es": {
-      "version": "aa83e9793e",
+      "version": "8391381e08",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "it": {
+      "version": "7dca77cfc3",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "pt-PT": {
+      "version": "8bb3389a3c",
       "namespaces": [
         "addParty",
         "admin",
@@ -347,69 +386,93 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
         "parties"
       ]
     },
-    "it": {
-      "version": "426c0d38cd",
-      "namespaces": [
-        "addParty",
-        "admin",
-        "auth",
-        "common"
-      ]
-    },
-    "pt-PT": {
-      "version": "6781319db8",
-      "namespaces": [
-        "addParty",
-        "admin",
-        "auth",
-        "common"
-      ]
-    },
     "nl": {
-      "version": "738d710414",
+      "version": "558739bcbe",
       "namespaces": [
         "addParty",
         "admin",
-        "auth",
-        "common"
-      ]
-    },
-    "pl": {
-      "version": "cf1d1bb026",
-      "namespaces": [
-        "auth",
-        "common",
-        "home",
-        "onboarding",
-        "parties"
-      ]
-    },
-    "cs": {
-      "version": "b68f96fe6a",
-      "namespaces": [
-        "addParty",
-        "common"
-      ]
-    },
-    "sk": {
-      "version": "e6883fc73e",
-      "namespaces": [
         "auth",
         "common",
         "dashboard",
         "gallery",
         "home",
+        "notifications",
         "onboarding",
-        "parties"
+        "parties",
+        "party",
+        "profile",
+        "settings"
       ]
     },
-    "hu": {
-      "version": "60b510ce56",
+    "pl": {
+      "version": "196368111e",
       "namespaces": [
         "addParty",
         "admin",
         "auth",
-        "common"
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile"
+      ]
+    },
+    "cs": {
+      "version": "8ed430c3e6",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "sk": {
+      "version": "3e32de8508",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "hu": {
+      "version": "376b51f639",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
       ]
     },
     "ro": {
@@ -435,17 +498,28 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "el": {
-      "version": "f28793fa6e",
+      "version": "1df1609cb9",
       "namespaces": [
         "addParty",
         "admin",
-        "common"
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
       ]
     },
     "tr": {
-      "version": "5f111459ed",
+      "version": "33a6e0fac7",
       "namespaces": [
         "addParty",
+        "admin",
         "auth",
         "common",
         "dashboard",
@@ -469,31 +543,48 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "ar": {
-      "version": "3d3cc106fe",
+      "version": "5fd46145eb",
       "namespaces": [
         "addParty",
-        "auth",
-        "common"
-      ]
-    },
-    "he": {
-      "version": "3930f0cbef",
-      "namespaces": [
-        "addParty",
+        "admin",
         "auth",
         "common",
         "dashboard",
         "gallery",
         "home",
+        "notifications",
         "onboarding",
-        "parties"
+        "parties",
+        "party",
+        "profile",
+        "settings"
       ]
     },
-    "zh-Hans": {
-      "version": "f8a3387178",
+    "he": {
+      "version": "e6b3e9917c",
       "namespaces": [
         "addParty",
         "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "zh-Hans": {
+      "version": "e7e8d85a3a",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
         "dashboard",
         "gallery",
         "home",
@@ -506,7 +597,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "ja": {
-      "version": "548c75b190",
+      "version": "8ac6e59043",
       "namespaces": [
         "addParty",
         "admin",
@@ -517,7 +608,81 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
         "home",
         "notifications",
         "onboarding",
-        "parties"
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "ko": {
+      "version": "8dfa6e5d13",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "hi": {
+      "version": "c924c755b1",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "sv": {
+      "version": "a13c4bc314",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "da": {
+      "version": "17e055cb6e",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile"
       ]
     }
   }

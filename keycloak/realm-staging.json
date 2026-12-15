@@ -10,7 +10,8 @@
   "internationalizationEnabled": true,
   "supportedLocales": [
     "en",
-    "de"
+    "de",
+    "fr"
   ],
   "defaultLocale": "en",
   "requiredActions": [
