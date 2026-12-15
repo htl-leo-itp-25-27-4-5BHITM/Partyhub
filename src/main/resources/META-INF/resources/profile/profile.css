@@ -549,7 +549,7 @@ body.bg-light .container {
 }
 
 #followingCount::after {
-  content: "Following";
+  content: attr(data-label);
   display: block;
   font-size: 0.85rem;
   color: #fff;
@@ -559,7 +559,7 @@ body.bg-light .container {
 }
 
 #followersCount::after {
-  content: "Followers";
+  content: attr(data-label);
   display: block;
   font-size: 0.85rem;
   color: #fff;
@@ -569,7 +569,7 @@ body.bg-light .container {
 }
 
 #postsCount::after {
-  content: "Posts";
+  content: attr(data-label);
   display: block;
   font-size: 0.85rem;
   color: #fff;

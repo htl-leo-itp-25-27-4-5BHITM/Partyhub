@@ -282,7 +282,7 @@ body {
 
 /* Keeps step 2 usable when no users could be loaded */
 .user-list:empty::after {
-  content: "No participants found.";
+  content: attr(data-empty-label);
   color: #888;
   font-size: 0.9rem;
 }
