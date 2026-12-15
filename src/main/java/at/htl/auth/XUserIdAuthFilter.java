@@ -32,7 +32,8 @@ public class XUserIdAuthFilter implements HttpAuthenticationMechanism {
 
     @Override
     public Uni<SecurityIdentity> authenticate(RoutingContext context, IdentityProviderManager identityProviderManager) {
-        if (!allowsBypass(bypassEnabled, io.quarkus.runtime.LaunchMode.current())) {
+        if (!allowsBypass(bypassEnabled, io.quarkus.runtime.LaunchMode.current())
+                || context.request().getHeader("Authorization") != null) {
             return Uni.createFrom().nullItem();
         }
 

@@ -7,6 +7,7 @@ import at.htl.notificationsettings.UserNotificationSettingsRepository;
 import at.htl.security.KeycloakAccountService;
 import at.htl.user.User;
 import at.htl.user.UserRepository;
+import io.quarkus.runtime.LaunchMode;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -68,15 +69,24 @@ public class CurrentUserResolver {
             throw new ForbiddenException("Admin accounts cannot use party user endpoints");
         }
 
-        // Auth bypass: X-User-Id header sends numeric user ID
-        Optional<User> byId = tryFindByNumericId(subject);
-        if (byId.isPresent()) {
-            return byId.get();
-        }
+        return resolveSubject(subject);
+    }
 
+    private User resolveSubject(String subject) {
+        if (Boolean.TRUE.equals(securityIdentity.getAttribute("partyhub.test-bypass"))) {
+            return userRepository.findById(Long.parseLong(subject))
+                    .orElseThrow(() -> new NotAuthorizedException("Bearer"));
+        }
         return userRepository.findByKeycloakId(subject)
                 .map(this::syncEmailFromToken)
-                .orElseGet(() -> linkOrCreateUser(subject));
+                .orElseGet(() -> {
+                    try {
+                        return linkOrCreateUser(subject);
+                    } catch (org.hibernate.exception.ConstraintViolationException conflict) {
+                        // Another transaction may have provisioned this subject or handle first.
+                        throw new jakarta.ws.rs.ClientErrorException(jakarta.ws.rs.core.Response.Status.CONFLICT);
+                    }
+                });
     }
 
     /**
@@ -115,16 +125,7 @@ public class CurrentUserResolver {
 
         return currentSubject()
                 .filter(value -> !value.isBlank())
-                .map(subject -> {
-                    // Auth bypass: X-User-Id header sends numeric user ID
-                    Optional<User> byId = tryFindByNumericId(subject);
-                    if (byId.isPresent()) {
-                        return byId.get();
-                    }
-                    return userRepository.findByKeycloakId(subject)
-                            .map(this::syncEmailFromToken)
-                            .orElseGet(() -> linkOrCreateUser(subject));
-                })
+                .map(this::resolveSubject)
                 .map(user -> {
                     refuseIfSuspended(user);
                     return user;
@@ -135,6 +136,16 @@ public class CurrentUserResolver {
         suspensions.active(user.getId(), java.time.LocalDateTime.now()).ifPresent(suspension -> {
             throw new at.htl.moderation.AccountSuspendedException(suspension);
         });
+    }
+
+    /** Legacy profile routes include an id, but only the authenticated owner may use them. */
+    @Transactional
+    public User requireProfileOwner(Long profileId) {
+        User actor = requireCurrentUser();
+        if (!actor.getId().equals(profileId)) {
+            throw new ForbiddenException();
+        }
+        return actor;
     }
 
     public Long requireCurrentUserId() {
@@ -150,15 +161,15 @@ public class CurrentUserResolver {
         return securityIdentity != null && !securityIdentity.isAnonymous() && securityIdentity.hasRole(ADMIN_ROLE);
     }
 
-    private Optional<User> tryFindByNumericId(String subject) {
-        if (securityIdentity == null || !Boolean.TRUE.equals(securityIdentity.getAttribute("partyhub.test-bypass")))
-            return Optional.empty();
-        try {
-            long id = Long.parseLong(subject);
-            return userRepository.findById(id);
-        } catch (NumberFormatException e) {
-            return Optional.empty();
+    private boolean provesOwnership(User candidate, String email) {
+        // Only synthetic @TestSecurity principals may stand in for fixtures without tokens.
+        if (LaunchMode.current() == LaunchMode.TEST && currentTokenSubject().isEmpty()
+                && securityIdentity.getPrincipal() != null
+                && !(securityIdentity.getPrincipal() instanceof JsonWebToken)) {
+            return true;
         }
+        return email != null && email.equalsIgnoreCase(candidate.getEmail())
+                && Boolean.TRUE.equals(jwt.getClaim("email_verified"));
     }
 
     private User linkOrCreateUser(String subject) {
@@ -176,7 +187,7 @@ public class CurrentUserResolver {
                 .orElse(null);
 
         Optional<User> existingUser = userRepository.findUnlinkedByUsernameOrEmail(username, email);
-        if (existingUser.isPresent()) {
+        if (existingUser.isPresent() && provesOwnership(existingUser.get(), email)) {
             return userRepository.linkKeycloakId(existingUser.get(), subject);
         }
 
@@ -189,10 +200,10 @@ public class CurrentUserResolver {
         }
 
         String handle = googleRegistration ? null : username;
-        if (handle == null || !handle.matches("[A-Za-z0-9._]{3,30}") || !handleAvailable(handle)) {
+        if (handle == null || !handle.matches("[A-Za-z0-9._]{3,30}") || userRepository.handleTaken(handle)) {
             do {
                 handle = "member_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 23);
-            } while (!handleAvailable(handle));
+            } while (userRepository.handleTaken(handle));
         }
 
         User user = new User();
@@ -209,13 +220,9 @@ public class CurrentUserResolver {
         UserNotificationSettings settings = new UserNotificationSettings(user);
         notificationSettingsRepository.persist(settings);
 
-        welcomeEmailService.sendWelcomeEmail(user);
+        welcomeEmailService.scheduleWelcome(user);
 
         return user;
-    }
-
-    private boolean handleAvailable(String handle) {
-        return userRepository.findByDistinctName(handle) == null && userRepository.findByUsername(handle).isEmpty();
     }
 
     /** Suggestions are private and never published until the owner confirms them. */
@@ -239,13 +246,12 @@ public class CurrentUserResolver {
     }
 
     private Optional<String> currentSubject() {
-        Optional<String> tokenSubject = claimAsString("sub")
-                .or(() -> safeString(() -> jwt.getSubject()));
-        if (tokenSubject.isPresent()) {
-            return tokenSubject;
-        }
+        return currentTokenSubject().or(() -> LaunchMode.current() == LaunchMode.NORMAL
+                ? Optional.empty() : principalName());
+    }
 
-        return principalName();
+    private Optional<String> currentTokenSubject() {
+        return claimAsString("sub").or(() -> safeString(jwt::getSubject));
     }
 
     private Optional<String> principalName() {

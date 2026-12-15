@@ -6,6 +6,9 @@ import io.quarkus.mailer.Mailer;
 import io.quarkus.qute.Location;
 import io.quarkus.qute.Template;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.event.TransactionPhase;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -36,6 +39,19 @@ public class WelcomeEmailService {
 
     @ConfigProperty(name = "partyhub.web.url", defaultValue = "http://localhost:8080")
     String webUrl;
+
+    record Registration(User user) {}
+
+    @Inject
+    Event<Registration> registrations;
+
+    void scheduleWelcome(User user) {
+        registrations.fire(new Registration(user));
+    }
+
+    void afterCommit(@Observes(during = TransactionPhase.AFTER_SUCCESS) Registration registration) {
+        sendWelcomeEmail(registration.user());
+    }
 
     public void sendWelcomeEmail(User user) {
         if (user == null || user.getEmail() == null || !mailInput.accepts(user.getEmail(), "Welcome to PartyHub!")) {

@@ -249,17 +249,8 @@ public class UserResource {
     @Authenticated
     public Response updateUser(@PathParam("id") @jakarta.validation.constraints.Positive long id, @jakarta.validation.constraints.NotNull @Valid UserCreateDto userCreateDto) {
         logger.info("updateUser called with id: " + id);
-        User currentUser = currentUserResolver.requireCurrentUser();
-        if (!currentUser.getId().equals(id)) {
-            return Response.status(Response.Status.FORBIDDEN).build();
-        }
-        
-        User user = em.find(User.class, id);
-        if (user == null) {
-            logger.warn("User not found: " + id);
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-        
+        User user = currentUserResolver.requireProfileOwner(id);
+
         String handle = userCreateDto.distinctName() == null ? null : userCreateDto.distinctName().trim();
         boolean handleChanged = handle != null && !handle.equalsIgnoreCase(user.getDistinctName());
         if (handleChanged) {
@@ -303,10 +294,7 @@ public class UserResource {
     @Transactional
     @Authenticated
     public Response removeProfilePicture(@PathParam("id") @jakarta.validation.constraints.Positive long id) {
-        User currentUser = currentUserResolver.requireCurrentUser();
-        if (!currentUser.getId().equals(id)) {
-            return Response.status(Response.Status.FORBIDDEN).build();
-        }
+        User currentUser = currentUserResolver.requireProfileOwner(id);
         em.refresh(currentUser, LockModeType.PESSIMISTIC_WRITE);
         ProfilePicture picture = currentUser.getProfilePicture();
         if (picture == null) {

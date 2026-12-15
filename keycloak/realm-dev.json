@@ -38,6 +38,19 @@
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": true,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "PartyHub API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "partyhub-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
       "directAccessGrantsEnabled": false,
       "standardFlowEnabled": true,
       "redirectUris": [
@@ -57,6 +70,19 @@
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": true,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "PartyHub API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "partyhub-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
       "directAccessGrantsEnabled": false,
       "standardFlowEnabled": true,
       "redirectUris": [

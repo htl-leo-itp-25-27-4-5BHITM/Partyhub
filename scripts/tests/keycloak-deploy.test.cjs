@@ -31,6 +31,11 @@ test('the Keycloak tag changes only with the files of its image',()=>{
   } finally { fs.rmSync(repo.dir,{recursive:true}); }
 });
 
+test('the deployed realm excludes the backend test client',()=>{
+  const realm=JSON.parse(fs.readFileSync(path.join(root,'keycloak/realm-staging.json'),'utf8'));
+  assert.ok(!realm.clients.some(client=>client.clientId==='backend-test'));
+});
+
 test('the files listed for the tag are the ones the Dockerfile copies',()=>{
   const copied=[...fs.readFileSync(path.join(root,'Dockerfile.keycloak'),'utf8').matchAll(/^COPY (?!--from)(\S+)/gm)].map(m=>m[1]);
   assert.ok(copied.length>=3);
@@ -50,3 +55,21 @@ test('a backend-only deployment leaves the Keycloak manifest unchanged',()=>{
     assert.throws(()=>run('d','x|e id','kc-1'));
   } finally { fs.rmSync(dir,{recursive:true}); }
 });
+
+for (const name of ['dev', 'staging']) {
+  test(`${name} issues the API audience only for browser and iOS access tokens`, () => {
+    const realm = JSON.parse(fs.readFileSync(path.join(root, 'keycloak', `realm-${name}.json`), 'utf8'));
+    const clients = realm.clients.filter(client => client.protocolMappers?.some(mapper =>
+      mapper.protocolMapper === 'oidc-audience-mapper' &&
+      mapper.config['included.custom.audience'] === 'partyhub-api' &&
+      mapper.config['access.token.claim'] === 'true' &&
+      mapper.config['id.token.claim'] === 'false'));
+    assert.deepEqual(clients.map(client => client.clientId).sort(), ['frontend', 'partyhub-ios']);
+    for (const client of clients) {
+      assert.equal(client.publicClient, true);
+      assert.equal(client.serviceAccountsEnabled, false);
+      assert.equal(client.directAccessGrantsEnabled, false);
+      assert.equal(client.attributes['pkce.code.challenge.method'], 'S256');
+    }
+  });
+}

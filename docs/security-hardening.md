@@ -54,6 +54,6 @@ The final local run passed 503 Java tests (including ownership/privacy, injectio
 
 Deploy through the gated pipeline. Leave bypass and QR disabled. Roll back an application image only for a verified regression; do not clean production databases or bulk-escape old records. The widening migration is forward-only and safe for the previous application to read.
 
-No blocking CSP, additional cosmetic format rules, iOS changes or unrelated planning/live backend code is included. A future CSP rollout needs its own compatibility test for Leaflet, CDNs, inline scripts, map tiles and Keycloak. Existing identity-to-seed linking behavior remains unchanged except numeric subject interpretation; larger identity migration changes need a separate design.
+No blocking CSP, additional cosmetic format rules, iOS changes or unrelated planning/live backend code is included. A future CSP rollout needs its own compatibility test for Leaflet, CDNs, inline scripts, map tiles and Keycloak. See [authorization rollout](authorization-rollout.md) for verified account linking, API audience issuance and the required existing-realm migration before deployment.
 
 References: [OWASP SQL injection prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html).
