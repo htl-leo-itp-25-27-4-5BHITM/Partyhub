@@ -2,13 +2,12 @@
 // suspensions (incl. the Keycloak account for permanent ones) and the audit log.
 // Needs a disposable local server with the dev seed and the local Keycloak realm. It creates its own party and
 // photo, suspends michael_wagner and lifts the suspension again; reports and audit entries stay in the database.
-const {chromium} = require('playwright');
+// Ports: see lib/test-server.cjs (PARTYHUB_TEST_URL, PARTYHUB_SERVER_URL).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const base = process.env.PARTYHUB_TEST_URL || 'http://localhost:8080';
-if (!['localhost', '127.0.0.1'].includes(new URL(base).hostname)) throw Error('Use a disposable local test server');
+const {base, launchBrowser, uiText} = require('./lib/test-server.cjs');
 const accounts = {
   // The dashboard account of the dev realm (realm role "admin" only, see PR #267). Older local realms still
   // have the role on "admin": set PARTYHUB_ADMIN_USER / PARTYHUB_ADMIN_PASSWORD for those.
@@ -22,8 +21,7 @@ fs.mkdirSync(evidence, {recursive: true});
 const photo = path.join(__dirname, '../../api/testing.jpg');
 
 (async () => {
-  const browser = await chromium.launch({headless: true,
-    ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})});
+  const browser = await launchBrowser();
   const results = [];
   const sessions = [];
   async function check(name, fn) {
@@ -165,15 +163,15 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
 
     await check('Reports show a priority; admins change it, filter by it and return it to automatic', async () => {
       await admin.page.locator('#tab-reports').click();
-      const entry = admin.page.locator('#reportResults button', {hasText: `Party: ${title}`});
-      await entry.getByText('Normal priority').waitFor();
+      const entry = admin.page.locator('#reportResults button', {hasText: uiText(`Party: ${title}`)});
+      await entry.getByText(uiText('Normal priority')).waitFor();
       await entry.click();
       const priority = admin.page.locator('#reportDetailPriority');
       await priority.waitFor();
       assert.equal(await priority.inputValue(), 'AUTOMATIC');
       await priority.selectOption('HIGH');
       await admin.page.locator('#reportDetail').getByText('Set by an admin').waitFor();
-      await entry.getByText('High priority').waitFor();
+      await entry.getByText(uiText('High priority')).waitFor();
       await admin.page.locator('#reportPriority').selectOption('HIGH');
       await admin.page.locator('#panel-reports form button[type=submit]').click();
       await entry.waitFor();
@@ -185,16 +183,16 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await entry.waitFor();
       await admin.page.screenshot({path: path.join(evidence, 'admin-report-priority.png'), fullPage: true});
       await priority.selectOption('AUTOMATIC');
-      await entry.getByText('Normal priority').waitFor();
+      await entry.getByText(uiText('Normal priority')).waitFor();
     });
 
     await check('Admin resolves the party report; the reporter gets feedback without the internal note', async () => {
       await admin.page.locator('#tab-reports').click();
       // The photo entry also contains the party title ("Photo: photo in …"), so match the party entry exactly.
-      await admin.page.locator('#reportResults button', {hasText: `Party: ${title}`}).click();
+      await admin.page.locator('#reportResults button', {hasText: uiText(`Party: ${title}`)}).click();
       await admin.page.locator('#resolutionNote').fill('Checked: venue is fake.');
       await admin.page.getByRole('button', {name: 'Action taken'}).click();
-      await admin.page.locator('#reportDetail').getByText('0 pending').waitFor();
+      await admin.page.locator('#reportDetail').getByText(uiText('0 pending')).waitFor();
       const feedback = (await notices(guest, 'REPORT_REVIEWED')).find(n => n.message.includes(title));
       assert.ok(feedback && feedback.message.includes('took action') && feedback.senderId === null);
       assert.ok(!feedback.message.includes('Checked'));
@@ -202,7 +200,7 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
 
     await check('Admin looks at the reported photo and removes it; the uploader is notified', async () => {
       await admin.page.locator('#tab-reports').click();
-      await admin.page.locator('#reportResults button', {hasText: `photo in ${title}`}).click();
+      await admin.page.locator('#reportResults button', {hasText: uiText(`photo in ${title}`)}).click();
       await admin.page.locator('#reportDetail .admin-photo img[src^="blob:"]').waitFor();
       await admin.page.locator('#reportDetail').getByRole('button', {name: 'Remove photo…'}).click();
       await admin.page.locator(`#removeCategory${mediaId}`).selectOption('PRIVACY_VIOLATION');
@@ -221,7 +219,7 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await admin.page.getByText('This party was canceled.').waitFor();
       assert.ok((await notices(guest, 'PARTY_CANCELED_BY_ADMIN')).some(n => n.message.includes('was canceled by PartyHub')));
       await host.page.goto(base + '/notifications/notifications.html');
-      const card = host.page.locator('.notif-card', {has: host.page.locator('.notif-message', {hasText: `canceled your party "${title}"`})});
+      const card = host.page.locator('.notif-card', {has: host.page.locator('.notif-message', {hasText: uiText(`canceled your party "${title}"`)})});
       await card.waitFor();
       assert.equal(await card.locator('img[alt="PartyHub"]').count(), 1);
       assert.equal(await card.locator('a.avatar-link').count(), 0);
@@ -253,11 +251,11 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await amount.fill('1');
       await tools.getByLabel('Custom length: unit').selectOption('MINUTES');
       await suspend.click();
-      await admin.page.getByText(/Suspended for 1 minute ·/).waitFor();
+      await admin.page.getByText(uiText('Suspended for 1 minute ·')).waitFor();
       assert.equal(await amount.inputValue(), '1');
       const waiting = await signIn(accounts.suspended);
       await waiting.page.waitForURL(base + '/suspended/suspended.html');
-      await waiting.page.getByText('An admin suspended your account for 1 minute.').waitFor();
+      await waiting.page.getByText(uiText('An admin suspended your account for 1 minute.')).waitFor();
       await waiting.page.getByText('Your account is active again').waitFor({timeout: 75000});
       assert.equal(await waiting.page.locator('#suspendedDetails').isVisible(), false);
       await waiting.page.locator('#backToApp').click();
@@ -274,11 +272,11 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
       await tools.getByLabel('Reason').selectOption('HARASSMENT');
       await tools.locator('textarea').first().fill('Please treat other guests with respect.');
       await admin.page.getByRole('button', {name: 'Suspend user'}).click();
-      await admin.page.getByText(/Suspended for 7 days/).waitFor();
+      await admin.page.getByText(uiText('Suspended for 7 days')).waitFor();
 
       const suspended = await signIn(accounts.suspended);
       await suspended.page.waitForURL(base + '/suspended/suspended.html');
-      await suspended.page.getByText('An admin suspended your account for 7 days.').waitFor();
+      await suspended.page.getByText(uiText('An admin suspended your account for 7 days.')).waitFor();
       await suspended.page.getByText('Please treat other guests with respect.').waitFor();
       assert.equal(await suspended.page.locator('#backToApp').isVisible(), false);
       // On a small screen the card starts below the top edge and the wheel reaches the log out button.
@@ -291,7 +289,7 @@ const photo = path.join(__dirname, '../../api/testing.jpg');
 
       await tools.locator('select').first().selectOption('PERMANENT');
       await admin.page.getByRole('button', {name: 'Change length'}).click();
-      await admin.page.getByText(/Suspended for an unlimited time/).waitFor();
+      await admin.page.getByText(uiText('Suspended for an unlimited time')).waitFor();
       const refused = await signIn(accounts.suspended);
       await refused.page.getByText(/disabled/i).first().waitFor();
     });

@@ -3,19 +3,13 @@
 // suspension page and the admin sees the appeal with its suspension.
 // Needs a disposable local server with the dev seed and the local Keycloak realm. It suspends michael_wagner and
 // lifts the suspension again; tickets and audit entries stay in the database.
-// PARTYHUB_SERVER_URL: when the server runs on another port than the address Keycloak allows (PARTYHUB_TEST_URL),
-// the test browser uses a small proxy that sends its requests for the test address to the server instead.
-const {chromium, request} = require('playwright');
+// Ports: see lib/test-server.cjs (PARTYHUB_TEST_URL, PARTYHUB_SERVER_URL).
+const {request} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const http = require('node:http');
+const {base, server, launchBrowser, uiText, plainText} = require('./lib/test-server.cjs');
 
-const base = process.env.PARTYHUB_TEST_URL || 'http://localhost:8080';
-const server = process.env.PARTYHUB_SERVER_URL || base;
-for (const url of [base, server]) {
-  if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw Error('Use a disposable local test server');
-}
 const accounts = {
   admin: [process.env.PARTYHUB_ADMIN_USER || 'partyhub-admin', process.env.PARTYHUB_ADMIN_PASSWORD || 'Demo-partyhub-admin-2026!'],
   user: ['viki_vej', 'Demo-viki_vej-2026!'],
@@ -24,28 +18,8 @@ const accounts = {
 const evidence = path.join(__dirname, 'test-results');
 fs.mkdirSync(evidence, {recursive: true});
 
-/** A plain HTTP proxy for the test browser: requests for the test address go to the server, all others pass. */
-function startProxy() {
-  const from = new URL(base), to = new URL(server);
-  const proxy = http.createServer((req, res) => {
-    const url = new URL(req.url);
-    const target = url.host === from.host ? to : url;
-    const upstream = http.request({hostname: target.hostname, port: target.port, path: url.pathname + url.search,
-      method: req.method, headers: req.headers}, answer => {
-      res.writeHead(answer.statusCode, answer.headers);
-      answer.pipe(res);
-    });
-    upstream.on('error', () => { res.writeHead(502); res.end(); });
-    req.pipe(upstream);
-  });
-  return new Promise(resolve => proxy.listen(0, '127.0.0.1', () => resolve(proxy)));
-}
-
 (async () => {
-  const proxy = server !== base ? await startProxy() : null;
-  const browser = await chromium.launch({headless: true,
-    ...(proxy ? {proxy: {server: `http://127.0.0.1:${proxy.address().port}`}, args: ['--proxy-bypass-list=<-loopback>']} : {}),
-    ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {})});
+  const browser = await launchBrowser();
   const results = [];
   const sessions = [];
   async function check(name, fn) {
@@ -84,7 +58,7 @@ function startProxy() {
     await check('The settings link to Help & support', async () => {
       const row = user.page.locator('a.settings-row[href="support.html"]');
       await row.waitFor();
-      assert.match(await row.innerText(), /Help & support/);
+      assert.match(plainText(await row.innerText()), /Help & support/);
       await row.click();
       await user.page.waitForURL(base + '/settings/support.html');
       await user.page.locator('#newTicketButton').waitFor();
@@ -110,7 +84,7 @@ function startProxy() {
       assert.equal(await user.page.locator('.support-message-body').first().innerText(), 'The map does not load.\nOn my phone & laptop.');
       await user.page.goBack();
       await user.page.locator('#ticketList .support-row').first().waitFor();
-      assert.match(await user.page.locator('#ticketList').innerText(), new RegExp(`Fish & chips "help" <3`));
+      assert.match(plainText(await user.page.locator('#ticketList').innerText()), new RegExp(`Fish & chips "help" <3`));
     });
 
     admin = await signIn(accounts.admin, '/admin/admin.html');
@@ -128,26 +102,26 @@ function startProxy() {
       await entry.waitFor();
       await entry.click();
       await admin.page.locator('#ticketDetail h2', {hasText: subject}).waitFor();
-      assert.match(await admin.page.locator('#ticketDetail').innerText(), /@viki_vej/);
+      assert.match(plainText(await admin.page.locator('#ticketDetail').innerText()), /@viki_vej/);
       await admin.page.locator('#ticketDetail button', {hasText: 'Mark as in progress'}).click();
       await admin.page.locator('#ticketDetail .admin-ticket-status[data-status="IN_PROGRESS"]').waitFor();
       await admin.page.locator('#ticketReply').fill('Please reload the page & allow location access.');
       await admin.page.locator('#ticketDetail button', {hasText: 'Send reply'}).click();
       await admin.page.locator('#ticketDetail .admin-ticket-status[data-status="ANSWERED"]').waitFor();
-      assert.match(await admin.page.locator('#ticketDetail').innerText(), /Team \(partyhub-admin\)/);
+      assert.match(plainText(await admin.page.locator('#ticketDetail').innerText()), /Team \(partyhub-admin\)/);
       await admin.page.screenshot({path: path.join(evidence, 'support-admin.png'), fullPage: true});
     });
 
     await check('The user is notified and the notification opens the ticket', async () => {
       await user.page.goto(base + '/notifications/notifications.html');
-      await user.page.locator('.notif-card', {hasText: `The PartyHub team is working on your ticket "${subject}"`}).waitFor({timeout: 15000});
-      const card = user.page.locator('.notif-card', {hasText: `The PartyHub team answered your ticket "${subject}"`});
+      await user.page.locator('.notif-card', {hasText: uiText(`The PartyHub team is working on your ticket "${subject}"`)}).waitFor({timeout: 15000});
+      const card = user.page.locator('.notif-card', {hasText: uiText(`The PartyHub team answered your ticket "${subject}"`)});
       await card.waitFor({timeout: 15000});
       assert.doesNotMatch(await card.innerText(), /reload the page/);
       await card.locator('.btn-view-party').click();
       await user.page.waitForURL(new RegExp(`support\\.html\\?ticket=${ticketId}`));
       await user.page.locator('.support-message.from-team').waitFor();
-      const team = await user.page.locator('.support-message.from-team').innerText();
+      const team = plainText(await user.page.locator('.support-message.from-team').innerText());
       assert.match(team, /PartyHub team/);
       assert.doesNotMatch(team, /partyhub-admin/);
       assert.match(team, /Please reload the page & allow location access\./);
@@ -167,7 +141,7 @@ function startProxy() {
       await user.page.locator('.settings-dialog .primary').click();
       await user.page.locator('#ticketStatus[data-status="CLOSED"]').waitFor();
       assert.equal(await user.page.locator('#replyForm').isVisible(), false);
-      assert.match(await user.page.locator('#ticketNote').innerText(), /closed/i);
+      assert.match(plainText(await user.page.locator('#ticketNote').innerText()), /closed/i);
     });
 
     await check('The admin reopens and closes it; the user is told about the closing', async () => {
@@ -187,7 +161,7 @@ function startProxy() {
       await admin.page.locator('#auditTarget').selectOption('TICKET');
       await admin.page.locator('#auditFilters button[type=submit]').click();
       await admin.page.locator('#auditList li', {hasText: 'Replied to ticket'}).first().waitFor();
-      const text = await admin.page.locator('#auditList').innerText();
+      const text = plainText(await admin.page.locator('#auditList').innerText());
       assert.match(text, /Changed ticket status/);
       assert.match(text, /Closed → Open|Open → Closed/);
       assert.match(text, /@viki_vej/);
@@ -209,7 +183,7 @@ function startProxy() {
       await suspended.page.locator('#appealMessage').fill('I only shared my own party twice.');
       await suspended.page.locator('#appealSend').click();
       await suspended.page.locator('#appealConversation li').first().waitFor();
-      assert.match(await suspended.page.locator('#appealStatus').innerText(), /Open/);
+      assert.match(plainText(await suspended.page.locator('#appealStatus').innerText()), /Open/);
       assert.equal(await suspended.page.locator('#appealProgress [aria-current="step"] .ticket-progress-label').innerText(), 'Sent');
       assert.equal(await suspended.page.locator('#appealSend').innerText(), 'Send reply');
       const overflow = await suspended.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -232,7 +206,7 @@ function startProxy() {
       await entry.waitFor();
       await entry.click();
       await admin.page.locator('#ticketDetail .admin-ticket-suspension').waitFor();
-      const text = await admin.page.locator('#ticketDetail').innerText();
+      const text = plainText(await admin.page.locator('#ticketDetail').innerText());
       assert.match(text, /Currently suspended/);
       assert.match(text, /Still active/);
       assert.match(text, /I only shared my own party twice\./);
@@ -244,7 +218,7 @@ function startProxy() {
     await check('The suspended user reads the answer on the suspension page', async () => {
       await suspended.page.reload();
       await suspended.page.locator('#appealConversation li.from-team').waitFor();
-      assert.match(await suspended.page.locator('#appealConversation li.from-team').innerText(), /PartyHub team[\s\S]*The suspension stays\./);
+      assert.match(plainText(await suspended.page.locator('#appealConversation li.from-team').innerText()), /PartyHub team[\s\S]*The suspension stays\./);
     });
 
     await check('The support page fits a phone screen', async () => {
@@ -267,7 +241,6 @@ function startProxy() {
     for (const session of sessions) await session.context.close();
     await browser.close();
     await direct.dispose();
-    proxy?.close();
   }
   const failed = results.filter(r => !r.pass);
   console.log(`${results.length - failed.length}/${results.length} passed`);
