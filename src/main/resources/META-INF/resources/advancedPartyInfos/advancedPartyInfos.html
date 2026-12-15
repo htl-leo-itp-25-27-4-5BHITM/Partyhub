@@ -4,7 +4,7 @@
     <script src="/input-safety.js" defer></script>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=6c30ac5088"></script>
+    <script src="/i18n/boot.generated.js?v=6e30bc21b8"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -21,7 +21,7 @@
 
     <link href="../global.css" rel="stylesheet" />
     <link href="../index.css" rel="stylesheet" />
-    <link href="./advancedPartyInfos.css?v=20261209-cover-layout" rel="stylesheet" />
+    <link href="./advancedPartyInfos.css?v=20261215-maps-button" rel="stylesheet" />
 
     <script src="../user-utils.js" defer></script>
     <script src="../auth-service.js?v=20261214-admin-action" defer></script>
@@ -29,7 +29,7 @@
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
     <script src="/party-cover.js?v=20261209-cover-view" defer></script>
     <script src="/report-dialog.js?v=20261210-reports" defer></script>
-    <script src="./advancedPartyInfos.js?v=20261211-cover-reports" defer></script>
+    <script src="./advancedPartyInfos.js?v=20261215-location" defer></script>
     <script src="./bringAlong.js?v=bring-along-public" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/report-dialog.css?v=20261210-reports" />
@@ -53,14 +53,10 @@
             <div class="party-overview">
               <img class="party-cover" id="party-cover" alt="" hidden />
               <div class="party-overview-info">
-                <p class="party-host" id="party-host" hidden>
-                  <span data-i18n="party.details.hostedBy">Hosted by</span> <a class="party-host-link" id="party-host-link"></a>
-                </p>
-
                 <div class="meta-row">
-                  <span class="meta-chip" id="media-count"></span>
-                  <span class="meta-chip" id="location-display"></span>
-                  <span class="meta-chip" id="party-date"></span>
+                  <p class="party-host" id="party-host" hidden>
+                    <span data-i18n="party.details.hostedBy">Hosted by</span> <a class="party-host-link" id="party-host-link"></a>
+                  </p>
                   <span class="meta-chip visibility-chip" id="visibility-display" aria-label="Party visibility" data-i18n-attr="aria-label:party.details.partyVisibility"></span>
                 </div>
 
@@ -76,19 +72,31 @@
               </div>
             </div>
 
-            <section class="details-card">
-              <div class="details-grid">
+            <section class="party-facts" aria-label="Party details" data-i18n-attr="aria-label:party.details.facts">
+              <div class="info-item">
+                <span class="label" data-i18n="party.details.when">When</span>
+                <span class="value" id="party-time"></span>
+              </div>
+              <div class="location-row">
                 <div class="info-item">
-                  <span class="label" data-i18n="party.details.host">Host</span>
-                  <a class="value host-link" id="party-host"></a>
+                  <span class="label" data-i18n="party.details.where">Where</span>
+                  <span class="value" id="location-display"></span>
                 </div>
+                <a class="maps-link" id="party-maps-link" target="_blank" rel="noopener noreferrer" hidden>
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  <span data-i18n="party.details.openMaps">Open in Google Maps</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 19 19 5M6 5h13v13"/>
+                  </svg>
+                </a>
+              </div>
+              <div class="details-grid">
                 <div class="info-item">
                   <span class="label" data-i18n="party.details.theme">Theme</span>
                   <span class="value" id="party-category"></span>
-                </div>
-                <div class="info-item">
-                  <span class="label" data-i18n="party.details.when">When</span>
-                  <span class="value" id="party-time"></span>
                 </div>
                 <div class="info-item">
                   <span class="label" data-i18n="party.details.ageRestriction">Age restriction</span>
@@ -122,6 +130,7 @@
 
               <button class="secondary-btn photos-btn">
                 <span data-i18n="party.details.viewGallery">View Gallery</span>
+                <span id="media-count"></span>
                 <span class="arrow">
                   <svg class="icon-directional" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                     <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
