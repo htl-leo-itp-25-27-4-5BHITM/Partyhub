@@ -18,7 +18,7 @@
       "home": "Voltar ao início"
     },
     "overview": {
-      "languageRegion": "Idioma e região",
+      "languageRegion": "Idioma",
       "pageTitle": "Definições - PartyHub",
       "backToProfile": "Voltar ao perfil",
       "settings": "Definições",
@@ -58,8 +58,8 @@
       "helpSupportHint": "Faça uma pergunta à equipa do PartyHub"
     },
     "language": {
-      "pageTitle": "Idioma e região - PartyHub",
-      "title": "Idioma e região",
+      "pageTitle": "Idioma - PartyHub",
+      "title": "Idioma",
       "back": "Voltar",
       "languageHeading": "Idioma",
       "languageLegend": "Idioma da aplicação",

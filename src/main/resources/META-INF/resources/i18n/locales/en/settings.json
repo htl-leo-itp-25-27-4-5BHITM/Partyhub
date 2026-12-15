@@ -18,7 +18,7 @@
       "home": "Return home"
     },
     "overview": {
-      "languageRegion": "Language & Region",
+      "languageRegion": "Language",
       "pageTitle": "Settings - PartyHub",
       "backToProfile": "Back to profile",
       "settings": "Settings",
@@ -58,8 +58,8 @@
       "helpSupportHint": "Ask the PartyHub team a question"
     },
     "language": {
-      "pageTitle": "Language & Region - PartyHub",
-      "title": "Language & Region",
+      "pageTitle": "Language - PartyHub",
+      "title": "Language",
       "back": "Back",
       "languageHeading": "Language",
       "languageLegend": "App language",

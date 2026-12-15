@@ -1,7 +1,7 @@
 {
   "settings": {
     "overview": {
-      "languageRegion": "Idioma y región",
+      "languageRegion": "Idioma",
       "pageTitle": "Ajustes - PartyHub",
       "backToProfile": "Volver al perfil",
       "settings": "Ajustes",
@@ -41,8 +41,8 @@
       "helpSupportHint": "Haz una pregunta al equipo de PartyHub"
     },
     "language": {
-      "pageTitle": "Idioma y región - PartyHub",
-      "title": "Idioma y región",
+      "pageTitle": "Idioma - PartyHub",
+      "title": "Idioma",
       "back": "Volver",
       "languageHeading": "Idioma",
       "languageLegend": "Idioma de la aplicación",

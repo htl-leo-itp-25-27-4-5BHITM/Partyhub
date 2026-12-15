@@ -18,7 +18,7 @@ All dates, times, numbers, percentages, currency amounts, relative times and lis
 - **THEN** it SHALL be formatted as `05.03.2027` and `20:00`
 
 ### Requirement: Regional preferences with locale defaults
-The stored preferences SHALL be: formatting region, date format (Automatic, `DD.MM.YYYY`, `MM/DD/YYYY`, `YYYY-MM-DD` ISO), time format (Automatic, 12-hour, 24-hour), number format (Automatic by region or an explicit region's decimal and grouping separators) and first day of week (Automatic, Monday, Saturday, Sunday). Every preference SHALL default to Automatic, derived from the active language and the detected region. The Language & Region page SHALL NOT offer controls for them (only the language dropdown); an explicit value stored through the API SHALL still override the derived default without changing the language.
+The stored preferences SHALL be: formatting region, date format (Automatic, `DD.MM.YYYY`, `MM/DD/YYYY`, `YYYY-MM-DD` ISO), time format (Automatic, 12-hour, 24-hour), number format (Automatic by region or an explicit region's decimal and grouping separators) and first day of week (Automatic, Monday, Saturday, Sunday). Every preference SHALL default to Automatic, derived from the active language and the detected region. The Language page SHALL NOT offer controls for them (only the language dropdown); an explicit value stored through the API SHALL still override the derived default without changing the language.
 
 #### Scenario: 24-hour override in English
 - **WHEN** a user with language `en`, region `US` has the 24-hour time format stored

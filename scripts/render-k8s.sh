@@ -8,14 +8,11 @@ for tag in "$backend_tag" "$keycloak_tag"; do
 done
 source="$(cd "$(dirname "$0")/../k8s" && pwd)"
 mkdir -p "$out"
-for file in postgres keycloak-db keycloak-theme-divider keycloak quarkus ingress; do
+for file in postgres keycloak-db keycloak quarkus ingress; do
   cp "$source/$file.yaml" "$out/"
 done
-# Pods do not notice a changed ConfigMap that is mounted as single files; the checksum restarts them.
-divider=$(git hash-object "$source/keycloak-theme-divider.yaml")
-sed -e "s|/partyhub-keycloak:latest|/partyhub-keycloak:$keycloak_tag|" -e "s|THEME_DIVIDER_CHECKSUM|$divider|" \
-  "$source/keycloak.yaml" > "$out/keycloak.yaml"
+sed -e "s|/partyhub-keycloak:latest|/partyhub-keycloak:$keycloak_tag|" "$source/keycloak.yaml" > "$out/keycloak.yaml"
 sed -e "s|/partyhub-backend:latest|/partyhub-backend:$backend_tag|" "$source/quarkus.yaml" > "$out/quarkus.yaml"
-if grep -nE 'partyhub-(keycloak|backend):latest|THEME_DIVIDER_CHECKSUM' "$out"/*.yaml; then
+if grep -nE 'partyhub-(keycloak|backend):latest' "$out"/*.yaml; then
   echo "Placeholder left in the manifests" >&2; exit 1
 fi

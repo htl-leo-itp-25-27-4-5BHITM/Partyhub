@@ -25,25 +25,9 @@ spec:
     metadata:
       labels:
         app: keycloak
-      annotations:
-        # Filled in by scripts/render-k8s.sh: restarts Keycloak when the mounted ConfigMap changes.
-        partyhub/theme-divider: THEME_DIVIDER_CHECKSUM
     spec:
-      volumes:
-      - name: theme-divider
-        configMap:
-          name: keycloak-theme-divider
       containers:
       - name: keycloak
-        volumeMounts:
-        - name: theme-divider
-          mountPath: /opt/keycloak/themes/partyhub/login/theme.properties
-          subPath: theme.properties
-          readOnly: true
-        - name: theme-divider
-          mountPath: /opt/keycloak/themes/partyhub/login/resources/css/divider.css
-          subPath: divider.css
-          readOnly: true
         image: ghcr.io/htl-leo-itp-25-27-4-5bhitm/partyhub-keycloak:latest
         imagePullPolicy: Always
         args:

@@ -15,10 +15,10 @@ const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-language-settin
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const COMPLETE = ['de', 'es', 'fr', 'sv'];
 const STUB_CATALOGS = {
-  de: { common: { common: { languageLink: { label: 'Sprache:' } } }, settings: { settings: { language: { title: 'Sprache & Region' } } } },
-  es: { common: { common: { languageLink: { label: 'Idioma:' } } }, settings: { settings: { language: { title: 'Idioma y región' } } } },
-  fr: { common: { common: { languageLink: { label: 'Langue :' } } }, settings: { settings: { language: { title: 'Langue et région' } } } },
-  sv: { common: { common: { languageLink: { label: 'Språk:' } } }, settings: { settings: { language: { title: 'Språk och region' } } } },
+  de: { common: { common: { languageLink: { label: 'Sprache:' } } }, settings: { settings: { language: { title: 'Sprache' } } } },
+  es: { common: { common: { languageLink: { label: 'Idioma:' } } }, settings: { settings: { language: { title: 'Idioma' } } } },
+  fr: { common: { common: { languageLink: { label: 'Langue :' } } }, settings: { settings: { language: { title: 'Langue' } } } },
+  sv: { common: { common: { languageLink: { label: 'Språk:' } } }, settings: { settings: { language: { title: 'Språk' } } } },
 };
 
 function serve() {
@@ -138,7 +138,7 @@ async function pick(page, name) {
       assert.equal(await page.evaluate(() => document.activeElement?.value), 'sv', 'arrow keys reach Svenska');
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => document.documentElement.lang === 'sv');
-      assert.equal(await page.locator('h1').innerText(), 'Språk och region');
+      assert.equal(await page.locator('h1').innerText(), 'Språk');
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'language-toggle', 'focus returns to the toggle');
       assert.equal(await page.locator('#language-current [lang="sv"]').innerText(), 'Svenska');
       assert.equal(await page.locator('#language-current .fi').getAttribute('aria-hidden'), 'true');
