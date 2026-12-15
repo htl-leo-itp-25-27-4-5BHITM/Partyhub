@@ -22,7 +22,8 @@
       "粉丝"
     ],
     "invitation": [
-      "邀请"
+      "邀请",
+      "受邀"
     ],
     "inbox": [
       "收件箱"
@@ -42,7 +43,8 @@
     ],
     "profile": [
       "主页",
-      "资料"
+      "资料",
+      "头像"
     ],
     "notification": [
       "通知"
@@ -56,5 +58,9 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "settings.overview.outlook",
+    "mail.notification.subjectNoParty"
+  ]
 }

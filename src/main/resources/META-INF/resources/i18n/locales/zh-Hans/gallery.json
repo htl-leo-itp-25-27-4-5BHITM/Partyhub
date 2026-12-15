@@ -1,0 +1,55 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "派对相册",
+      "n0Photos": "0 张照片",
+      "galleryActions": "相册操作",
+      "addPhotos": "添加照片",
+      "logInToAdd": "登录后添加照片",
+      "loadingGallery": "正在加载相册…",
+      "uploadsClosed": "派对结束 48 小时后已停止上传照片。",
+      "noPartyId": "未提供派对 ID",
+      "lockedText": "只有主办人和已加入的宾客才能查看这个私密派对的照片。",
+      "joinToSee": "加入派对即可查看相册",
+      "photoCount_other": "{{count}} 张照片",
+      "loadFailed": "相册加载失败",
+      "empty": "这个派对还没有照片。",
+      "openPhoto": "打开派对照片 {{number}}",
+      "photoAlt": "派对照片 {{number}}",
+      "imageUnavailable": "图片不可用",
+      "deletePhoto": "删除照片",
+      "confirmDelete": "要从派对相册中删除这张照片吗？此操作无法撤销。",
+      "deleteFailed": "无法删除照片：{{reason}}",
+      "deleted": "照片已删除。"
+    },
+    "viewer": {
+      "label": "照片查看器",
+      "previous": "上一张",
+      "next": "下一张",
+      "report": "举报照片",
+      "photo": "照片",
+      "photoBy": "@{{handle}} 拍摄的照片",
+      "unknownUser": "未知用户",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "只允许 JPEG、PNG、GIF 或 WebP 图片",
+      "empty": "文件为空",
+      "tooLarge": "{{size}} MB 超过了 {{max}} MB",
+      "tooMany_other": "一次最多只能上传 {{max}} 张照片（你选择了 {{selected}} 张）。",
+      "rejected": "没有上传任何文件。请先处理以下文件：",
+      "progress": "正在上传第 {{current}} 张，共 {{total}} 张…",
+      "networkError": "网络错误",
+      "done_other": "已上传 {{amount}} 张照片。",
+      "partlyFailed_other": "{{done}}{{amount}} 张未能上传：",
+      "fileReason": "{{name}}：{{reason}}"
+    },
+    "errors": {
+      "loginAgain": "请重新登录",
+      "notAllowed": "你无权执行此操作",
+      "notFound": "未找到",
+      "tooLarge": "文件太大",
+      "server": "服务器错误"
+    }
+  }
+}

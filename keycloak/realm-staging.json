@@ -15,7 +15,8 @@
     "es",
     "it",
     "pt",
-    "ro"
+    "ro",
+    "zh-Hans"
   ],
   "defaultLocale": "en",
   "requiredActions": [

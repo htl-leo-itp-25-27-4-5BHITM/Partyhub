@@ -1,0 +1,79 @@
+{
+  "dashboard": {
+    "page": {
+      "pageTitle": "数据面板",
+      "backToProfile": "返回主页",
+      "profile": "← 主页",
+      "timeRange": "时间范围",
+      "n7Days": "7 天",
+      "n30Days": "30 天",
+      "n3Months": "3 个月",
+      "n6Months": "6 个月",
+      "keyFigures": "关键数据",
+      "show": "显示",
+      "followersJoinsOverTime": "粉丝和加入趋势",
+      "privateVsPublic": "私密与公开",
+      "invitationResponses": "邀请回复",
+      "capacityPerParty": "各派对容量",
+      "guestsByGender": "宾客性别分布",
+      "guestsByAge": "宾客年龄分布",
+      "showAsTable": "以表格显示",
+      "dataNote": "较早的关注、已接受的邀请和宾客退出数据来自你的通知。取消关注以及未经邀请加入公开派对的次数从数据面板上线后才开始统计。至少 5 位宾客提供了性别和年龄后，才会以百分比显示。",
+      "subtitle": "你的派对和主页表现如何",
+      "loadFailed": "无法加载你的统计数据，请重试。"
+    },
+    "series": {
+      "gained": "新增粉丝",
+      "lost": "流失粉丝",
+      "joins": "加入次数"
+    },
+    "tiles": {
+      "partiesCreated": "创建的派对",
+      "joins": "加入你的派对的次数",
+      "averageCapacity": "平均容量",
+      "noGuestLimit": "没有设置宾客上限的派对",
+      "topParty": "最热门的派对",
+      "topPartyHint": "{{guests}} · {{favorites}}",
+      "guests_other": "{{amount}} 位宾客",
+      "favorites_other": "{{amount}} 个收藏",
+      "noParty": "该时间范围内没有创建派对"
+    },
+    "range": {
+      "7d": "最近 7 天",
+      "30d": "最近 30 天",
+      "3m": "最近 3 个月",
+      "6m": "最近 6 个月"
+    },
+    "charts": {
+      "timeline": "粉丝和加入趋势",
+      "timelineSubWeek": "按周，{{period}}",
+      "timelineSubDay": "按天，{{period}}",
+      "visibility": "私密与公开",
+      "visibilitySub": "创建的派对和加入次数，{{period}}",
+      "parties": "派对",
+      "invitations": "邀请回复",
+      "invitationsSub": "{{period}}创建的派对收到的邀请",
+      "invitationsEmpty": "该时间范围内的派对没有邀请。",
+      "capacity": "各派对容量",
+      "capacitySub": "宾客人数与宾客上限对比，{{period}}创建的派对",
+      "guestsOfLimit_other": "{{guests}}/{{max}} 位宾客",
+      "capacityEmpty": "该时间范围内没有创建设置了宾客上限的派对。",
+      "gender": "宾客性别分布",
+      "age": "宾客年龄分布",
+      "guestsSub": "加入你的派对的宾客，{{period}}",
+      "tooltipRow": "{{label}}：{{value}}",
+      "weekOf": "周起始日",
+      "day": "日期",
+      "weekOfDate": "{{date}} 这一周",
+      "lineLabel": "新增粉丝、流失粉丝和加入次数的折线图",
+      "value": "数值",
+      "valueWithDetail": "{{value}}（{{detail}}）",
+      "guests": "宾客",
+      "barLabel": "私密和公开派对及加入次数的柱状图",
+      "seriesGroup": "{{series}} · {{group}}",
+      "sharedBy": "提供了此信息的宾客",
+      "notEnoughData_other": "数据还不够：{{shared}} 位宾客提供了此信息，至少需要 {{minimum}} 位。为保护宾客隐私，达到 {{minimum}} 位宾客后才会显示分布。",
+      "basedOn_other": "{{subtitle}} · 基于 {{amount}} 位宾客"
+    }
+  }
+}
