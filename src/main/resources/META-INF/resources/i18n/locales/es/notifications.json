@@ -1,0 +1,121 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "Mantente al día de tus eventos",
+      "notification": "Notificación",
+      "profilePicture": "Foto de perfil",
+      "message": "Mensaje",
+      "justNow": "ahora mismo",
+      "viewPartyDetails": "Ver detalles de la fiesta",
+      "accept": "Aceptar",
+      "delete": "Eliminar",
+      "newNotification": "Nueva notificación",
+      "userFallback": "Usuario n.º {{id}}",
+      "empty": "No hay notificaciones",
+      "openTicket": "Abrir ticket"
+    },
+    "confirmDialog": {
+      "confirm": "Confirmar",
+      "message": "¿Seguro que quieres hacerlo?",
+      "cancel": "Cancelar"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "Un administrador ha eliminado tu foto en «{{party}}». Motivo: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub ha cancelado tu fiesta «{{party}}». Motivo: {{category}}.",
+        "guest": "PartyHub ha cancelado la fiesta «{{party}}». Motivo: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "Se ha cancelado la fiesta «{{party}}».",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "Gracias por denunciar al usuario @{{label}}. Lo hemos revisado y hemos tomado medidas.",
+          "noViolation": "Gracias por denunciar al usuario @{{label}}. Lo hemos revisado y no hemos encontrado ninguna infracción de nuestras normas."
+        },
+        "party": {
+          "actionTaken": "Gracias por denunciar la fiesta «{{label}}». La hemos revisado y hemos tomado medidas.",
+          "noViolation": "Gracias por denunciar la fiesta «{{label}}». La hemos revisado y no hemos encontrado ninguna infracción de nuestras normas."
+        },
+        "media": {
+          "actionTaken": "Gracias por denunciar una foto en «{{label}}». La hemos revisado y hemos tomado medidas.",
+          "noViolation": "Gracias por denunciar una foto en «{{label}}». La hemos revisado y no hemos encontrado ninguna infracción de nuestras normas."
+        }
+      },
+      "support": {
+        "inProgress": "El equipo de PartyHub está trabajando en tu ticket «{{subject}}».",
+        "inProgressAppeal": "El equipo de PartyHub está trabajando en tu recurso.",
+        "answered": "El equipo de PartyHub ha respondido a tu ticket «{{subject}}».",
+        "answeredAppeal": "El equipo de PartyHub ha respondido a tu recurso.",
+        "closed": "El equipo de PartyHub ha cerrado tu ticket «{{subject}}».",
+        "closedAppeal": "El equipo de PartyHub ha cerrado tu recurso."
+      }
+    },
+    "invite": {
+      "received": "{{actor}} te ha invitado a «{{party}}»",
+      "receivedNoParty": "{{actor}} te ha invitado a un evento",
+      "sent": "{{actor}} ha enviado a {{recipient}} una invitación a {{party}}",
+      "sentNoParty": "{{actor}} ha enviado una invitación a {{recipient}}"
+    },
+    "follow": {
+      "request": "{{actor}} quiere seguirte",
+      "followsYou": "{{actor}} ahora te sigue.",
+      "requestAccepted": "{{actor}} ha aceptado tu solicitud para seguirle.",
+      "unfollowed": "{{actor}} ha dejado de seguirte."
+    },
+    "invitation": {
+      "received": "{{actor}} te ha invitado a la fiesta «{{party}}»",
+      "accepted": "{{actor}} ha aceptado tu invitación a la fiesta «{{party}}»",
+      "declined": "{{actor}} ha rechazado tu invitación a la fiesta «{{party}}»"
+    },
+    "party": {
+      "updated": "«{{party}}» se ha actualizado. Consulta los nuevos detalles en PartyHub.",
+      "canceled": "Se ha cancelado la fiesta «{{party}}».",
+      "guestLeft": "{{actor}} ha abandonado la fiesta «{{party}}»."
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}} llevará {{amount}} de {{item}}.",
+      "pledged_many": "{{actor}} llevará {{amount}} de {{item}}.",
+      "pledged_other": "{{actor}} llevará {{amount}} de {{item}}.",
+      "pledgedWithUnit_one": "{{actor}} llevará {{amount}} {{unit}} de {{item}}.",
+      "pledgedWithUnit_many": "{{actor}} llevará {{amount}} {{unit}} de {{item}}.",
+      "pledgedWithUnit_other": "{{actor}} llevará {{amount}} {{unit}} de {{item}}.",
+      "withdrawn": "{{actor}} ya no llevará {{item}}."
+    },
+    "toast": {
+      "noParty": "No hay información de la fiesta",
+      "followAccepted": "Solicitud de seguimiento aceptada ✓",
+      "inviteAccepted": "Invitación aceptada ✓",
+      "acceptFailed": "Error al aceptar",
+      "removeFailed": "No se ha podido quitar la notificación",
+      "followDeclined": "Solicitud de seguimiento rechazada",
+      "deleted": "Notificación eliminada",
+      "inviteDeclined": "Invitación rechazada",
+      "declineFailed": "Error al rechazar"
+    },
+    "actions": {
+      "acceptInvite": "Aceptar invitación",
+      "acceptFollow": "Aceptar solicitud de seguimiento",
+      "dismissLabel": "Descartar notificación",
+      "dismiss": "Descartar",
+      "decline": "Rechazar"
+    },
+    "confirm": {
+      "declineTitle": "¿Rechazar la invitación?",
+      "declineMessage": "¿Seguro que quieres rechazar esta invitación?",
+      "declineSureTitle": "¿Rechazar definitivamente?",
+      "declineSureMessage": "¿Lo tienes claro? Esta invitación se rechazará.",
+      "declineSure": "Sí, rechazar",
+      "deleteTitle": "¿Eliminar la notificación?",
+      "deleteMessage": "¿Seguro que quieres eliminar esta notificación?",
+      "deleteSureTitle": "¿Eliminar definitivamente?",
+      "deleteSureMessage": "¿Lo tienes claro? Esta notificación se eliminará definitivamente.",
+      "deleteSure": "Sí, eliminar"
+    },
+    "groups": {
+      "open": "Solicitudes abiertas",
+      "earlier": "Anteriores",
+      "today": "Hoy",
+      "yesterday": "Ayer"
+    }
+  }
+}

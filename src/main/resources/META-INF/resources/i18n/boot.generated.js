@@ -20,7 +20,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "de",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "fr",
@@ -30,7 +30,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "fr",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "es",
@@ -40,7 +40,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "es",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "it",
@@ -50,7 +50,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "it",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "pt-PT",
@@ -62,7 +62,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "aliases": [
         "pt"
       ],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "nl",
@@ -282,7 +282,97 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
   ],
   "catalogs": {
     "en": {
-      "version": "0d2b9a74dc",
+      "version": "8c676315a7",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "de": {
+      "version": "c4e5205487",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "fr": {
+      "version": "d3189a0aaf",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "es": {
+      "version": "c94b7cea60",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "it": {
+      "version": "a81e32ed24",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "pt-PT": {
+      "version": "8e279940b1",
       "namespaces": [
         "addParty",
         "admin",

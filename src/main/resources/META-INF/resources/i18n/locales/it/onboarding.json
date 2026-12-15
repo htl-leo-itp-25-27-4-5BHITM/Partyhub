@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "Caricamento delle feste…",
+      "failed": "Impossibile caricare le feste. Ricarica per riprovare.",
+      "empty": "Nessuna festa corrispondente. Prova a modificare i tuoi interessi.",
+      "untitled": "Festa",
+      "view": "Vedi festa",
+      "viewNamed": "Vedi {{party}}"
+    },
+    "backToInterests": "Torna agli interessi",
+    "backToStart": "Torna all'inizio",
+    "skip": "Salta configurazione",
+    "done": {
+      "button": "Fatto",
+      "generic": "Tutto pronto.",
+      "published": "La tua prima festa è stata pubblicata.",
+      "saved": "Festa salvata nei preferiti.",
+      "joined": "Partecipi alla festa."
+    },
+    "choose": {
+      "title": "Inizia",
+      "find": "Trova una festa",
+      "host": "Organizza una festa"
+    },
+    "interests": {
+      "title": "Cosa ti piace?",
+      "liveMusic": "Musica dal vivo",
+      "djNights": "Serate DJ",
+      "meetups": "Incontri",
+      "show": "Mostra feste"
+    },
+    "findProgress": "Trova una festa · {{step}} di {{total}}",
+    "hostProgress": "Organizza una festa · {{step}} di {{total}}",
+    "browse": {
+      "forYou": "Per te",
+      "upcoming": "Prossime feste"
+    },
+    "host": {
+      "title": "Organizza una festa",
+      "create": "Crea una festa",
+      "drafts": "Apri le bozze"
+    },
+    "party": {
+      "title": "Salva o partecipa",
+      "save": "Vai a Salva",
+      "join": "Vai a Partecipa",
+      "back": "Torna alle feste"
+    }
+  }
+}

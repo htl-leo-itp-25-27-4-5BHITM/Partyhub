@@ -257,9 +257,9 @@ function setupModal() {
     <div class="modal-content">
       <button class="modal-close">&times;</button>
       <button class="media-delete-btn modal-delete" hidden>${TRASH_ICON}</button>
-      <button class="modal-nav modal-prev">&larr;</button>
+      <button class="modal-nav modal-prev icon-directional">&larr;</button>
       <img class="modal-image" alt="">
-      <button class="modal-nav modal-next">&rarr;</button>
+      <button class="modal-nav modal-next icon-directional">&rarr;</button>
       <p class="modal-details">
         <a class="modal-uploader"></a><span class="modal-uploaded-at"></span>
         <button type="button" class="report-link modal-report" hidden></button>
@@ -299,11 +299,12 @@ function setupModal() {
         e.preventDefault();
         closeModal();
         break;
+      // Arrow keys follow the visual order, which is mirrored in right-to-left languages.
       case 'ArrowLeft':
-        navigateModal(-1);
+        navigateModal(document.documentElement.dir === 'rtl' ? 1 : -1);
         break;
       case 'ArrowRight':
-        navigateModal(1);
+        navigateModal(document.documentElement.dir === 'rtl' ? -1 : 1);
         break;
     }
   });

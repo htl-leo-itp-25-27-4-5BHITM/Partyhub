@@ -1,0 +1,63 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Galerie de la soirée",
+      "n0Photos": "0 photo",
+      "galleryActions": "Actions de la galerie",
+      "addPhotos": "Ajouter des photos",
+      "logInToAdd": "Connectez-vous pour ajouter des photos",
+      "loadingGallery": "Chargement de la galerie…",
+      "uploadsClosed": "L’ajout de photos est fermé depuis 48 heures après la fin de la soirée.",
+      "noPartyId": "Aucun identifiant de soirée fourni",
+      "lockedText": "Seuls l’organisateur et les invités ayant rejoint cette soirée privée peuvent voir ses photos.",
+      "joinToSee": "Rejoignez la soirée pour voir la galerie",
+      "photoCount_one": "{{count}} photo",
+      "photoCount_many": "{{count}} photos",
+      "photoCount_other": "{{count}} photos",
+      "loadFailed": "Impossible de charger la galerie",
+      "empty": "Aucune photo pour cette soirée pour l’instant.",
+      "openPhoto": "Ouvrir la photo {{number}} de la soirée",
+      "photoAlt": "Photo {{number}} de la soirée",
+      "imageUnavailable": "Image indisponible",
+      "deletePhoto": "Supprimer la photo",
+      "confirmDelete": "Supprimer cette photo de la galerie de la soirée ? Cette action est irréversible.",
+      "deleteFailed": "Impossible de supprimer la photo : {{reason}}",
+      "deleted": "Photo supprimée."
+    },
+    "viewer": {
+      "label": "Visionneuse de photos",
+      "previous": "Image précédente",
+      "next": "Image suivante",
+      "report": "Signaler la photo",
+      "photo": "Photo",
+      "photoBy": "Photo de @{{handle}}",
+      "unknownUser": "Utilisateur inconnu",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "seules les images JPEG, PNG, GIF ou WebP sont autorisées",
+      "empty": "le fichier est vide",
+      "tooLarge": "{{size}} Mo dépasse la limite de {{max}} Mo",
+      "tooMany_one": "Vous pouvez envoyer au maximum {{max}} photo à la fois (vous en avez sélectionné {{selected}}).",
+      "tooMany_many": "Vous pouvez envoyer au maximum {{max}} photos à la fois (vous en avez sélectionné {{selected}}).",
+      "tooMany_other": "Vous pouvez envoyer au maximum {{max}} photos à la fois (vous en avez sélectionné {{selected}}).",
+      "rejected": "Rien n’a été envoyé. Veuillez corriger ces fichiers :",
+      "progress": "Envoi de {{current}} sur {{total}}…",
+      "networkError": "erreur réseau",
+      "done_one": "{{amount}} photo envoyée.",
+      "done_many": "{{amount}} photos envoyées.",
+      "done_other": "{{amount}} photos envoyées.",
+      "partlyFailed_one": "{{done}} {{amount}} n’a pas pu être envoyée :",
+      "partlyFailed_many": "{{done}} {{amount}} n’ont pas pu être envoyées :",
+      "partlyFailed_other": "{{done}} {{amount}} n’ont pas pu être envoyées :",
+      "fileReason": "{{name}} : {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "veuillez vous reconnecter",
+      "notAllowed": "vous n’êtes pas autorisé à faire cela",
+      "notFound": "introuvable",
+      "tooLarge": "le fichier est trop volumineux",
+      "server": "erreur du serveur"
+    }
+  }
+}

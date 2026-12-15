@@ -16,7 +16,11 @@
       "englishName": "German",
       "flag": "de",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "fr",
@@ -24,7 +28,11 @@
       "englishName": "French",
       "flag": "fr",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "es",
@@ -32,7 +40,11 @@
       "englishName": "Spanish",
       "flag": "es",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "it",
@@ -40,7 +52,11 @@
       "englishName": "Italian",
       "flag": "it",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "pt-PT",
@@ -52,7 +68,11 @@
       "aliases": [
         "pt"
       ],
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "nl",

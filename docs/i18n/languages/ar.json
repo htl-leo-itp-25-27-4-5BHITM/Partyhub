@@ -1,0 +1,72 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for ar. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "gender-neutral (imperatives avoided where they force gender; use verbal nouns and neutral phrasing)"
+  },
+  "terms": {
+    "party": [
+      "حفل"
+    ],
+    "host": [
+      "منظم",
+      "المضيف",
+      "مضيف",
+      "استضاف",
+      "يستضيف",
+      "تستضيف",
+      "نظّم",
+      "نظم"
+    ],
+    "guest": [
+      "ضيف",
+      "ضيوف",
+      "مدعو"
+    ],
+    "bring-along": [
+      "حضار",
+      "حضر"
+    ],
+    "follow": [
+      "تابع"
+    ],
+    "invitation": [
+      "دعو",
+      "دعا",
+      "دعت"
+    ],
+    "inbox": [
+      "الوارد",
+      "صندوق"
+    ],
+    "gallery": [
+      "معرض"
+    ],
+    "draft": [
+      "مسود"
+    ],
+    "fee": [
+      "رسوم",
+      "رسم"
+    ],
+    "currency": [
+      "عملة",
+      "عملات"
+    ],
+    "profile": [
+      "ملف"
+    ],
+    "notification": [
+      "إشعار",
+      "اشعار"
+    ],
+    "block": [
+      "حظر"
+    ],
+    "report": [
+      "بلاغ",
+      "بلغ"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

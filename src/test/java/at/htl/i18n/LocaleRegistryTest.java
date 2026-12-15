@@ -1,5 +1,6 @@
 package at.htl.i18n;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
@@ -19,10 +20,14 @@ class LocaleRegistryTest {
 
     @Test
     void realRegistryOnlyAcceptsCompleteLanguages() throws Exception {
-        try (InputStream in = Files.newInputStream(Path.of("src/main/resources/META-INF/resources/i18n/registry.json"))) {
+        Path file = Path.of("src/main/resources/META-INF/resources/i18n/registry.json");
+        try (InputStream in = Files.newInputStream(file)) {
             LocaleRegistry registry = load(in);
             assertTrue(registry.isComplete("en"));
-            assertFalse(registry.isComplete("de"), "de is registered but incomplete");
+            for (JsonNode language : new ObjectMapper().readTree(file.toFile()).get("languages")) {
+                String code = language.get("code").asText();
+                assertEquals("complete".equals(language.get("status").asText()), registry.isComplete(code), code);
+            }
             assertFalse(registry.isComplete("xx"));
             assertFalse(registry.isComplete(null));
             assertEquals("en", registry.defaultLocale());

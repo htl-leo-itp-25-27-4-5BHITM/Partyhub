@@ -1,8 +1,14 @@
-// Translation validator (translation-quality spec). Usage: npm run i18n:check
+// Translation validator (translation-quality spec). Usage: npm run i18n:check [-- --lang <code>] [-- --json]
 //
 // Checks app catalogs (i18n/locales/<code>/<namespace>.json) and the Keycloak .properties
 // bundles of every registry language against English. Findings for `complete` languages
 // fail the run; findings for `incomplete` languages are only reported.
+//
+// Complete languages are also checked against the glossary (docs/i18n/glossary.json defines the
+// terms, docs/i18n/languages/<code>.json holds a language's approved term stems, its forbidden
+// form of address and its keys that are rightly identical to English). `--lang <code>` checks one
+// language as if it were complete (glossary included) and fails on any of its findings: use it
+// while translating.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +16,8 @@ import { ROOT, WEB, KC_THEME, BASE_KEYS_PATH, readRegistry, kcCode, listFiles, r
 
 const CLDR_ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
-// Plural forms other than these may drop {{count}} ("eine Party", Arabic dual).
+// Plural forms other than these may drop {{count}} ("eine Party", Arabic dual), and any
+// placeholder that the English form of the same category drops as well.
 const COUNT_OPTIONAL = new Set(['zero', 'one', 'two']);
 const MARKER = /\b(TODO|FIXME|TBD|XXX)\b|lorem ipsum|\[(MT|machine translat\w*)\]/i;
 const JSON_PLACEHOLDER = /\{\{\s*(?:-\s*)?([\w.]+)(?:\s*,[^}]*)?\s*\}\}/g;
@@ -34,12 +41,18 @@ export const PROPERTY_BUNDLES = [
  * `baseKeys` (keycloak/i18n/required-base-keys.json) adds to each Keycloak bundle the built-in keys
  * Keycloak itself does not translate for that language; any other built-in key may be overridden.
  */
-export function validate({ registry = readRegistry(), web = WEB, bundles = PROPERTY_BUNDLES, baseKeys = readJson(BASE_KEYS_PATH) } = {}) {
+export function validate({ registry = readRegistry(), web = WEB, bundles = PROPERTY_BUNDLES, baseKeys = readJson(BASE_KEYS_PATH), strictLang = null } = {}) {
   const findings = [];
   const add = (locale, file, key, message) => findings.push({ locale, file, key, message });
   const allowlist = readJson(path.join(web, 'i18n/untranslated-allowlist.json')) ?? {};
   const allowedValues = new Set(allowlist.values ?? []);
-  const allowedKeys = locale => new Set(allowlist.keys?.[locale] ?? []);
+  const languageFile = code => readJson(path.join(ROOT, `docs/i18n/languages/${code}.json`)) ?? {};
+  const allowedKeys = locale => new Set([...(allowlist.keys?.[locale] ?? []), ...(languageFile(locale).untranslated ?? [])]);
+  const glossary = readJson(path.join(ROOT, 'docs/i18n/glossary.json'));
+  const glossaryChecks = new Map(registry.languages
+    .filter(l => l.code !== registry.defaultLocale && (l.status === 'complete' || l.code === strictLang))
+    .map(l => [l.code, glossaryChecker(l.code, glossary, languageFile(l.code), add)]));
+  const checkTerms = (code, file, key, enValue, value) => glossaryChecks.get(code)?.(file, key, enValue, value);
 
   // Registry status rules.
   for (const lang of registry.languages) {
@@ -83,7 +96,7 @@ export function validate({ registry = readRegistry(), web = WEB, bundles = PROPE
       const parsed = parseJson(file, lang.code, add);
       if (parsed === undefined) continue;
       const target = flatten(parsed, lang.code, fileName, add);
-      compareCatalog({ code: lang.code, fileName, en, target, categories, allowedValues, allowedKeys: allowedKeys(lang.code), add });
+      compareCatalog({ code: lang.code, fileName, en, target, categories, allowedValues, allowedKeys: allowedKeys(lang.code), add, checkTerms });
     }
   }
 
@@ -115,6 +128,7 @@ export function validate({ registry = readRegistry(), web = WEB, bundles = PROPE
         if (!GENERATED_PROPERTY.test(key) && isEnglishCopy(value, enValue, key, allowedValues, allowedKeys(lang.code))) {
           add(lang.code, rel, key, 'untranslated (identical to English)');
         }
+        if (en.has(key) && !GENERATED_PROPERTY.test(key)) checkTerms(lang.code, rel, key, enValue, value);
       }
       const overridable = new Set(Object.keys(baseKeys?.[bundle.base]?.en ?? {}));
       for (const key of target.keys()) {
@@ -125,7 +139,7 @@ export function validate({ registry = readRegistry(), web = WEB, bundles = PROPE
   return findings;
 }
 
-function compareCatalog({ code, fileName, en, target, categories, allowedValues, allowedKeys, add }) {
+function compareCatalog({ code, fileName, en, target, categories, allowedValues, allowedKeys, add, checkTerms }) {
   // English plural groups: base -> placeholders of its `_other` form.
   const pluralBases = new Map();
   for (const [key, value] of en) {
@@ -136,7 +150,7 @@ function compareCatalog({ code, fileName, en, target, categories, allowedValues,
     } else if (!target.has(key)) {
       add(code, fileName, key, 'missing key');
     } else {
-      compareEntry(key, value, placeholders(value, JSON_PLACEHOLDER), false);
+      compareEntry(key, value, placeholders(value, JSON_PLACEHOLDER), new Set());
     }
   }
   for (const [base, enPlaceholders] of pluralBases) {
@@ -144,7 +158,16 @@ function compareCatalog({ code, fileName, en, target, categories, allowedValues,
     if (missing.length) add(code, fileName, base, `missing plural categories: ${missing.join(', ')}`);
     for (const c of categories) {
       const key = `${base}_${c}`;
-      if (target.has(key)) compareEntry(key, en.get(key) ?? en.get(`${base}_other`), enPlaceholders, COUNT_OPTIONAL.has(c));
+      if (!target.has(key)) continue;
+      const optional = new Set();
+      if (COUNT_OPTIONAL.has(c)) {
+        optional.add('count');
+        if (en.has(key)) {
+          const own = placeholders(en.get(key), JSON_PLACEHOLDER);
+          for (const p of enPlaceholders) if (!own.has(p)) optional.add(p);
+        }
+      }
+      compareEntry(key, en.get(key) ?? en.get(`${base}_other`), enPlaceholders, optional);
     }
   }
   for (const key of target.keys()) {
@@ -157,16 +180,50 @@ function compareCatalog({ code, fileName, en, target, categories, allowedValues,
     }
   }
 
-  function compareEntry(key, enValue, enPlaceholders, countOptional) {
+  function compareEntry(key, enValue, enPlaceholders, optional) {
     const value = target.get(key);
     if (typeof enValue !== typeof value) { add(code, fileName, key, 'type differs from English'); return; }
     if (checkValue(code, fileName, key, value, add)) return;
     const expected = new Set(enPlaceholders);
     const actual = placeholders(value, JSON_PLACEHOLDER);
-    if (countOptional && !actual.has('count')) expected.delete('count');
+    for (const p of optional) if (!actual.has(p)) expected.delete(p);
     comparePlaceholders(code, fileName, key, expected, actual, add);
     if (isEnglishCopy(value, enValue, key, allowedValues, allowedKeys)) add(code, fileName, key, 'untranslated (identical to English)');
+    checkTerms(code, fileName, key, enValue, value);
   }
+}
+
+/**
+ * Glossary and form of address for one language. A term applies when its English pattern matches
+ * the English value; the translation must then contain one of the language's approved stems
+ * (case-insensitive). `address.forbidden` is a case-sensitive pattern of the wrong form of address.
+ * Keys listed in a term's `ignore` (shared) or the language's `ignore[term]` are exempt.
+ */
+function glossaryChecker(code, glossary, language, add) {
+  const terms = (glossary?.terms ?? []).map(term => ({
+    ...term,
+    pattern: new RegExp(term.match, 'i'),
+    stems: (language.terms?.[term.id] ?? []).map(stem => stem.toLocaleLowerCase(code)),
+    ignore: new Set([...(term.ignore ?? []), ...(language.ignore?.[term.id] ?? [])]),
+  }));
+  const forbidden = language.address?.forbidden ? new RegExp(language.address.forbidden, 'u') : null;
+  if (glossary && terms.some(t => !t.stems.length)) {
+    add(code, `docs/i18n/languages/${code}.json`, null, `glossary terms without approved stems: ${terms.filter(t => !t.stems.length).map(t => t.id).join(', ')}`);
+  }
+  return (file, key, enValue, value) => {
+    if (typeof value !== 'string' || typeof enValue !== 'string') return;
+    const lower = value.toLocaleLowerCase(code);
+    // Placeholder names ({{guests}}) are not English text.
+    const enText = enValue.replace(JSON_PLACEHOLDER, '').replace(PROPS_PLACEHOLDER, '');
+    for (const term of terms) {
+      if (!term.stems.length || term.ignore.has(key) || !term.pattern.test(enText)) continue;
+      if (!term.stems.some(stem => lower.includes(stem))) {
+        add(code, file, key, `glossary: "${term.id}" must use ${term.stems.map(s => `"${s}"`).join(' or ')}`);
+      }
+    }
+    const wrong = forbidden && value.match(forbidden);
+    if (wrong) add(code, file, key, `form of address: "${wrong[0]}" (${language.address.form} required)`);
+  };
 }
 
 /** Empty values and placeholder markers. Returns true when the value is unusable. */
@@ -244,13 +301,26 @@ const unescape = s => s.replace(/\\u([0-9a-fA-F]{4})|\\(.)/g, (_, hex, ch) =>
 // --- CLI -----------------------------------------------------------------------------------------------
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const registry = readRegistry();
-  const status = new Map(registry.languages.map(l => [l.code, l.status]));
-  const findings = validate({ registry });
+  const langIndex = process.argv.indexOf('--lang');
+  const strictLang = langIndex > 0 ? process.argv[langIndex + 1] : null;
+  if (strictLang && !registry.languages.some(l => l.code === strictLang)) {
+    console.error(`Unknown language "${strictLang}".`);
+    process.exit(2);
+  }
+  const status = new Map(registry.languages.map(l => [l.code, strictLang && l.code === strictLang ? 'complete' : l.status]));
+  let findings = validate({ registry, strictLang });
+  if (strictLang) findings = findings.filter(f => f.locale === strictLang);
   const blockingCount = findings.filter(f => status.get(f.locale) !== 'incomplete').length;
   if (process.argv.includes('--json')) {
+    // exitCode, not exit(): exit() can cut off piped output larger than the pipe buffer.
     console.log(JSON.stringify(findings.map(f => ({ ...f, blocking: status.get(f.locale) !== 'incomplete' })), null, 2));
-    process.exit(blockingCount ? 1 : 0);
+    process.exitCode = blockingCount ? 1 : 0;
+  } else {
+    report(findings, status);
   }
+}
+
+function report(findings, status) {
   const byLocale = Map.groupBy(findings, f => f.locale);
   let failing = 0;
   for (const [locale, list] of byLocale) {
@@ -265,5 +335,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(failing
     ? `\ni18n:check failed: ${failing} finding(s) in complete languages.`
     : `\ni18n:check passed${findings.length ? ` (${findings.length} finding(s) in incomplete languages reported)` : ''}.`);
-  process.exit(failing ? 1 : 0);
+  process.exitCode = failing ? 1 : 0;
 }

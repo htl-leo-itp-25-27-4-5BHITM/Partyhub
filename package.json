@@ -12,8 +12,8 @@
     "i18n:check": "node scripts/i18n/check.mjs",
     "i18n:keycloak-keys": "node scripts/i18n/keycloak-base-keys.mjs",
     "test:i18n": "node --test scripts/tests/i18n-*.test.cjs",
-    "lint:i18n": "eslint && node scripts/i18n/check-html.mjs",
-    "lint:css": "stylelint \"keycloak/themes/partyhub/login/resources/css/*.css\""
+    "lint:i18n": "eslint && node scripts/i18n/check-html.mjs --strict",
+    "lint:css": "stylelint \"keycloak/themes/partyhub/login/resources/css/*.css\" \"src/main/resources/META-INF/resources/**/*.css\" \"!src/main/resources/META-INF/resources/vendor/**\""
   },
   "devDependencies": {
     "eslint": "10.17.0",

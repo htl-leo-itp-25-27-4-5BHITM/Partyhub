@@ -127,9 +127,16 @@ test('markup in a translation is rendered as literal text', async () => {
 
 test('interpolated values are inserted as text, not HTML-escaped twice', async () => {
   const { api } = await load({ locale: 'de' });
-  assert.equal(api.t('party.card.host', { name: 'Tom & <Jerry>' }), 'Veranstaltet von Tom & <Jerry>');
+  assert.equal(api.t('party.card.host', { name: 'Tom & <Jerry>' }), 'Veranstaltet von \u2068Tom & <Jerry>\u2069');
   assert.equal(api.t('party.card.guests', { count: 1 }), '1 Gast');
   assert.equal(api.t('party.card.guests', { count: 3 }), '3 Gäste');
+});
+
+test('interpolated strings are bidi-isolated, numbers and option names are not', async () => {
+  const { api } = await load({ locale: 'ar' });
+  const text = api.t('party.card.host', { name: 'Tom', context: undefined, defaultValue: 'x' });
+  assert.ok(text.includes('\u2068Tom\u2069'), JSON.stringify(text));
+  assert.equal(api.t('party.card.guests', { count: 2 }), 'two');
 });
 
 test('Arabic selects all six CLDR plural forms', async () => {

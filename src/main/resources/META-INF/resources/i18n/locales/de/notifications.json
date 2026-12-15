@@ -1,0 +1,119 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "Bleib bei deinen Events auf dem Laufenden",
+      "notification": "Benachrichtigung",
+      "profilePicture": "Profilbild",
+      "message": "Nachricht",
+      "justNow": "gerade eben",
+      "viewPartyDetails": "Partydetails ansehen",
+      "accept": "Annehmen",
+      "delete": "Löschen",
+      "newNotification": "Neue Benachrichtigung",
+      "userFallback": "Person Nr. {{id}}",
+      "empty": "Keine Benachrichtigungen",
+      "openTicket": "Ticket öffnen"
+    },
+    "confirmDialog": {
+      "confirm": "Bestätigen",
+      "message": "Möchtest du das wirklich tun?",
+      "cancel": "Abbrechen"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "Ein Admin hat dein Foto in „{{party}}“ entfernt. Grund: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub hat deine Party „{{party}}“ abgesagt. Grund: {{category}}.",
+        "guest": "Die Party „{{party}}“ wurde von PartyHub abgesagt. Grund: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "Die Party „{{party}}“ wurde abgesagt.",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "Danke, dass du @{{label}} gemeldet hast. Wir haben die Meldung geprüft und Maßnahmen ergriffen.",
+          "noViolation": "Danke, dass du @{{label}} gemeldet hast. Wir haben die Meldung geprüft und keinen Verstoß gegen unsere Regeln festgestellt."
+        },
+        "party": {
+          "actionTaken": "Danke, dass du die Party „{{label}}“ gemeldet hast. Wir haben die Meldung geprüft und Maßnahmen ergriffen.",
+          "noViolation": "Danke, dass du die Party „{{label}}“ gemeldet hast. Wir haben die Meldung geprüft und keinen Verstoß gegen unsere Regeln festgestellt."
+        },
+        "media": {
+          "actionTaken": "Danke, dass du ein Foto in „{{label}}“ gemeldet hast. Wir haben die Meldung geprüft und Maßnahmen ergriffen.",
+          "noViolation": "Danke, dass du ein Foto in „{{label}}“ gemeldet hast. Wir haben die Meldung geprüft und keinen Verstoß gegen unsere Regeln festgestellt."
+        }
+      },
+      "support": {
+        "inProgress": "Das PartyHub-Team bearbeitet dein Ticket „{{subject}}“.",
+        "inProgressAppeal": "Das PartyHub-Team bearbeitet deinen Einspruch.",
+        "answered": "Das PartyHub-Team hat auf dein Ticket „{{subject}}“ geantwortet.",
+        "answeredAppeal": "Das PartyHub-Team hat auf deinen Einspruch geantwortet.",
+        "closed": "Das PartyHub-Team hat dein Ticket „{{subject}}“ geschlossen.",
+        "closedAppeal": "Das PartyHub-Team hat deinen Einspruch geschlossen."
+      }
+    },
+    "invite": {
+      "received": "{{actor}} hat dich zu „{{party}}“ eingeladen",
+      "receivedNoParty": "{{actor}} hat dich zu einem Event eingeladen",
+      "sent": "{{actor}} hat {{recipient}} zu {{party}} eingeladen",
+      "sentNoParty": "{{actor}} hat {{recipient}} eingeladen"
+    },
+    "follow": {
+      "request": "{{actor}} möchte dir folgen",
+      "followsYou": "{{actor}} folgt dir jetzt.",
+      "requestAccepted": "{{actor}} hat deine Follower-Anfrage angenommen.",
+      "unfollowed": "{{actor}} folgt dir nicht mehr."
+    },
+    "invitation": {
+      "received": "{{actor}} hat dich zur Party „{{party}}“ eingeladen",
+      "accepted": "{{actor}} hat deine Einladung zur Party „{{party}}“ angenommen",
+      "declined": "{{actor}} hat deine Einladung zur Party „{{party}}“ abgelehnt"
+    },
+    "party": {
+      "updated": "„{{party}}“ wurde aktualisiert. Sieh dir die neuen Details in PartyHub an.",
+      "canceled": "Die Party „{{party}}“ wurde abgesagt.",
+      "guestLeft": "{{actor}} hat die Party „{{party}}“ verlassen."
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}} bringt {{amount}} × {{item}} mit.",
+      "pledged_other": "{{actor}} bringt {{amount}} × {{item}} mit.",
+      "pledgedWithUnit_one": "{{actor}} bringt {{amount}} {{unit}} {{item}} mit.",
+      "pledgedWithUnit_other": "{{actor}} bringt {{amount}} {{unit}} {{item}} mit.",
+      "withdrawn": "{{actor}} bringt {{item}} doch nicht mit."
+    },
+    "toast": {
+      "noParty": "Keine Partyinfos verfügbar",
+      "followAccepted": "Follower-Anfrage angenommen ✓",
+      "inviteAccepted": "Einladung angenommen ✓",
+      "acceptFailed": "Fehler beim Annehmen",
+      "removeFailed": "Die Benachrichtigung konnte nicht entfernt werden",
+      "followDeclined": "Follower-Anfrage abgelehnt",
+      "deleted": "Benachrichtigung gelöscht",
+      "inviteDeclined": "Einladung abgelehnt",
+      "declineFailed": "Fehler beim Ablehnen"
+    },
+    "actions": {
+      "acceptInvite": "Einladung annehmen",
+      "acceptFollow": "Follower-Anfrage annehmen",
+      "dismissLabel": "Benachrichtigung ausblenden",
+      "dismiss": "Ausblenden",
+      "decline": "Ablehnen"
+    },
+    "confirm": {
+      "declineTitle": "Einladung ablehnen?",
+      "declineMessage": "Möchtest du diese Einladung wirklich ablehnen?",
+      "declineSureTitle": "Wirklich ablehnen?",
+      "declineSureMessage": "Bist du sicher? Diese Einladung wird abgelehnt.",
+      "declineSure": "Ja, ablehnen",
+      "deleteTitle": "Benachrichtigung löschen?",
+      "deleteMessage": "Möchtest du diese Benachrichtigung wirklich löschen?",
+      "deleteSureTitle": "Endgültig löschen?",
+      "deleteSureMessage": "Bist du sicher? Diese Benachrichtigung wird endgültig gelöscht.",
+      "deleteSure": "Ja, löschen"
+    },
+    "groups": {
+      "open": "Offene Anfragen",
+      "earlier": "Früher",
+      "today": "Heute",
+      "yesterday": "Gestern"
+    }
+  }
+}

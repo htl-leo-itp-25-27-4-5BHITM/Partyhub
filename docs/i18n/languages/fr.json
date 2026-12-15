@@ -1,0 +1,106 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for fr. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "vous",
+    "forbidden": "(?<![\\p{L}\\p{M}])(tu|toi|ton|tes)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "soirée"
+    ],
+    "host": [
+      "organis",
+      "hôte"
+    ],
+    "guest": [
+      "invité"
+    ],
+    "bring-along": [
+      "à apporter",
+      "apport"
+    ],
+    "follow": [
+      "abonn"
+    ],
+    "invitation": [
+      "invit"
+    ],
+    "inbox": [
+      "boîte de réception"
+    ],
+    "gallery": [
+      "galerie"
+    ],
+    "draft": [
+      "brouillon"
+    ],
+    "fee": [
+      "entrée",
+      "tarif"
+    ],
+    "currency": [
+      "devise"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "notification"
+    ],
+    "block": [
+      "bloqu"
+    ],
+    "report": [
+      "signal"
+    ]
+  },
+  "ignore": {},
+  "untranslated": [
+    "addParty.form.description",
+    "addParty.form.websitePlaceholder",
+    "addParty.picker.minute",
+    "auth.qrLogin.qrCode",
+    "admin.page.type",
+    "admin.page.photos",
+    "admin.page.action",
+    "admin.targets.MEDIA",
+    "admin.moderation.active",
+    "admin.moderation.photos",
+    "admin.users.email",
+    "admin.users.public",
+    "common.ui.notifications",
+    "gallery.viewer.photo",
+    "gallery.page.photoCount_one",
+    "gallery.page.photoCount_many",
+    "gallery.page.photoCount_other",
+    "notifications.page.notification",
+    "notifications.page.message",
+    "party.details.photoCount_one",
+    "party.details.photoCount_many",
+    "party.details.photoCount_other",
+    "profile.page.date",
+    "profile.party.description",
+    "settings.overview.outlook",
+    "settings.notifications.pageTitle",
+    "settings.profile.eMail",
+    "mail.notification.subjectNoParty",
+    "admin.page.tickets",
+    "admin.targets.TICKET",
+    "admin.customUnits.MINUTES",
+    "admin.tickets.conversation",
+    "admin.tickets.messages_one",
+    "admin.tickets.messages_many",
+    "admin.tickets.messages_other",
+    "enum.supportCategory.QUESTION",
+    "enum.suspensionCustom.MINUTES_one",
+    "enum.suspensionCustom.MINUTES_many",
+    "enum.suspensionCustom.MINUTES_other",
+    "settings.support.message",
+    "settings.support.conversation",
+    "settings.support.messages_one",
+    "settings.support.messages_many",
+    "settings.support.messages_other",
+    "enum.suspensionCustom.MINUTES.one",
+    "enum.suspensionCustom.MINUTES.other"
+  ]
+}

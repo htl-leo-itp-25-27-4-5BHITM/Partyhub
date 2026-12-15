@@ -1,0 +1,93 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for de. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "du",
+    "forbidden": "(?<![\\p{L}\\p{M}])(Sie|Ihnen|Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihres)(?![\\p{L}\\p{M}])"
+  },
+  "terms": {
+    "party": [
+      "party"
+    ],
+    "host": [
+      "gastgeb",
+      "veranstalt"
+    ],
+    "guest": [
+      "gast",
+      "gäste"
+    ],
+    "bring-along": [
+      "mitbring"
+    ],
+    "follow": [
+      "folg",
+      "follower"
+    ],
+    "invitation": [
+      "einlad",
+      "eingeladen"
+    ],
+    "inbox": [
+      "posteingang"
+    ],
+    "gallery": [
+      "galerie"
+    ],
+    "draft": [
+      "entw"
+    ],
+    "fee": [
+      "eintritt",
+      "gebühr"
+    ],
+    "currency": [
+      "währung"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "benachrichtigung",
+      "mitteilung"
+    ],
+    "block": [
+      "blockier"
+    ],
+    "report": [
+      "meld"
+    ]
+  },
+  "ignore": {},
+  "untranslated": [
+    "addParty.form.details",
+    "addParty.form.name",
+    "addParty.form.website",
+    "addParty.form.websitePlaceholder",
+    "addParty.picker.minute",
+    "admin.audit.keycloak",
+    "admin.moderation.title",
+    "admin.page.status",
+    "admin.targets.PARTY",
+    "common.report.detailsOptional",
+    "dashboard.page.pageTitle",
+    "enum.theme.SYSTEM",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty",
+    "onboarding.results.untitled",
+    "profile.page.details",
+    "profile.party.untitled",
+    "profile.party.website",
+    "settings.appearance.system",
+    "settings.overview.app",
+    "settings.overview.dashboard",
+    "settings.overview.outlook",
+    "settings.profile.optional",
+    "admin.page.tickets",
+    "admin.targets.TICKET",
+    "admin.audit.statusChanged",
+    "admin.priority.NORMAL",
+    "admin.tickets.status",
+    "admin.tickets.fromTeam",
+    "auth.suspended.appeal.status"
+  ]
+}

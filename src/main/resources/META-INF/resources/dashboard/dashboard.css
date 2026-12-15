@@ -8,12 +8,12 @@
   --series-1: #3987e5; /* blue */
   --series-2: #d95926; /* orange */
   --series-3: #199e70; /* aqua */
-  max-width: 760px;
+  max-inline-size: 760px;
   margin: 0 auto;
   /* The bottom padding keeps the last card clear of the fixed bottom nav. */
   overflow: visible;
   flex: none;
-  padding-bottom: calc(var(--nav-height, 72px) + 40px + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--nav-height, 72px) + 40px + env(safe-area-inset-bottom, 0px));
 }
 
 /* body and .app-shell clip overflow app-wide; on the dashboard the whole page scrolls instead,
@@ -23,8 +23,8 @@ body.dashboard-page {
 }
 
 body.dashboard-page .app-shell {
-  height: auto;
-  min-height: 100dvh;
+  block-size: auto;
+  min-block-size: 100dvb;
 }
 
 /* Children of the flex column must keep their height instead of shrinking into the viewport. */
@@ -34,7 +34,7 @@ body.dashboard-page .app-shell {
 
 .dash-back {
   display: inline-block;
-  margin-bottom: 8px;
+  margin-block-end: 8px;
   color: var(--dash-ink-2);
   text-decoration: none;
   font-size: 0.9rem;
@@ -50,7 +50,7 @@ body.dashboard-page .app-shell {
 }
 
 .dash .page-header {
-  margin-bottom: 0;
+  margin-block-end: 0;
 }
 
 .dash-range {
@@ -64,7 +64,7 @@ body.dashboard-page .app-shell {
 
 .dash-range button {
   flex: 1;
-  min-height: 40px;
+  min-block-size: 40px;
   border: none;
   border-radius: 10px;
   background: transparent;
@@ -104,7 +104,7 @@ body.dashboard-page .app-shell {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
-  margin-bottom: 16px;
+  margin-block-end: 16px;
 }
 
 .dash-tile {
@@ -120,7 +120,7 @@ body.dashboard-page .app-shell {
 }
 
 .dash-tile-value {
-  margin-top: 4px;
+  margin-block-start: 4px;
   font-size: 1.7rem;
   font-weight: 800;
   color: var(--dash-ink);
@@ -134,7 +134,7 @@ body.dashboard-page .app-shell {
 }
 
 .dash-tile-hint {
-  margin-top: 2px;
+  margin-block-start: 2px;
   font-size: 0.78rem;
   color: var(--dash-ink-3);
 }
@@ -161,7 +161,7 @@ body.dashboard-page .app-shell {
 
 .dash-select {
   flex: 1;
-  min-height: 42px;
+  min-block-size: 42px;
   padding: 8px 12px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -191,7 +191,7 @@ body.dashboard-page .app-shell {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin-bottom: 6px;
+  margin-block-end: 6px;
   font-size: 0.82rem;
   color: var(--dash-ink-2);
 }
@@ -203,16 +203,16 @@ body.dashboard-page .app-shell {
 }
 
 .dash-legend i {
-  width: 14px;
-  height: 3px;
+  inline-size: 14px;
+  block-size: 3px;
   border-radius: 2px;
   display: inline-block;
 }
 
 .dash-chart svg {
   display: block;
-  width: 100%;
-  height: auto;
+  inline-size: 100%;
+  block-size: auto;
   overflow: visible;
 }
 
@@ -265,14 +265,14 @@ body.dashboard-page .app-shell {
 }
 
 .dash-tooltip i {
-  width: 10px;
-  height: 3px;
+  inline-size: 10px;
+  block-size: 3px;
   border-radius: 2px;
   display: inline-block;
 }
 
 .dash-table-wrap {
-  margin-top: 12px;
+  margin-block-start: 12px;
   color: var(--dash-ink-2);
   font-size: 0.85rem;
 }
@@ -282,8 +282,8 @@ body.dashboard-page .app-shell {
 }
 
 .dash-table-wrap table {
-  width: 100%;
-  margin-top: 8px;
+  inline-size: 100%;
+  margin-block-start: 8px;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -291,14 +291,14 @@ body.dashboard-page .app-shell {
 .dash-table-wrap th,
 .dash-table-wrap td {
   padding: 6px 8px;
-  text-align: right;
-  border-bottom: 1px solid var(--dash-grid);
+  text-align: end;
+  border-block-end: 1px solid var(--dash-grid);
   color: var(--dash-ink);
 }
 
 .dash-table-wrap th:first-child,
 .dash-table-wrap td:first-child {
-  text-align: left;
+  text-align: start;
 }
 
 .dash-table-wrap th {
@@ -307,7 +307,7 @@ body.dashboard-page .app-shell {
 }
 
 .dash-note {
-  margin-top: 16px;
+  margin-block-start: 16px;
   font-size: 0.8rem;
   color: var(--dash-ink-3);
 }

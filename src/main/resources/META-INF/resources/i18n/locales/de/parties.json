@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "Alle Partys",
+      "discoverAmazingEventsNear": "Entdecke tolle Events in deiner Nähe",
+      "createNewParty": "Neue Party erstellen",
+      "partyFilters": "Partyfilter",
+      "filter": "Filtern",
+      "all": "Alle",
+      "public": "Öffentlich",
+      "private": "Privat",
+      "invited": "Eingeladen",
+      "hosted": "Veranstaltet",
+      "free": "Gratis",
+      "sort": "Sortieren",
+      "soonest": "Demnächst",
+      "newest": "Neueste",
+      "title": "Titel",
+      "loadingParties": "Partys werden geladen …",
+      "loadFailed": "Fehler beim Laden der Partys. Bitte versuch es noch einmal.",
+      "noMatches": "Keine Partys passen zu deinen Filtern.",
+      "untitled": "Party ohne Titel",
+      "hostingTitle": "Du bist Gastgeber dieser Party",
+      "hostedByYou": "Von dir veranstaltet",
+      "locationTba": "Ort folgt",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Datum folgt",
+      "todayAt": "Heute, {{time}}",
+      "tomorrowAt": "Morgen, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "Entwürfe ({{count}})"
+    }
+  }
+}

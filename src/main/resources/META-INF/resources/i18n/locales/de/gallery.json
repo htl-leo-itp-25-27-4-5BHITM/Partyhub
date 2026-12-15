@@ -1,0 +1,59 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Partygalerie",
+      "n0Photos": "0 Fotos",
+      "galleryActions": "Galerie-Aktionen",
+      "addPhotos": "Fotos hinzufügen",
+      "logInToAdd": "Melde dich an, um Fotos hinzuzufügen",
+      "loadingGallery": "Galerie wird geladen …",
+      "uploadsClosed": "Uploads sind 48 Stunden nach Partyende geschlossen.",
+      "noPartyId": "Keine Party-ID angegeben",
+      "lockedText": "Nur der Gastgeber und teilnehmende Gäste können die Fotos dieser privaten Party sehen.",
+      "joinToSee": "Nimm an der Party teil, um die Galerie zu sehen",
+      "photoCount_one": "{{count}} Foto",
+      "photoCount_other": "{{count}} Fotos",
+      "loadFailed": "Die Galerie konnte nicht geladen werden",
+      "empty": "Für diese Party gibt es noch keine Fotos.",
+      "openPhoto": "Partyfoto {{number}} öffnen",
+      "photoAlt": "Partyfoto {{number}}",
+      "imageUnavailable": "Bild nicht verfügbar",
+      "deletePhoto": "Foto löschen",
+      "confirmDelete": "Dieses Foto aus der Partygalerie löschen? Das kann nicht rückgängig gemacht werden.",
+      "deleteFailed": "Das Foto konnte nicht gelöscht werden: {{reason}}",
+      "deleted": "Foto gelöscht."
+    },
+    "viewer": {
+      "label": "Fotoansicht",
+      "previous": "Vorheriges Bild",
+      "next": "Nächstes Bild",
+      "report": "Foto melden",
+      "photo": "Foto",
+      "photoBy": "Foto von @{{handle}}",
+      "unknownUser": "Unbekannte Person",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "nur JPEG-, PNG-, GIF- oder WebP-Bilder sind erlaubt",
+      "empty": "die Datei ist leer",
+      "tooLarge": "{{size}} MB ist größer als {{max}} MB",
+      "tooMany_one": "Du kannst höchstens {{max}} Fotos auf einmal hochladen (du hast {{selected}} ausgewählt).",
+      "tooMany_other": "Du kannst höchstens {{max}} Fotos auf einmal hochladen (du hast {{selected}} ausgewählt).",
+      "rejected": "Es wurde nichts hochgeladen. Bitte korrigiere diese Dateien:",
+      "progress": "{{current}} von {{total}} wird hochgeladen …",
+      "networkError": "Netzwerkfehler",
+      "done_one": "{{amount}} Foto hochgeladen.",
+      "done_other": "{{amount}} Fotos hochgeladen.",
+      "partlyFailed_one": "{{done}} {{amount}} konnte nicht hochgeladen werden:",
+      "partlyFailed_other": "{{done}} {{amount}} konnten nicht hochgeladen werden:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "bitte melde dich erneut an",
+      "notAllowed": "das darfst du nicht",
+      "notFound": "nicht gefunden",
+      "tooLarge": "die Datei ist zu groß",
+      "server": "Serverfehler"
+    }
+  }
+}

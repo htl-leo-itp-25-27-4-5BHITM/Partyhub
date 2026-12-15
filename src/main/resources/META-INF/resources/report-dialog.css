@@ -1,7 +1,7 @@
 /* Shared report dialog (report-dialog.js). */
 .report-dialog {
-  width: min(440px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  inline-size: min(440px, calc(100vi - 32px));
+  max-block-size: calc(100vb - 32px);
   padding: 20px;
   border: 1px solid var(--border-soft, rgba(216, 204, 245, .14));
   border-radius: var(--ui-radius, 16px);
@@ -18,13 +18,13 @@
 .report-note { margin: 10px 0; font-size: .85rem; color: var(--text-muted, #aaa1bd); }
 
 .report-reasons { margin: 12px 0; padding: 0; border: none; }
-.report-reasons legend { margin-bottom: 6px; font-weight: 600; }
+.report-reasons legend { margin-block-end: 6px; font-weight: 600; }
 
 .report-reason {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
+  min-block-size: 40px;
   padding: 0 10px;
   border-radius: 10px;
   cursor: pointer;
@@ -33,28 +33,28 @@
 .report-reason:hover { background: var(--bg-tertiary, rgba(255, 255, 255, .06)); }
 .report-reason input { accent-color: var(--accent-color, #ff2e63); }
 
-.report-text-label { display: block; margin-top: 8px; font-weight: 600; }
+.report-text-label { display: block; margin-block-start: 8px; font-weight: 600; }
 
 .report-text {
   box-sizing: border-box;
-  width: 100%;
-  margin-top: 6px;
+  inline-size: 100%;
+  margin-block-start: 6px;
   padding: 10px;
   border: 1px solid var(--border-soft, rgba(216, 204, 245, .14));
   border-radius: 10px;
   background: var(--bg-secondary, #211b38);
   color: inherit;
   font: inherit;
-  resize: vertical;
+  resize: block;
 }
 
-.report-count { margin: 4px 0 0; font-size: .75rem; color: var(--text-muted, #aaa1bd); text-align: right; }
-.report-error { min-height: 1.2em; margin: 6px 0 0; color: var(--accent-color, #ff2e63); font-size: .85rem; }
+.report-count { margin: 4px 0 0; font-size: .75rem; color: var(--text-muted, #aaa1bd); text-align: end; }
+.report-error { min-block-size: 1.2em; margin: 6px 0 0; color: var(--accent-color, #ff2e63); font-size: .85rem; }
 
-.report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-block-start: 12px; }
 
 .report-button {
-  min-height: 40px;
+  min-block-size: 40px;
   padding: 0 16px;
   border: 1px solid var(--border-soft, rgba(216, 204, 245, .14));
   border-radius: 10px;

@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "Toutes les soirées",
+      "discoverAmazingEventsNear": "Découvrez des événements géniaux près de chez vous",
+      "createNewParty": "Créer une soirée",
+      "partyFilters": "Filtres des soirées",
+      "filter": "Filtrer",
+      "all": "Toutes",
+      "public": "Publiques",
+      "private": "Privées",
+      "invited": "Invité",
+      "hosted": "Organisées",
+      "free": "Gratuites",
+      "sort": "Trier",
+      "soonest": "Les plus proches",
+      "newest": "Les plus récentes",
+      "title": "Titre",
+      "loadingParties": "Chargement des soirées…",
+      "loadFailed": "Erreur lors du chargement des soirées. Veuillez réessayer.",
+      "noMatches": "Aucune soirée ne correspond à vos filtres.",
+      "untitled": "Soirée sans titre",
+      "hostingTitle": "Vous organisez cette soirée",
+      "hostedByYou": "Organisée par vous",
+      "locationTba": "Lieu à confirmer",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Date à confirmer",
+      "todayAt": "Aujourd’hui, {{time}}",
+      "tomorrowAt": "Demain, {{time}}",
+      "dateAt": "{{day}} {{date}}, {{time}}",
+      "draftsCount": "Brouillons ({{count}})"
+    }
+  }
+}

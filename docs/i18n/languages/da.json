@@ -1,0 +1,60 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for da. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "du"
+  },
+  "terms": {
+    "party": [
+      "fest"
+    ],
+    "host": [
+      "vært",
+      "arrang"
+    ],
+    "guest": [
+      "gæst"
+    ],
+    "bring-along": [
+      "medbring",
+      "tage med"
+    ],
+    "follow": [
+      "følg"
+    ],
+    "invitation": [
+      "invit"
+    ],
+    "inbox": [
+      "indbakke"
+    ],
+    "gallery": [
+      "galleri"
+    ],
+    "draft": [
+      "kladde"
+    ],
+    "fee": [
+      "entré",
+      "gebyr"
+    ],
+    "currency": [
+      "valuta"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "notifikation",
+      "besked"
+    ],
+    "block": [
+      "bloker"
+    ],
+    "report": [
+      "anmeld",
+      "rapport"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

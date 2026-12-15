@@ -1,0 +1,57 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for ja. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "polite です/ます style"
+  },
+  "terms": {
+    "party": [
+      "パーティ"
+    ],
+    "host": [
+      "主催",
+      "ホスト"
+    ],
+    "guest": [
+      "ゲスト"
+    ],
+    "bring-along": [
+      "持"
+    ],
+    "follow": [
+      "フォロ"
+    ],
+    "invitation": [
+      "招待"
+    ],
+    "inbox": [
+      "受信"
+    ],
+    "gallery": [
+      "ギャラリー"
+    ],
+    "draft": [
+      "下書き"
+    ],
+    "fee": [
+      "費",
+      "料金"
+    ],
+    "currency": [
+      "通貨"
+    ],
+    "profile": [
+      "プロフィール"
+    ],
+    "notification": [
+      "通知"
+    ],
+    "block": [
+      "ブロック"
+    ],
+    "report": [
+      "通報"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

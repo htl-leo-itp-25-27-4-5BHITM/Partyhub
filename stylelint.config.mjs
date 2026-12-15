@@ -1,5 +1,5 @@
 // Logical-CSS lint (translation-quality spec): physical directions break RTL layouts.
-// Usage: npm run lint:css. Covers the Keycloak theme; the app CSS joins in task 8.6.
+// Usage: npm run lint:css. Covers the Keycloak theme and the app CSS (vendored CSS excluded).
 export default {
   extends: ['stylelint-plugin-logical-css/configs/recommended'],
   rules: {

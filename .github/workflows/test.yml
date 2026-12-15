@@ -52,6 +52,12 @@ jobs:
       - name: Translation validator
         run: npm run i18n:check
 
+      - name: No hard-coded UI text or direct formatting
+        run: npm run lint:i18n
+
+      - name: Logical CSS properties (right-to-left layouts)
+        run: npm run lint:css
+
       - name: Browser regression tests
         run: node --test scripts/tests/*.test.cjs src/test/js/*.test.cjs
 

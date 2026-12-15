@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "Chargement des soirées…",
+      "failed": "Impossible de charger les soirées. Rechargez la page pour réessayer.",
+      "empty": "Aucune soirée ne correspond. Essayez de modifier vos centres d’intérêt.",
+      "untitled": "Soirée",
+      "view": "Voir la soirée",
+      "viewNamed": "Voir {{party}}"
+    },
+    "backToInterests": "Retour aux centres d’intérêt",
+    "backToStart": "Retour au début",
+    "skip": "Passer la configuration",
+    "done": {
+      "button": "Terminé",
+      "generic": "Tout est prêt.",
+      "published": "Votre première soirée est publiée.",
+      "saved": "Soirée ajoutée à vos favoris.",
+      "joined": "Vous avez rejoint la soirée."
+    },
+    "choose": {
+      "title": "Premiers pas",
+      "find": "Trouver une soirée",
+      "host": "Organiser une soirée"
+    },
+    "interests": {
+      "title": "Qu’est-ce qui vous plaît ?",
+      "liveMusic": "Musique live",
+      "djNights": "Soirées DJ",
+      "meetups": "Rencontres",
+      "show": "Voir les soirées"
+    },
+    "findProgress": "Trouver une soirée · {{step}} sur {{total}}",
+    "hostProgress": "Organiser une soirée · {{step}} sur {{total}}",
+    "browse": {
+      "forYou": "Pour vous",
+      "upcoming": "Soirées à venir"
+    },
+    "host": {
+      "title": "Organiser une soirée",
+      "create": "Créer une soirée",
+      "drafts": "Ouvrir les brouillons"
+    },
+    "party": {
+      "title": "Enregistrer ou participer",
+      "save": "Aller à Enregistrer",
+      "join": "Aller à Participer",
+      "back": "Retour aux soirées"
+    }
+  }
+}
