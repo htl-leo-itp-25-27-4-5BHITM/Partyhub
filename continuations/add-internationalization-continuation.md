@@ -1,37 +1,53 @@
 # Continuation: full internationalization incl. Keycloak (`add-internationalization`)
 
-Last update: 2026-12-15 (after German, French, the language dropdown and the merge of `main`)
+Last update: 2026-12-15 (bugs fixed, Russian done)
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (PR #270 is already merged; open a new PR for the rest). Continue with `/opsx:apply add-internationalization` at task 9.3 with Spanish, one language at a time (see "Group 9 progress"). Follow `.claude/rules/rules.md`.
+> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (open PR #288). Continue the translations in speaker order starting with Japanese (see "Group 9 progress"). Follow `.claude/rules/rules.md`. Answer the user in German.
 
 ## Goal
 
-Make PartyHub internationally usable: one i18n system for the browser app, a central locale registry (27 languages), language detection, a "Language & Region" settings category with regional formats, persistence for guests and accounts with sync to Keycloak, a fully localized Keycloak login/e-mail theme with a native language switcher, RTL (`ar`, `he`), a host-selectable party currency, and CI gates against missing translations and hard-coded text.
+Make PartyHub internationally usable: one i18n system for the browser app, a central locale registry (27 languages), language detection, a "Language" settings page with one flag + endonym dropdown, persistence for guests and accounts with sync to Keycloak, a fully localized Keycloak login/e-mail theme with a native language switcher, RTL (`ar`, `he`), a host-selectable party currency, and CI gates against missing translations and hard-coded text.
 
 ## Status
 
-- **52 of 62 tasks done** (groups 1–8, 9.1, 9.2; French of 9.3 done). Next: 9.3–9.8 (remaining translations), then group 10 (integration checks, cutover note).
-- Branch `carla/feat`, pushed (latest `main` merged in at `aa89dee`). **PR #270 was merged into `main` on 2026-12-14 at state `d3bea96`** (groups 1–8.5 are in production). The later commits (8.6/8.7, 9.1, German, French, language dropdown) are only on `carla/feat`: open a new PR against `main` for them. Pushes to `carla/feat` start no CI run until that PR exists.
-- `en`, `de` and `fr` are `complete` in the registry. German (du) is the reference language.
+- **Complete in the registry (12):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL). Each has all 13 app catalogs, Keycloak login + e-mail bundles and the server bundle, 0 `i18n:check` findings, review `Claude 2026-12-15`.
+- **Git:** branch `carla/feat`, pushed. PR #270 (to `d3bea96`) and PR #286 (to `d07961a`, up to Portuguese) are **merged into `main`** by the user. **Open: PR #288** "fix: language dropdown on the production login page" with everything after `d07961a`: seed dates, "Language" rename, k8s ConfigMap fix, ro, zh-Hans, hi, ar. Its description lists the maintainer steps; keep its language list in sync when more languages are committed.
+- **Commits since the last note:** `bfc6b96` seed dates · `d9a4168` settings page "Language" · `ac3ce4c` k8s fix · `371c8fd` ro · `a5ed3f9` zh-Hans · `45e48ca` hi · `a258aa6` ar (also `18cfb9e` es, `da3e4c8` test fixes, `2d58850` it, `e6fd055` fr register button, `d07961a` pt-PT, all in `main` now).
+- **Local realm** (`scripts/keycloak-configure-i18n.sh --local`): `en,de,fr,es,it,pt,ro,ru,ar,zh-Hans,hi`.
+
+### Bugs from 2026-12-15 (done)
+
+1. Old English notifications: `22de24b` adds `V34__notification_message_keys.sql` (backfills key + params from the historical English templates; locally 7 of 8 old rows). The PR note is in #288.
+2. Profile counters / empty participant list: `62b920c`, plus `584e477` (the runtime only translated allowlisted attributes; `data-label`/`data-empty-label` added).
+4. German "Follower" → "Folgende" everywhere, "Follower-Anfrage" → "Anfrage zum Folgen" (`532eb13`, user decision 2026-12-15; `follower` removed from the de glossary).
+3. Production login dropdown: waits for the merge of #288 plus the maintainer running `scripts/keycloak-configure-i18n.sh`. **Never run it ourselves.**
 
 ### Group 9 progress
 
-- **9.2 German (`a2f6f1e`):** all 13 app namespaces, Keycloak login and e-mail bundles and the server bundle. `i18n:check` reports 0 findings. German shows in both switchers (checked by hand: a `de-AT` browser gets German, and the Keycloak login switches to German). The local realm now has `supportedLocales en,de` (`scripts/keycloak-configure-i18n.sh --local`); production still needs the maintainer run (10.4).
-- **Validator fixes in the same commit:** placeholder names (`{{guests}}`) no longer trigger glossary terms. A `zero`/`one`/`two` plural form may drop any placeholder that the English form of the same category drops. German false positives for sentence-initial "Sie" (she/they) and "Ihr" (you all) were reworded, not allowlisted. Tests that assumed English is the only complete language now read the status from the registry: `LocaleRegistryTest`, `i18n-generate`, `i18n-resolve`.
-- **Other languages: uncommitted work in the working tree.** Six parallel translation agents (brief: `continuations/add-internationalization-translation-brief.md`) were cut off by the usage limit on 2026-12-15. The user then decided to do one language per session. Their files are untracked or modified (catalogs, login/e-mail/server bundles, `docs/i18n/languages/<code>.json` stem/allowlist edits) and none is in the registry yet. `npm run i18n:check -- --lang <code>` findings at that point:
-
-| 0 findings (review, mark complete, commit) | Remaining findings |
-|---|---|
-| fr, es, it, nl, sv, cs, sk, hu, el, ar | pt-PT 76, ro 30, da 215, fi 157, nb 334, pl 45, uk 90, ru 52, tr 26, bg 514, he 492, zh-Hans 19, ja 19, ko 24, hi 510 |
-
-  Most remaining findings are Keycloak built-in gaps (`bg`, `he`, `hi` ~500 each, `nb` ~320). nb and fi have hardly any app catalogs yet.
-- **French (`2b8aac6`):** vous form, reviewed; "QR code" spelled one way. `ServerMessagesTest` now uses Esperanto (only in the test registry) as the complete language without server texts.
-- **Language dropdown (`b8788a1`, product owner request 2026-12-15):** the start page has no "Language:" link any more; Language & Region is one flag + endonym dropdown modelled on the Keycloak switcher (no search, no format selects; stored format prefs still apply). Spec deltas (`user-settings`, `regional-formatting`) and `design.md` updated; unused search/format keys removed from every catalog. Currency and number formatting verified per language on the real page (de-AT `€ 1.234,50`, de-DE `1.234,50 €`, fr `1 234,50 €`) plus `party-currency.cjs` against `quarkus:dev`.
-- **Merge of `main` (`aa89dee`):** support tickets/appeals, account deletion, admin devices, report priorities, custom suspension lengths. German and French got the ~220 new keys; the other languages' uncommitted work lacks them (each now has those as extra findings). New CSS was made logical and two JS strings fixed for the blocking lints. `settings/support.html` is not yet in `i18n-pages.cjs`.
-- **Generated files pitfall:** `i18n/boot.generated.js` and the page `?v=` stamps hash every catalog folder on disk, including uncommitted languages. Before `npm run i18n:generate` + commit, stash the other languages' work (`git stash push -u -- <their files>`), regenerate, commit, then `git stash pop`. Check with `node scripts/i18n/generate.mjs --check` in a clean `git worktree` of `HEAD`. (`a2f6f1e` and `2b8aac6` had wrong hashes; fixed in `b8788a1`.)
-- **Per language:** finish to 0 findings. Review the agent output (form of address, plurals, glossary, short labels, `untranslated`/`ignore` reasons), then set `status: complete` and `review: {by, date}` in the registry, run `npm run i18n:generate`, run the checks, and commit that language alone (registry, generated files, its catalogs, bundles and `docs/i18n/languages/<code>.json`).
+- **Order requested by the user: by total speakers.** Done: zh-Hans, hi, ar, ru. Next: **ja**, then tr, ko, pl, uk, nl, el, hu, cs, sv, he, bg, da, fi, sk, nb.
+- **Russian done** (`3ae0df3`, form of address **ты**, not вы). Terms: приостановка / обращение / апелляция.
+- **Other languages:** uncommitted work in the working tree (catalogs, bundles, `docs/i18n/languages/*.json`). Each lacks the ~220 keys from the `main` merge (support, account deletion, admin devices, priorities, custom suspension lengths). Keycloak built-in gaps: he ~490 login + e-mail, bg ~500, nb ~320. Hindi shows how: copy the theme jar out of the container (`docker cp partyhub-keycloak-1:/opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.5.0.jar …`; the container has no `unzip`) and translate the English base texts in blocks of ~100 lines.
+- **Per-language routine:**
+  1. Fill in until `npm run i18n:check -- --lang <code>` shows 0 findings.
+  2. Check `doRegister` and make `registerTerms` name the button. Keycloak's own fr ("Enregistrement") and ro (ǎ/ş/ţ instead of ă/ș/ț) texts were overridden.
+  3. Set `status: complete` and `review` in the registry.
+  4. **Stash all other languages' files** (`git stash push -u -- <files>`), then `npm run i18n:generate`, then `keycloak-configure-i18n.sh --local`.
+  5. Browser: Keycloak login, app at 390/1280 px, formats.
+  6. Tests: `i18n:check`, `generate --check`, `lint:i18n`, `lint:css`, Node tests, `language-settings.cjs`, `login-theme-locale.cjs` (sometimes fails once, rerun), `./mvnw clean test`.
+  7. Commit the language alone, run `generate.mjs --check` in a clean `git worktree`, push, then `git stash pop`.
+- **Generated files pitfall:** `boot.generated.js` and the `?v=` stamps hash every catalog folder on disk. Only regenerate with the other languages stashed (see above).
+- **Fixed along the way:**
+  - `PartyCurrencyTest` failed whenever it ran in second :00, because `LocalDateTime.toString()` drops `:00`.
+  - The scheduler is off in the test profile; `AccountCleanup` raced `AccountDeletionTest`.
+  - `language-settings.cjs` picks an incomplete language from the registry.
+  - Still open: `PartyCurrencyTest` run alone fails in its cleanup (FK on a shared location). It passes in the full suite.
+- **Product decisions on 2026-12-15:**
+  - Start page without a language link.
+  - Settings page is one flag dropdown, called just "Language"; no region/format controls because they are not implemented in the UI.
+  - Dev seed parties are relative to the seed day (this week and next).
+  - The local DB parties were moved to 16.–27.12.
 
 ### Group 8 as built
 
