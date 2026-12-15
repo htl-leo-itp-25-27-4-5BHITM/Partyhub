@@ -4,7 +4,7 @@ Last update: 2026-12-15 (bugs fixed, Russian done)
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (open PR #288). Continue the translations in speaker order starting with Japanese (see "Group 9 progress"). Follow `.claude/rules/rules.md`. Answer the user in German.
+> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (open PR #288). Continue the translations in speaker order starting with Turkish (see "Group 9 progress"). Follow `.claude/rules/rules.md`. Answer the user in German.
 
 ## Goal
 
@@ -12,10 +12,10 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Status
 
-- **Complete in the registry (12):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL). Each has all 13 app catalogs, Keycloak login + e-mail bundles and the server bundle, 0 `i18n:check` findings, review `Claude 2026-12-15`.
+- **Complete in the registry (13):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL). Each has all 13 app catalogs, Keycloak login + e-mail bundles and the server bundle, 0 `i18n:check` findings, review `Claude 2026-12-15`.
 - **Git:** branch `carla/feat`, pushed. PR #270 (to `d3bea96`) and PR #286 (to `d07961a`, up to Portuguese) are **merged into `main`** by the user. **Open: PR #288** "fix: language dropdown on the production login page" with everything after `d07961a`: seed dates, "Language" rename, k8s ConfigMap fix, ro, zh-Hans, hi, ar. Its description lists the maintainer steps; keep its language list in sync when more languages are committed.
 - **Commits since the last note:** `bfc6b96` seed dates · `d9a4168` settings page "Language" · `ac3ce4c` k8s fix · `371c8fd` ro · `a5ed3f9` zh-Hans · `45e48ca` hi · `a258aa6` ar (also `18cfb9e` es, `da3e4c8` test fixes, `2d58850` it, `e6fd055` fr register button, `d07961a` pt-PT, all in `main` now).
-- **Local realm** (`scripts/keycloak-configure-i18n.sh --local`): `en,de,fr,es,it,pt,ro,ru,ar,zh-Hans,hi`.
+- **Local realm** (`scripts/keycloak-configure-i18n.sh --local`): `en,de,fr,es,it,pt,ro,ru,ar,zh-Hans,ja,hi`.
 
 ### Bugs from 2026-12-15 (done)
 
@@ -26,9 +26,10 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ### Group 9 progress
 
-- **Order requested by the user: by total speakers.** Done: zh-Hans, hi, ar, ru. Next: **ja**, then tr, ko, pl, uk, nl, el, hu, cs, sv, he, bg, da, fi, sk, nb.
+- **Order requested by the user: by total speakers.** Done: zh-Hans, hi, ar, ru, ja. Next: **tr**, then ko, pl, uk, nl, el, hu, cs, sv, he, bg, da, fi, sk, nb.
 - **Russian done** (`3ae0df3`, form of address **ты**, not вы). Terms: приостановка / обращение / апелляция.
 - **Other languages:** uncommitted work in the working tree (catalogs, bundles, `docs/i18n/languages/*.json`). Each lacks the ~220 keys from the `main` merge (support, account deletion, admin devices, priorities, custom suspension lengths). Keycloak built-in gaps: he ~490 login + e-mail, bg ~500, nb ~320. Hindi shows how: copy the theme jar out of the container (`docker cp partyhub-keycloak-1:/opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.5.0.jar …`; the container has no `unzip`) and translate the English base texts in blocks of ~100 lines.
+- **Merge helper:** export the English source of the missing keys into a flat `"ns:key": value` map, translate it, then merge it with a small script that sets the keys and reorders each file like `en` (Japanese did it this way; the scratchpad script is gone with the session).
 - **Per-language routine:**
   1. Fill in until `npm run i18n:check -- --lang <code>` shows 0 findings.
   2. Check `doRegister` and make `registerTerms` name the button. Keycloak's own fr ("Enregistrement") and ro (ǎ/ş/ţ instead of ă/ș/ț) texts were overridden.
