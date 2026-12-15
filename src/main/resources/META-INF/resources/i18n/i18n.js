@@ -20,7 +20,8 @@
   const i18next = window.i18next;
   const root = document.documentElement;
   const FALLBACK = registry.defaultLocale || "en";
-  const TEXT_ATTRIBUTES = new Set(["aria-label", "aria-description", "title", "alt", "placeholder", "content"]);
+  const TEXT_ATTRIBUTES = new Set(["aria-label", "aria-description", "title", "alt", "placeholder", "content",
+    "data-label", "data-empty-label"]);
   const isDev = ["localhost", "127.0.0.1"].includes(window.location?.hostname);
   const listeners = new Set();
 

@@ -105,6 +105,13 @@ test('translates data-i18n text and whitelisted attributes, then reveals the pag
   assert.ok(page.revealed());
 });
 
+test('translates data-label attributes that CSS shows via attr()', async () => {
+  const counter = element({ 'data-i18n-attr': 'data-label:nav.inbox;data-empty-label:nav.search' });
+  await load({ locale: 'de', elements: [counter] });
+  assert.equal(counter.getAttribute('data-label'), 'Posteingang');
+  assert.equal(counter.getAttribute('data-empty-label'), 'Partys suchen');
+});
+
 test('a key missing in German falls back to English and warns in development', async () => {
   const el = element({ 'data-i18n': 'nav.onlyEnglish' });
   const dev = await load({ locale: 'de', elements: [el], hostname: 'localhost' });
