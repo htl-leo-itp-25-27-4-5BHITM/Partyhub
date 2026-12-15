@@ -572,15 +572,14 @@ async function updatePartyDisplay(party) {
   updatePartyTitle(party);
   updateHostDisplay(party);
   updateVisibilityDisplay(party);
-  await updateMediaCount(party);
   updateLocationDisplay(party);
-  updateDateDisplay(party);
+
   updateDescription(party);
   updateCategory(party);
   updateTimeDisplay(party);
   updateAgeRestriction(party);
   updateMaxAttendees(party);
-  updateHost(party);
+  await updateMediaCount(party);
 
   console.log("Party details updated:", party);
 }
@@ -604,7 +603,7 @@ function updatePartyTitle(party) {
 function updateHostDisplay(party) {
   const hostElement = document.getElementById("party-host");
   const hostLink = document.getElementById("party-host-link");
-  const host = party?.host_user;
+  const host = party?.host_user ?? party?.hostUser;
 
   if (!hostElement || !hostLink || !host) {
     return;
@@ -746,57 +745,45 @@ function getPartyLongitude(party) {
 
 function updateLocationDisplay(party) {
   const locationElement = document.getElementById("location-display");
+  const mapsLink = document.getElementById("party-maps-link");
+  const address = getPartyAddress(party).trim();
+  const rawLatitude = getPartyLatitude(party);
+  const rawLongitude = getPartyLongitude(party);
+  const latitude = Number(rawLatitude);
+  const longitude = Number(rawLongitude);
+  const hasCoordinates = rawLatitude !== null && rawLongitude !== null &&
+    String(rawLatitude).trim() !== "" && String(rawLongitude).trim() !== "" &&
+    Number.isFinite(latitude) && Number.isFinite(longitude) &&
+    latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+  const query = hasCoordinates ? `${latitude},${longitude}` : address;
+
+  if (mapsLink) {
+    mapsLink.hidden = !query;
+    if (query) {
+      const url = new URL("https://www.google.com/maps/search/");
+      url.searchParams.set("api", "1");
+      url.searchParams.set("query", query);
+      mapsLink.href = url.href;
+    } else {
+      mapsLink.removeAttribute("href");
+    }
+  }
 
   if (!locationElement) {
     return;
   }
-
-  const address = getPartyAddress(party);
 
   if (address) {
     locationElement.textContent = address;
     return;
   }
 
-  const latitude = getPartyLatitude(party);
-  const longitude = getPartyLongitude(party);
-
-  if (latitude !== null && longitude !== null) {
-    locationElement.textContent = `${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}`;
+  if (hasCoordinates) {
+    locationElement.textContent = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
     return;
   }
 
   locationElement.textContent = "Location TBA";
-}
-
-function updateDateDisplay(party) {
-  const dateElement = document.getElementById("party-date");
-
-  if (!dateElement) {
-    return;
-  }
-
-  const startValue =
-    party.time_start ||
-    party.timeStart ||
-    party.start_time ||
-    party.startTime ||
-    party.start ||
-    null;
-
-  if (!startValue) {
-    dateElement.textContent = "TBA";
-    return;
-  }
-
-  const partyDate = parseBackendDate(startValue);
-
-  if (!partyDate || isNaN(partyDate.getTime())) {
-    dateElement.textContent = "TBA";
-    return;
-  }
-
-  dateElement.textContent = formatPartyDate(partyDate);
 }
 
 function updateDescription(party) {
@@ -903,28 +890,6 @@ function updateAgeRestriction(party) {
   }
 
   ageElement.textContent = ageText;
-}
-
-function updateHost(party) {
-  const hostElement = document.getElementById("party-host");
-
-  if (!hostElement) {
-    return;
-  }
-
-  const host = party.host_user ?? party.hostUser ?? null;
-
-  if (!host) {
-    hostElement.textContent = "Unknown";
-    hostElement.removeAttribute("href");
-    return;
-  }
-
-  hostElement.textContent = host.displayName || host.distinctName || "Unknown";
-  hostElement.href = getInvitedMemberProfileUrl({
-    distinctName: host.distinctName,
-    userId: host.id,
-  });
 }
 
 function updateMaxAttendees(party) {
