@@ -1,10 +1,10 @@
 # Continuation: full internationalization incl. Keycloak (`add-internationalization`)
 
-Last update: 2026-12-15 (bugs fixed, Russian done)
+Last update: 2026-12-15 (production login dropdown live, new language order by Keycloak coverage)
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (open PR #288). Continue the translations in speaker order starting with Turkish (see "Group 9 progress"). Follow `.claude/rules/rules.md`. Answer the user in German.
+> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (PR #288 is merged; open a new PR for the commits after it). Continue the translations in the order of "Language order (user decision 2026-12-15)", starting with Turkish. Follow `.claude/rules/rules.md`. Answer the user in German.
 
 ## Goal
 
@@ -12,8 +12,9 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Status
 
-- **Complete in the registry (13):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL). Each has all 13 app catalogs, Keycloak login + e-mail bundles and the server bundle, 0 `i18n:check` findings, review `Claude 2026-12-15`.
-- **Git:** branch `carla/feat`, pushed. PR #270 (to `d3bea96`) and PR #286 (to `d07961a`, up to Portuguese) are **merged into `main`** by the user. **Open: PR #288** "fix: language dropdown on the production login page" with everything after `d07961a`: seed dates, "Language" rename, k8s ConfigMap fix, ro, zh-Hans, hi, ar. Its description lists the maintainer steps; keep its language list in sync when more languages are committed.
+- **Complete in the registry (12):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL), ru (ты), ja (です/ます). Each has all 13 app catalogs, Keycloak login + e-mail bundles and the server bundle, 0 `i18n:check` findings, review `Claude 2026-12-15`.
+- **Git:** branch `carla/feat`, pushed. PRs #270, #286 and **#288 are merged into `main`**. Not yet on `main` (no open PR): `40813c1` ja, `457d88f` note, `9263313` seed dates over four weeks. Open a new PR from `carla/feat` and list the languages it adds.
+- **Production Keycloak (it220274):** on 2026-12-15 the user enabled Internationalization in the Admin Console (realm `partyhub` → Realm settings → Localization) with `en, de, fr, es, it, pt, ro, ru, ar, zh-Hans, hi`, default `en`. The login dropdown now shows there. **After each merged language, the user adds its Keycloak code there by hand** (`ja` after the next merge). Our kubectl (`leocloud`, it220214) has no access to it220274, so we cannot run `scripts/keycloak-configure-i18n.sh` there. Note: the realm's `.well-known/openid-configuration` has no `ui_locales_supported` even with i18n on; it is not a usable check.
 - **Commits since the last note:** `bfc6b96` seed dates · `d9a4168` settings page "Language" · `ac3ce4c` k8s fix · `371c8fd` ro · `a5ed3f9` zh-Hans · `45e48ca` hi · `a258aa6` ar (also `18cfb9e` es, `da3e4c8` test fixes, `2d58850` it, `e6fd055` fr register button, `d07961a` pt-PT, all in `main` now).
 - **Local realm** (`scripts/keycloak-configure-i18n.sh --local`): `en,de,fr,es,it,pt,ro,ru,ar,zh-Hans,ja,hi`.
 
@@ -22,11 +23,45 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 1. Old English notifications: `22de24b` adds `V34__notification_message_keys.sql` (backfills key + params from the historical English templates; locally 7 of 8 old rows). The PR note is in #288.
 2. Profile counters / empty participant list: `62b920c`, plus `584e477` (the runtime only translated allowlisted attributes; `data-label`/`data-empty-label` added).
 4. German "Follower" → "Folgende" everywhere, "Follower-Anfrage" → "Anfrage zum Folgen" (`532eb13`, user decision 2026-12-15; `follower` removed from the de glossary).
-3. Production login dropdown: waits for the merge of #288 plus the maintainer running `scripts/keycloak-configure-i18n.sh`. **Never run it ourselves.**
+3. Production login dropdown: done 2026-12-15 (#288 merged, the user enabled i18n in the Admin Console, see "Production Keycloak" above).
 
 ### Group 9 progress
 
-- **Order requested by the user: by total speakers.** Done: zh-Hans, hi, ar, ru, ja. Next: **tr**, then ko, pl, uk, nl, el, hu, cs, sv, he, bg, da, fi, sk, nb.
+- Done so far (earlier speaker order): zh-Hans, hi, ar, ru, ja.
+
+### Language order (user decision 2026-12-15)
+
+The user named el, hr, pl, lv, sl, hu, tr, nb, lt, fi as next and decided: **prefer languages that Keycloak 26.5.0 itself translates completely**, so the login/e-mail pages need no large gap-filling. Missing Keycloak base keys per language (of 491 login / 65 e-mail keys in `messages_en`, counted from `org.keycloak.keycloak-themes-26.5.0.jar`):
+
+| Lang | Login missing | E-mail missing | In registry | Named by user |
+|---|---|---|---|---|
+| tr | 0 | 0 | yes | yes |
+| cs | 0 | 0 | yes | no |
+| sl | 9 | 6 | **no** | yes |
+| nl | 15 | 0 | yes | no |
+| pl | 21 | 6 | yes | yes |
+| sk | 23 | 6 | yes | no |
+| hr | 31 | 6 | **no** | yes |
+| hu | 57 | 23 | yes | yes |
+| uk | 58 | 23 | yes | no |
+| el | 60 | 23 | yes | yes |
+| ko | 5 | 65 (no bundle) | yes | no |
+| sv | 4 | 41 | yes | no |
+| fi | 125 | 27 | yes | yes |
+| da | 181 | 27 | yes | no |
+| lv | 286 | 65 (no bundle) | **no** | yes |
+| lt | 300 | 41 | **no** | yes |
+| no (nb) | 302 | 41 | yes | yes |
+| bg, he | 491 | 65 (no bundles) | yes | no |
+
+**Work order:**
+1. **tr** (Keycloak complete).
+2. **sl, pl, hr** (named by the user, Keycloak nearly complete). `sl` and `hr` are not in the registry yet: first extend the OpenSpec change (proposal says "27 target languages"; update it, add tasks, add both as `incomplete` to `registry.json` with endonyms "Slovenščina" / "Hrvatski"), commit that separately, then translate.
+3. **el, hu** (named by the user, ~60 login / 23 e-mail gaps).
+4. Not named but Keycloak complete/nearly complete, ask the user before starting: cs, nl, sk, uk.
+5. **Deferred** (large Keycloak gaps): fi, nb, lv, lt; then ko, sv, da, bg, he. `lv` and `lt` are **not** added to the registry unless the user asks again.
+
+The gap counts above are Keycloak's own coverage; `i18n:check` also lists the PartyHub theme keys, which every language needs regardless.
 - **Russian done** (`3ae0df3`, form of address **ты**, not вы). Terms: приостановка / обращение / апелляция.
 - **Other languages:** uncommitted work in the working tree (catalogs, bundles, `docs/i18n/languages/*.json`). Each lacks the ~220 keys from the `main` merge (support, account deletion, admin devices, priorities, custom suspension lengths). Keycloak built-in gaps: he ~490 login + e-mail, bg ~500, nb ~320. Hindi shows how: copy the theme jar out of the container (`docker cp partyhub-keycloak-1:/opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.5.0.jar …`; the container has no `unzip`) and translate the English base texts in blocks of ~100 lines.
 - **Merge helper:** export the English source of the missing keys into a flat `"ns:key": value` map, translate it, then merge it with a small script that sets the keys and reorders each file like `en` (Japanese did it this way; the scratchpad script is gone with the session).
