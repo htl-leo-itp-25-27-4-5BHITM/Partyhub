@@ -136,7 +136,8 @@ if that is intended.
   which disables the Keycloak account) and lifts the suspension again; reports and audit entries stay in the
   database. Set `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your local realm's dashboard admin is not
   `partyhub-admin`.
-- Ports for both browser tests (`scripts/browser/lib/test-server.cjs`): `PARTYHUB_TEST_URL` is the address Keycloak
+- Ports for the browser tests with a real login (admin-dashboard, admin-devices, support-tickets, input-validation,
+  image-optimization, account-deletion; `scripts/browser/lib/test-server.cjs`): `PARTYHUB_TEST_URL` is the address Keycloak
   allows (default `http://localhost:8080`). If that port is taken, run the server on another port and set
   `PARTYHUB_SERVER_URL` (for example `http://localhost:8081`): the test browser then uses a small proxy, so Keycloak
   still sees `localhost:8080`, and direct API calls go to the server.
