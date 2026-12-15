@@ -9,7 +9,8 @@
   "duplicateEmailsAllowed": false,
   "internationalizationEnabled": true,
   "supportedLocales": [
-    "en"
+    "en",
+    "de"
   ],
   "defaultLocale": "en",
   "roles": {

@@ -20,7 +20,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "de",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "fr",
@@ -297,6 +297,227 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
         "party",
         "profile",
         "settings"
+      ]
+    },
+    "de": {
+      "version": "b622358bbe",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "fr": {
+      "version": "08a4cf9620",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties"
+      ]
+    },
+    "es": {
+      "version": "aa83e9793e",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties"
+      ]
+    },
+    "it": {
+      "version": "426c0d38cd",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common"
+      ]
+    },
+    "pt-PT": {
+      "version": "6781319db8",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common"
+      ]
+    },
+    "nl": {
+      "version": "738d710414",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common"
+      ]
+    },
+    "pl": {
+      "version": "cf1d1bb026",
+      "namespaces": [
+        "auth",
+        "common",
+        "home",
+        "onboarding",
+        "parties"
+      ]
+    },
+    "cs": {
+      "version": "b68f96fe6a",
+      "namespaces": [
+        "addParty",
+        "common"
+      ]
+    },
+    "sk": {
+      "version": "e6883fc73e",
+      "namespaces": [
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "onboarding",
+        "parties"
+      ]
+    },
+    "hu": {
+      "version": "60b510ce56",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common"
+      ]
+    },
+    "ro": {
+      "version": "f5889b0c6d",
+      "namespaces": [
+        "addParty",
+        "admin"
+      ]
+    },
+    "bg": {
+      "version": "8c2fb7b5cd",
+      "namespaces": [
+        "addParty",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party"
+      ]
+    },
+    "el": {
+      "version": "f28793fa6e",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "common"
+      ]
+    },
+    "tr": {
+      "version": "5f111459ed",
+      "namespaces": [
+        "addParty",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties"
+      ]
+    },
+    "ru": {
+      "version": "faa100de94",
+      "namespaces": [
+        "addParty",
+        "auth",
+        "common",
+        "dashboard",
+        "home",
+        "onboarding",
+        "parties"
+      ]
+    },
+    "ar": {
+      "version": "3d3cc106fe",
+      "namespaces": [
+        "addParty",
+        "auth",
+        "common"
+      ]
+    },
+    "he": {
+      "version": "3930f0cbef",
+      "namespaces": [
+        "addParty",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "onboarding",
+        "parties"
+      ]
+    },
+    "zh-Hans": {
+      "version": "f8a3387178",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "ja": {
+      "version": "548c75b190",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties"
       ]
     }
   }

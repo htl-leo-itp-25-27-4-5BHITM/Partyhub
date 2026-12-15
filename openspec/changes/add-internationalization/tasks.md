@@ -79,7 +79,7 @@ Work on the feature branch `carla/feat`; never push to `main` directly. Commit i
 ## 9. Translations and review
 
 - [x] 9.1 Create `docs/i18n/glossary.json` (party, host, guest, bring-along list, follow, invitation, inbox, gallery, draft, fee, currency, …) and `docs/i18n/style-guide.md` with the per-language form of address (German "du"); verify `i18n:check` validates glossary term usage for complete languages
-- [ ] 9.2 Translate and review `de` (app catalogs, Keycloak login/email bundles, Qute bundles) in "du" form; record `review: {by: "Claude", date}` and set `complete`; regenerate; verify `i18n:check` has zero findings for `de` and German appears in both switchers
+- [x] 9.2 Translate and review `de` (app catalogs, Keycloak login/email bundles, Qute bundles) in "du" form; record `review: {by: "Claude", date}` and set `complete`; regenerate; verify `i18n:check` has zero findings for `de` and German appears in both switchers
 - [ ] 9.3 Translate and review the Romance languages `fr`, `es`, `it`, `pt-PT`, `ro` in the same way; verify zero findings each and screenshots of the home and login pages per language
 - [ ] 9.4 Translate and review the Germanic and Nordic languages `nl`, `sv`, `da`, `nb`, `fi`; verify zero findings each and that `nb` maps to Keycloak `no`
 - [ ] 9.5 Translate and review the Slavic, Baltic-Balkan and other European languages `pl`, `cs`, `sk`, `hu`, `bg`, `el`, `tr`, `uk`, `ru` (check the `few`/`many` plurals); verify zero findings each and Czech/Polish/Russian plural samples in Node tests

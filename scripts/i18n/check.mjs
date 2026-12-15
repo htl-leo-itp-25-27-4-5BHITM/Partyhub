@@ -16,7 +16,8 @@ import { ROOT, WEB, KC_THEME, BASE_KEYS_PATH, readRegistry, kcCode, listFiles, r
 
 const CLDR_ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
-// Plural forms other than these may drop {{count}} ("eine Party", Arabic dual).
+// Plural forms other than these may drop {{count}} ("eine Party", Arabic dual), and any
+// placeholder that the English form of the same category drops as well.
 const COUNT_OPTIONAL = new Set(['zero', 'one', 'two']);
 const MARKER = /\b(TODO|FIXME|TBD|XXX)\b|lorem ipsum|\[(MT|machine translat\w*)\]/i;
 const JSON_PLACEHOLDER = /\{\{\s*(?:-\s*)?([\w.]+)(?:\s*,[^}]*)?\s*\}\}/g;
@@ -149,7 +150,7 @@ function compareCatalog({ code, fileName, en, target, categories, allowedValues,
     } else if (!target.has(key)) {
       add(code, fileName, key, 'missing key');
     } else {
-      compareEntry(key, value, placeholders(value, JSON_PLACEHOLDER), false);
+      compareEntry(key, value, placeholders(value, JSON_PLACEHOLDER), new Set());
     }
   }
   for (const [base, enPlaceholders] of pluralBases) {
@@ -157,7 +158,16 @@ function compareCatalog({ code, fileName, en, target, categories, allowedValues,
     if (missing.length) add(code, fileName, base, `missing plural categories: ${missing.join(', ')}`);
     for (const c of categories) {
       const key = `${base}_${c}`;
-      if (target.has(key)) compareEntry(key, en.get(key) ?? en.get(`${base}_other`), enPlaceholders, COUNT_OPTIONAL.has(c));
+      if (!target.has(key)) continue;
+      const optional = new Set();
+      if (COUNT_OPTIONAL.has(c)) {
+        optional.add('count');
+        if (en.has(key)) {
+          const own = placeholders(en.get(key), JSON_PLACEHOLDER);
+          for (const p of enPlaceholders) if (!own.has(p)) optional.add(p);
+        }
+      }
+      compareEntry(key, en.get(key) ?? en.get(`${base}_other`), enPlaceholders, optional);
     }
   }
   for (const key of target.keys()) {
@@ -170,13 +180,13 @@ function compareCatalog({ code, fileName, en, target, categories, allowedValues,
     }
   }
 
-  function compareEntry(key, enValue, enPlaceholders, countOptional) {
+  function compareEntry(key, enValue, enPlaceholders, optional) {
     const value = target.get(key);
     if (typeof enValue !== typeof value) { add(code, fileName, key, 'type differs from English'); return; }
     if (checkValue(code, fileName, key, value, add)) return;
     const expected = new Set(enPlaceholders);
     const actual = placeholders(value, JSON_PLACEHOLDER);
-    if (countOptional && !actual.has('count')) expected.delete('count');
+    for (const p of optional) if (!actual.has(p)) expected.delete(p);
     comparePlaceholders(code, fileName, key, expected, actual, add);
     if (isEnglishCopy(value, enValue, key, allowedValues, allowedKeys)) add(code, fileName, key, 'untranslated (identical to English)');
     checkTerms(code, fileName, key, enValue, value);
@@ -203,8 +213,10 @@ function glossaryChecker(code, glossary, language, add) {
   return (file, key, enValue, value) => {
     if (typeof value !== 'string' || typeof enValue !== 'string') return;
     const lower = value.toLocaleLowerCase(code);
+    // Placeholder names ({{guests}}) are not English text.
+    const enText = enValue.replace(JSON_PLACEHOLDER, '').replace(PROPS_PLACEHOLDER, '');
     for (const term of terms) {
-      if (!term.stems.length || term.ignore.has(key) || !term.pattern.test(enValue)) continue;
+      if (!term.stems.length || term.ignore.has(key) || !term.pattern.test(enText)) continue;
       if (!term.stems.some(stem => lower.includes(stem))) {
         add(code, file, key, `glossary: "${term.id}" must use ${term.stems.map(s => `"${s}"`).join(' or ')}`);
       }

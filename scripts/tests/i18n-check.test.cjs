@@ -11,6 +11,7 @@ const LOGIN = 'keycloak/themes/partyhub/login/messages';
 const EN = {
   settings: { title: 'Settings', language: { searchHint: 'Search languages' } },
   party: { card: { guests_one: '{{count}} guest', guests_other: '{{count}} guests', host: 'Hosted by {{name}}' } },
+  inbox: { stats: '{{guests}} · {{hosts}}', requests_one: 'Your open request will be accepted', requests_other: 'Your {{amount}} open requests will be accepted' },
   brand: 'PartyHub',
   separator: '·',
 };
@@ -57,6 +58,7 @@ function check(langs, options, args = []) {
 const de = (overrides = {}) => structuredClone({
   settings: { title: 'Einstellungen', language: { searchHint: 'Sprachen suchen' } },
   party: { card: { guests_one: '{{count}} Gast', guests_other: '{{count}} Gäste', host: 'Veranstaltet von {{name}}' } },
+  inbox: { stats: '{{guests}} · {{hosts}}', requests_one: 'Deine offene Anfrage wird angenommen', requests_other: 'Deine {{amount}} offenen Anfragen werden angenommen' },
   brand: 'PartyHub',
   separator: '·',
   ...overrides,
@@ -111,6 +113,13 @@ test('the one form may omit {{count}}, unknown placeholders fail', () => {
   catalog.settings.title = 'Einstellungen {{user}}';
   const r = check({ de: { catalog, kc: KC_DE } }, { allowlist: { values: ['PartyHub'] } });
   assert.deepEqual(messages(r), ['de settings.title: unknown placeholder {{user}}']);
+});
+
+test('the one form may omit a placeholder that the English one form omits too', () => {
+  const catalog = de();
+  catalog.inbox.requests_other = 'Deine offenen Anfragen werden angenommen';
+  const r = check({ de: { catalog, kc: KC_DE } }, { allowlist: { values: ['PartyHub'] } });
+  assert.deepEqual(messages(r), ['de inbox.requests_other: missing placeholder {{amount}}']);
 });
 
 test('an incomplete Arabic plural lists the missing CLDR categories', () => {
@@ -177,6 +186,7 @@ test('Keycloak bundles use the registry Keycloak code with Java naming', () => {
   const zh = { catalog: { ...de(), settings: { title: '设置', language: { searchHint: '搜索语言' } } }, keycloak: 'zh-CN',
     kc: 'phRuleLength=至少 8 个字符\nwelcome=你好 {0}\nlocale_en=English\n' };
   zh.catalog.party = { card: { guests_other: '{{count}} 位客人', host: '主办人 {{name}}' } };
+  zh.catalog.inbox = { stats: '{{guests}} · {{hosts}}', requests_other: '你的 {{amount}} 个请求将被接受' };
   const r = check({ 'zh-Hans': zh }, { allowlist: { values: ['PartyHub'] } });
   assert.deepEqual(messages(r), []);
 });
@@ -272,6 +282,12 @@ test('glossary terms and the form of address are enforced for complete languages
   ]);
   const formal = de({ settings: { title: 'Ihre Einstellungen', language: { searchHint: 'Sprachen suchen' } } });
   assert.deepEqual(messages(check({ de: { catalog: formal, kc: KC_DE } }, options)), ['de settings.title: form of address: "Ihre" (du required)']);
+});
+
+test('placeholder names in the English text do not trigger glossary terms', () => {
+  const options = { allowlist: { values: ['PartyHub'] }, glossary: GLOSSARY, languageFiles: { de: DE_TERMS } };
+  // inbox.stats is '{{guests}} · {{hosts}}' in both languages: no "guest" or "host" finding.
+  assert.deepEqual(check({ de: { catalog: de(), kc: KC_DE } }, options).findings, []);
 });
 
 test('glossary findings of an incomplete language are not checked; --lang checks it as complete', () => {

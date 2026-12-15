@@ -16,7 +16,11 @@
       "englishName": "German",
       "flag": "de",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "fr",

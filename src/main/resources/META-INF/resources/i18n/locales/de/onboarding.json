@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "Partys werden geladen …",
+      "failed": "Die Partys konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+      "empty": "Keine passenden Partys. Pass doch deine Interessen an.",
+      "untitled": "Party",
+      "view": "Party ansehen",
+      "viewNamed": "{{party}} ansehen"
+    },
+    "backToInterests": "Zurück zu den Interessen",
+    "backToStart": "Zurück zum Anfang",
+    "skip": "Einrichtung überspringen",
+    "done": {
+      "button": "Fertig",
+      "generic": "Alles erledigt.",
+      "published": "Deine erste Party ist veröffentlicht.",
+      "saved": "Die Party ist in deinen Favoriten gespeichert.",
+      "joined": "Du bist bei der Party dabei."
+    },
+    "choose": {
+      "title": "Los geht’s",
+      "find": "Party finden",
+      "host": "Party veranstalten"
+    },
+    "interests": {
+      "title": "Worauf hast du Lust?",
+      "liveMusic": "Livemusik",
+      "djNights": "DJ-Nächte",
+      "meetups": "Treffen",
+      "show": "Partys anzeigen"
+    },
+    "findProgress": "Party finden · {{step}} von {{total}}",
+    "hostProgress": "Party veranstalten · {{step}} von {{total}}",
+    "browse": {
+      "forYou": "Für dich",
+      "upcoming": "Kommende Partys"
+    },
+    "host": {
+      "title": "Party veranstalten",
+      "create": "Party erstellen",
+      "drafts": "Entwürfe öffnen"
+    },
+    "party": {
+      "title": "Speichern oder teilnehmen",
+      "save": "Zu „Speichern“",
+      "join": "Zu „Teilnehmen“",
+      "back": "Zurück zu den Partys"
+    }
+  }
+}

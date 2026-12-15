@@ -67,7 +67,7 @@ test('stored codes are matched case-insensitively after canonicalization', () =>
 });
 
 test('incomplete languages are never chosen, English is the default', () => {
-  const onlyEnglish = { ...real };
+  const onlyEnglish = { ...real, languages: real.languages.map(l => ({ ...l, status: l.code === 'en' ? 'complete' : 'incomplete' })) };
   assert.equal(resolveLocale({ navigatorLanguages: ['de-AT'], registry: onlyEnglish, guest: 'de' }).locale, 'en');
 });
 
