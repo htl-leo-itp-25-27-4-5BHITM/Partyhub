@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "パーティーを読み込み中…",
+      "failed": "パーティーを読み込めませんでした。再読み込みしてもう一度お試しください。",
+      "empty": "該当するパーティーはありません。興味のあるジャンルを変更してみてください。",
+      "untitled": "パーティー",
+      "view": "パーティーを見る",
+      "viewNamed": "{{party}}を見る"
+    },
+    "backToInterests": "興味の選択に戻る",
+    "backToStart": "最初に戻る",
+    "skip": "設定をスキップ",
+    "done": {
+      "button": "完了",
+      "generic": "準備完了です。",
+      "published": "初めてのパーティーが公開されました。",
+      "saved": "パーティーをお気に入りに保存しました。",
+      "joined": "パーティーに参加しました。"
+    },
+    "choose": {
+      "title": "はじめましょう",
+      "find": "パーティーを探す",
+      "host": "パーティーを主催する"
+    },
+    "interests": {
+      "title": "どんなことに興味がありますか？",
+      "liveMusic": "ライブ音楽",
+      "djNights": "DJナイト",
+      "meetups": "交流会",
+      "show": "パーティーを表示"
+    },
+    "findProgress": "パーティーを探す · {{step}} / {{total}}",
+    "hostProgress": "パーティーを主催する · {{step}} / {{total}}",
+    "browse": {
+      "forYou": "おすすめ",
+      "upcoming": "今後のパーティー"
+    },
+    "host": {
+      "title": "パーティーを主催する",
+      "create": "パーティーを作成",
+      "drafts": "下書きを開く"
+    },
+    "party": {
+      "title": "保存または参加",
+      "save": "保存へ進む",
+      "join": "参加へ進む",
+      "back": "パーティー一覧に戻る"
+    }
+  }
+}

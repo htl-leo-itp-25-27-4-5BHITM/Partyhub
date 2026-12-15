@@ -53,5 +53,10 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "settings.overview.outlook",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty"
+  ]
 }

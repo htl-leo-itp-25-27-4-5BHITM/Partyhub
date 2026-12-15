@@ -1,0 +1,79 @@
+{
+  "dashboard": {
+    "page": {
+      "pageTitle": "ダッシュボード",
+      "backToProfile": "プロフィールに戻る",
+      "profile": "← プロフィール",
+      "timeRange": "期間",
+      "n7Days": "7日間",
+      "n30Days": "30日間",
+      "n3Months": "3か月",
+      "n6Months": "6か月",
+      "keyFigures": "主要指標",
+      "show": "表示",
+      "followersJoinsOverTime": "フォロワーと参加数の推移",
+      "privateVsPublic": "非公開と公開の比較",
+      "invitationResponses": "招待への返答",
+      "capacityPerParty": "パーティーごとの定員",
+      "guestsByGender": "性別ごとのゲスト",
+      "guestsByAge": "年齢ごとのゲスト",
+      "showAsTable": "表で表示",
+      "dataNote": "以前のフォロー、承諾された招待、ゲストの参加取り消しは、あなたの通知から集計しています。フォロー解除と、招待なしでの公開パーティーへの参加は、ダッシュボードの公開以降のみカウントされます。性別と年齢は、5人以上のゲストが共有している場合にのみ割合で表示されます。",
+      "subtitle": "あなたのパーティーとプロフィールの状況",
+      "loadFailed": "統計を読み込めませんでした。もう一度お試しください。"
+    },
+    "series": {
+      "gained": "新しいフォロワー",
+      "lost": "減ったフォロワー",
+      "joins": "参加数"
+    },
+    "tiles": {
+      "partiesCreated": "作成したパーティー",
+      "joins": "あなたのパーティーへの参加数",
+      "averageCapacity": "平均定員",
+      "noGuestLimit": "ゲスト数の上限があるパーティーはありません",
+      "topParty": "人気No.1パーティー",
+      "topPartyHint": "{{guests}} · {{favorites}}",
+      "guests_other": "ゲスト{{amount}}人",
+      "favorites_other": "お気に入り{{amount}}件",
+      "noParty": "この期間に作成したパーティーはありません"
+    },
+    "range": {
+      "7d": "過去7日間",
+      "30d": "過去30日間",
+      "3m": "過去3か月",
+      "6m": "過去6か月"
+    },
+    "charts": {
+      "timeline": "フォロワーと参加数の推移",
+      "timelineSubWeek": "週ごと、{{period}}",
+      "timelineSubDay": "日ごと、{{period}}",
+      "visibility": "非公開と公開の比較",
+      "visibilitySub": "作成されたパーティーと参加数、{{period}}",
+      "parties": "パーティー",
+      "invitations": "招待への返答",
+      "invitationsSub": "{{period}}に作成されたパーティーへの招待",
+      "invitationsEmpty": "この期間のパーティーへの招待はありません。",
+      "capacity": "パーティーごとの定員",
+      "capacitySub": "ゲスト数と上限の比較（{{period}}に作成されたパーティー）",
+      "guestsOfLimit_other": "ゲスト{{guests}}人 / 上限{{max}}人",
+      "capacityEmpty": "この期間にゲスト数の上限があるパーティーは作成されていません。",
+      "gender": "性別ごとのゲスト",
+      "age": "年齢ごとのゲスト",
+      "guestsSub": "あなたのパーティーに参加したゲスト、{{period}}",
+      "tooltipRow": "{{label}}：{{value}}",
+      "weekOf": "週の開始日",
+      "day": "日",
+      "weekOfDate": "{{date}}の週",
+      "lineLabel": "新しいフォロワー、減ったフォロワー、参加数の折れ線グラフ",
+      "value": "値",
+      "valueWithDetail": "{{value}}（{{detail}}）",
+      "guests": "ゲスト",
+      "barLabel": "非公開・公開パーティーと参加数の棒グラフ",
+      "seriesGroup": "{{series}} · {{group}}",
+      "sharedBy": "これを共有したゲスト",
+      "notEnoughData_other": "まだデータが足りません：共有したゲストは{{shared}}人です（最低{{minimum}}人必要）。ゲストのプライバシーを守るため、内訳はゲストが{{minimum}}人以上になってから表示されます。",
+      "basedOn_other": "{{subtitle}} · ゲスト{{amount}}人に基づく"
+    }
+  }
+}

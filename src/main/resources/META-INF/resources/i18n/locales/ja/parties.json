@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "すべてのパーティー",
+      "discoverAmazingEventsNear": "近くの素敵なイベントを見つけよう",
+      "createNewParty": "新しいパーティーを作成",
+      "partyFilters": "パーティーの絞り込み",
+      "filter": "絞り込み",
+      "all": "すべて",
+      "public": "公開",
+      "private": "非公開",
+      "invited": "招待済み",
+      "hosted": "主催",
+      "free": "無料",
+      "sort": "並べ替え",
+      "soonest": "開催が近い順",
+      "newest": "新しい順",
+      "title": "タイトル",
+      "loadingParties": "パーティーを読み込み中…",
+      "loadFailed": "パーティーの読み込み中にエラーが発生しました。もう一度お試しください。",
+      "noMatches": "絞り込み条件に一致するパーティーはありません。",
+      "untitled": "無題のパーティー",
+      "hostingTitle": "あなたが主催するパーティーです",
+      "hostedByYou": "あなたが主催",
+      "locationTba": "場所は未定",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "日時は未定",
+      "todayAt": "今日 {{time}}",
+      "tomorrowAt": "明日 {{time}}",
+      "dateAt": "{{date}}（{{day}}） {{time}}",
+      "draftsCount": "下書き（{{count}}）"
+    }
+  }
+}
