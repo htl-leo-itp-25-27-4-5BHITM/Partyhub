@@ -1,0 +1,44 @@
+{
+  "home": {
+    "map": {
+      "pageTitle": "PartyHub – ホーム",
+      "findYourNextParty": "次のパーティーを見つけよう",
+      "searchPartiesOrLocations": "パーティーや場所を検索",
+      "partyMap": "パーティーマップ",
+      "partyDates": "パーティーの日程",
+      "next14Days": "今後14日間",
+      "today": "今日",
+      "thisWeekend": "今週末",
+      "showAllResults": "すべての結果を表示",
+      "upcomingPartiesMap": "今後のパーティーのマップ",
+      "selectedParty": "選択したパーティー",
+      "closePartyPreview": "パーティーのプレビューを閉じる",
+      "subtitle": "今後のパーティーを地図上で直接見つけられます。",
+      "tilesFailed": "地図を表示できません。接続を確認して再読み込みしてください。",
+      "locate": "現在地に戻る",
+      "untitledParty": "パーティー #{{id}}",
+      "freeEntry": "入場無料",
+      "viewParty": "パーティーを見る",
+      "loadFailed": "パーティーを読み込めませんでした。再読み込みしてもう一度お試しください。",
+      "cluster_other": "{{count}}件のパーティー。ズームインして詳しく見てください。",
+      "clusterWithFriends_other": "{{count}}件のパーティー。ズームインして詳しく見てください。そのうち{{friends}}件に友達が参加予定です。",
+      "withFriends_other": "友達と一緒：{{count}}件",
+      "marker": "{{party}}、{{day}} {{time}}",
+      "markerWithFriends_other": "{{party}}、{{day}} {{time}}、友達{{count}}人が参加予定",
+      "searchResults_other": "今後14日間に地図上で{{count}}件のパーティー",
+      "noMatches": "該当するパーティーはありません。別の日付や検索語をお試しください。",
+      "yourLocation": "現在地",
+      "zoomIn": "ズームイン",
+      "zoomOut": "ズームアウト"
+    },
+    "placeholder": {
+      "pageTitle": "ホーム",
+      "welcomeToPartyhub": "PartyHub へようこそ",
+      "myLeafletMap": "Leaflet マップ",
+      "note": "ようこそ。これはホームページの仮ページです。",
+      "startingPoint": "出発地点",
+      "latitude": "緯度：{{value}}",
+      "longitude": "経度：{{value}}"
+    }
+  }
+}

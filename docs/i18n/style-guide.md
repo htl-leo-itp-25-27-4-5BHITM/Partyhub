@@ -14,7 +14,7 @@ The form is fixed per language and is part of the per-language file `docs/i18n/l
 | --- | --- |
 | de | informal **du** (confirmed by the product owner). Capitalize neither "du" nor "dein". Never "Sie". |
 | fr | **vous** |
-| es, it, nl, pl, cs, sk, hu, ro, bg, el, tr, uk, ru, sv, da, nb, fi | informal (T-form): tú, tu, je/jij, ty, te, tu, ти, εσύ, sen, ти, ты, du, du, du, sinä |
+| es, it, nl, pl, cs, sk, hu, ro, bg, el, tr, uk, ru, sv, da, nb, fi, sl, hr | informal (T-form): tú, tu, je/jij, ty, ty, ty, te, tu, ти, εσύ, sen, ти, ты, du, du, du, sinä, ti, ti |
 | pt-PT | European Portuguese, neutral/impersonal phrasing; no "você" (and no Brazilian vocabulary) |
 | ar | Modern Standard Arabic, gender-neutral: prefer verbal nouns and neutral phrasing over gendered imperatives |
 | he | gender-neutral: infinitives ("לשמור") and plural or impersonal forms instead of gendered imperatives |

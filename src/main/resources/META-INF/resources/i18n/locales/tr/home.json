@@ -1,0 +1,49 @@
+{
+  "home": {
+    "map": {
+      "pageTitle": "PartyHub – Ana sayfa",
+      "findYourNextParty": "Sıradaki partini bul",
+      "searchPartiesOrLocations": "Parti veya yer ara",
+      "partyMap": "Parti haritası",
+      "partyDates": "Parti tarihleri",
+      "next14Days": "Önümüzdeki 14 gün",
+      "today": "Bugün",
+      "thisWeekend": "Bu hafta sonu",
+      "showAllResults": "Tüm sonuçları göster",
+      "upcomingPartiesMap": "Yaklaşan partiler haritası",
+      "selectedParty": "Seçilen parti",
+      "closePartyPreview": "Parti önizlemesini kapat",
+      "subtitle": "Yaklaşan partileri doğrudan haritada keşfet.",
+      "tilesFailed": "Harita kullanılamıyor. Bağlantını kontrol edip sayfayı yenile.",
+      "locate": "Konumuna dön",
+      "untitledParty": "Parti #{{id}}",
+      "freeEntry": "Giriş ücretsiz",
+      "viewParty": "Partiyi gör",
+      "loadFailed": "Partiler yüklenemedi. Tekrar denemek için sayfayı yenile.",
+      "cluster_one": "{{count}} parti. Keşfetmek için yakınlaştır.",
+      "cluster_other": "{{count}} parti. Keşfetmek için yakınlaştır.",
+      "clusterWithFriends_one": "{{count}} parti. Keşfetmek için yakınlaştır. Arkadaşların bunlardan {{friends}} tanesine katılıyor.",
+      "clusterWithFriends_other": "{{count}} parti. Keşfetmek için yakınlaştır. Arkadaşların bunlardan {{friends}} tanesine katılıyor.",
+      "withFriends_one": "Arkadaşlarla: {{count}}",
+      "withFriends_other": "Arkadaşlarla: {{count}}",
+      "marker": "{{party}}, {{day}} {{time}}",
+      "markerWithFriends_one": "{{party}}, {{day}} {{time}}, {{count}} arkadaşın katılıyor",
+      "markerWithFriends_other": "{{party}}, {{day}} {{time}}, {{count}} arkadaşın katılıyor",
+      "searchResults_one": "Önümüzdeki 14 gün içinde haritada {{count}} parti",
+      "searchResults_other": "Önümüzdeki 14 gün içinde haritada {{count}} parti",
+      "noMatches": "Eşleşen parti yok. Başka bir tarih ya da arama dene.",
+      "yourLocation": "Konumun",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır"
+    },
+    "placeholder": {
+      "pageTitle": "Ana sayfa",
+      "welcomeToPartyhub": "PartyHub'a hoş geldin",
+      "myLeafletMap": "Leaflet haritam",
+      "note": "Hoş geldin! Bu, ana sayfanın geçici sürümü.",
+      "startingPoint": "Başlangıç noktası",
+      "latitude": "Enlem: {{value}}",
+      "longitude": "Boylam: {{value}}"
+    }
+  }
+}

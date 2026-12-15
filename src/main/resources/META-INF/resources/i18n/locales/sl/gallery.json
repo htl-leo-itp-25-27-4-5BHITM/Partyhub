@@ -1,0 +1,67 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Galerija zabave",
+      "n0Photos": "0 fotografij",
+      "galleryActions": "Dejanja galerije",
+      "addPhotos": "Dodaj fotografije",
+      "logInToAdd": "Prijavi se za dodajanje fotografij",
+      "loadingGallery": "Nalaganje galerije …",
+      "uploadsClosed": "Nalaganje fotografij se je zaprlo 48 ur po koncu zabave.",
+      "noPartyId": "ID zabave ni podan",
+      "lockedText": "Fotografije te zasebne zabave lahko vidijo le gostitelj in gostje, ki so se pridružili.",
+      "joinToSee": "Pridruži se zabavi, da vidiš galerijo",
+      "photoCount_one": "{{count}} fotografija",
+      "photoCount_two": "{{count}} fotografiji",
+      "photoCount_few": "{{count}} fotografije",
+      "photoCount_other": "{{count}} fotografij",
+      "loadFailed": "Galerije ni bilo mogoče naložiti",
+      "empty": "Za to zabavo še ni fotografij.",
+      "openPhoto": "Odpri fotografijo zabave {{number}}",
+      "photoAlt": "Fotografija zabave {{number}}",
+      "imageUnavailable": "Slika ni na voljo",
+      "deletePhoto": "Izbriši fotografijo",
+      "confirmDelete": "Želiš izbrisati to fotografijo iz galerije zabave? Tega ni mogoče razveljaviti.",
+      "deleteFailed": "Fotografije ni bilo mogoče izbrisati: {{reason}}",
+      "deleted": "Fotografija je izbrisana."
+    },
+    "viewer": {
+      "label": "Pregledovalnik fotografij",
+      "previous": "Prejšnja slika",
+      "next": "Naslednja slika",
+      "report": "Prijavi fotografijo",
+      "photo": "Fotografija",
+      "photoBy": "Fotografija: @{{handle}}",
+      "unknownUser": "Neznan uporabnik",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "dovoljene so le slike JPEG, PNG, GIF ali WebP",
+      "empty": "datoteka je prazna",
+      "tooLarge": "{{size}} MB je več kot {{max}} MB",
+      "tooMany_one": "Naenkrat lahko naložiš največ {{max}} fotografijo (izbranih: {{selected}}).",
+      "tooMany_two": "Naenkrat lahko naložiš največ {{max}} fotografiji (izbranih: {{selected}}).",
+      "tooMany_few": "Naenkrat lahko naložiš največ {{max}} fotografije (izbranih: {{selected}}).",
+      "tooMany_other": "Naenkrat lahko naložiš največ {{max}} fotografij (izbranih: {{selected}}).",
+      "rejected": "Nič ni bilo naloženo. Popravi te datoteke:",
+      "progress": "Nalaganje {{current}} od {{total}} …",
+      "networkError": "napaka omrežja",
+      "done_one": "Naložena je {{amount}} fotografija.",
+      "done_two": "Naloženi sta {{amount}} fotografiji.",
+      "done_few": "Naložene so {{amount}} fotografije.",
+      "done_other": "Naloženih je {{amount}} fotografij.",
+      "partlyFailed_one": "{{done}} {{amount}} ni bilo mogoče naložiti:",
+      "partlyFailed_two": "{{done}} {{amount}} ni bilo mogoče naložiti:",
+      "partlyFailed_few": "{{done}} {{amount}} ni bilo mogoče naložiti:",
+      "partlyFailed_other": "{{done}} {{amount}} ni bilo mogoče naložiti:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "znova se prijavi",
+      "notAllowed": "tega ne smeš narediti",
+      "notFound": "ni najdeno",
+      "tooLarge": "datoteka je prevelika",
+      "server": "napaka strežnika"
+    }
+  }
+}

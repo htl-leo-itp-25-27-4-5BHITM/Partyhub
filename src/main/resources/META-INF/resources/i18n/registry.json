@@ -107,6 +107,26 @@
       "status": "incomplete"
     },
     {
+      "code": "sl",
+      "endonym": "Slovenščina",
+      "englishName": "Slovenian",
+      "flag": "si",
+      "dir": "ltr",
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
+    },
+    {
+      "code": "hr",
+      "endonym": "Hrvatski",
+      "englishName": "Croatian",
+      "flag": "hr",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
       "code": "hu",
       "endonym": "Magyar",
       "englishName": "Hungarian",
@@ -148,7 +168,11 @@
       "englishName": "Turkish",
       "flag": "tr",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "uk",
@@ -211,7 +235,11 @@
       "englishName": "Japanese",
       "flag": "jp",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "ko",

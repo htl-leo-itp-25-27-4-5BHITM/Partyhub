@@ -105,6 +105,26 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "status": "incomplete"
     },
     {
+      "code": "sl",
+      "endonym": "Slovenščina",
+      "englishName": "Slovenian",
+      "flag": "si",
+      "dir": "ltr",
+      "keycloak": "sl",
+      "aliases": [],
+      "status": "complete"
+    },
+    {
+      "code": "hr",
+      "endonym": "Hrvatski",
+      "englishName": "Croatian",
+      "flag": "hr",
+      "dir": "ltr",
+      "keycloak": "hr",
+      "aliases": [],
+      "status": "incomplete"
+    },
+    {
       "code": "hu",
       "endonym": "Magyar",
       "englishName": "Hungarian",
@@ -152,7 +172,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "tr",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "uk",
@@ -214,7 +234,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "dir": "ltr",
       "keycloak": "ja",
       "aliases": [],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "ko",
@@ -389,8 +409,44 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
         "settings"
       ]
     },
+    "sl": {
+      "version": "1c34d4f888",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
     "ro": {
       "version": "092f41c335",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "tr": {
+      "version": "40559af7c7",
       "namespaces": [
         "addParty",
         "admin",
@@ -445,6 +501,24 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     },
     "zh-Hans": {
       "version": "b815a04b93",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "ja": {
+      "version": "faa8f17e26",
       "namespaces": [
         "addParty",
         "admin",

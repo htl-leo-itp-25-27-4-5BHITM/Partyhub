@@ -1,0 +1,117 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "イベントの最新情報をチェック",
+      "notification": "通知",
+      "profilePicture": "プロフィール写真",
+      "message": "メッセージ",
+      "justNow": "たった今",
+      "viewPartyDetails": "パーティーの詳細を見る",
+      "accept": "承諾",
+      "delete": "削除",
+      "newNotification": "新しい通知",
+      "userFallback": "ユーザー #{{id}}",
+      "empty": "通知はありません",
+      "openTicket": "お問い合わせを開く"
+    },
+    "confirmDialog": {
+      "confirm": "確認",
+      "message": "本当に実行しますか？",
+      "cancel": "キャンセル"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "管理者が「{{party}}」のあなたの写真を削除しました。理由：{{category}}。",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub があなたのパーティー「{{party}}」を中止しました。理由：{{category}}。",
+        "guest": "パーティー「{{party}}」は PartyHub によって中止されました。理由：{{category}}。"
+      },
+      "partyCanceledHostUnavailable": "パーティー「{{party}}」は中止されました。",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "ユーザー @{{label}} の通報ありがとうございました。確認のうえ、対応を行いました。",
+          "noViolation": "ユーザー @{{label}} の通報ありがとうございました。確認しましたが、ルール違反は見つかりませんでした。"
+        },
+        "party": {
+          "actionTaken": "パーティー「{{label}}」の通報ありがとうございました。確認のうえ、対応を行いました。",
+          "noViolation": "パーティー「{{label}}」の通報ありがとうございました。確認しましたが、ルール違反は見つかりませんでした。"
+        },
+        "media": {
+          "actionTaken": "「{{label}}」の写真の通報ありがとうございました。確認のうえ、対応を行いました。",
+          "noViolation": "「{{label}}」の写真の通報ありがとうございました。確認しましたが、ルール違反は見つかりませんでした。"
+        }
+      },
+      "support": {
+        "inProgress": "PartyHub チームがお問い合わせ「{{subject}}」に対応しています。",
+        "inProgressAppeal": "PartyHub チームが異議申し立てに対応しています。",
+        "answered": "PartyHub チームがお問い合わせ「{{subject}}」に回答しました。",
+        "answeredAppeal": "PartyHub チームが異議申し立てに回答しました。",
+        "closed": "PartyHub チームがお問い合わせ「{{subject}}」を完了にしました。",
+        "closedAppeal": "PartyHub チームが異議申し立てを完了にしました。"
+      }
+    },
+    "invite": {
+      "received": "{{actor}}さんから「{{party}}」に招待されました",
+      "receivedNoParty": "{{actor}}さんからイベントに招待されました",
+      "sent": "{{actor}}さんが{{recipient}}さんに{{party}}への招待を送りました",
+      "sentNoParty": "{{actor}}さんが{{recipient}}さんに招待を送りました"
+    },
+    "follow": {
+      "request": "{{actor}}さんからフォローリクエストが届きました",
+      "followsYou": "{{actor}}さんがあなたをフォローしました。",
+      "requestAccepted": "{{actor}}さんがあなたのフォローリクエストを承諾しました。",
+      "unfollowed": "{{actor}}さんがあなたのフォローを解除しました。"
+    },
+    "invitation": {
+      "received": "{{actor}}さんからパーティー「{{party}}」に招待されました",
+      "accepted": "{{actor}}さんがパーティー「{{party}}」への招待を承諾しました",
+      "declined": "{{actor}}さんがパーティー「{{party}}」への招待を辞退しました"
+    },
+    "party": {
+      "updated": "「{{party}}」が更新されました。PartyHub で新しい詳細を確認してください。",
+      "canceled": "パーティー「{{party}}」は中止されました。",
+      "guestLeft": "{{actor}}さんがパーティー「{{party}}」の参加を取り消しました。"
+    },
+    "bringAlong": {
+      "pledged_other": "{{actor}}さんが{{item}}を{{amount}}持ってきます。",
+      "pledgedWithUnit_other": "{{actor}}さんが{{item}}を{{amount}} {{unit}}持ってきます。",
+      "withdrawn": "{{actor}}さんは{{item}}を持ってこなくなりました。"
+    },
+    "toast": {
+      "noParty": "パーティーの情報がありません",
+      "followAccepted": "フォローリクエストを承諾しました ✓",
+      "inviteAccepted": "招待を承諾しました ✓",
+      "acceptFailed": "承諾中にエラーが発生しました",
+      "removeFailed": "通知を削除できませんでした",
+      "followDeclined": "フォローリクエストを拒否しました",
+      "deleted": "通知を削除しました",
+      "inviteDeclined": "招待を辞退しました",
+      "declineFailed": "辞退中にエラーが発生しました"
+    },
+    "actions": {
+      "acceptInvite": "招待を承諾",
+      "acceptFollow": "フォローリクエストを承諾",
+      "dismissLabel": "通知を閉じる",
+      "dismiss": "閉じる",
+      "decline": "辞退"
+    },
+    "confirm": {
+      "declineTitle": "招待を辞退しますか？",
+      "declineMessage": "この招待を本当に辞退しますか？",
+      "declineSureTitle": "本当に辞退しますか？",
+      "declineSureMessage": "よろしいですか？この招待は辞退されます。",
+      "declineSure": "はい、辞退します",
+      "deleteTitle": "通知を削除しますか？",
+      "deleteMessage": "この通知を本当に削除しますか？",
+      "deleteSureTitle": "完全に削除しますか？",
+      "deleteSureMessage": "よろしいですか？この通知は完全に削除されます。",
+      "deleteSure": "はい、削除します"
+    },
+    "groups": {
+      "open": "未対応のリクエスト",
+      "earlier": "それ以前",
+      "today": "今日",
+      "yesterday": "昨日"
+    }
+  }
+}

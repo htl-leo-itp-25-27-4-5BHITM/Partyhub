@@ -1,0 +1,119 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "Etkinliklerinden haberdar ol",
+      "notification": "Bildirim",
+      "profilePicture": "Profil fotoğrafı",
+      "message": "Mesaj",
+      "justNow": "az önce",
+      "viewPartyDetails": "Parti ayrıntılarını gör",
+      "accept": "Kabul et",
+      "delete": "Sil",
+      "newNotification": "Yeni bildirim",
+      "userFallback": "Kullanıcı #{{id}}",
+      "empty": "Bildirim yok",
+      "openTicket": "Talebi aç"
+    },
+    "confirmDialog": {
+      "confirm": "Onayla",
+      "message": "Bunu gerçekten yapmak istiyor musun?",
+      "cancel": "İptal"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "Bir yönetici “{{party}}” partisindeki fotoğrafını kaldırdı. Neden: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub “{{party}}” partini iptal etti. Neden: {{category}}.",
+        "guest": "“{{party}}” partisi PartyHub tarafından iptal edildi. Neden: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "“{{party}}” partisi iptal edildi.",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "@{{label}} kullanıcısını şikayet ettiğin için teşekkürler. Şikayetini inceledik ve gerekli işlemi yaptık.",
+          "noViolation": "@{{label}} kullanıcısını şikayet ettiğin için teşekkürler. Şikayetini inceledik ve kurallarımızın ihlal edilmediğini tespit ettik."
+        },
+        "party": {
+          "actionTaken": "“{{label}}” partisini şikayet ettiğin için teşekkürler. Şikayetini inceledik ve gerekli işlemi yaptık.",
+          "noViolation": "“{{label}}” partisini şikayet ettiğin için teşekkürler. Şikayetini inceledik ve kurallarımızın ihlal edilmediğini tespit ettik."
+        },
+        "media": {
+          "actionTaken": "“{{label}}” partisindeki bir fotoğrafı şikayet ettiğin için teşekkürler. Şikayetini inceledik ve gerekli işlemi yaptık.",
+          "noViolation": "“{{label}}” partisindeki bir fotoğrafı şikayet ettiğin için teşekkürler. Şikayetini inceledik ve kurallarımızın ihlal edilmediğini tespit ettik."
+        }
+      },
+      "support": {
+        "inProgress": "PartyHub ekibi “{{subject}}” talebin üzerinde çalışıyor.",
+        "inProgressAppeal": "PartyHub ekibi itirazın üzerinde çalışıyor.",
+        "answered": "PartyHub ekibi “{{subject}}” talebini yanıtladı.",
+        "answeredAppeal": "PartyHub ekibi itirazını yanıtladı.",
+        "closed": "PartyHub ekibi “{{subject}}” talebini kapattı.",
+        "closedAppeal": "PartyHub ekibi itirazını kapattı."
+      }
+    },
+    "invite": {
+      "received": "{{actor}} seni “{{party}}” partisine davet etti",
+      "receivedNoParty": "{{actor}} seni bir etkinliğe davet etti",
+      "sent": "{{actor}}, {{recipient}} adlı kişiye {{party}} partisi için davet gönderdi",
+      "sentNoParty": "{{actor}}, {{recipient}} adlı kişiye davet gönderdi"
+    },
+    "follow": {
+      "request": "{{actor}} seni takip etmek istiyor",
+      "followsYou": "{{actor}} artık seni takip ediyor.",
+      "requestAccepted": "{{actor}} takip isteğini kabul etti.",
+      "unfollowed": "{{actor}} seni takip etmeyi bıraktı."
+    },
+    "invitation": {
+      "received": "{{actor}} seni “{{party}}” partisine davet etti",
+      "accepted": "{{actor}}, “{{party}}” partisine davetini kabul etti",
+      "declined": "{{actor}}, “{{party}}” partisine davetini reddetti"
+    },
+    "party": {
+      "updated": "“{{party}}” partisi güncellendi. Yeni ayrıntılara PartyHub'dan göz at.",
+      "canceled": "“{{party}}” partisi iptal edildi.",
+      "guestLeft": "{{actor}}, “{{party}}” partisinden ayrıldı."
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}}, {{item}} için {{amount}} tane getirecek.",
+      "pledged_other": "{{actor}}, {{item}} için {{amount}} tane getirecek.",
+      "pledgedWithUnit_one": "{{actor}}, {{item}} için {{amount}} {{unit}} getirecek.",
+      "pledgedWithUnit_other": "{{actor}}, {{item}} için {{amount}} {{unit}} getirecek.",
+      "withdrawn": "{{actor}} artık {{item}} getirmeyecek."
+    },
+    "toast": {
+      "noParty": "Parti bilgisi yok",
+      "followAccepted": "Takip isteği kabul edildi ✓",
+      "inviteAccepted": "Davet kabul edildi ✓",
+      "acceptFailed": "Kabul ederken hata oluştu",
+      "removeFailed": "Bildirim kaldırılamadı",
+      "followDeclined": "Takip isteği reddedildi",
+      "deleted": "Bildirim silindi",
+      "inviteDeclined": "Davet reddedildi",
+      "declineFailed": "Reddederken hata oluştu"
+    },
+    "actions": {
+      "acceptInvite": "Daveti kabul et",
+      "acceptFollow": "Takip isteğini kabul et",
+      "dismissLabel": "Bildirimi kapat",
+      "dismiss": "Kapat",
+      "decline": "Reddet"
+    },
+    "confirm": {
+      "declineTitle": "Davet reddedilsin mi?",
+      "declineMessage": "Bu daveti gerçekten reddetmek istiyor musun?",
+      "declineSureTitle": "Kesin reddedilsin mi?",
+      "declineSureMessage": "Emin misin? Bu davet reddedilecek.",
+      "declineSure": "Evet, reddet",
+      "deleteTitle": "Bildirim silinsin mi?",
+      "deleteMessage": "Bu bildirimi gerçekten silmek istiyor musun?",
+      "deleteSureTitle": "Kalıcı olarak silinsin mi?",
+      "deleteSureMessage": "Emin misin? Bu bildirim kalıcı olarak silinecek.",
+      "deleteSure": "Evet, sil"
+    },
+    "groups": {
+      "open": "Açık istekler",
+      "earlier": "Daha önce",
+      "today": "Bugün",
+      "yesterday": "Dün"
+    }
+  }
+}

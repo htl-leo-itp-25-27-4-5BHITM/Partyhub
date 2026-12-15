@@ -621,6 +621,50 @@
         "requiredAction.update_user_locale",
         "staleInviteOrgLink"
       ],
+      "sl": [
+        "code-clipboard-label",
+        "emailVerificationCancelled",
+        "emailVerifiedAlreadyMessageHeader",
+        "linkIdpActionTitle",
+        "orgMemberAlready",
+        "requiredAction.VERIFY_PROFILE",
+        "requiredAction.delete_credential",
+        "requiredAction.update_user_locale",
+        "staleInviteOrgLink"
+      ],
+      "hr": [
+        "accountPermanentlyDisabledMessage",
+        "accountPermanentlyDisabledMessageTotp",
+        "accountTemporarilyDisabledMessageTotp",
+        "code-clipboard-label",
+        "code-copy-failure",
+        "code-copy-label",
+        "code-copy-success",
+        "codeSuccess",
+        "confirmAccountLinkingBody",
+        "confirmEmailAddressVerificationHeader",
+        "emailVerificationCancelled",
+        "emailVerificationPending",
+        "emailVerifiedAlreadyMessageHeader",
+        "emailVerifiedMessageHeader",
+        "emailVerifyInstruction4",
+        "emailVerifyResend",
+        "emailVerifySend",
+        "emailVerifySendCooldown",
+        "error-non-ascii-local-part-email",
+        "linkIdpActionMessage",
+        "linkIdpActionTitle",
+        "notMemberOfAnyOrganization",
+        "notMemberOfOrganization",
+        "orgMemberAlready",
+        "requiredAction.UPDATE_EMAIL",
+        "requiredAction.VERIFY_PROFILE",
+        "requiredAction.delete_account",
+        "requiredAction.delete_credential",
+        "requiredAction.idp_link",
+        "requiredAction.update_user_locale",
+        "staleInviteOrgLink"
+      ],
       "hu": [
         "auth-x509-client-username-form-display-name",
         "auth-x509-client-username-form-help-text",
@@ -1592,6 +1636,22 @@
         "accountNotificationSubject"
       ],
       "sk": [
+        "accountDeleteNotificationBody",
+        "accountDeleteNotificationSubject",
+        "accountDisableNotificationBody",
+        "accountDisableNotificationSubject",
+        "accountNotificationBody",
+        "accountNotificationSubject"
+      ],
+      "sl": [
+        "accountDeleteNotificationBody",
+        "accountDeleteNotificationSubject",
+        "accountDisableNotificationBody",
+        "accountDisableNotificationSubject",
+        "accountNotificationBody",
+        "accountNotificationSubject"
+      ],
+      "hr": [
         "accountDeleteNotificationBody",
         "accountDeleteNotificationSubject",
         "accountDisableNotificationBody",

@@ -18,7 +18,8 @@
       "getir"
     ],
     "follow": [
-      "takip"
+      "takip",
+      "takib"
     ],
     "invitation": [
       "davet"
@@ -30,7 +31,8 @@
       "galeri"
     ],
     "draft": [
-      "taslak"
+      "taslak",
+      "taslağ"
     ],
     "fee": [
       "ücret"
@@ -53,5 +55,12 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "admin.audit.keycloak",
+    "admin.priority.NORMAL",
+    "settings.overview.outlook",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty"
+  ]
 }

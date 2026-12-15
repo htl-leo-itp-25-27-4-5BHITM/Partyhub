@@ -1,0 +1,55 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "パーティーギャラリー",
+      "n0Photos": "写真0枚",
+      "galleryActions": "ギャラリーの操作",
+      "addPhotos": "写真を追加",
+      "logInToAdd": "ログインして写真を追加",
+      "loadingGallery": "ギャラリーを読み込み中…",
+      "uploadsClosed": "写真のアップロードは、パーティー終了から48時間後に締め切られました。",
+      "noPartyId": "パーティー ID が指定されていません",
+      "lockedText": "この非公開パーティーの写真を見られるのは、主催者と参加したゲストだけです。",
+      "joinToSee": "パーティーに参加してギャラリーを見る",
+      "photoCount_other": "写真{{count}}枚",
+      "loadFailed": "ギャラリーを読み込めませんでした",
+      "empty": "このパーティーにはまだ写真がありません。",
+      "openPhoto": "パーティーの写真 {{number}} を開く",
+      "photoAlt": "パーティーの写真 {{number}}",
+      "imageUnavailable": "画像を表示できません",
+      "deletePhoto": "写真を削除",
+      "confirmDelete": "この写真をパーティーのギャラリーから削除しますか？この操作は元に戻せません。",
+      "deleteFailed": "写真を削除できませんでした：{{reason}}",
+      "deleted": "写真を削除しました。"
+    },
+    "viewer": {
+      "label": "写真ビューアー",
+      "previous": "前の画像",
+      "next": "次の画像",
+      "report": "写真を通報",
+      "photo": "写真",
+      "photoBy": "投稿者：@{{handle}}",
+      "unknownUser": "不明なユーザー",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "JPEG、PNG、GIF、WebP の画像のみ使用できます",
+      "empty": "ファイルが空です",
+      "tooLarge": "{{size}} MB は上限の {{max}} MB を超えています",
+      "tooMany_other": "一度にアップロードできる写真は{{max}}枚までです（{{selected}}枚選択されています）。",
+      "rejected": "何もアップロードされませんでした。次のファイルを修正してください：",
+      "progress": "{{total}}件中{{current}}件目をアップロード中…",
+      "networkError": "ネットワークエラー",
+      "done_other": "写真を{{amount}}枚アップロードしました。",
+      "partlyFailed_other": "{{done}} {{amount}}枚はアップロードできませんでした：",
+      "fileReason": "{{name}}：{{reason}}"
+    },
+    "errors": {
+      "loginAgain": "もう一度ログインしてください",
+      "notAllowed": "この操作は許可されていません",
+      "notFound": "見つかりません",
+      "tooLarge": "ファイルが大きすぎます",
+      "server": "サーバーエラー"
+    }
+  }
+}

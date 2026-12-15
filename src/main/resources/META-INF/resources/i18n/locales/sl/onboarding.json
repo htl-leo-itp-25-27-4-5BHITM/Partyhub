@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "Nalaganje zabav …",
+      "failed": "Zabav ni bilo mogoče naložiti. Za nov poskus znova naloži stran.",
+      "empty": "Ni ustreznih zabav. Poskusi spremeniti svoje interese.",
+      "untitled": "Zabava",
+      "view": "Poglej zabavo",
+      "viewNamed": "Poglej {{party}}"
+    },
+    "backToInterests": "Nazaj na interese",
+    "backToStart": "Nazaj na začetek",
+    "skip": "Preskoči nastavitev",
+    "done": {
+      "button": "Končano",
+      "generic": "Vse je pripravljeno.",
+      "published": "Tvoja prva zabava je objavljena.",
+      "saved": "Zabava je shranjena med priljubljene.",
+      "joined": "Pridružitev zabavi je uspela."
+    },
+    "choose": {
+      "title": "Začni",
+      "find": "Poišči zabavo",
+      "host": "Organiziraj zabavo"
+    },
+    "interests": {
+      "title": "Kaj te zanima?",
+      "liveMusic": "Glasba v živo",
+      "djNights": "DJ-večeri",
+      "meetups": "Srečanja",
+      "show": "Pokaži zabave"
+    },
+    "findProgress": "Poišči zabavo · {{step}} od {{total}}",
+    "hostProgress": "Organiziraj zabavo · {{step}} od {{total}}",
+    "browse": {
+      "forYou": "Zate",
+      "upcoming": "Prihajajoče zabave"
+    },
+    "host": {
+      "title": "Organiziraj zabavo",
+      "create": "Ustvari zabavo",
+      "drafts": "Odpri osnutke"
+    },
+    "party": {
+      "title": "Shrani ali se pridruži",
+      "save": "Na shranjevanje",
+      "join": "Na pridružitev",
+      "back": "Nazaj na zabave"
+    }
+  }
+}

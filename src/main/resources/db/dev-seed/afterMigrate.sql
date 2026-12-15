@@ -112,8 +112,9 @@ INSERT INTO location (id, longitude, latitude, address) VALUES
 -- =========================
 -- PARTIES
 -- =========================
--- Party dates are relative to the seed day: odd ids in the next 1-6 days, even ids a week
--- later, so a fresh database always shows parties this week and next week.
+-- Party dates are relative to the seed day and spread over the next four weeks (1-28 days),
+-- so a fresh database always shows upcoming parties. Party 4 ended a day ago (gallery tests);
+-- parties 13 and 14 stay within two weeks for the date filter.
 INSERT INTO party (
     id,
     host_user_id,
@@ -132,32 +133,32 @@ INSERT INTO party (
     visibility
 ) VALUES
     (1, 1, 1, 'Afterwork at Main Square', 'Afterwork', CURRENT_DATE + INTERVAL '1 days 18:30', CURRENT_DATE + INTERVAL '1 days 23:30', 80, 18, 45, 'https://partyhub.local/afterwork-hauptplatz', 'Start casual, meet people and continue together afterwards.', 0.00, '2026-04-25 16:00:00', 'PUBLIC'),
-    (2, 2, 2, 'Tabakfabrik Techno Session', 'Techno', CURRENT_DATE + INTERVAL '8 days 22:00', CURRENT_DATE + INTERVAL '9 days 04:30', 180, 18, 40, 'https://partyhub.local/tabakfabrik-techno', 'Night with fast sound, fog and warehouse vibes.', 14.00, '2026-04-26 11:20:00', 'PUBLIC'),
-    (3, 3, 3, 'Sunset Beats at Danube Waterfront', 'Open-Air', CURRENT_DATE + INTERVAL '3 days 17:00', CURRENT_DATE + INTERVAL '3 days 23:00', 150, 18, 38, 'https://partyhub.local/donau-sunset', 'Open-air set right at the Danube with drinks and street food.', 6.00, '2026-04-26 18:40:00', 'PUBLIC'),
+    (2, 2, 2, 'Tabakfabrik Techno Session', 'Techno', CURRENT_DATE + INTERVAL '11 days 22:00', CURRENT_DATE + INTERVAL '12 days 04:30', 180, 18, 40, 'https://partyhub.local/tabakfabrik-techno', 'Night with fast sound, fog and warehouse vibes.', 14.00, '2026-04-26 11:20:00', 'PUBLIC'),
+    (3, 3, 3, 'Sunset Beats at Danube Waterfront', 'Open-Air', CURRENT_DATE + INTERVAL '6 days 17:00', CURRENT_DATE + INTERVAL '6 days 23:00', 150, 18, 38, 'https://partyhub.local/donau-sunset', 'Open-air set right at the Danube with drinks and street food.', 6.00, '2026-04-26 18:40:00', 'PUBLIC'),
     -- Gallery upload tests use this recently ended party.
     (4, 4, 4, 'Private Birthday in Leonding', 'Birthday', LOCALTIMESTAMP - INTERVAL '30 hours', LOCALTIMESTAMP - INTERVAL '24 hours', 35, 18, 40, NULL, 'Birthday celebration in a small circle with playlist and BBQ.', 0.00, '2026-04-27 09:00:00', 'PRIVATE'),
-    (5, 5, 5, 'Cocktail Night at the Theater', 'Cocktails', CURRENT_DATE + INTERVAL '2 days 20:00', CURRENT_DATE + INTERVAL '3 days 01:30', 70, 21, 50, 'https://partyhub.local/musiktheater-cocktails', 'Dress up, great drinks and relaxed lounge music.', 12.00, '2026-04-27 14:15:00', 'PUBLIC'),
-    (6, 6, 6, 'Student Night PlusCity', 'Student', CURRENT_DATE + INTERVAL '9 days 20:30', CURRENT_DATE + INTERVAL '10 days 02:00', 120, 18, 30, 'https://partyhub.local/student-pluscity', 'Cheap drinks, lots of movement and a young crowd.', 5.00, '2026-04-27 19:30:00', 'PUBLIC'),
-    (7, 7, 7, 'Postlingberg Sundowner', 'Chill', CURRENT_DATE + INTERVAL '3 days 18:00', CURRENT_DATE + INTERVAL '3 days 23:00', 60, 18, 45, NULL, 'Sunset, picnic blankets and calm house sound.', 0.00, '2026-04-28 08:10:00', 'PUBLIC'),
-    (8, 8, 8, 'Port District Indie Night', 'Indie', CURRENT_DATE + INTERVAL '8 days 21:00', CURRENT_DATE + INTERVAL '9 days 02:30', 90, 18, 39, 'https://partyhub.local/hafen-indie', 'Small stage, live acts and DJ set afterwards until late.', 9.00, '2026-04-28 09:45:00', 'PUBLIC'),
-    (9, 9, 9, 'Private Dinner Party in Steyregg', 'Dinner', CURRENT_DATE + INTERVAL '3 days 18:30', CURRENT_DATE + INTERVAL '3 days 23:30', 20, 20, 45, NULL, 'Invitation only, good food and living room dance floor afterwards.', 0.00, '2026-04-28 10:10:00', 'PRIVATE'),
-    (10, 10, 10, 'JKU Semester Kickoff', 'Campus', CURRENT_DATE + INTERVAL '11 days 19:00', CURRENT_DATE + INTERVAL '12 days 01:00', 200, 18, 32, 'https://partyhub.local/jku-kickoff', 'Semester start with DJ, photo booth and lots of new faces.', 4.00, '2026-04-28 11:00:00', 'PUBLIC'),
-    (11, 1, 16, 'Graduation Gala', 'School Party', CURRENT_DATE + INTERVAL '1 days 18:00', CURRENT_DATE + INTERVAL '1 days 23:30', 120, 16, 28, 'https://www.htl-leonding.at', 'From classroom to red carpet. We celebrate our graduation with style, glamour and glory. Dress to impress!', 7.50, '2026-04-28 19:59:00', 'PUBLIC'),
-    (12, 2, 12, 'Carla''s 18th Birthday', 'Birthday Party',CURRENT_DATE + INTERVAL '12 days 18:00', CURRENT_DATE + INTERVAL '12 days 23:30', 18, 17,20,'https://partyhub.local/carlaparty','Carla''s Birthday Party', 0.00,'2026-04-25 16:00:00', 'PUBLIC'),
+    (5, 5, 5, 'Cocktail Night at the Theater', 'Cocktails', CURRENT_DATE + INTERVAL '5 days 20:00', CURRENT_DATE + INTERVAL '6 days 01:30', 70, 21, 50, 'https://partyhub.local/musiktheater-cocktails', 'Dress up, great drinks and relaxed lounge music.', 12.00, '2026-04-27 14:15:00', 'PUBLIC'),
+    (6, 6, 6, 'Student Night PlusCity', 'Student', CURRENT_DATE + INTERVAL '18 days 20:30', CURRENT_DATE + INTERVAL '19 days 02:00', 120, 18, 30, 'https://partyhub.local/student-pluscity', 'Cheap drinks, lots of movement and a young crowd.', 5.00, '2026-04-27 19:30:00', 'PUBLIC'),
+    (7, 7, 7, 'Postlingberg Sundowner', 'Chill', CURRENT_DATE + INTERVAL '8 days 18:00', CURRENT_DATE + INTERVAL '8 days 23:00', 60, 18, 45, NULL, 'Sunset, picnic blankets and calm house sound.', 0.00, '2026-04-28 08:10:00', 'PUBLIC'),
+    (8, 8, 8, 'Port District Indie Night', 'Indie', CURRENT_DATE + INTERVAL '15 days 21:00', CURRENT_DATE + INTERVAL '16 days 02:30', 90, 18, 39, 'https://partyhub.local/hafen-indie', 'Small stage, live acts and DJ set afterwards until late.', 9.00, '2026-04-28 09:45:00', 'PUBLIC'),
+    (9, 9, 9, 'Private Dinner Party in Steyregg', 'Dinner', CURRENT_DATE + INTERVAL '24 days 18:30', CURRENT_DATE + INTERVAL '24 days 23:30', 20, 20, 45, NULL, 'Invitation only, good food and living room dance floor afterwards.', 0.00, '2026-04-28 10:10:00', 'PRIVATE'),
+    (10, 10, 10, 'JKU Semester Kickoff', 'Campus', CURRENT_DATE + INTERVAL '22 days 19:00', CURRENT_DATE + INTERVAL '23 days 01:00', 200, 18, 32, 'https://partyhub.local/jku-kickoff', 'Semester start with DJ, photo booth and lots of new faces.', 4.00, '2026-04-28 11:00:00', 'PUBLIC'),
+    (11, 1, 16, 'Graduation Gala', 'School Party', CURRENT_DATE + INTERVAL '2 days 18:00', CURRENT_DATE + INTERVAL '2 days 23:30', 120, 16, 28, 'https://www.htl-leonding.at', 'From classroom to red carpet. We celebrate our graduation with style, glamour and glory. Dress to impress!', 7.50, '2026-04-28 19:59:00', 'PUBLIC'),
+    (12, 2, 12, 'Carla''s 18th Birthday', 'Birthday Party',CURRENT_DATE + INTERVAL '26 days 18:00', CURRENT_DATE + INTERVAL '26 days 23:30', 18, 17,20,'https://partyhub.local/carlaparty','Carla''s Birthday Party', 0.00,'2026-04-25 16:00:00', 'PUBLIC'),
     -- Filter test data: within 2 weeks
-    (13, 1, 13, 'Jazz Night Next Week', 'Jazz', CURRENT_DATE + INTERVAL '2 days 20:00', CURRENT_DATE + INTERVAL '2 days 23:00', 100, NULL, NULL, 'https://partyhub.local/jazz', 'Smooth jazz evening with local artists.', 0.00, '2026-04-28 10:00:00', 'PUBLIC'),
-    (14, 3, 14, 'Spring Party May Weekend', 'Festival', CURRENT_DATE + INTERVAL '11 days 15:00', CURRENT_DATE + INTERVAL '11 days 23:00', 300, 16, 40, 'https://partyhub.local/spring', 'All-day festival at the Danube with music, food and fun.', 0.00, '2026-04-27 10:00:00', 'PUBLIC'),
+    (13, 1, 13, 'Jazz Night Next Week', 'Jazz', CURRENT_DATE + INTERVAL '7 days 20:00', CURRENT_DATE + INTERVAL '7 days 23:00', 100, NULL, NULL, 'https://partyhub.local/jazz', 'Smooth jazz evening with local artists.', 0.00, '2026-04-28 10:00:00', 'PUBLIC'),
+    (14, 3, 14, 'Spring Party May Weekend', 'Festival', CURRENT_DATE + INTERVAL '13 days 15:00', CURRENT_DATE + INTERVAL '13 days 23:00', 300, 16, 40, 'https://partyhub.local/spring', 'All-day festival at the Danube with music, food and fun.', 0.00, '2026-04-27 10:00:00', 'PUBLIC'),
     -- Filter test data: Free parties
-    (15, 5, 15, 'Free House Music Session', 'House', CURRENT_DATE + INTERVAL '4 days 22:00', CURRENT_DATE + INTERVAL '5 days 04:00', 200, 18, 50, 'https://partyhub.local/free-house', 'Free entry, fun beats and great people.', 0.00, '2026-04-27 10:00:00', 'PUBLIC'),
+    (15, 5, 15, 'Free House Music Session', 'House', CURRENT_DATE + INTERVAL '9 days 22:00', CURRENT_DATE + INTERVAL '10 days 04:00', 200, 18, 50, 'https://partyhub.local/free-house', 'Free entry, fun beats and great people.', 0.00, '2026-04-27 10:00:00', 'PUBLIC'),
     -- Filter test data: Age restricted parties
-    (16, 6, 22, 'Over 30s Cocktail Lounge', 'Cocktails', CURRENT_DATE + INTERVAL '12 days 20:00', CURRENT_DATE + INTERVAL '13 days 01:00', 80, 30, NULL, 'https://partyhub.local/over30', 'Sophisticated cocktails for the mature crowd.', 15.00, '2026-04-28 10:00:00', 'PUBLIC'),
-    (17, 7, 17, 'Teen Movie Night', 'Movie', CURRENT_DATE + INTERVAL '5 days 19:00', CURRENT_DATE + INTERVAL '5 days 21:30', 50, 13, 19, 'https://partyhub.local/teen', 'Movie screening for teenagers with snacks.', 0.00, '2026-04-28 10:00:00', 'PUBLIC'),
+    (16, 6, 22, 'Over 30s Cocktail Lounge', 'Cocktails', CURRENT_DATE + INTERVAL '28 days 20:00', CURRENT_DATE + INTERVAL '29 days 01:00', 80, 30, NULL, 'https://partyhub.local/over30', 'Sophisticated cocktails for the mature crowd.', 15.00, '2026-04-28 10:00:00', 'PUBLIC'),
+    (17, 7, 17, 'Teen Movie Night', 'Movie', CURRENT_DATE + INTERVAL '10 days 19:00', CURRENT_DATE + INTERVAL '10 days 21:30', 50, 13, 19, 'https://partyhub.local/teen', 'Movie screening for teenagers with snacks.', 0.00, '2026-04-28 10:00:00', 'PUBLIC'),
     -- Filter test data: Distance filtering (various locations)
-    (18, 8, 18, 'Hauptplatz Techno Rave', 'Techno', CURRENT_DATE + INTERVAL '8 days 23:00', CURRENT_DATE + INTERVAL '9 days 05:00', 250, 18, 40, 'https://partyhub.local/rave', 'Electric beats at the main square.', 12.00, '2026-04-28 10:00:00', 'PUBLIC'),
-    (19, 9, 19, 'PlusCity Spring Shopping Party', 'Shopping', CURRENT_DATE + INTERVAL '2 days 14:00', CURRENT_DATE + INTERVAL '2 days 20:00', 150, 16, 45, 'https://partyhub.local/pluscity', 'Shop, eat, party at the mall.', 0.00, '2026-04-28 10:00:00', 'PUBLIC'),
+    (18, 8, 18, 'Hauptplatz Techno Rave', 'Techno', CURRENT_DATE + INTERVAL '16 days 23:00', CURRENT_DATE + INTERVAL '17 days 05:00', 250, 18, 40, 'https://partyhub.local/rave', 'Electric beats at the main square.', 12.00, '2026-04-28 10:00:00', 'PUBLIC'),
+    (19, 9, 19, 'PlusCity Spring Shopping Party', 'Shopping', CURRENT_DATE + INTERVAL '4 days 14:00', CURRENT_DATE + INTERVAL '4 days 20:00', 150, 16, 45, 'https://partyhub.local/pluscity', 'Shop, eat, party at the mall.', 0.00, '2026-04-28 10:00:00', 'PUBLIC'),
     -- Filter test data: Text search matches
-    (20, 10, 20, 'Electronic Music Festival Weekend', 'Electronic', CURRENT_DATE + INTERVAL '9 days 16:00', CURRENT_DATE + INTERVAL '10 days 04:00', 400, 16, 60, 'https://partyhub.local/festival', 'Two-day electronic music festival with world-class DJs. Search for electronic or festival!', 25.00, '2026-04-28 10:00:00', 'PUBLIC'),
-    (21, 2, 21, 'Wellness & Yoga Party', 'Wellness', CURRENT_DATE + INTERVAL '2 days 09:00', CURRENT_DATE + INTERVAL '2 days 13:00', 60, 18, NULL, 'https://partyhub.local/yoga', 'Morning yoga session followed by healthy breakfast and smoothies. Search for wellness or yoga!', 8.00, '2026-04-28 10:00:00', 'PUBLIC');
+    (20, 10, 20, 'Electronic Music Festival Weekend', 'Electronic', CURRENT_DATE + INTERVAL '20 days 16:00', CURRENT_DATE + INTERVAL '21 days 04:00', 400, 16, 60, 'https://partyhub.local/festival', 'Two-day electronic music festival with world-class DJs. Search for electronic or festival!', 25.00, '2026-04-28 10:00:00', 'PUBLIC'),
+    (21, 2, 21, 'Wellness & Yoga Party', 'Wellness', CURRENT_DATE + INTERVAL '3 days 09:00', CURRENT_DATE + INTERVAL '3 days 13:00', 60, 18, NULL, 'https://partyhub.local/yoga', 'Morning yoga session followed by healthy breakfast and smoothies. Search for wellness or yoga!', 8.00, '2026-04-28 10:00:00', 'PUBLIC');
 
 -- =========================
 -- PARTY ATTENDEES
