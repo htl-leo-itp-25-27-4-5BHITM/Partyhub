@@ -154,3 +154,18 @@ X-User-Id: 3
 GET {{admin}}
 
 ?? status == 401
+
+
+###
+### The admins' ticket check is refused to party users and anonymous callers
+###
+GET {{admin}}/attention?since=2026-12-15T10:00:00
+X-User-Id: 3
+
+?? status == 403
+
+
+###
+GET {{admin}}/attention
+
+?? status == 401

@@ -346,6 +346,16 @@
       "reopened": "Ticket reopened.",
       "inProgress": "Marked as in progress.",
       "conversation": "Conversation"
+    },
+    "ticketAlerts": {
+      "waiting": "{{amount}} waiting for an answer",
+      "newTicket": "New in Tickets: “{{subject}}” from {{handle}}",
+      "newTickets": "New in Tickets. Waiting for an answer: {{amount}}",
+      "open": "Open",
+      "dismiss": "Dismiss",
+      "desktop": "Desktop alerts",
+      "desktopBlocked": "The browser does not allow desktop alerts for this page.",
+      "desktopUnsupported": "This browser cannot show desktop alerts."
     }
   }
 }

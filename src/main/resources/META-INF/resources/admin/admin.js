@@ -68,16 +68,22 @@
     });
 
     accountSettings = window.createAdminAccountSettings({ el, button, formatDateTime, setStatus, failureText, requestError });
+    alerts = window.createAdminTicketAlerts({ decode, formatNumber,
+      openQueue: () => { $("ticketStatusFilter").value = "OPEN"; selectTab($("tab-tickets")); },
+      openTicket: (id) => { selectTab($("tab-tickets")); tickets.open(id); } });
     tickets = window.createAdminTickets({ el, button, textarea, formatDateTime, formatNumber, setStatus, failureText, requestError,
-      decode, renderPagerFor, openUser: (id) => { selectTab($("tab-users")); showDetail("users", id); } });
+      decode, renderPagerFor, openUser: (id) => { selectTab($("tab-users")); showDetail("users", id); },
+      changed: (change) => alerts.check(change) });
     if (new URLSearchParams(window.location.search).get("tab") === "settings") selectTab($("tab-settings"), accountSettings.takeResult());
     loadOverview();
+    alerts.start();
   });
 
   // ---------- navigation ----------
 
   let accountSettings = null;
   let tickets = null;
+  let alerts = null;
 
   function selectTab(tab, message) {
     document.querySelectorAll(".admin-tabs [role=tab]").forEach((other) => {

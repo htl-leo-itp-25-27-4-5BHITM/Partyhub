@@ -336,6 +336,16 @@
       "inProgress": "已标记为处理中。",
       "conversation": "对话",
       "messages_other": "{{amount}} 条消息"
+    },
+    "ticketAlerts": {
+      "waiting": "等待回复：{{amount}}",
+      "newTicket": "工单有新内容：{{handle}} 的“{{subject}}”",
+      "newTickets": "工单有新内容。等待回复：{{amount}}",
+      "open": "打开",
+      "dismiss": "隐藏",
+      "desktop": "桌面提醒",
+      "desktopBlocked": "浏览器已阻止此页面的桌面提醒。",
+      "desktopUnsupported": "此浏览器无法显示桌面提醒。"
     }
   }
 }

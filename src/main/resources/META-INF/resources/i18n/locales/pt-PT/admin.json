@@ -356,6 +356,16 @@
       "messages_one": "{{amount}} mensagem",
       "messages_many": "{{amount}} mensagens",
       "messages_other": "{{amount}} mensagens"
+    },
+    "ticketAlerts": {
+      "waiting": "{{amount}} à espera de resposta",
+      "newTicket": "Novo em Pedidos: «{{subject}}» de {{handle}}",
+      "newTickets": "Novo em Pedidos. À espera de resposta: {{amount}}",
+      "open": "Abrir",
+      "dismiss": "Ocultar",
+      "desktop": "Alertas no ambiente de trabalho",
+      "desktopBlocked": "O navegador bloqueia os alertas no ambiente de trabalho para esta página.",
+      "desktopUnsupported": "Este navegador não consegue mostrar alertas no ambiente de trabalho."
     }
   }
 }

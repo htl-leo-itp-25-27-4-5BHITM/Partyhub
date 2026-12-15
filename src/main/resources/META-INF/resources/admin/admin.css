@@ -289,3 +289,36 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-ticket-suspension { margin: 8px 0 12px; }
 .admin-ticket-suspension h3 { margin: 0 0 4px; }
 .admin-ticket-suspension p { margin: 0; }
+
+/* Ticket alerts: number on the Tickets tab, notice under the tabs, desktop alert switch. */
+.admin-tab-badge {
+  display: inline-block;
+  min-inline-size: 1.4em;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--admin-accent);
+  color: #fff;
+  font-size: .75rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.admin-tab-badge[hidden] { display: none; }
+.admin-tabs button[aria-selected="true"] .admin-tab-badge { background: #fff; color: var(--admin-accent); }
+
+.admin-ticket-alert > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--admin-accent);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+.admin-ticket-alert > div[hidden] { display: none; }
+.admin-ticket-alert p { flex: 1 1 240px; margin: 0; overflow-wrap: anywhere; }
+
+.admin-toggle[aria-pressed="true"] { border-color: var(--admin-accent); color: var(--admin-accent); }
+.admin-toggle[aria-pressed="true"]::before { content: "✓ "; }

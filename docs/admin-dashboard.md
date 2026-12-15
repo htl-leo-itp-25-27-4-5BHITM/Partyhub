@@ -94,6 +94,15 @@ in-progress tickets.
 Limits: 5 tickets that are not closed per user, 10 new tickets in 24 hours, 100 messages per ticket, 2000 characters
 per message, no HTML. Deleting an account deletes its tickets.
 
+**Alerts.** The admin area checks every 30 seconds (and when it comes back to the foreground) how many tickets are
+open, i.e. wait for the team: new tickets and appeals, reopened ones and answered ones the user wrote to again. The
+number appears on the **Tickets** tab and at the start of the browser tab title. When tickets became open since the
+last check in this browser, a notice under the tabs names the newest one ("New in Tickets: …") and opens it, or the
+open queue when several are new; the very first visit in a browser only shows the number, and an admin is not alerted
+about a ticket they reopened themselves. **Desktop alerts** (button in the Tickets tab, stored per browser) also show
+a browser notification while the admin area is in the background; browsers may delay background checks to about once
+a minute.
+
 ## Moderation
 
 - **Suspend a user** (user detail → Moderation) for 7 days, 1 month, 6 months, 1 year, a custom length
@@ -153,4 +162,4 @@ if that is intended.
 
 ## Endpoints
 
-See rows 78–121 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).
+See rows 78–122 in [`openspec-baseline/api-contract-matrix.md`](openspec-baseline/api-contract-matrix.md).
