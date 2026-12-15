@@ -74,7 +74,13 @@ public class CurrentUserResolver {
 
     private User resolveSubject(String subject) {
         if (Boolean.TRUE.equals(securityIdentity.getAttribute("partyhub.test-bypass"))) {
-            return userRepository.findById(Long.parseLong(subject))
+            final long fixtureId;
+            try {
+                fixtureId = Long.parseLong(subject);
+            } catch (NumberFormatException invalidSubject) {
+                throw new NotAuthorizedException("Bearer");
+            }
+            return userRepository.findById(fixtureId)
                     .orElseThrow(() -> new NotAuthorizedException("Bearer"));
         }
         return userRepository.findByKeycloakId(subject)
