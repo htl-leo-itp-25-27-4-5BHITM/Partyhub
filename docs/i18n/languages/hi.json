@@ -6,7 +6,10 @@
   },
   "terms": {
     "party": [
-      "पार्टी"
+      "पार्टी",
+      "पार्टियाँ",
+      "पार्टियां",
+      "पार्टियों"
     ],
     "host": [
       "होस्ट",
@@ -68,5 +71,18 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "admin.audit.keycloak",
+    "settings.overview.outlook",
+    "browserContinueAnswer",
+    "console-accept",
+    "nfc",
+    "totpAppFreeOTPName",
+    "totpAppGoogleName",
+    "totpAppMicrosoftAuthenticatorName",
+    "usb",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty"
+  ]
 }

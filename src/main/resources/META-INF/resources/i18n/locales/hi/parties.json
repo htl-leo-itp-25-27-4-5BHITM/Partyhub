@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "सभी पार्टियाँ",
+      "discoverAmazingEventsNear": "अपने आसपास के शानदार इवेंट खोजें",
+      "createNewParty": "नई पार्टी बनाएँ",
+      "partyFilters": "पार्टी फ़िल्टर",
+      "filter": "फ़िल्टर",
+      "all": "सभी",
+      "public": "सार्वजनिक",
+      "private": "निजी",
+      "invited": "आमंत्रित",
+      "hosted": "होस्ट की गई",
+      "free": "मुफ़्त",
+      "sort": "क्रम",
+      "soonest": "सबसे जल्दी",
+      "newest": "सबसे नई",
+      "title": "शीर्षक",
+      "loadingParties": "पार्टियाँ लोड हो रही हैं…",
+      "loadFailed": "पार्टियाँ लोड करने में त्रुटि। कृपया फिर से कोशिश करें।",
+      "noMatches": "आपके फ़िल्टर से कोई पार्टी मेल नहीं खाती।",
+      "untitled": "बिना नाम की पार्टी",
+      "hostingTitle": "आप इस पार्टी को होस्ट कर रहे हैं",
+      "hostedByYou": "आपके द्वारा होस्ट",
+      "locationTba": "स्थान जल्द बताया जाएगा",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "तारीख जल्द बताई जाएगी",
+      "todayAt": "आज, {{time}}",
+      "tomorrowAt": "कल, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "ड्राफ़्ट ({{count}})"
+    }
+  }
+}

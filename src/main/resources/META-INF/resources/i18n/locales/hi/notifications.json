@@ -1,0 +1,119 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "अपने इवेंट की ताज़ा जानकारी पाते रहें",
+      "notification": "सूचना",
+      "profilePicture": "प्रोफ़ाइल फ़ोटो",
+      "message": "संदेश",
+      "justNow": "अभी-अभी",
+      "viewPartyDetails": "पार्टी का विवरण देखें",
+      "accept": "स्वीकार करें",
+      "delete": "हटाएँ",
+      "newNotification": "नई सूचना",
+      "userFallback": "उपयोगकर्ता #{{id}}",
+      "empty": "कोई सूचना नहीं",
+      "openTicket": "टिकट खोलें"
+    },
+    "confirmDialog": {
+      "confirm": "पुष्टि करें",
+      "message": "क्या आप सच में ऐसा करना चाहते हैं?",
+      "cancel": "रद्द करें"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "एक एडमिन ने “{{party}}” में आपकी फ़ोटो हटा दी। कारण: {{category}}।",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub ने आपकी पार्टी “{{party}}” रद्द कर दी। कारण: {{category}}।",
+        "guest": "पार्टी “{{party}}” को PartyHub ने रद्द कर दिया। कारण: {{category}}।"
+      },
+      "partyCanceledHostUnavailable": "पार्टी “{{party}}” रद्द कर दी गई।",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "उपयोगकर्ता @{{label}} की रिपोर्ट करने के लिए धन्यवाद। हमने इसकी समीक्षा की और कार्रवाई की।",
+          "noViolation": "उपयोगकर्ता @{{label}} की रिपोर्ट करने के लिए धन्यवाद। हमने इसकी समीक्षा की और हमारे नियमों का कोई उल्लंघन नहीं मिला।"
+        },
+        "party": {
+          "actionTaken": "पार्टी “{{label}}” की रिपोर्ट करने के लिए धन्यवाद। हमने इसकी समीक्षा की और कार्रवाई की।",
+          "noViolation": "पार्टी “{{label}}” की रिपोर्ट करने के लिए धन्यवाद। हमने इसकी समीक्षा की और हमारे नियमों का कोई उल्लंघन नहीं मिला।"
+        },
+        "media": {
+          "actionTaken": "“{{label}}” में एक फ़ोटो की रिपोर्ट करने के लिए धन्यवाद। हमने इसकी समीक्षा की और कार्रवाई की।",
+          "noViolation": "“{{label}}” में एक फ़ोटो की रिपोर्ट करने के लिए धन्यवाद। हमने इसकी समीक्षा की और हमारे नियमों का कोई उल्लंघन नहीं मिला।"
+        }
+      },
+      "support": {
+        "inProgress": "PartyHub टीम आपके टिकट “{{subject}}” पर काम कर रही है।",
+        "inProgressAppeal": "PartyHub टीम आपकी अपील पर काम कर रही है।",
+        "answered": "PartyHub टीम ने आपके टिकट “{{subject}}” का जवाब दिया।",
+        "answeredAppeal": "PartyHub टीम ने आपकी अपील का जवाब दिया।",
+        "closed": "PartyHub टीम ने आपका टिकट “{{subject}}” बंद कर दिया।",
+        "closedAppeal": "PartyHub टीम ने आपकी अपील बंद कर दी।"
+      }
+    },
+    "invite": {
+      "received": "{{actor}} ने आपको “{{party}}” में आमंत्रित किया",
+      "receivedNoParty": "{{actor}} ने आपको एक इवेंट में आमंत्रित किया",
+      "sent": "{{actor}} ने {{recipient}} को {{party}} का आमंत्रण भेजा",
+      "sentNoParty": "{{actor}} ने {{recipient}} को आमंत्रण भेजा"
+    },
+    "follow": {
+      "request": "{{actor}} आपको फ़ॉलो करना चाहते हैं",
+      "followsYou": "{{actor}} अब आपको फ़ॉलो करते हैं।",
+      "requestAccepted": "{{actor}} ने आपका फ़ॉलो अनुरोध स्वीकार किया।",
+      "unfollowed": "{{actor}} ने आपको अनफ़ॉलो कर दिया।"
+    },
+    "invitation": {
+      "received": "{{actor}} ने आपको पार्टी “{{party}}” में आमंत्रित किया",
+      "accepted": "{{actor}} ने पार्टी “{{party}}” का आपका आमंत्रण स्वीकार किया",
+      "declined": "{{actor}} ने पार्टी “{{party}}” का आपका आमंत्रण अस्वीकार किया"
+    },
+    "party": {
+      "updated": "“{{party}}” अपडेट हुई है। PartyHub में नया विवरण देखें।",
+      "canceled": "पार्टी “{{party}}” रद्द कर दी गई।",
+      "guestLeft": "{{actor}} ने पार्टी “{{party}}” छोड़ दी।"
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}} {{amount}} {{item}} लाएँगे।",
+      "pledged_other": "{{actor}} {{amount}} {{item}} लाएँगे।",
+      "pledgedWithUnit_one": "{{actor}} {{amount}} {{unit}} {{item}} लाएँगे।",
+      "pledgedWithUnit_other": "{{actor}} {{amount}} {{unit}} {{item}} लाएँगे।",
+      "withdrawn": "{{actor}} अब {{item}} नहीं लाएँगे।"
+    },
+    "toast": {
+      "noParty": "पार्टी की कोई जानकारी उपलब्ध नहीं",
+      "followAccepted": "फ़ॉलो अनुरोध स्वीकार किया ✓",
+      "inviteAccepted": "आमंत्रण स्वीकार किया ✓",
+      "acceptFailed": "स्वीकार करते समय त्रुटि",
+      "removeFailed": "सूचना हटाई नहीं जा सकी",
+      "followDeclined": "फ़ॉलो अनुरोध अस्वीकार किया",
+      "deleted": "सूचना हटा दी गई",
+      "inviteDeclined": "आमंत्रण अस्वीकार किया",
+      "declineFailed": "अस्वीकार करते समय त्रुटि"
+    },
+    "actions": {
+      "acceptInvite": "आमंत्रण स्वीकार करें",
+      "acceptFollow": "फ़ॉलो अनुरोध स्वीकार करें",
+      "dismissLabel": "सूचना खारिज करें",
+      "dismiss": "खारिज करें",
+      "decline": "अस्वीकार करें"
+    },
+    "confirm": {
+      "declineTitle": "आमंत्रण अस्वीकार करें?",
+      "declineMessage": "क्या आप सच में यह आमंत्रण अस्वीकार करना चाहते हैं?",
+      "declineSureTitle": "पक्का अस्वीकार करें?",
+      "declineSureMessage": "क्या आपको यकीन है? यह आमंत्रण अस्वीकार कर दिया जाएगा।",
+      "declineSure": "हाँ, अस्वीकार करें",
+      "deleteTitle": "सूचना हटाएँ?",
+      "deleteMessage": "क्या आप सच में यह सूचना हटाना चाहते हैं?",
+      "deleteSureTitle": "हमेशा के लिए हटाएँ?",
+      "deleteSureMessage": "क्या आपको यकीन है? यह सूचना हमेशा के लिए हटा दी जाएगी।",
+      "deleteSure": "हाँ, हटाएँ"
+    },
+    "groups": {
+      "open": "खुले अनुरोध",
+      "earlier": "पहले",
+      "today": "आज",
+      "yesterday": "कल"
+    }
+  }
+}
