@@ -12,9 +12,9 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ## Status
 
-- **Complete in the registry (12):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL), ru (ты), ja (です/ます). Each has all 13 app catalogs, Keycloak login + e-mail bundles and the server bundle, 0 `i18n:check` findings, review `Claude 2026-12-15`.
-- **Git:** branch `carla/feat`, pushed. PRs #270, #286 and **#288 are merged into `main`**. Not yet on `main` (no open PR): `40813c1` ja, `457d88f` note, `9263313` seed dates over four weeks. Open a new PR from `carla/feat` and list the languages it adds.
-- **Production Keycloak (it220274):** on 2026-12-15 the user enabled Internationalization in the Admin Console (realm `partyhub` → Realm settings → Localization) with `en, de, fr, es, it, pt, ro, ru, ar, zh-Hans, hi`, default `en`. The login dropdown now shows there. **After each merged language, the user adds its Keycloak code there by hand** (`ja` after the next merge). Our kubectl (`leocloud`, it220214) has no access to it220274, so we cannot run `scripts/keycloak-configure-i18n.sh` there. Note: the realm's `.well-known/openid-configuration` has no `ui_locales_supported` even with i18n on; it is not a usable check.
+- **Complete in the registry (13):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL), ru (ты), ja (です/ます), tr (sen). Each has all 13 app catalogs, Keycloak login + e-mail bundles and the server bundle, 0 `i18n:check` findings, review `Claude 2026-12-15`.
+- **Git:** branch `carla/feat`, pushed. PRs #270, #286 and **#288 are merged into `main`**. Not yet on `main` (no open PR): `40813c1` ja, `457d88f` note, `9263313` seed dates over four weeks, `30bc407` note, `accb854` tr. Open a new PR from `carla/feat` and list the languages it adds.
+- **Production Keycloak (it220274):** on 2026-12-15 the user enabled Internationalization in the Admin Console (realm `partyhub` → Realm settings → Localization) with `en, de, fr, es, it, pt, ro, ru, ar, zh-Hans, hi`, default `en`. The login dropdown now shows there. **After each merged language, the user adds its Keycloak code there by hand** (`ja` and `tr` after the next merge). Our kubectl (`leocloud`, it220214) has no access to it220274, so we cannot run `scripts/keycloak-configure-i18n.sh` there. Note: the realm's `.well-known/openid-configuration` has no `ui_locales_supported` even with i18n on; it is not a usable check.
 - **Commits since the last note:** `bfc6b96` seed dates · `d9a4168` settings page "Language" · `ac3ce4c` k8s fix · `371c8fd` ro · `a5ed3f9` zh-Hans · `45e48ca` hi · `a258aa6` ar (also `18cfb9e` es, `da3e4c8` test fixes, `2d58850` it, `e6fd055` fr register button, `d07961a` pt-PT, all in `main` now).
 - **Local realm** (`scripts/keycloak-configure-i18n.sh --local`): `en,de,fr,es,it,pt,ro,ru,ar,zh-Hans,ja,hi`.
 
@@ -27,7 +27,8 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ### Group 9 progress
 
-- Done so far (earlier speaker order): zh-Hans, hi, ar, ru, ja.
+- Done so far: zh-Hans, hi, ar, ru, ja (earlier speaker order), tr.
+- **Merge helper** is in the session scratchpad only; recreate it: `export` = flat `"ns:key": en` map of keys missing in `<lang>`; `merge` = set them and rebuild every catalog in English key order (drops keys unknown to English).
 
 ### Language order (user decision 2026-12-15)
 
@@ -55,7 +56,7 @@ The user named el, hr, pl, lv, sl, hu, tr, nb, lt, fi as next and decided: **pre
 | bg, he | 491 | 65 (no bundles) | yes | no |
 
 **Work order:**
-1. **tr** (Keycloak complete).
+1. ~~tr~~ done (`accb854`). Open point for the user: Keycloak's own Turkish texts use the formal siz form and "Parola" (e.g. "Parolanızı mı unuttunuz?"), PartyHub uses sen and "Şifre"; the register page mixes both ("Şifre" field from Keycloak's `password` key is fine). Not overridden.
 2. **sl, pl, hr** (named by the user, Keycloak nearly complete). `sl` and `hr` are not in the registry yet: first extend the OpenSpec change (proposal says "27 target languages"; update it, add tasks, add both as `incomplete` to `registry.json` with endonyms "Slovenščina" / "Hrvatski"), commit that separately, then translate.
 3. **el, hu** (named by the user, ~60 login / 23 e-mail gaps).
 4. Not named but Keycloak complete/nearly complete, ask the user before starting: cs, nl, sk, uk.
