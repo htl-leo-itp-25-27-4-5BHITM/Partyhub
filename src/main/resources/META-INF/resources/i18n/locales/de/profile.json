@@ -6,7 +6,7 @@
       "backToMyProfile": "Zurück zu meinem Profil",
       "profilePicture": "Profilbild",
       "followingCount": "Anzahl gefolgter Konten",
-      "followersCount": "Anzahl der Follower",
+      "followersCount": "Anzahl der Folgenden",
       "postsCount": "Anzahl der Beiträge",
       "posts": "Beiträge",
       "favorites": "Favoriten",
@@ -37,8 +37,8 @@
       "thisUser": "diese Person",
       "noUsers": "Niemand gefunden",
       "privateTitle": "Dieses Konto ist privat",
-      "privateText": "Folge diesem Konto, um seine Partys, Follower und gefolgten Konten zu sehen.",
-      "followers": "Follower",
+      "privateText": "Folge diesem Konto, um seine Partys, Folgenden und gefolgten Konten zu sehen.",
+      "followers": "Folgende",
       "following": "Gefolgt",
       "unavailable": "Dieses Profil ist nicht verfügbar",
       "ownProfileFailed": "Dein Profil konnte nicht geladen werden. Bitte versuch es noch einmal oder melde dich ab.",
@@ -53,14 +53,14 @@
       "noUpcomingParties": "Keine kommenden Partys"
     },
     "followers": {
-      "pageTitle": "Follower",
+      "pageTitle": "Folgende",
       "peopleWhoFollowYou": "Personen, die dir folgen",
-      "noFollowersYet": "Noch keine Follower.",
+      "noFollowersYet": "Noch keine Folgenden.",
       "remove": "Entfernen",
-      "removeNamed": "{{name}} als Follower entfernen",
-      "confirmRemove": "{{name}} als Follower entfernen?",
+      "removeNamed": "{{name}} aus deinen Folgenden entfernen",
+      "confirmRemove": "{{name}} aus deinen Folgenden entfernen?",
       "removing": "Wird entfernt …",
-      "removeFailed": "Der Follower konnte nicht entfernt werden. Bitte versuch es noch einmal."
+      "removeFailed": "Die Person konnte nicht aus deinen Folgenden entfernt werden. Bitte versuch es noch einmal."
     },
     "edit": {
       "pageTitle": "Profil bearbeiten - PartyHub",

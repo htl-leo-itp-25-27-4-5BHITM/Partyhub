@@ -149,7 +149,7 @@
       "pageTitle": "Benachrichtigungen - PartyHub",
       "where": "Wo",
       "what": "Was",
-      "openInvitationsAndFollow": "Offene Einladungen und Follower-Anfragen bleiben immer in deinem Posteingang, damit du sie beantworten kannst.",
+      "openInvitationsAndFollow": "Offene Einladungen und Anfragen zum Folgen bleiben immer in deinem Posteingang, damit du sie beantworten kannst.",
       "securityEMailsPassword": "Sicherheits-E-Mails (Passwort- und E-Mail-Änderungen, Bestätigungslinks) werden immer gesendet, auch wenn Benachrichtigungen aus sind.",
       "loadFailed": "Deine Benachrichtigungseinstellungen konnten nicht geladen werden.",
       "switches": {
@@ -182,8 +182,8 @@
           "hint": "Wenn eine Party, zu der du gehst, abgesagt wird"
         },
         "followEvents": {
-          "title": "Follower",
-          "hint": "Follower-Anfragen, angenommene Anfragen und neue Follower"
+          "title": "Folgende",
+          "hint": "Anfragen zum Folgen, angenommene Anfragen und neue Folgende"
         },
         "unfollows": {
           "title": "Entfolgt",
@@ -211,17 +211,17 @@
       "pageTitle": "Kontosichtbarkeit - PartyHub",
       "accountPrivacy": "Kontosichtbarkeit",
       "privateAccount": "Privates Konto",
-      "onlyPeopleYouApprove": "Nur Personen, die du bestätigst, können dir folgen und deine Partys, Follower und gefolgten Konten sehen.",
+      "onlyPeopleYouApprove": "Nur Personen, die du bestätigst, können dir folgen und deine Partys, Folgenden und gefolgten Konten sehen.",
       "acceptOrDeclineThem": "Nimm sie in deinem Posteingang an oder lehne sie ab",
-      "publicAnyoneCanSee": "Öffentlich: Alle können dein Profil sehen und dir direkt folgen. Privat: Wer dir nicht folgt, sieht nur dein Bild, deinen Namen, deine Bio und die Zahlen. Wenn du auf privat wechselst, bleiben deine aktuellen Follower.",
-      "requests_one": "{{amount}} Follower-Anfrage",
-      "requests_other": "{{amount}} Follower-Anfragen",
+      "publicAnyoneCanSee": "Öffentlich: Alle können dein Profil sehen und dir direkt folgen. Privat: Wer dir nicht folgt, sieht nur dein Bild, deinen Namen, deine Bio und die Zahlen. Wenn du auf privat wechselst, bleiben deine aktuellen Folgenden.",
+      "requests_one": "{{amount}} Anfrage zum Folgen",
+      "requests_other": "{{amount}} Anfragen zum Folgen",
       "loadFailed": "Deine Sichtbarkeitseinstellung konnte nicht geladen werden.",
       "publicTitle": "Konto öffentlich machen?",
-      "publicMessage_one": "Alle können dann dein Profil sehen und dir direkt folgen. Deine offene Follower-Anfrage wird automatisch angenommen.",
-      "publicMessage_other": "Alle können dann dein Profil sehen und dir direkt folgen. Deine {{amount}} offenen Follower-Anfragen werden automatisch angenommen.",
+      "publicMessage_one": "Alle können dann dein Profil sehen und dir direkt folgen. Deine offene Anfrage zum Folgen wird automatisch angenommen.",
+      "publicMessage_other": "Alle können dann dein Profil sehen und dir direkt folgen. Deine {{amount}} offenen Anfragen zum Folgen werden automatisch angenommen.",
       "makePublic": "Öffentlich machen",
-      "newRequests": "Es sind neue Follower-Anfragen eingegangen. Bitte bestätige noch einmal.",
+      "newRequests": "Es sind neue Anfragen zum Folgen eingegangen. Bitte bestätige noch einmal.",
       "nowPrivate": "Dein Konto ist jetzt privat",
       "nowPublic": "Dein Konto ist jetzt öffentlich",
       "saveFailed": "Deine Sichtbarkeitseinstellung konnte nicht gespeichert werden. Bitte versuch es noch einmal."

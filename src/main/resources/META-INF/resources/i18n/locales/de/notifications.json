@@ -59,7 +59,7 @@
     "follow": {
       "request": "{{actor}} möchte dir folgen",
       "followsYou": "{{actor}} folgt dir jetzt.",
-      "requestAccepted": "{{actor}} hat deine Follower-Anfrage angenommen.",
+      "requestAccepted": "{{actor}} hat deine Anfrage zum Folgen angenommen.",
       "unfollowed": "{{actor}} folgt dir nicht mehr."
     },
     "invitation": {
@@ -81,18 +81,18 @@
     },
     "toast": {
       "noParty": "Keine Partyinfos verfügbar",
-      "followAccepted": "Follower-Anfrage angenommen ✓",
+      "followAccepted": "Anfrage zum Folgen angenommen ✓",
       "inviteAccepted": "Einladung angenommen ✓",
       "acceptFailed": "Fehler beim Annehmen",
       "removeFailed": "Die Benachrichtigung konnte nicht entfernt werden",
-      "followDeclined": "Follower-Anfrage abgelehnt",
+      "followDeclined": "Anfrage zum Folgen abgelehnt",
       "deleted": "Benachrichtigung gelöscht",
       "inviteDeclined": "Einladung abgelehnt",
       "declineFailed": "Fehler beim Ablehnen"
     },
     "actions": {
       "acceptInvite": "Einladung annehmen",
-      "acceptFollow": "Follower-Anfrage annehmen",
+      "acceptFollow": "Anfrage zum Folgen annehmen",
       "dismissLabel": "Benachrichtigung ausblenden",
       "dismiss": "Ausblenden",
       "decline": "Ablehnen"
