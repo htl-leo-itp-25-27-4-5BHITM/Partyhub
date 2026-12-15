@@ -1,0 +1,63 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for hr. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "ti"
+  },
+  "terms": {
+    "party": [
+      "zabav"
+    ],
+    "host": [
+      "domaćin",
+      "organiz"
+    ],
+    "guest": [
+      "gost"
+    ],
+    "bring-along": [
+      "donij",
+      "dones",
+      "donos"
+    ],
+    "follow": [
+      "prat"
+    ],
+    "invitation": [
+      "poziv",
+      "pozva"
+    ],
+    "inbox": [
+      "pretin",
+      "pristigl"
+    ],
+    "gallery": [
+      "galerij"
+    ],
+    "draft": [
+      "skic",
+      "nacrt"
+    ],
+    "fee": [
+      "naknad",
+      "ulaznic"
+    ],
+    "currency": [
+      "valut"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "obavijest",
+      "obavije"
+    ],
+    "block": [
+      "blokir"
+    ],
+    "report": [
+      "prijav"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

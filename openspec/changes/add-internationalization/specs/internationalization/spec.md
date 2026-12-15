@@ -18,7 +18,7 @@ The browser app SHALL use exactly one i18n system for all translated text, inter
 - **THEN** the CI quality gates SHALL fail
 
 ### Requirement: Central locale registry
-A single registry file SHALL define every supported language with: BCP-47 code, endonym, flag reference (ISO 3166-1 alpha-2), writing direction (`ltr`/`rtl`), Keycloak locale code where it differs, and status (`complete` or `incomplete`). Every other language list (app switcher, detection, backend whitelist, validator, Keycloak theme, realm configuration) SHALL be derived from this registry; hand-maintained copies SHALL NOT exist. The registry SHALL contain `en`, `de`, `fr`, `es`, `it`, `pt-PT`, `nl`, `pl`, `cs`, `sk`, `hu`, `ro`, `bg`, `el`, `tr`, `uk`, `ru`, `ar`, `he`, `zh-Hans`, `ja`, `ko`, `hi`, `sv`, `da`, `nb` and `fi`, with `ar` and `he` as `rtl` and all others `ltr`.
+A single registry file SHALL define every supported language with: BCP-47 code, endonym, flag reference (ISO 3166-1 alpha-2), writing direction (`ltr`/`rtl`), Keycloak locale code where it differs, and status (`complete` or `incomplete`). Every other language list (app switcher, detection, backend whitelist, validator, Keycloak theme, realm configuration) SHALL be derived from this registry; hand-maintained copies SHALL NOT exist. The registry SHALL contain `en`, `de`, `fr`, `es`, `it`, `pt-PT`, `nl`, `pl`, `cs`, `sk`, `hu`, `ro`, `bg`, `el`, `tr`, `uk`, `ru`, `ar`, `he`, `zh-Hans`, `ja`, `ko`, `hi`, `sv`, `da`, `nb`, `fi`, `sl` and `hr`, with `ar` and `he` as `rtl` and all others `ltr`.
 
 #### Scenario: Language added to the registry
 - **WHEN** a maintainer adds a registry entry and the matching translation files and the validator passes

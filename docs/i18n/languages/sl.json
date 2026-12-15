@@ -1,0 +1,59 @@
+{
+  "$comment": "Approved glossary stems, form of address and keys rightly identical to English for sl. See docs/i18n/style-guide.md.",
+  "address": {
+    "form": "ti"
+  },
+  "terms": {
+    "party": [
+      "zabav"
+    ],
+    "host": [
+      "gostitelj",
+      "organiz"
+    ],
+    "guest": [
+      "gost"
+    ],
+    "bring-along": [
+      "prines",
+      "prinaš"
+    ],
+    "follow": [
+      "sled"
+    ],
+    "invitation": [
+      "povabil",
+      "povab"
+    ],
+    "inbox": [
+      "nabiraln"
+    ],
+    "gallery": [
+      "galerij"
+    ],
+    "draft": [
+      "osnut"
+    ],
+    "fee": [
+      "vstopnin",
+      "pristojbin"
+    ],
+    "currency": [
+      "valut"
+    ],
+    "profile": [
+      "profil"
+    ],
+    "notification": [
+      "obvestil"
+    ],
+    "block": [
+      "blokir"
+    ],
+    "report": [
+      "prijav"
+    ]
+  },
+  "ignore": {},
+  "untranslated": []
+}

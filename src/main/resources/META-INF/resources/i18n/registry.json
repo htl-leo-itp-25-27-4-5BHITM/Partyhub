@@ -107,6 +107,22 @@
       "status": "incomplete"
     },
     {
+      "code": "sl",
+      "endonym": "Slovenščina",
+      "englishName": "Slovenian",
+      "flag": "si",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
+      "code": "hr",
+      "endonym": "Hrvatski",
+      "englishName": "Croatian",
+      "flag": "hr",
+      "dir": "ltr",
+      "status": "incomplete"
+    },
+    {
       "code": "hu",
       "endonym": "Magyar",
       "englishName": "Hungarian",

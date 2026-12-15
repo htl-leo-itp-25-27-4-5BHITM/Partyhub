@@ -7,7 +7,7 @@ const registry = JSON.parse(fs.readFileSync(
   path.join(root, 'src/main/resources/META-INF/resources/i18n/registry.json'), 'utf8'));
 const languages = registry.languages;
 
-const TARGET = ['en', 'de', 'fr', 'es', 'it', 'pt-PT', 'nl', 'pl', 'cs', 'sk', 'hu', 'ro', 'bg', 'el',
+const TARGET = ['en', 'de', 'fr', 'es', 'it', 'pt-PT', 'nl', 'pl', 'cs', 'sk', 'sl', 'hr', 'hu', 'ro', 'bg', 'el',
   'tr', 'uk', 'ru', 'ar', 'he', 'zh-Hans', 'ja', 'ko', 'hi', 'sv', 'da', 'nb', 'fi'];
 
 test('registry contains exactly the target languages', () => {

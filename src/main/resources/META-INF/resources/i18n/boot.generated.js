@@ -105,6 +105,26 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "status": "incomplete"
     },
     {
+      "code": "sl",
+      "endonym": "Slovenščina",
+      "englishName": "Slovenian",
+      "flag": "si",
+      "dir": "ltr",
+      "keycloak": "sl",
+      "aliases": [],
+      "status": "incomplete"
+    },
+    {
+      "code": "hr",
+      "endonym": "Hrvatski",
+      "englishName": "Croatian",
+      "flag": "hr",
+      "dir": "ltr",
+      "keycloak": "hr",
+      "aliases": [],
+      "status": "incomplete"
+    },
+    {
       "code": "hu",
       "endonym": "Magyar",
       "englishName": "Hungarian",
