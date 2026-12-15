@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "Vse zabave",
+      "discoverAmazingEventsNear": "Odkrij odlične dogodke v bližini",
+      "createNewParty": "Ustvari novo zabavo",
+      "partyFilters": "Filtri zabav",
+      "filter": "Filtriraj",
+      "all": "Vse",
+      "public": "Javne",
+      "private": "Zasebne",
+      "invited": "Povabila",
+      "hosted": "Organiziram",
+      "free": "Brezplačne",
+      "sort": "Razvrsti",
+      "soonest": "Najbližje",
+      "newest": "Najnovejše",
+      "title": "Naslov",
+      "loadingParties": "Nalaganje zabav …",
+      "loadFailed": "Napaka pri nalaganju zabav. Poskusi znova.",
+      "noMatches": "Nobena zabava ne ustreza filtrom.",
+      "untitled": "Zabava brez naslova",
+      "hostingTitle": "To zabavo organiziraš ti",
+      "hostedByYou": "Organiziraš ti",
+      "locationTba": "Lokacija bo objavljena",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Datum bo objavljen",
+      "todayAt": "Danes, {{time}}",
+      "tomorrowAt": "Jutri, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "Osnutki ({{count}})"
+    }
+  }
+}

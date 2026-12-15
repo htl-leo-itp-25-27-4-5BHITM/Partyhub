@@ -1,0 +1,123 @@
+{
+  "notifications": {
+    "page": {
+      "stayUpdatedWithYour": "Bodi na tekočem s svojimi dogodki",
+      "notification": "Obvestilo",
+      "profilePicture": "Profilna slika",
+      "message": "Sporočilo",
+      "justNow": "pravkar",
+      "viewPartyDetails": "Poglej podrobnosti zabave",
+      "accept": "Sprejmi",
+      "delete": "Izbriši",
+      "newNotification": "Novo obvestilo",
+      "userFallback": "Uporabnik #{{id}}",
+      "empty": "Ni obvestil",
+      "openTicket": "Odpri zahtevek"
+    },
+    "confirmDialog": {
+      "confirm": "Potrdi",
+      "message": "Ali res želiš to narediti?",
+      "cancel": "Prekliči"
+    },
+    "system": {
+      "withAdminMessage": "{{text}} {{message}}",
+      "mediaRemoved": "Skrbnik je odstranil tvojo fotografijo na zabavi »{{party}}«. Razlog: {{category}}.",
+      "partyCanceledByAdmin": {
+        "host": "PartyHub je odpovedal tvojo zabavo »{{party}}«. Razlog: {{category}}.",
+        "guest": "PartyHub je odpovedal zabavo »{{party}}«. Razlog: {{category}}."
+      },
+      "partyCanceledHostUnavailable": "Zabava »{{party}}« je odpovedana.",
+      "reportReviewed": {
+        "user": {
+          "actionTaken": "Hvala za prijavo uporabnika @{{label}}. Pregledali smo jo in ukrepali.",
+          "noViolation": "Hvala za prijavo uporabnika @{{label}}. Pregledali smo jo in nismo našli kršitve naših pravil."
+        },
+        "party": {
+          "actionTaken": "Hvala za prijavo zabave »{{label}}«. Pregledali smo jo in ukrepali.",
+          "noViolation": "Hvala za prijavo zabave »{{label}}«. Pregledali smo jo in nismo našli kršitve naših pravil."
+        },
+        "media": {
+          "actionTaken": "Hvala za prijavo fotografije na zabavi »{{label}}«. Pregledali smo jo in ukrepali.",
+          "noViolation": "Hvala za prijavo fotografije na zabavi »{{label}}«. Pregledali smo jo in nismo našli kršitve naših pravil."
+        }
+      },
+      "support": {
+        "inProgress": "Ekipa PartyHub dela na tvojem zahtevku »{{subject}}«.",
+        "inProgressAppeal": "Ekipa PartyHub obravnava tvojo pritožbo.",
+        "answered": "Ekipa PartyHub je odgovorila na tvoj zahtevek »{{subject}}«.",
+        "answeredAppeal": "Ekipa PartyHub je odgovorila na tvojo pritožbo.",
+        "closed": "Ekipa PartyHub je zaprla tvoj zahtevek »{{subject}}«.",
+        "closedAppeal": "Ekipa PartyHub je zaprla tvojo pritožbo."
+      }
+    },
+    "invite": {
+      "received": "{{actor}} te vabi na »{{party}}«",
+      "receivedNoParty": "{{actor}} te vabi na dogodek",
+      "sent": "Povabilo od {{actor}} za {{recipient}} na {{party}}",
+      "sentNoParty": "Povabilo od {{actor}} za {{recipient}}"
+    },
+    "follow": {
+      "request": "{{actor}} ti želi slediti",
+      "followsYou": "{{actor}} ti zdaj sledi.",
+      "requestAccepted": "{{actor}} sprejema tvojo prošnjo za sledenje.",
+      "unfollowed": "{{actor}} ti ne sledi več."
+    },
+    "invitation": {
+      "received": "{{actor}} te vabi na zabavo »{{party}}«",
+      "accepted": "{{actor}} sprejema tvoje povabilo na zabavo »{{party}}«",
+      "declined": "{{actor}} zavrača tvoje povabilo na zabavo »{{party}}«"
+    },
+    "party": {
+      "updated": "Zabava »{{party}}« je posodobljena. Nove podrobnosti si oglej v PartyHubu.",
+      "canceled": "Zabava »{{party}}« je odpovedana.",
+      "guestLeft": "{{actor}} ne pride več na zabavo »{{party}}«."
+    },
+    "bringAlong": {
+      "pledged_one": "{{actor}} prinese {{amount}} × {{item}}.",
+      "pledged_two": "{{actor}} prinese {{amount}} × {{item}}.",
+      "pledged_few": "{{actor}} prinese {{amount}} × {{item}}.",
+      "pledged_other": "{{actor}} prinese {{amount}} × {{item}}.",
+      "pledgedWithUnit_one": "{{actor}} prinese {{amount}} {{unit}}: {{item}}.",
+      "pledgedWithUnit_two": "{{actor}} prinese {{amount}} {{unit}}: {{item}}.",
+      "pledgedWithUnit_few": "{{actor}} prinese {{amount}} {{unit}}: {{item}}.",
+      "pledgedWithUnit_other": "{{actor}} prinese {{amount}} {{unit}}: {{item}}.",
+      "withdrawn": "{{actor}} ne prinese več: {{item}}."
+    },
+    "toast": {
+      "noParty": "Podatki o zabavi niso na voljo",
+      "followAccepted": "Prošnja za sledenje sprejeta ✓",
+      "inviteAccepted": "Povabilo sprejeto ✓",
+      "acceptFailed": "Napaka pri sprejemanju",
+      "removeFailed": "Obvestila ni bilo mogoče odstraniti",
+      "followDeclined": "Prošnja za sledenje zavrnjena",
+      "deleted": "Obvestilo izbrisano",
+      "inviteDeclined": "Povabilo zavrnjeno",
+      "declineFailed": "Napaka pri zavračanju"
+    },
+    "actions": {
+      "acceptInvite": "Sprejmi povabilo",
+      "acceptFollow": "Sprejmi prošnjo za sledenje",
+      "dismissLabel": "Opusti obvestilo",
+      "dismiss": "Opusti",
+      "decline": "Zavrni"
+    },
+    "confirm": {
+      "declineTitle": "Zavrneš povabilo?",
+      "declineMessage": "Ali res želiš zavrniti to povabilo?",
+      "declineSureTitle": "Res zavrneš?",
+      "declineSureMessage": "Res? To povabilo bo zavrnjeno.",
+      "declineSure": "Da, zavrni",
+      "deleteTitle": "Izbrišeš obvestilo?",
+      "deleteMessage": "Ali res želiš izbrisati to obvestilo?",
+      "deleteSureTitle": "Trajno izbrišeš?",
+      "deleteSureMessage": "Res? To obvestilo bo trajno izbrisano.",
+      "deleteSure": "Da, izbriši"
+    },
+    "groups": {
+      "open": "Odprte prošnje",
+      "earlier": "Prej",
+      "today": "Danes",
+      "yesterday": "Včeraj"
+    }
+  }
+}

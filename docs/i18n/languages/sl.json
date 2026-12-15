@@ -23,7 +23,8 @@
     ],
     "invitation": [
       "povabil",
-      "povab"
+      "povab",
+      "vabi"
     ],
     "inbox": [
       "nabiraln"
@@ -55,5 +56,11 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "admin.audit.keycloak",
+    "settings.overview.outlook",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty"
+  ]
 }
