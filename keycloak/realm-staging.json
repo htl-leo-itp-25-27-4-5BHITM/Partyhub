@@ -11,7 +11,8 @@
   "supportedLocales": [
     "en",
     "de",
-    "fr"
+    "fr",
+    "es"
   ],
   "defaultLocale": "en",
   "requiredActions": [

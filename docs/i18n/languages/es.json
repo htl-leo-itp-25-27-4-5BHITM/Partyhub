@@ -55,5 +55,16 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "admin.audit.keycloak",
+    "profile.party.themeGeneral",
+    "settings.overview.googleCalendar",
+    "settings.overview.outlook",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty",
+    "admin.page.tickets",
+    "admin.targets.TICKET",
+    "admin.priority.NORMAL"
+  ]
 }
