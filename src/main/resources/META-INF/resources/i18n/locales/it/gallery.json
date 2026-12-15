@@ -1,0 +1,63 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Galleria della festa",
+      "n0Photos": "0 foto",
+      "galleryActions": "Azioni della galleria",
+      "addPhotos": "Aggiungi foto",
+      "logInToAdd": "Accedi per aggiungere foto",
+      "loadingGallery": "Caricamento della galleria…",
+      "uploadsClosed": "Il caricamento delle foto si è chiuso 48 ore dopo la fine della festa.",
+      "noPartyId": "Nessun ID festa indicato",
+      "lockedText": "Solo l'organizzatore e gli ospiti che partecipano possono vedere le foto di questa festa privata.",
+      "joinToSee": "Partecipa alla festa per vedere la galleria",
+      "photoCount_one": "{{count}} foto",
+      "photoCount_many": "{{count}} foto",
+      "photoCount_other": "{{count}} foto",
+      "loadFailed": "Impossibile caricare la galleria",
+      "empty": "Non ci sono ancora foto per questa festa.",
+      "openPhoto": "Apri la foto {{number}} della festa",
+      "photoAlt": "Foto {{number}} della festa",
+      "imageUnavailable": "Immagine non disponibile",
+      "deletePhoto": "Elimina foto",
+      "confirmDelete": "Eliminare questa foto dalla galleria della festa? L'azione non può essere annullata.",
+      "deleteFailed": "Impossibile eliminare la foto: {{reason}}",
+      "deleted": "Foto eliminata."
+    },
+    "viewer": {
+      "label": "Visualizzatore foto",
+      "previous": "Immagine precedente",
+      "next": "Immagine successiva",
+      "report": "Segnala foto",
+      "photo": "Foto",
+      "photoBy": "Foto di @{{handle}}",
+      "unknownUser": "Utente sconosciuto",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "sono consentite solo immagini JPEG, PNG, GIF o WebP",
+      "empty": "il file è vuoto",
+      "tooLarge": "{{size}} MB supera il limite di {{max}} MB",
+      "tooMany_one": "Puoi caricare al massimo {{max}} foto alla volta (ne hai selezionate {{selected}}).",
+      "tooMany_many": "Puoi caricare al massimo {{max}} foto alla volta (ne hai selezionate {{selected}}).",
+      "tooMany_other": "Puoi caricare al massimo {{max}} foto alla volta (ne hai selezionate {{selected}}).",
+      "rejected": "Non è stato caricato nulla. Correggi questi file:",
+      "progress": "Caricamento {{current}} di {{total}}…",
+      "networkError": "errore di rete",
+      "done_one": "{{amount}} foto caricata.",
+      "done_many": "{{amount}} foto caricate.",
+      "done_other": "{{amount}} foto caricate.",
+      "partlyFailed_one": "{{done}} {{amount}} non è stata caricata:",
+      "partlyFailed_many": "{{done}} {{amount}} non sono state caricate:",
+      "partlyFailed_other": "{{done}} {{amount}} non sono state caricate:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "accedi di nuovo",
+      "notAllowed": "non hai i permessi per farlo",
+      "notFound": "non trovato",
+      "tooLarge": "il file è troppo grande",
+      "server": "errore del server"
+    }
+  }
+}

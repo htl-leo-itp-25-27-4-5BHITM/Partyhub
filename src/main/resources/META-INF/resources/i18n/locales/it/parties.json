@@ -1,0 +1,34 @@
+{
+  "parties": {
+    "list": {
+      "allParties": "Tutte le feste",
+      "discoverAmazingEventsNear": "Scopri eventi fantastici vicino a te",
+      "createNewParty": "Crea nuova festa",
+      "partyFilters": "Filtri delle feste",
+      "filter": "Filtra",
+      "all": "Tutte",
+      "public": "Pubbliche",
+      "private": "Private",
+      "invited": "Con invito",
+      "hosted": "Organizzate",
+      "free": "Gratis",
+      "sort": "Ordina",
+      "soonest": "Più vicine",
+      "newest": "Più recenti",
+      "title": "Titolo",
+      "loadingParties": "Caricamento delle feste…",
+      "loadFailed": "Errore nel caricamento delle feste. Riprova.",
+      "noMatches": "Nessuna festa corrisponde ai tuoi filtri.",
+      "untitled": "Festa senza titolo",
+      "hostingTitle": "Sei l'organizzatore di questa festa",
+      "hostedByYou": "Organizzata da te",
+      "locationTba": "Luogo da definire",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "dateTba": "Data da definire",
+      "todayAt": "Oggi, {{time}}",
+      "tomorrowAt": "Domani, {{time}}",
+      "dateAt": "{{day}}, {{date}}, {{time}}",
+      "draftsCount": "Bozze ({{count}})"
+    }
+  }
+}

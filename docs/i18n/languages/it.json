@@ -54,5 +54,33 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "admin.audit.keycloak",
+    "admin.users.email",
+    "admin.users.account",
+    "admin.count.followers_one",
+    "auth.login.password",
+    "common.nav.home",
+    "dashboard.page.pageTitle",
+    "home.placeholder.latitude",
+    "home.placeholder.longitude",
+    "parties.list.private",
+    "settings.overview.account",
+    "settings.overview.password",
+    "settings.overview.app",
+    "settings.overview.googleCalendar",
+    "settings.overview.outlook",
+    "settings.overview.privacy",
+    "settings.overview.dashboard",
+    "settings.password.pageTitle",
+    "settings.password.password",
+    "settings.profile.eMail",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty",
+    "admin.targets.TICKET",
+    "admin.account.passwordTitle",
+    "admin.tickets.fromTeam",
+    "enum.supportCategory.ACCOUNT"
+  ]
 }
