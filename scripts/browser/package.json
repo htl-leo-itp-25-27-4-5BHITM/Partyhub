@@ -7,7 +7,6 @@
     "test:login-theme-actions": "node login-theme-actions.cjs",
     "test:admin-dashboard": "node admin-dashboard.cjs",
     "test:admin-devices": "node admin-devices.cjs",
-    "test:admin-devices": "node admin-devices.cjs",
     "test:i18n-boot": "node i18n-boot.cjs",
     "test:party-currency": "node party-currency.cjs",
     "test:language-settings": "node language-settings.cjs",

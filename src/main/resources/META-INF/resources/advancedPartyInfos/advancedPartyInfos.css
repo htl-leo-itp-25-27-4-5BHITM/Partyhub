@@ -129,15 +129,16 @@ body {
 }
 
 .meta-row {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-block-end: 14px;
+  margin-block-end: 20px;
 }
 
 .party-host {
-  margin: -6px 0 12px;
+  margin: 0;
   text-align: center;
   font-size: 0.9rem;
   color: var(--muted);
@@ -165,6 +166,58 @@ body {
   border: 1px solid var(--border);
   font-size: 0.82rem;
   color: var(--text-soft);
+}
+
+.location-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.location-row .info-item {
+  flex: 1;
+}
+
+.maps-link:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 0 14px;
+  border: 1px solid #c8cbd1;
+  border-radius: 12px;
+  background: #fff;
+  color: #202124;
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.maps-link:not([hidden]):hover {
+  background: #f3f4f6;
+  border-color: #959ba4;
+}
+
+.maps-link svg {
+  flex: none;
+  color: #454b54;
+}
+
+.maps-link:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+#media-count {
+  margin-inline: auto 8px;
+  font-size: .82rem;
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+.photos-btn.is-locked #media-count {
+  display: none;
 }
 
 .visibility-chip {
@@ -216,18 +269,24 @@ body {
   word-break: break-word;
 }
 
-.details-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 12px;
-  margin-block-end: 14px;
+.party-facts {
+  display: grid;
+  gap: 16px;
+  padding: 18px 0;
+  margin: 18px 0;
+  border-block: 1px solid var(--border);
 }
 
 .details-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--border);
+}
+
+.party-title, .party-host, .description, .value {
+  overflow-wrap: anywhere;
 }
 
 .info-item {
@@ -249,14 +308,6 @@ body {
   line-height: 1.35;
   color: var(--text);
   font-weight: 600;
-}
-
-.host-link {
-  text-decoration: none;
-}
-
-.host-link[href]:hover {
-  text-decoration: underline;
 }
 
 .action-group {
@@ -440,8 +491,17 @@ body {
     max-inline-size: 72%;
   }
 
+  .location-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .details-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .details-grid > :first-child {
+    grid-column: 1 / -1;
   }
 
   .meta-chip {

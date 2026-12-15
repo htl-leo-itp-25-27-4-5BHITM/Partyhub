@@ -134,13 +134,18 @@ if that is intended.
   local server with the dev seed and the local realm (see `docs/security-hardening.md` for the Playwright setup).
   It creates its own party and photo, reports, removes and cancels them, suspends `michael_wagner` (also permanently,
   which disables the Keycloak account) and lifts the suspension again; reports and audit entries stay in the
-  database. Set `PARTYHUB_TEST_URL` for another port and `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your
-  local realm's dashboard admin is not `partyhub-admin`.
+  database. Set `PARTYHUB_ADMIN_USER` / `PARTYHUB_ADMIN_PASSWORD` if your local realm's dashboard admin is not
+  `partyhub-admin`.
+- Ports for both browser tests (`scripts/browser/lib/test-server.cjs`): `PARTYHUB_TEST_URL` is the address Keycloak
+  allows (default `http://localhost:8080`). If that port is taken, run the server on another port and set
+  `PARTYHUB_SERVER_URL` (for example `http://localhost:8081`): the test browser then uses a small proxy, so Keycloak
+  still sees `localhost:8080`, and direct API calls go to the server.
+  Translated texts wrap inserted values in invisible direction isolates (U+2066–U+2069); match such texts with
+  `uiText(...)` and compare read page text through `plainText(...)` from the same file.
 
 - Browser, tickets: `npm --prefix scripts/browser run test:support-tickets` with the same server. A user opens, answers
   and closes a ticket, the admin answers it, `michael_wagner` is suspended for 7 days, appeals and the suspension is
-  lifted again. If port 8080 is taken, run the server on another port and set `PARTYHUB_SERVER_URL` (for example
-  `http://localhost:8081`): the test browser then uses a small proxy, so Keycloak still sees `localhost:8080`.
+  lifted again.
 
 - Browser, devices: `npm --prefix scripts/browser run test:admin-devices` with the same server. It creates a throwaway admin
   account in the local Keycloak (bootstrap admin `admin`, `KEYCLOAK_ADMIN_PASSWORD`) and deletes it afterwards.

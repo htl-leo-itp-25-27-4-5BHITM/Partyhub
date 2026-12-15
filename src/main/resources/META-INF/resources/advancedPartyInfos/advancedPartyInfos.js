@@ -604,15 +604,14 @@ async function updatePartyDisplay(party) {
   updatePartyTitle(party);
   updateHostDisplay(party);
   updateVisibilityDisplay(party);
-  await updateMediaCount(party);
   updateLocationDisplay(party);
-  updateDateDisplay(party);
+
   updateDescription(party);
   updateCategory(party);
   updateTimeDisplay(party);
   updateAgeRestriction(party);
   updateMaxAttendees(party);
-  updateHost(party);
+  await updateMediaCount(party);
 
   console.log("Party details updated:", party);
 }
@@ -641,7 +640,7 @@ function updatePartyTitle(party) {
 function updateHostDisplay(party) {
   const hostElement = document.getElementById("party-host");
   const hostLink = document.getElementById("party-host-link");
-  const host = party?.host_user;
+  const host = party?.host_user ?? party?.hostUser;
 
   if (!hostElement || !hostLink || !host) {
     return;
@@ -782,22 +781,40 @@ function getPartyLongitude(party) {
 
 function updateLocationDisplay(party) {
   const locationElement = document.getElementById("location-display");
+  const mapsLink = document.getElementById("party-maps-link");
+  const address = getPartyAddress(party).trim();
+  const rawLatitude = getPartyLatitude(party);
+  const rawLongitude = getPartyLongitude(party);
+  const latitude = Number(rawLatitude);
+  const longitude = Number(rawLongitude);
+  const hasCoordinates = rawLatitude !== null && rawLongitude !== null &&
+    String(rawLatitude).trim() !== "" && String(rawLongitude).trim() !== "" &&
+    Number.isFinite(latitude) && Number.isFinite(longitude) &&
+    latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+  const query = hasCoordinates ? `${latitude},${longitude}` : address;
+
+  if (mapsLink) {
+    mapsLink.hidden = !query;
+    if (query) {
+      const url = new URL("https://www.google.com/maps/search/");
+      url.searchParams.set("api", "1");
+      url.searchParams.set("query", query);
+      mapsLink.href = url.href;
+    } else {
+      mapsLink.removeAttribute("href");
+    }
+  }
 
   if (!locationElement) {
     return;
   }
-
-  const address = getPartyAddress(party);
 
   if (address) {
     locationElement.textContent = address;
     return;
   }
 
-  const latitude = getPartyLatitude(party);
-  const longitude = getPartyLongitude(party);
-
-  if (latitude !== null && longitude !== null) {
+  if (hasCoordinates) {
     const digits = { minimumFractionDigits: 4, maximumFractionDigits: 4 };
     locationElement.textContent = t("party.details.coordinates", {
       latitude: format().number(Number(latitude), digits),
@@ -807,36 +824,6 @@ function updateLocationDisplay(party) {
   }
 
   locationElement.textContent = t("party.details.locationTba");
-}
-
-function updateDateDisplay(party) {
-  const dateElement = document.getElementById("party-date");
-
-  if (!dateElement) {
-    return;
-  }
-
-  const startValue =
-    party.time_start ||
-    party.timeStart ||
-    party.start_time ||
-    party.startTime ||
-    party.start ||
-    null;
-
-  if (!startValue) {
-    dateElement.textContent = t("party.details.tba");
-    return;
-  }
-
-  const partyDate = parseBackendDate(startValue);
-
-  if (!partyDate || isNaN(partyDate.getTime())) {
-    dateElement.textContent = t("party.details.tba");
-    return;
-  }
-
-  dateElement.textContent = formatPartyDate(partyDate);
 }
 
 function updateDescription(party) {
@@ -943,28 +930,6 @@ function updateAgeRestriction(party) {
   }
 
   ageElement.textContent = ageText;
-}
-
-function updateHost(party) {
-  const hostElement = document.getElementById("party-host");
-
-  if (!hostElement) {
-    return;
-  }
-
-  const host = party.host_user ?? party.hostUser ?? null;
-
-  if (!host) {
-    hostElement.textContent = t("party.details.unknownUser");
-    hostElement.removeAttribute("href");
-    return;
-  }
-
-  hostElement.textContent = host.displayName || host.distinctName || t("party.details.unknownUser");
-  hostElement.href = getInvitedMemberProfileUrl({
-    distinctName: host.distinctName,
-    userId: host.id,
-  });
 }
 
 function updateMaxAttendees(party) {
