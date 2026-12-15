@@ -33,18 +33,6 @@
   font-family: var(--font-body);
 }
 
-.hero .language-link {
-  display: inline-block;
-  margin-block-start: 6px;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  font-family: var(--font-body);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.hero .language-link:hover { color: var(--text-primary); }
-
 .map-section {
   flex: 1;
   min-block-size: 0;

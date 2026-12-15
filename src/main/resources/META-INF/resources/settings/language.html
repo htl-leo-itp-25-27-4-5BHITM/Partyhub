@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=dbc789e7a3"></script>
+    <script src="/i18n/boot.generated.js?v=8cdf89a7f5"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=38b0fe0584" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,11 +22,11 @@
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
-    <script src="./language.js?v=20261213-language" defer></script>
+    <script src="./language.js?v=20261215-dropdown" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/vendor/flag-icons/flag-icons.css" />
-    <link rel="stylesheet" href="./settings.css?v=20261213-language">
+    <link rel="stylesheet" href="./settings.css?v=20261215-language-dropdown">
 </head>
 <body class="settings-page">
     <div class="app-shell">
@@ -41,46 +41,14 @@
 
         <section class="settings-section" aria-labelledby="sec-language">
           <h2 id="sec-language" data-i18n="settings.language.languageHeading">Language</h2>
-          <div class="settings-form language-search">
-            <div class="form-group">
-              <label for="language-search" data-i18n="settings.language.searchLabel">Search languages</label>
-              <input type="search" id="language-search" autocomplete="off" spellcheck="false" aria-controls="language-list" aria-describedby="language-count" placeholder="Name or code, e.g. sv" data-i18n-attr="placeholder:settings.language.searchPlaceholder">
-              <p class="field-hint" id="language-count" role="status" aria-live="polite"></p>
-            </div>
-          </div>
-          <fieldset class="choice-list language-list" id="language-list">
-            <legend class="visually-hidden" data-i18n="settings.language.languageLegend">App language</legend>
-          </fieldset>
-          <p class="field-hint language-empty" id="language-empty" hidden data-i18n="settings.language.noResults">No language matches your search.</p>
+          <details class="language-menu" id="language-menu">
+            <summary class="language-toggle" id="language-toggle" aria-controls="language-options">
+              <span class="visually-hidden" data-i18n="settings.language.languageLegend">App language</span>
+              <span id="language-current"></span>
+            </summary>
+            <ul class="language-options" id="language-options" aria-labelledby="sec-language"></ul>
+          </details>
           <p class="settings-note" id="language-note"></p>
-        </section>
-
-        <section class="settings-section" aria-labelledby="sec-formats">
-          <h2 id="sec-formats" data-i18n="settings.language.formats.heading">Regional formats</h2>
-          <div class="settings-card padded settings-form">
-            <div class="form-group">
-              <label for="format-region" data-i18n="settings.language.formats.region">Region</label>
-              <div class="select-wrap"><select id="format-region" class="party-select" data-pref="formatRegion" aria-describedby="format-region-hint"></select></div>
-              <p class="field-hint" id="format-region-hint" data-i18n="settings.language.formats.regionHint">Used for dates and times unless you choose a format below.</p>
-            </div>
-            <div class="form-group">
-              <label for="format-date" data-i18n="settings.language.formats.dateFormat">Date format</label>
-              <div class="select-wrap"><select id="format-date" class="party-select" data-pref="dateFormat"></select></div>
-            </div>
-            <div class="form-group">
-              <label for="format-time" data-i18n="settings.language.formats.timeFormat">Time format</label>
-              <div class="select-wrap"><select id="format-time" class="party-select" data-pref="timeFormat"></select></div>
-            </div>
-            <div class="form-group">
-              <label for="format-number" data-i18n="settings.language.formats.numberFormat">Number format</label>
-              <div class="select-wrap"><select id="format-number" class="party-select" data-pref="numberRegion"></select></div>
-            </div>
-            <div class="form-group">
-              <label for="format-week" data-i18n="settings.language.formats.weekStart">First day of the week</label>
-              <div class="select-wrap"><select id="format-week" class="party-select" data-pref="weekStart"></select></div>
-            </div>
-            <p class="field-hint" id="format-preview"></p>
-          </div>
         </section>
       </main>
       <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation" data-i18n-attr="aria-label:common.nav.label">

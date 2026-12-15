@@ -90,6 +90,13 @@ async function signIn(page, base, token, id) {
 const automatic = { locale: null, formatRegion: null, dateFormat: null, timeFormat: null, numberRegion: null, weekStart: null };
 const storageOf = page => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
 const settled = page => page.waitForFunction(() => !document.documentElement.classList.contains('i18n-pending'));
+const currentValue = page => page.locator('.language-option[aria-current="true"]').getAttribute('value');
+const waitCurrent = (page, value) => page.waitForFunction(v => document.querySelector('.language-option[aria-current="true"]')?.value === v, value);
+/** Opens the dropdown with the mouse and picks the option showing `name`. */
+async function pick(page, name) {
+  await page.locator('#language-toggle').click();
+  await page.locator('.language-option', { hasText: name }).click();
+}
 
 (async () => {
   const server = await serve();
@@ -97,37 +104,45 @@ const settled = page => page.waitForFunction(() => !document.documentElement.cla
   const browser = await chromium.launch({ headless: true });
   const results = [];
   try {
-    // Guest: nothing stored on arrival, link on the start page, keyboard-only selection of Svenska.
+    // Guest: no link on the start page, nothing stored on arrival, keyboard-only selection of Svenska.
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       const context = await browser.newContext({ locale: 'en-US', viewport });
       await prepare(context);
       const page = await context.newPage();
       await page.goto(`${base}/index.html`);
       await settled(page);
-      const link = page.locator('a[data-language-link]');
-      assert.equal((await link.innerText()).trim(), 'Language: English');
-      assert.equal(await link.getAttribute('href'), '/settings/language.html?return=%2Findex.html');
-      assert.deepEqual(Object.keys(await storageOf(page)).filter(k => k.startsWith('partyhub_locale')), [], 'nothing stored before a choice');
-      await link.click();
-      await page.waitForURL('**/settings/language.html?return=*');
+      assert.equal(await page.locator('a[data-language-link]').count(), 0, 'the start page has no language link');
+      await page.goto(`${base}/settings/language.html?return=%2Findex.html`);
       await settled(page);
       assert.equal(await page.locator('#language-back').getAttribute('href'), '/index.html');
-      assert.equal(await page.locator('input[name="language"]:checked').getAttribute('value'), '', 'Automatic until chosen');
-      assert.equal(await page.locator('label.choice', { hasText: 'हिन्दी' }).count(), 0, 'incomplete languages are not listed');
-      assert.deepEqual(Object.keys(await storageOf(page)).filter(k => k.startsWith('partyhub_locale')), []);
+      assert.equal(await currentValue(page), '', 'Automatic until chosen');
+      assert.equal(await page.locator('.language-option', { hasText: 'हिन्दी' }).count(), 0, 'incomplete languages are not listed');
+      assert.equal(await page.locator('select, input[type="search"]').count(), 0, 'one dropdown, no other controls');
+      assert.deepEqual(Object.keys(await storageOf(page)).filter(k => k.startsWith('partyhub_locale')), [], 'nothing stored before a choice');
 
-      await page.locator('#language-search').focus();
-      await page.keyboard.type('sv');
-      await page.waitForFunction(() => document.getElementById('language-count').textContent === '1 language found');
-      await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement?.value), 'sv', 'Tab lands on the only match');
-      await page.keyboard.press('Space');
+      // Enter opens and focuses the current option, Escape closes and returns focus to the toggle.
+      await page.locator('#language-toggle').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement?.classList.contains('language-option'));
+      assert.equal(await page.evaluate(() => document.activeElement.value), '');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.getElementById('language-menu').open), false);
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'language-toggle');
+
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement?.classList.contains('language-option'));
+      await page.screenshot({ path: path.join(evidence, `language-open-${viewport.width}.png`) });
+      for (let i = 0; i < 40 && await page.evaluate(() => document.activeElement?.value) !== 'sv'; i += 1) {
+        await page.keyboard.press('ArrowDown');
+      }
+      assert.equal(await page.evaluate(() => document.activeElement?.value), 'sv', 'arrow keys reach Svenska');
+      await page.keyboard.press('Enter');
       await page.waitForFunction(() => document.documentElement.lang === 'sv');
       assert.equal(await page.locator('h1').innerText(), 'Språk och region');
-      const snapshot = await page.locator('#language-list').ariaSnapshot();
-      assert.match(snapshot, /radio "Svenska" \[checked\]/, snapshot);
-      assert.equal(await page.locator('label.choice:has(input[value="sv"]) [lang="sv"]').innerText(), 'Svenska');
-      assert.equal(await page.locator('label.choice:has(input[value="sv"]) .fi').getAttribute('aria-hidden'), 'true');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'language-toggle', 'focus returns to the toggle');
+      assert.equal(await page.locator('#language-current [lang="sv"]').innerText(), 'Svenska');
+      assert.equal(await page.locator('#language-current .fi').getAttribute('aria-hidden'), 'true');
+      await waitCurrent(page, 'sv');
       assert.deepEqual(JSON.parse((await storageOf(page)).partyhub_locale_guest), { locale: 'sv', prefs: {} });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 0, `no horizontal scroll at ${viewport.width}px (${overflow})`);
@@ -143,17 +158,15 @@ const settled = page => page.waitForFunction(() => !document.documentElement.cla
       const page = await context.newPage();
       await page.goto(`${base}/settings/language.html?return=%2Findex.html`);
       await settled(page);
-      await page.locator('label.choice', { hasText: 'Español' }).click();
+      await pick(page, 'Español');
       await page.waitForFunction(() => document.documentElement.lang === 'es');
-      await page.locator('#format-time').selectOption('H24');
-      await page.waitForFunction(() => document.getElementById('format-preview').textContent.includes('20:00'));
+      assert.equal(await page.evaluate(() => document.getElementById('language-menu').open), false, 'choosing closes the dropdown');
       await page.locator('#language-back').click();
       await page.waitForURL(`${base}/index.html`);
       await page.reload();
       await settled(page);
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
-      assert.equal((await page.locator('a[data-language-link]').innerText()).trim(), 'Idioma: Español');
-      assert.deepEqual(JSON.parse((await storageOf(page)).partyhub_locale_guest), { locale: 'es', prefs: { timeFormat: 'H24' } });
+      assert.deepEqual(JSON.parse((await storageOf(page)).partyhub_locale_guest), { locale: 'es', prefs: {} });
       await context.close();
       results.push('guest Español persists');
     }
@@ -189,8 +202,8 @@ const settled = page => page.waitForFunction(() => !document.documentElement.cla
       await page.waitForURL('**/settings/language.html');
       await settled(page);
       assert.equal(await page.locator('#language-back').getAttribute('href'), '/settings/index.html');
-      await page.waitForFunction(() => document.querySelector('input[name="language"]:checked')?.value === 'de');
-      await page.locator('label.choice', { hasText: 'Français' }).click();
+      await waitCurrent(page, 'de');
+      await pick(page, 'Français');
       await page.waitForFunction(() => document.documentElement.lang === 'fr');
       await page.waitForFunction(() => JSON.parse(localStorage.getItem('partyhub_locale_cache') || '{}').locale === 'fr');
       assert.equal(accounts['token-a'].setting.locale, 'fr');
@@ -205,11 +218,11 @@ const settled = page => page.waitForFunction(() => !document.documentElement.cla
       const page = await context.newPage();
       await signIn(page, base, 'token-a', 1);
       await page.goto(`${base}/settings/language.html`);
-      await page.waitForFunction(() => document.querySelector('input[name="language"]:checked')?.value === 'de');
-      await page.locator('label.choice', { hasText: 'Svenska' }).click();
+      await waitCurrent(page, 'de');
+      await pick(page, 'Svenska');
       await page.locator('.settings-toast.visible.error').waitFor();
       await page.waitForFunction(() => document.documentElement.lang === 'de');
-      assert.equal(await page.locator('input[name="language"]:checked').getAttribute('value'), 'de');
+      await waitCurrent(page, 'de');
       assert.equal(writes.length, 1);
       assert.equal(JSON.parse((await storageOf(page)).partyhub_locale_cache).locale, 'de');
       await page.screenshot({ path: path.join(evidence, 'language-rollback.png') });
@@ -237,7 +250,8 @@ const settled = page => page.waitForFunction(() => !document.documentElement.cla
       await page.evaluate(() => sessionStorage.clear()); // logout keeps only the per-account cache
       await visit('token-b', 2);
       await page.waitForFunction(() => document.documentElement.lang === 'fr');
-      await page.waitForFunction(() => document.getElementById('format-time').value === 'H12');
+      // Stored format preferences have no controls any more but still apply.
+      await page.waitForFunction(() => /PM/i.test(window.partyhubFormat.time(new Date(2027, 2, 5, 20))));
       // Reload as B: the first paint already uses B's cache.
       await page.reload();
       assert.equal(await page.evaluate(() => window.partyhubI18nBoot.locale), 'fr');

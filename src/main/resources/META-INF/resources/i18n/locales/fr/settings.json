@@ -46,32 +46,9 @@
       "languageLegend": "Langue de l’application",
       "automatic": "Automatique",
       "automaticHint": "Suit votre navigateur : {{language}}",
-      "searchLabel": "Rechercher une langue",
-      "searchPlaceholder": "Nom ou code, p. ex. sv",
-      "resultCount_one": "{{count}} langue trouvée",
-      "resultCount_many": "{{count}} langues trouvées",
-      "resultCount_other": "{{count}} langues trouvées",
-      "noResults": "Aucune langue ne correspond à votre recherche.",
       "noteAccount": "Votre choix est enregistré dans votre compte et utilisé sur tous vos appareils.",
       "noteGuest": "Votre choix est enregistré dans ce navigateur.",
-      "saveFailed": "Impossible d’enregistrer votre langue et vos formats. Veuillez réessayer.",
-      "formats": {
-        "heading": "Formats régionaux",
-        "region": "Région",
-        "regionHint": "Utilisée pour les dates et les heures, sauf si vous choisissez un format ci-dessous.",
-        "dateFormat": "Format de date",
-        "timeFormat": "Format d’heure",
-        "numberFormat": "Format des nombres",
-        "weekStart": "Premier jour de la semaine",
-        "automatic": "Automatique",
-        "automaticWith": "Automatique ({{example}})",
-        "time12": "12 heures",
-        "time24": "24 heures",
-        "preview": "Aperçu : {{date}}, {{time}}, {{number}}",
-        "dateDMY": "JJ.MM.AAAA",
-        "dateMDY": "MM/JJ/AAAA",
-        "dateISO": "AAAA-MM-JJ (ISO)"
-      }
+      "saveFailed": "Impossible d’enregistrer votre langue et vos formats. Veuillez réessayer."
     },
     "appearance": {
       "pageTitle": "Apparence - PartyHub",

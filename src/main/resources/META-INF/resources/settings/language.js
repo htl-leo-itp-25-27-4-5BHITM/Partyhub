@@ -1,29 +1,22 @@
 /*
- * Language & Region (user-settings and regional-formatting specs). App language and regional
- * formats apply at once and are saved to the account, or to this browser for guests. This is the
- * only settings page reachable without login.
+ * Language & Region (user-settings and regional-formatting specs). One dropdown, modelled on the
+ * login theme's language switcher: "Automatic" plus every complete language. The choice applies at
+ * once and is saved to the account, or to this browser for guests. Regional formats follow the
+ * language and the detected region; stored format preferences are kept unchanged. This is the only
+ * settings page reachable without login.
  */
 document.addEventListener("DOMContentLoaded", async () => {
   const i18n = window.partyhubI18n;
-  const format = window.partyhubFormat;
   const registry = window.PARTYHUB_LOCALE_REGISTRY;
   const t = (key, options) => i18n.t(`settings.language.${key}`, options);
+  // SVG path data of the globe shown for "Automatic" (not text).
+  const GLOBE_MERIDIANS = "M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18";
 
-  const REGIONS = ["AE", "AR", "AT", "AU", "BE", "BG", "BR", "CA", "CH", "CL", "CN", "CO", "CY", "CZ", "DE",
-    "DK", "EE", "EG", "ES", "FI", "FR", "GB", "GR", "HK", "HR", "HU", "ID", "IE", "IL", "IN", "IS", "IT", "JP",
-    "KR", "LT", "LU", "LV", "MA", "MT", "MX", "MY", "NG", "NL", "NO", "NZ", "PE", "PH", "PK", "PL", "PT", "RO",
-    "RS", "RU", "SA", "SE", "SG", "SI", "SK", "TH", "TR", "TW", "UA", "US", "VN", "ZA"];
-  // 5 March 2027, 20:00 is the reference moment of the regional-formatting spec.
-  const SAMPLE = new Date(2027, 2, 5, 20, 0);
-  const WEEKDAYS = { MON: new Date(2027, 2, 1, 12), SAT: new Date(2027, 2, 6, 12), SUN: new Date(2027, 2, 7, 12) };
-
-  const list = document.getElementById("language-list");
-  const search = document.getElementById("language-search");
-  const count = document.getElementById("language-count");
-  const empty = document.getElementById("language-empty");
+  const menu = document.getElementById("language-menu");
+  const toggle = document.getElementById("language-toggle");
+  const current = document.getElementById("language-current");
+  const list = document.getElementById("language-options");
   const note = document.getElementById("language-note");
-  const preview = document.getElementById("format-preview");
-  const selects = [...document.querySelectorAll("select[data-pref]")];
 
   await i18n.ready();
   let signedIn = false;
@@ -41,175 +34,126 @@ document.addEventListener("DOMContentLoaded", async () => {
   const detected = () => window.partyhubResolveLocale.resolveLocale({ navigatorLanguages: navigatorLanguages(), registry });
   const endonym = (code) => registry.languages.find((l) => l.code === code)?.endonym || code;
 
-  // --- Language list --------------------------------------------------------------------------
-  function choice(value, title, { lang, flag } = {}) {
-    const label = document.createElement("label");
-    label.className = "choice";
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "language";
-    input.value = value;
-    label.append(input);
-    if (flag) {
-      const icon = document.createElement("span");
-      icon.className = `fi fi-${flag} language-flag`;
-      icon.setAttribute("aria-hidden", "true");
-      label.append(icon);
+  // --- Option content ---------------------------------------------------------------------------
+  /** Flag (or a globe for Automatic), the name and, for Automatic, the detected language. */
+  function content(code) {
+    const parts = [];
+    if (code) {
+      const entry = i18n.languages().find((l) => l.code === code);
+      const flag = document.createElement("span");
+      flag.className = `fi fi-${entry?.flag || code} language-flag`;
+      flag.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      name.lang = code;
+      name.textContent = endonym(code);
+      parts.push(flag, name);
+    } else {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("aria-hidden", "true");
+      svg.classList.add("language-automatic-icon");
+      for (const [tag, attributes] of [["circle", { cx: 12, cy: 12, r: 9 }],
+        ["path", { d: GLOBE_MERIDIANS }]]) {
+        const shape = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [name, value] of Object.entries({ ...attributes, stroke: "currentColor", "stroke-width": 1.6 })) {
+          shape.setAttribute(name, value);
+        }
+        svg.append(shape);
+      }
+      const text = document.createElement("span");
+      const title = document.createElement("span");
+      title.textContent = t("automatic");
+      const hint = document.createElement("span");
+      hint.className = "row-hint";
+      hint.textContent = t("automaticHint", { language: endonym(detected().locale) });
+      text.append(title, hint);
+      parts.push(svg, text);
     }
-    const text = document.createElement("span");
-    const name = document.createElement("span");
-    name.className = "row-title";
-    name.textContent = title;
-    if (lang) name.lang = lang;
-    text.append(name);
-    label.append(text);
-    return { label, input, text };
+    return parts;
   }
 
-  const automatic = choice("", "");
-  automatic.title = automatic.text.querySelector(".row-title");
-  automatic.hint = document.createElement("span");
-  automatic.hint.className = "row-hint";
-  automatic.text.append(automatic.hint);
-  list.append(automatic.label);
+  const buttons = () => [...list.querySelectorAll("button")];
 
-  const options = i18n.languages().map((entry) => {
-    const option = choice(entry.code, entry.endonym, { lang: entry.code, flag: entry.flag });
-    option.entry = entry;
-    list.append(option.label);
-    return option;
-  });
-  const radios = [automatic.input, ...options.map((o) => o.input)];
-
-  function renderAutomatic() {
-    automatic.title.textContent = t("automatic");
-    automatic.hint.textContent = t("automaticHint", { language: endonym(detected().locale) });
-  }
-
-  function markSelected() {
-    const value = setting.locale || "";
-    for (const radio of radios) radio.checked = radio.value === value;
-  }
-
-  const normalize = (text) => String(text || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-
-  /** Filters by endonym, English name, name in the current language and code. */
-  function filter({ announce = true } = {}) {
-    const query = normalize(search.value.trim());
-    let visible = 0;
-    for (const option of options) {
-      const { code, endonym: own, englishName } = option.entry;
-      const terms = [code, own, englishName, format.displayName(code, "language")].map(normalize);
-      const match = !query || terms.some((term) => term.includes(query));
-      option.label.hidden = !match;
-      if (match) visible += 1;
-    }
-    automatic.label.hidden = Boolean(query);
-    empty.hidden = visible > 0;
-    if (announce) count.textContent = query ? t("resultCount", { count: visible }) : "";
-  }
-
-  search.addEventListener("input", () => filter());
-  // Enter picks the only match, so "sv" + Enter selects Svenska without leaving the field.
-  search.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    const shown = options.filter((o) => !o.label.hidden);
-    if (shown.length === 1 && !shown[0].input.checked) {
-      shown[0].input.checked = true;
-      shown[0].input.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    shown[0]?.input.focus();
-  });
-
-  // --- Format selects ---------------------------------------------------------------------------
-  function fill(select, entries) {
-    const value = select.value;
-    select.replaceChildren(...entries.map(([optionValue, text]) => {
-      const option = document.createElement("option");
-      option.value = optionValue;
-      option.textContent = text;
-      return option;
+  function render() {
+    const selected = setting.locale || "";
+    current.replaceChildren(...content(selected));
+    list.replaceChildren(...["", ...i18n.languages().map((l) => l.code)].map((code) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "language-option";
+      button.value = code;
+      if (code === selected) button.setAttribute("aria-current", "true");
+      button.append(...content(code));
+      item.append(button);
+      return item;
     }));
-    select.value = value;
-  }
-
-  function renderSelects() {
-    const f = (key, options) => t(`formats.${key}`, options);
-    const regions = format.regions(REGIONS);
-    const region = detected().formatRegion;
-    const auto = region ? f("automaticWith", { example: format.displayName(region, "region") }) : f("automatic");
-    const bySelect = {
-      formatRegion: [["", auto], ...regions.map(({ code, name }) => [code, name])],
-      dateFormat: [["", f("automatic")], ["DMY", f("dateDMY")], ["MDY", f("dateMDY")], ["ISO", f("dateISO")]],
-      timeFormat: [["", f("automatic")], ["H12", f("time12")], ["H24", f("time24")]],
-      numberRegion: [["", f("automatic")],
-        ...regions.map(({ code, name }) => [code, `${name} (${format.regionNumber(1234.56, code)})`])],
-      weekStart: [["", f("automatic")],
-        ...Object.entries(WEEKDAYS).map(([code, day]) => [code, format.date(day, { weekday: "long" })])],
-    };
-    for (const select of selects) fill(select, bySelect[select.dataset.pref]);
-  }
-
-  function markPrefs() {
-    for (const select of selects) select.value = setting.prefs[select.dataset.pref] || "";
-  }
-
-  function renderPreview() {
-    preview.textContent = t("formats.preview", {
-      date: format.numericDate(SAMPLE),
-      time: format.time(SAMPLE),
-      number: format.number(1234.56),
-    });
-  }
-
-  function renderNote() {
     note.textContent = t(setting.scope === "account" ? "noteAccount" : "noteGuest");
   }
 
-  function render() {
-    renderAutomatic();
-    renderSelects();
-    markSelected();
-    markPrefs();
-    renderNote();
-    renderPreview();
-    filter({ announce: false });
+  // --- Opening, closing and keyboard -------------------------------------------------------------
+  function close({ focus = true } = {}) {
+    if (!menu.open) return;
+    menu.open = false;
+    if (focus) toggle.focus();
   }
+
+  menu.addEventListener("toggle", () => {
+    if (!menu.open) return;
+    const selected = list.querySelector('[aria-current="true"]') || buttons()[0];
+    selected?.scrollIntoView({ block: "nearest" });
+    selected?.focus();
+  });
+
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open) {
+      event.preventDefault();
+      close();
+      return;
+    }
+    const all = buttons();
+    const index = all.indexOf(document.activeElement);
+    if (!menu.open || index < 0) return;
+    const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: all.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    all[Math.max(0, Math.min(all.length - 1, next))].focus();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target)) close({ focus: false });
+  });
+  menu.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) close({ focus: false });
+  });
 
   // --- Saving -----------------------------------------------------------------------------------
   let queue = Promise.resolve();
-  function persist(next) {
+  function persist(locale) {
     queue = queue.then(async () => {
       // Optimistic: re-renders during the save already show the new choice.
       const previous = setting;
-      setting = { scope: previous.scope, locale: next.locale, prefs: next.prefs };
+      setting = { scope: previous.scope, locale, prefs: previous.prefs };
+      render();
       try {
-        const saved = await i18n.save(next);
+        const saved = await i18n.save({ locale, prefs: previous.prefs });
         setting = { scope: previous.scope, ...saved };
       } catch {
         setting = previous;
         window.settings.toast(t("saveFailed"), { error: true });
       }
-      markSelected();
-      markPrefs();
+      render();
     });
     return queue;
   }
 
-  list.addEventListener("change", (event) => {
-    if (event.target.name !== "language" || !event.target.checked) return;
-    persist({ locale: event.target.value || null, prefs: setting.prefs });
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    close();
+    if ((button.value || null) !== (setting.locale || null)) persist(button.value || null);
   });
-
-  for (const select of selects) {
-    select.addEventListener("change", () => {
-      const prefs = { ...setting.prefs };
-      if (select.value) prefs[select.dataset.pref] = select.value;
-      else delete prefs[select.dataset.pref];
-      persist({ locale: setting.locale, prefs });
-    });
-  }
 
   i18n.onChange(render);
   render();

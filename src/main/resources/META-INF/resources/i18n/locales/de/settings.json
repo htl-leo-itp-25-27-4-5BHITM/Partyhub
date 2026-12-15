@@ -46,31 +46,9 @@
       "languageLegend": "App-Sprache",
       "automatic": "Automatisch",
       "automaticHint": "Folgt deinem Browser: {{language}}",
-      "searchLabel": "Sprachen suchen",
-      "searchPlaceholder": "Name oder Code, z. B. sv",
-      "resultCount_one": "{{count}} Sprache gefunden",
-      "resultCount_other": "{{count}} Sprachen gefunden",
-      "noResults": "Keine Sprache passt zu deiner Suche.",
       "noteAccount": "Deine Auswahl wird in deinem Konto gespeichert und auf allen Geräten verwendet.",
       "noteGuest": "Deine Auswahl wird in diesem Browser gespeichert.",
-      "saveFailed": "Deine Sprache und Formate konnten nicht gespeichert werden. Bitte versuch es noch einmal.",
-      "formats": {
-        "heading": "Regionale Formate",
-        "region": "Region",
-        "regionHint": "Wird für Datum und Uhrzeit verwendet, außer du wählst unten ein Format.",
-        "dateFormat": "Datumsformat",
-        "timeFormat": "Zeitformat",
-        "numberFormat": "Zahlenformat",
-        "weekStart": "Erster Tag der Woche",
-        "automatic": "Automatisch",
-        "automaticWith": "Automatisch ({{example}})",
-        "time12": "12 Stunden",
-        "time24": "24 Stunden",
-        "preview": "Vorschau: {{date}}, {{time}}, {{number}}",
-        "dateDMY": "TT.MM.JJJJ",
-        "dateMDY": "MM/TT/JJJJ",
-        "dateISO": "JJJJ-MM-TT (ISO)"
-      }
+      "saveFailed": "Deine Sprache und Formate konnten nicht gespeichert werden. Bitte versuch es noch einmal."
     },
     "appearance": {
       "pageTitle": "Darstellung - PartyHub",

@@ -204,17 +204,94 @@ a.settings-row:hover, button.settings-row:hover { background: var(--bg-tertiary)
 .choice:has(input:checked) { border-color: var(--accent-color, #ff2e63); }
 .choice .row-hint { display: block; color: var(--text-secondary); font-size: .8125rem; }
 
-/* Language & Region */
-.language-search { margin-block-end: 10px; }
-.language-list { border: 0; margin: 0; padding: 0; }
-.language-list .choice[hidden] { display: none; }
+/* Language & Region: one dropdown, modelled on the login theme's language switcher. */
+.language-menu { position: relative; }
+.language-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding-block: 10px;
+  padding-inline: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.language-toggle::-webkit-details-marker { display: none; }
+.language-toggle::after {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-start: auto;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.language-menu[open] .language-toggle::after { transform: translateY(2px) rotate(225deg); }
+/* The chevron points down in both directions; its logical borders flip in RTL, so rotate back. */
+[dir="rtl"] .language-toggle::after { transform: translateY(-2px) rotate(-45deg); }
+[dir="rtl"] .language-menu[open] .language-toggle::after { transform: translateY(2px) rotate(-225deg); }
+.language-options {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 4;
+  max-block-size: min(60dvb, 440px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow);
+}
+.language-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.language-option:hover,
+.language-option:focus-visible { background: var(--bg-tertiary); }
+.language-option[aria-current="true"] {
+  border-inline-start-color: var(--accent-color, #ff2e63);
+  font-weight: 700;
+}
+#language-current { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.language-menu .row-hint { display: block; color: var(--text-secondary); font-size: .8125rem; font-weight: 400; }
+.language-toggle:focus-visible,
+.language-option:focus-visible {
+  outline: 3px solid var(--accent-color, #ff2e63);
+  outline-offset: 2px;
+}
 .language-flag {
   flex: 0 0 auto;
   font-size: 1.25rem;
   border-radius: 3px;
   box-shadow: 0 0 0 1px var(--border-soft);
 }
-.language-empty { margin-block: 4px 0; margin-inline: 4px; }
+.language-automatic-icon {
+  flex: 0 0 auto;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--text-secondary);
+}
 .settings-form .select-wrap { position: relative; }
 .settings-form .select-wrap .party-select { appearance: none; padding-inline-end: 38px; }
 
