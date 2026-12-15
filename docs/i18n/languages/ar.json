@@ -60,7 +60,8 @@
       "اشعار"
     ],
     "block": [
-      "حظر"
+      "حظر",
+      "محظور"
     ],
     "report": [
       "بلاغ",
@@ -68,5 +69,11 @@
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "addParty.form.websitePlaceholder",
+    "admin.audit.keycloak",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty",
+    "settings.overview.outlook"
+  ]
 }
