@@ -51,9 +51,19 @@
       "bloque"
     ],
     "report": [
-      "denunci"
+      "denunci",
+      "denúnci"
     ]
   },
   "ignore": {},
-  "untranslated": []
+  "untranslated": [
+    "admin.audit.keycloak",
+    "admin.users.email",
+    "admin.priority.NORMAL",
+    "settings.overview.googleCalendar",
+    "settings.overview.outlook",
+    "settings.profile.eMail",
+    "mail.notification.subject",
+    "mail.notification.subjectNoParty"
+  ]
 }

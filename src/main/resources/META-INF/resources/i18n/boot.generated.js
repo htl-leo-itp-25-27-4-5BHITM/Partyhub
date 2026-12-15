@@ -62,7 +62,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "aliases": [
         "pt"
       ],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "code": "nl",
@@ -355,6 +355,24 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
     },
     "it": {
       "version": "a81e32ed24",
+      "namespaces": [
+        "addParty",
+        "admin",
+        "auth",
+        "common",
+        "dashboard",
+        "gallery",
+        "home",
+        "notifications",
+        "onboarding",
+        "parties",
+        "party",
+        "profile",
+        "settings"
+      ]
+    },
+    "pt-PT": {
+      "version": "8e279940b1",
       "namespaces": [
         "addParty",
         "admin",

@@ -1,0 +1,51 @@
+{
+  "onboarding": {
+    "results": {
+      "loading": "A carregar festas…",
+      "failed": "Não foi possível carregar as festas. Recarregue para tentar novamente.",
+      "empty": "Nenhuma festa corresponde. Experimente alterar os seus interesses.",
+      "untitled": "Festa",
+      "view": "Ver festa",
+      "viewNamed": "Ver {{party}}"
+    },
+    "backToInterests": "Voltar aos interesses",
+    "backToStart": "Voltar ao início",
+    "skip": "Saltar configuração",
+    "done": {
+      "button": "Concluído",
+      "generic": "Está tudo pronto.",
+      "published": "A sua primeira festa foi publicada.",
+      "saved": "Festa guardada nos favoritos.",
+      "joined": "Aderiu à festa."
+    },
+    "choose": {
+      "title": "Começar",
+      "find": "Encontrar uma festa",
+      "host": "Organizar uma festa"
+    },
+    "interests": {
+      "title": "Do que gosta?",
+      "liveMusic": "Música ao vivo",
+      "djNights": "Noites de DJ",
+      "meetups": "Encontros",
+      "show": "Mostrar festas"
+    },
+    "findProgress": "Encontrar uma festa · {{step}} de {{total}}",
+    "hostProgress": "Organizar uma festa · {{step}} de {{total}}",
+    "browse": {
+      "forYou": "Para si",
+      "upcoming": "Próximas festas"
+    },
+    "host": {
+      "title": "Organizar uma festa",
+      "create": "Criar uma festa",
+      "drafts": "Abrir rascunhos"
+    },
+    "party": {
+      "title": "Guardar ou aderir",
+      "save": "Ir para Guardar",
+      "join": "Ir para Aderir",
+      "back": "Voltar às festas"
+    }
+  }
+}

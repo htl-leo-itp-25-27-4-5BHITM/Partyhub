@@ -1,0 +1,63 @@
+{
+  "gallery": {
+    "page": {
+      "pageTitle": "Galeria da festa",
+      "n0Photos": "0 fotos",
+      "galleryActions": "Ações da galeria",
+      "addPhotos": "Adicionar fotos",
+      "logInToAdd": "Inicie sessão para adicionar fotos",
+      "loadingGallery": "A carregar a galeria…",
+      "uploadsClosed": "O envio de fotos fechou 48 horas depois do fim da festa.",
+      "noPartyId": "Não foi indicado nenhum ID de festa",
+      "lockedText": "Só o anfitrião e os convidados que aderiram podem ver as fotos desta festa privada.",
+      "joinToSee": "Adira à festa para ver a galeria",
+      "photoCount_one": "{{count}} foto",
+      "photoCount_many": "{{count}} fotos",
+      "photoCount_other": "{{count}} fotos",
+      "loadFailed": "Não foi possível carregar a galeria",
+      "empty": "Ainda não há fotos desta festa.",
+      "openPhoto": "Abrir a foto {{number}} da festa",
+      "photoAlt": "Foto {{number}} da festa",
+      "imageUnavailable": "Imagem indisponível",
+      "deletePhoto": "Eliminar foto",
+      "confirmDelete": "Eliminar esta foto da galeria da festa? Esta ação não pode ser anulada.",
+      "deleteFailed": "Não foi possível eliminar a foto: {{reason}}",
+      "deleted": "Foto eliminada."
+    },
+    "viewer": {
+      "label": "Visualizador de fotos",
+      "previous": "Imagem anterior",
+      "next": "Imagem seguinte",
+      "report": "Denunciar foto",
+      "photo": "Foto",
+      "photoBy": "Foto de @{{handle}}",
+      "unknownUser": "Utilizador desconhecido",
+      "uploadedAt": " · {{date}}"
+    },
+    "upload": {
+      "wrongType": "só são permitidas imagens JPEG, PNG, GIF ou WebP",
+      "empty": "o ficheiro está vazio",
+      "tooLarge": "{{size}} MB excede o limite de {{max}} MB",
+      "tooMany_one": "Pode enviar no máximo {{max}} fotos de cada vez (selecionou {{selected}}).",
+      "tooMany_many": "Pode enviar no máximo {{max}} fotos de cada vez (selecionou {{selected}}).",
+      "tooMany_other": "Pode enviar no máximo {{max}} fotos de cada vez (selecionou {{selected}}).",
+      "rejected": "Não foi enviado nada. Corrija estes ficheiros:",
+      "progress": "A enviar {{current}} de {{total}}…",
+      "networkError": "erro de rede",
+      "done_one": "{{amount}} foto enviada.",
+      "done_many": "{{amount}} fotos enviadas.",
+      "done_other": "{{amount}} fotos enviadas.",
+      "partlyFailed_one": "{{done}} {{amount}} não pôde ser enviada:",
+      "partlyFailed_many": "{{done}} {{amount}} não puderam ser enviadas:",
+      "partlyFailed_other": "{{done}} {{amount}} não puderam ser enviadas:",
+      "fileReason": "{{name}}: {{reason}}"
+    },
+    "errors": {
+      "loginAgain": "inicie sessão novamente",
+      "notAllowed": "não tem permissão para fazer isto",
+      "notFound": "não encontrado",
+      "tooLarge": "o ficheiro é demasiado grande",
+      "server": "erro do servidor"
+    }
+  }
+}
