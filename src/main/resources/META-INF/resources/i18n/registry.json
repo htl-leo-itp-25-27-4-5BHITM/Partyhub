@@ -164,7 +164,11 @@
       "englishName": "Russian",
       "flag": "ru",
       "dir": "ltr",
-      "status": "incomplete"
+      "status": "complete",
+      "review": {
+        "by": "Claude",
+        "date": "2026-12-15"
+      }
     },
     {
       "code": "ar",
