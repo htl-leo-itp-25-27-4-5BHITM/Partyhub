@@ -4,9 +4,9 @@
 // 1. A seed user follows the public seed user, which stores a `notifications.follow.followsYou`
 //    notification. The inbox is rendered in a pseudo German (English catalog wrapped in ⟦…⟧):
 //    the follow notification must appear as ⟦…⟧ text with the actor's name, i.e. from its key.
-// 2. Home, party detail, settings, language settings and notifications are rendered in `ar` and
-//    `he` at phone and desktop width. Until group 9 adds the translations, the catalogs are the
-//    English ones transliterated into Arabic/Hebrew letters (placeholders kept), so the text is
+// 2. Home, party detail, settings, language settings and notifications are rendered in `ar` at
+//    phone and desktop width. The catalogs are the English ones transliterated into Arabic
+//    letters (placeholders kept), so the text is
 //    really right-to-left. Checked: `dir=rtl`, no horizontal page overflow, mirrored directional
 //    icons, no page errors or missing keys. Screenshots are written for review.
 //
@@ -28,7 +28,6 @@ const namespaces = fs.readdirSync(enDir).filter(f => f.endsWith('.json')).map(f 
 const PLURALS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const SCRIPT = {
   ar: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي',
-  he: 'אבגדהוזחטיכלמנסעפצקרשת',
 };
 
 const AUTH_STUB = (user) => `
@@ -164,7 +163,7 @@ async function open(context, pagePath, problems) {
       ['language', '/settings/language.html'],
       ['notifications', '/notifications/notifications.html'],
     ];
-    for (const code of ['ar', 'he']) {
+    for (const code of ['ar']) {
       for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
         const context = await newContext(browser, { code, text: transliterate(SCRIPT[code]), user: target, viewport });
         for (const [name, pagePath] of pages) {
@@ -202,7 +201,7 @@ async function open(context, pagePath, problems) {
     console.error(`FAIL:\n  ${failures.join('\n  ')}`);
     process.exit(1);
   }
-  console.log('i18n RTL: follow notification rendered from its key; 5 pages in ar and he at 390/1280 px without overflow or errors.');
+  console.log('i18n RTL: follow notification rendered from its key; 5 pages in ar at 390/1280 px without overflow or errors.');
 })().catch(error => {
   console.error(error);
   process.exit(1);

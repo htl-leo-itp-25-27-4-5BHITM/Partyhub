@@ -1,10 +1,10 @@
 # Continuation: full internationalization incl. Keycloak (`add-internationalization`)
 
-Last update: 2026-12-15, after Slovenian. Written for a cold restart: everything needed to continue is in this file, `continuations/add-internationalization-translation-brief.md` and `continuations/tools/`.
+Last update: 2026-12-16, after removing the unfinished languages. Written for a cold restart: everything needed to continue is in this file, `continuations/add-internationalization-translation-brief.md` and `continuations/tools/`.
 
 ## Start prompt for the new thread
 
-> Read `continuations/add-internationalization-continuation.md` and `continuations/add-internationalization-translation-brief.md`, then `docs/i18n/style-guide.md` and the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (open PR #291). Continue the translations with **Polish (`pl`)**, then Croatian (`hr`), following "Per-language routine". Follow `.claude/rules/rules.md`. Answer the user in German.
+> Read `continuations/add-internationalization-continuation.md`, then `docs/i18n/style-guide.md` and the OpenSpec change `openspec/changes/add-internationalization/` (proposal, design, specs, tasks). Work on branch `carla/feat` (open PR #291). Open items: task 9.9 (consistency pass) and group 10 (end-to-end verification). Follow `.claude/rules/rules.md`. Answer the user in German.
 
 ## Goal
 
@@ -14,16 +14,12 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 
 ### Languages
 
-- **Complete (14):** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL), ru (ты), ja (です/ます), tr (sen), sl (ti). Each has all 13 app catalogs, Keycloak login + e-mail bundles, the server bundle, 0 `i18n:check` findings and `review: {by: "Claude", date: "2026-12-15"}` in the registry.
-- **Incomplete in the registry (15):** nl, pl, cs, sk, hr, hu, bg, el, uk, he, ko, sv, da, nb, fi.
-- `sl` and `hr` were added on 2026-12-15 at the user's request (`832b2af`): the OpenSpec change now says 29 languages (proposal, spec requirement list, design, task 9.9, style guide), and `scripts/tests/i18n-registry.test.cjs` lists them.
+- **Registry = 14 complete languages:** en, de (du, reference), fr (vous), es (tú), it (tu), pt-PT (no "você"), ro (tu), zh-Hans (你), hi (आप), ar (gender-neutral, RTL), ru (ты), ja (です/ます), tr (sen), sl (ti).
+- **2026-12-16, user decision:** "only fixes and finished things in the project". The 15 unfinished languages (nl, pl, cs, sk, hr, hu, bg, el, uk, he, ko, sv, da, nb, fi) were removed from the registry, `docs/i18n/languages/`, the Keycloak/server bundles and `required-base-keys.json`; the OpenSpec change, style guide and tests were adjusted (RTL tests use `ar`, Keycloak-code example is `pt-PT`→`pt`). The uncommitted WIP of those languages is kept only in the local `git stash` entry "i18n: unfinished languages (removed from project 2026-12-16)". Adding a language back needs a new OpenSpec change and the routine below (a registry entry first, then `npm run i18n:keycloak-keys` for its Keycloak gaps).
 
 ### Git
 
-- Branch `carla/feat`, pushed, in sync with `origin/carla/feat`.
-- `main` contains everything up to PR #288 (merged).
-- **Open: PR #291** "feat: Japanese, Turkish and Slovenian translations": `40813c1` ja, `9263313` dev seed parties over four weeks, `accb854` tr, `832b2af` sl+hr as target languages, `dfedfdc` sl, plus continuation-note commits. When a language is added, update the PR title/description (it lists the languages, the Admin Console codes and the verification).
-- **Working tree is intentionally dirty:** uncommitted, unfinished work for other languages (about 39 paths: `locales/{bg,cs,da,el,he,hu,ko,nl,pl,sk,sv}/`, some `messages_*.properties` in login/e-mail/server, `docs/i18n/languages/*.json`). Never commit it by accident, never discard it. Each of these languages lacks about 220 keys added on `main` later (support tickets, account deletion, admin devices, priorities, custom suspension lengths) and possibly the Keycloak gaps.
+- Branch `carla/feat`, PR #291 (ja, tr, sl, dev seed, removal of unfinished languages). Working tree clean apart from the stash.
 
 ### Production Keycloak (school cloud, site it220274)
 
@@ -37,30 +33,6 @@ Make PartyHub internationally usable: one i18n system for the browser app, a cen
 - Docker containers `partyhub-keycloak-1` (Keycloak 26.5.0 on `http://localhost:8000`), `partyhub-keycloak-db-1`, Postgres, Mailpit; `quarkus:dev` on `http://localhost:8080`. If Docker Desktop is stopped, start it and `docker start` the existing containers (never `./deploy-local.sh` without asking: it deletes data).
 - Local realm locales (set by `scripts/keycloak-configure-i18n.sh --local`, which reads the registry): `en,de,fr,es,it,pt,sl,ro,tr,ru,ar,zh-Hans,ja,hi`.
 - Local demo logins do not work (both `viki_vej` and the `realm-dev.json` passwords are rejected). Ask the user for a working account before anything needs a real login.
-
-## Language order (user decision 2026-12-15)
-
-The user prefers languages that **Keycloak 26.5.0 itself translates (almost) completely**, so the login/e-mail pages need little gap-filling. Missing Keycloak base keys per language (of 491 login / 65 e-mail keys):
-
-| Lang | Login missing | E-mail missing | Status |
-|---|---|---|---|
-| tr | 0 | 0 | done |
-| sl | 9 | 6 | done |
-| **pl** | 21 | 6 | **next** |
-| **hr** | 31 | 6 | then (registry entry exists, gaps already in `required-base-keys.json`) |
-| el | 60 | 23 | then |
-| hu | 57 | 23 | then |
-| cs | 0 | 0 | not named by the user: ask first |
-| nl | 15 | 0 | not named: ask first |
-| sk | 23 | 6 | not named: ask first |
-| uk | 58 | 23 | not named: ask first |
-| fi | 125 | 27 | deferred (large gaps) |
-| nb (`no`) | 302 | 41 | deferred |
-| ko | 5 | 65 (no bundle) | deferred |
-| sv | 4 | 41 | deferred |
-| da | 181 | 27 | deferred |
-| bg, he | 491 | 65 (no bundles) | deferred |
-| lv, lt | 286 / 300 | 65 / 41 | **not** in the registry; only add if the user asks again |
 
 ## Per-language routine
 
@@ -109,7 +81,7 @@ The user prefers languages that **Keycloak 26.5.0 itself translates (almost) com
 4. The settings page is one flag dropdown called "Language"; no region/format controls. The start page has no language link.
 5. A language picked on the Keycloak login page stays on that flow's auth pages only; one picked on the registration page reaches the new account (`locale` attribute → token claim → sync). Spec locale-sync scenarios B and B2.
 6. Dev seed parties are relative to the seed day (spread over the next four weeks).
-7. Language order by Keycloak coverage (table above); `sl` and `hr` added, `lv` and `lt` not.
+7. Only finished languages stay in the project (2026-12-16); the 15 unfinished ones were removed.
 
 ## Design deviations (recorded in `design.md`)
 

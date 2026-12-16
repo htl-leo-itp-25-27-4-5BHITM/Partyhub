@@ -1,7 +1,7 @@
 // Language & Region settings, guest persistence and the per-account cache (tasks 6.1-6.4).
 // Serves the static app itself: node scripts/browser/language-settings.cjs
 //
-// The served registry marks de, es, fr and sv as complete with small stub catalogs, because only
+// The served registry marks de, es, fr and tr as complete with small stub catalogs, because only
 // English is complete before the translations land. Signed-in cases use a stubbed session and
 // routed API answers: they check the page logic, not authentication (real logins: i18n-sync.cjs).
 const { chromium } = require('playwright');
@@ -13,7 +13,7 @@ const path = require('node:path');
 const web = path.resolve(__dirname, '../../src/main/resources/META-INF/resources');
 const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-language-settings-'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const COMPLETE = ['de', 'es', 'fr', 'sv'];
+const COMPLETE = ['de', 'es', 'fr', 'tr'];
 // A language that stays incomplete in the served registry, to check it is not offered (none once all are done).
 const INCOMPLETE = JSON.parse(fs.readFileSync(path.join(web, 'i18n/registry.json'), 'utf8'))
   .languages.find(l => l.status !== 'complete' && !COMPLETE.includes(l.code));
@@ -21,7 +21,7 @@ const STUB_CATALOGS = {
   de: { common: { common: { languageLink: { label: 'Sprache:' } } }, settings: { settings: { language: { title: 'Sprache' } } } },
   es: { common: { common: { languageLink: { label: 'Idioma:' } } }, settings: { settings: { language: { title: 'Idioma' } } } },
   fr: { common: { common: { languageLink: { label: 'Langue :' } } }, settings: { settings: { language: { title: 'Langue' } } } },
-  sv: { common: { common: { languageLink: { label: 'Språk:' } } }, settings: { settings: { language: { title: 'Språk' } } } },
+  tr: { common: { common: { languageLink: { label: 'Dil:' } } }, settings: { settings: { language: { title: 'Dil' } } } },
 };
 
 function serve() {
@@ -55,7 +55,7 @@ async function prepare(context, { accounts = {}, failPut = false } = {}) {
   const bundle = patchedBundle();
   const writes = [];
   await context.route('**/i18n/boot.generated.js*', route => route.fulfill({ contentType: 'text/javascript', body: bundle }));
-  await context.route(/\/i18n\/locales\/(de|es|fr|sv)\/(\w+)\.json/, route => {
+  await context.route(/\/i18n\/locales\/(de|es|fr|tr)\/(\w+)\.json/, route => {
     const [, code, ns] = route.request().url().match(/\/locales\/([\w-]+)\/(\w+)\.json/);
     route.fulfill({ contentType: 'application/json', body: JSON.stringify(STUB_CATALOGS[code]?.[ns] || {}) });
   });
@@ -107,7 +107,7 @@ async function pick(page, name) {
   const browser = await chromium.launch({ headless: true });
   const results = [];
   try {
-    // Guest: no link on the start page, nothing stored on arrival, keyboard-only selection of Svenska.
+    // Guest: no link on the start page, nothing stored on arrival, keyboard-only selection of Türkçe.
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       const context = await browser.newContext({ locale: 'en-US', viewport });
       await prepare(context);
@@ -137,23 +137,23 @@ async function pick(page, name) {
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => document.activeElement?.classList.contains('language-option'));
       await page.screenshot({ path: path.join(evidence, `language-open-${viewport.width}.png`) });
-      for (let i = 0; i < 40 && await page.evaluate(() => document.activeElement?.value) !== 'sv'; i += 1) {
+      for (let i = 0; i < 40 && await page.evaluate(() => document.activeElement?.value) !== 'tr'; i += 1) {
         await page.keyboard.press('ArrowDown');
       }
-      assert.equal(await page.evaluate(() => document.activeElement?.value), 'sv', 'arrow keys reach Svenska');
+      assert.equal(await page.evaluate(() => document.activeElement?.value), 'tr', 'arrow keys reach Türkçe');
       await page.keyboard.press('Enter');
-      await page.waitForFunction(() => document.documentElement.lang === 'sv');
-      assert.equal(await page.locator('h1').innerText(), 'Språk');
+      await page.waitForFunction(() => document.documentElement.lang === 'tr');
+      assert.equal(await page.locator('h1').innerText(), 'Dil');
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'language-toggle', 'focus returns to the toggle');
-      assert.equal(await page.locator('#language-current [lang="sv"]').innerText(), 'Svenska');
+      assert.equal(await page.locator('#language-current [lang="tr"]').innerText(), 'Türkçe');
       assert.equal(await page.locator('#language-current .fi').getAttribute('aria-hidden'), 'true');
-      await waitCurrent(page, 'sv');
-      assert.deepEqual(JSON.parse((await storageOf(page)).partyhub_locale_guest), { locale: 'sv', prefs: {} });
+      await waitCurrent(page, 'tr');
+      assert.deepEqual(JSON.parse((await storageOf(page)).partyhub_locale_guest), { locale: 'tr', prefs: {} });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 0, `no horizontal scroll at ${viewport.width}px (${overflow})`);
-      await page.screenshot({ path: path.join(evidence, `language-sv-${viewport.width}.png`), fullPage: true });
+      await page.screenshot({ path: path.join(evidence, `language-tr-${viewport.width}.png`), fullPage: true });
       await context.close();
-      results.push(`keyboard Svenska at ${viewport.width}px`);
+      results.push(`keyboard Türkçe at ${viewport.width}px`);
     }
 
     // Guest: Español survives a reload of the start page, whatever the browser language.
@@ -224,7 +224,7 @@ async function pick(page, name) {
       await signIn(page, base, 'token-a', 1);
       await page.goto(`${base}/settings/language.html`);
       await waitCurrent(page, 'de');
-      await pick(page, 'Svenska');
+      await pick(page, 'Türkçe');
       await page.locator('.settings-toast.visible.error').waitFor();
       await page.waitForFunction(() => document.documentElement.lang === 'de');
       await waitCurrent(page, 'de');

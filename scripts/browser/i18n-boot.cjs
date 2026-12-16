@@ -1,8 +1,8 @@
 // Flicker-free language boot on real app pages (internationalization spec, task 2.4).
 // Serves the static app itself, so no Quarkus or Keycloak is needed: node scripts/browser/i18n-boot.cjs
 //
-// The registry in the served boot bundle is patched so that `he` counts as complete with a
-// catalog, and the Hebrew catalog response is held back to observe the page before it arrives.
+// The registry in the served boot bundle is patched so that `ar` counts as complete with a
+// test catalog, and the Arabic catalog response is held back to observe the page before it arrives.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -33,8 +33,8 @@ function patchedBundle() {
   const start = bundle.indexOf(marker) + marker.length;
   const end = bundle.indexOf(');\n', start);
   const registry = JSON.parse(bundle.slice(start, end));
-  registry.languages.find(l => l.code === 'he').status = 'complete';
-  registry.catalogs.he = { version: 'test', namespaces: ['common'] };
+  registry.languages.find(l => l.code === 'ar').status = 'complete';
+  registry.catalogs.ar = { version: 'test', namespaces: ['common'] };
   return bundle.slice(0, start) + JSON.stringify(registry) + bundle.slice(end);
 }
 
@@ -47,14 +47,14 @@ function patchedBundle() {
   try {
     for (const pagePath of PAGES) {
       for (const hold of ['released', 'never']) {
-        const context = await browser.newContext({ locale: 'he-IL', viewport: { width: 390, height: 844 } });
+        const context = await browser.newContext({ locale: 'ar-EG', viewport: { width: 390, height: 844 } });
         const page = await context.newPage();
         // The app API is not running: answer API calls with 404 instead of hanging.
         await page.route('**/api/**', route => route.fulfill({ status: 404, body: '{}' }));
         await page.route('**/i18n/boot.generated.js*', route => route.fulfill({ contentType: 'text/javascript', body: bundle }));
         let release;
         const released = new Promise(resolve => { release = resolve; });
-        await page.route('**/i18n/locales/he/common.json*', async route => {
+        await page.route('**/i18n/locales/ar/common.json*', async route => {
           if (hold === 'never') return; // simulate a catalog that never arrives
           await released;
           await route.fulfill({ contentType: 'application/json', body: '{}' });
@@ -67,7 +67,7 @@ function patchedBundle() {
           pending: document.documentElement.classList.contains('i18n-pending'),
           visibility: getComputedStyle(document.body).visibility,
         }));
-        assert.deepEqual(first, { lang: 'he', dir: 'rtl', pending: true, visibility: 'hidden' }, `${pagePath} before catalogs`);
+        assert.deepEqual(first, { lang: 'ar', dir: 'rtl', pending: true, visibility: 'hidden' }, `${pagePath} before catalogs`);
         await page.screenshot({ path: `${evidence}/${pagePath.replaceAll('/', '_')}-${hold}-first.png` });
 
         if (hold === 'released') {
@@ -90,7 +90,7 @@ function patchedBundle() {
       }
     }
     // A browser without a complete language match stays English and loads only English.
-    const context = await browser.newContext({ locale: 'ja-JP' });
+    const context = await browser.newContext({ locale: 'ko-KR' });
     const page = await context.newPage();
     const catalogRequests = [];
     page.on('request', r => { if (r.url().includes('/i18n/locales/')) catalogRequests.push(r.url()); });

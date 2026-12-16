@@ -28,7 +28,7 @@ The same rules SHALL apply to Keycloak `.properties` bundles, measured against t
 - **THEN** the validator SHALL fail and list the missing categories `zero`, `two`, `few` and `many`
 
 #### Scenario: English copy
-- **WHEN** the Swedish value of `settings.title` is identical to English and not allowlisted
+- **WHEN** the Turkish value of `settings.title` is identical to English and not allowlisted
 - **THEN** the validator SHALL report it as untranslated
 
 #### Scenario: Keycloak bundle missing a key

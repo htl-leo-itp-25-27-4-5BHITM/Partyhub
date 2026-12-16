@@ -7,8 +7,7 @@ const registry = JSON.parse(fs.readFileSync(
   path.join(root, 'src/main/resources/META-INF/resources/i18n/registry.json'), 'utf8'));
 const languages = registry.languages;
 
-const TARGET = ['en', 'de', 'fr', 'es', 'it', 'pt-PT', 'nl', 'pl', 'cs', 'sk', 'sl', 'hr', 'hu', 'ro', 'bg', 'el',
-  'tr', 'uk', 'ru', 'ar', 'he', 'zh-Hans', 'ja', 'ko', 'hi', 'sv', 'da', 'nb', 'fi'];
+const TARGET = ['en', 'de', 'fr', 'es', 'it', 'pt-PT', 'sl', 'ro', 'tr', 'ru', 'ar', 'zh-Hans', 'ja', 'hi'];
 
 test('registry contains exactly the target languages', () => {
   assert.deepEqual(languages.map(l => l.code).sort(), [...TARGET].sort());
@@ -46,8 +45,8 @@ test('entries have the required fields', () => {
   }
 });
 
-test('exactly ar and he are right-to-left', () => {
-  assert.deepEqual(languages.filter(l => l.dir === 'rtl').map(l => l.code).sort(), ['ar', 'he']);
+test('exactly ar is right-to-left', () => {
+  assert.deepEqual(languages.filter(l => l.dir === 'rtl').map(l => l.code).sort(), ['ar']);
 });
 
 test('English is the complete default', () => {

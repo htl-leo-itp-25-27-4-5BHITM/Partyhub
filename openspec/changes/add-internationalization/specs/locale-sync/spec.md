@@ -42,9 +42,9 @@ The backend SHALL let only the authenticated user read and update their own lang
 ### Requirement: App hands the language to Keycloak
 Every login, re-authentication and registration redirect started by the app SHALL include the active app language as `ui_locales`, using the Keycloak code from the registry. The redirect URI, `state`, `nonce` and PKCE parameters SHALL remain unchanged.
 
-#### Scenario: Login redirect in Norwegian
-- **WHEN** a guest using `nb` clicks "Sign in"
-- **THEN** the authorization request SHALL contain `ui_locales=no` and the unchanged OIDC and PKCE parameters
+#### Scenario: Login redirect in Portuguese
+- **WHEN** a guest using `pt-PT` clicks "Sign in"
+- **THEN** the authorization request SHALL contain `ui_locales=pt` and the unchanged OIDC and PKCE parameters
 
 ### Requirement: Post-login reconciliation
 After every successful login the app SHALL ask the backend to reconcile the language. The backend SHALL resolve the account language in this order: stored account language; otherwise the token's `locale` claim when it is a complete language; otherwise the guest's explicit local choice sent by the app; otherwise none. The app SHALL then apply the account language when one exists, or else keep the detected language. A guest choice SHALL be copied into the account only when the account has no language yet.

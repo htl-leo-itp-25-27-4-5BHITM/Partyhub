@@ -35,7 +35,7 @@ test('a registry change without regeneration fails --check, regeneration fixes i
     const registry = JSON.parse(fs.readFileSync(registryFile, 'utf8'));
     // Start from English only, whatever the real registry has completed.
     for (const l of registry.languages) if (l.code !== 'en') { l.status = 'incomplete'; delete l.review; }
-    Object.assign(registry.languages.find(l => l.code === 'nb'),
+    Object.assign(registry.languages.find(l => l.code === 'pt-PT'),
       { status: 'complete', review: { by: 'test', date: '2026-12-13' } });
     fs.writeFileSync(registryFile, JSON.stringify(registry, null, 2));
 
@@ -48,15 +48,15 @@ test('a registry change without regeneration fails --check, regeneration fixes i
     assert.equal(run(dir).status, 0);
     assert.equal(run(dir, '--check').status, 0);
     const realm = JSON.parse(fs.readFileSync(path.join(dir, 'keycloak/realm-staging.json'), 'utf8'));
-    assert.deepEqual(realm.supportedLocales, ['en', 'no'], 'nb uses its Keycloak code');
+    assert.deepEqual(realm.supportedLocales, ['en', 'pt'], 'pt-PT uses its Keycloak code');
     const props = fs.readFileSync(path.join(dir, 'keycloak/themes/partyhub/login/theme.properties'), 'utf8');
-    assert.match(props, /^locales=en,no$/m);
+    assert.match(props, /^locales=en,pt$/m);
     const configure = fs.readFileSync(path.join(dir, 'scripts/keycloak-configure-i18n.sh'), 'utf8');
-    assert.match(configure, /^SUPPORTED_LOCALES="en,no"$/m);
+    assert.match(configure, /^SUPPORTED_LOCALES="en,pt"$/m);
     assert.match(configure, /^DEFAULT_LOCALE="en"$/m);
     assert.match(configure, /^set -euo pipefail\n\n# BEGIN generated/m, 'block stays near the top');
     assert.match(fs.readFileSync(path.join(dir, web, 'i18n/boot.generated.js'), 'utf8'),
-      /"code": "nb",[\s\S]*?"keycloak": "no"/);
+      /"code": "pt-PT",[\s\S]*?"keycloak": "pt"/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

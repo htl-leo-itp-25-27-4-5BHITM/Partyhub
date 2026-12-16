@@ -80,13 +80,13 @@ Work on the feature branch `carla/feat`; never push to `main` directly. Commit i
 
 - [x] 9.1 Create `docs/i18n/glossary.json` (party, host, guest, bring-along list, follow, invitation, inbox, gallery, draft, fee, currency, …) and `docs/i18n/style-guide.md` with the per-language form of address (German "du"); verify `i18n:check` validates glossary term usage for complete languages
 - [x] 9.2 Translate and review `de` (app catalogs, Keycloak login/email bundles, Qute bundles) in "du" form; record `review: {by: "Claude", date}` and set `complete`; regenerate; verify `i18n:check` has zero findings for `de` and German appears in both switchers
-- [ ] 9.3 Translate and review the Romance languages `fr`, `es`, `it`, `pt-PT`, `ro` in the same way; verify zero findings each and screenshots of the home and login pages per language
-- [ ] 9.4 Translate and review the Germanic and Nordic languages `nl`, `sv`, `da`, `nb`, `fi`; verify zero findings each and that `nb` maps to Keycloak `no`
-- [ ] 9.5 Translate and review the Slavic, Baltic-Balkan and other European languages `pl`, `cs`, `sk`, `hu`, `bg`, `el`, `tr`, `uk`, `ru` (check the `few`/`many` plurals); verify zero findings each and Czech/Polish/Russian plural samples in Node tests
-- [ ] 9.6 Translate and review the RTL languages `ar` (all six plural categories) and `he`, gender-neutral; verify zero findings and RTL screenshots of home, party detail, settings, notifications and Keycloak login
-- [ ] 9.7 Translate and review the Asian languages `zh-Hans`, `ja`, `ko`, `hi`; verify zero findings, that `zh-Hans` reaches Keycloak as `zh-Hans`, and that no text overflows in screenshots of the settings and login pages
-- [ ] 9.8 Run a cross-language consistency pass (glossary terms, form of address, brand-name allowlist, natural phrasing of short UI labels) and record it in `docs/i18n.md`; verify `i18n:check` reports zero findings for all 29 languages and all appear in both switchers
-- [ ] 9.9 Add `sl` (Slovenščina, flag `si`) and `hr` (Hrvatski, flag `hr`) to the registry as `incomplete` with glossary stems and T-form (`ti`) in `docs/i18n/languages/`; translate and review both in the same way (sl plurals `one two few other`, hr `one few other`); verify zero findings each and screenshots of the home and login pages
+- [x] 9.3 Translate and review the Romance languages `fr`, `es`, `it`, `pt-PT`, `ro` in the same way; verify zero findings each and screenshots of the home and login pages per language
+- [x] 9.4 Translate and review `tr` and `ru` (check the `few`/`many` plurals); verify zero findings each and Russian plural samples in Node tests
+- [x] 9.5 Translate and review the RTL language `ar` (all six plural categories), gender-neutral; verify zero findings and RTL screenshots of home, party detail, settings, notifications and Keycloak login
+- [x] 9.6 Translate and review the Asian languages `zh-Hans`, `ja`, `hi`; verify zero findings, that `zh-Hans` reaches Keycloak as `zh-Hans`, and that no text overflows in screenshots of the settings and login pages
+- [x] 9.7 Add `sl` (Slovenščina, flag `si`) with glossary stems and T-form (`ti`) in `docs/i18n/languages/`; translate and review it in the same way (plurals `one two few other`); verify zero findings and screenshots of the home and login pages
+- [x] 9.8 Remove the unfinished languages `nl`, `pl`, `cs`, `sk`, `hr`, `hu`, `bg`, `el`, `uk`, `he`, `ko`, `sv`, `da`, `nb`, `fi` (product owner, 2026-12-16): registry entries, `docs/i18n/languages/`, Keycloak and server bundles, base-key gaps; regenerate; verify `i18n:check`, `i18n:generate -- --check`, `vendor -- --check` and the Node tests
+- [ ] 9.9 Run a cross-language consistency pass (glossary terms, form of address, brand-name allowlist, natural phrasing of short UI labels) and record it in `docs/i18n.md`; verify `i18n:check` reports zero findings for all 14 languages and all appear in both switchers
 
 ## 10. Integration verification
 

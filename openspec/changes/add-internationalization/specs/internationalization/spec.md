@@ -18,7 +18,7 @@ The browser app SHALL use exactly one i18n system for all translated text, inter
 - **THEN** the CI quality gates SHALL fail
 
 ### Requirement: Central locale registry
-A single registry file SHALL define every supported language with: BCP-47 code, endonym, flag reference (ISO 3166-1 alpha-2), writing direction (`ltr`/`rtl`), Keycloak locale code where it differs, and status (`complete` or `incomplete`). Every other language list (app switcher, detection, backend whitelist, validator, Keycloak theme, realm configuration) SHALL be derived from this registry; hand-maintained copies SHALL NOT exist. The registry SHALL contain `en`, `de`, `fr`, `es`, `it`, `pt-PT`, `nl`, `pl`, `cs`, `sk`, `hu`, `ro`, `bg`, `el`, `tr`, `uk`, `ru`, `ar`, `he`, `zh-Hans`, `ja`, `ko`, `hi`, `sv`, `da`, `nb`, `fi`, `sl` and `hr`, with `ar` and `he` as `rtl` and all others `ltr`.
+A single registry file SHALL define every supported language with: BCP-47 code, endonym, flag reference (ISO 3166-1 alpha-2), writing direction (`ltr`/`rtl`), Keycloak locale code where it differs, and status (`complete` or `incomplete`). Every other language list (app switcher, detection, backend whitelist, validator, Keycloak theme, realm configuration) SHALL be derived from this registry; hand-maintained copies SHALL NOT exist. The registry SHALL contain `en`, `de`, `fr`, `es`, `it`, `pt-PT`, `sl`, `ro`, `tr`, `ru`, `ar`, `zh-Hans`, `ja` and `hi`, with `ar` as `rtl` and all others `ltr`.
 
 #### Scenario: Language added to the registry
 - **WHEN** a maintainer adds a registry entry and the matching translation files and the validator passes
@@ -29,15 +29,15 @@ A single registry file SHALL define every supported language with: BCP-47 code, 
 - **THEN** the CI drift check SHALL fail
 
 #### Scenario: Keycloak uses a different code
-- **WHEN** the registry entry `nb` declares Keycloak code `no`
-- **THEN** every Keycloak-facing value for Norwegian SHALL use `no`, and every app-facing value SHALL use `nb`
+- **WHEN** the registry entry `pt-PT` declares Keycloak code `pt`
+- **THEN** every Keycloak-facing value for Portuguese SHALL use `pt`, and every app-facing value SHALL use `pt-PT`
 
 ### Requirement: Only complete languages are selectable
 A language SHALL be offered in any language switcher, accepted as an explicit selection, or passed to Keycloak only when its registry status is `complete`. English SHALL always be `complete`. Registering a language alone SHALL NOT make it selectable.
 
 #### Scenario: Incomplete language
-- **WHEN** `ko` is registered with status `incomplete`
-- **THEN** `ko` SHALL NOT appear in the app or Keycloak switcher and SHALL NOT be chosen by detection
+- **WHEN** a language is registered with status `incomplete`
+- **THEN** it SHALL NOT appear in the app or Keycloak switcher and SHALL NOT be chosen by detection
 
 ### Requirement: Translation catalogs and key convention
 Translations SHALL be stored as UTF-8 JSON files, one directory per locale and one file per namespace. Keys SHALL follow the documented convention `<area>.<component>.<element>` in lower camelCase segments and SHALL NOT be English sentences. The catalogs SHALL support interpolation placeholders, CLDR plural categories as defined by `Intl.PluralRules` for the locale, and context variants (e.g. short/long form, grammatical gender).
@@ -73,7 +73,7 @@ The initial app language SHALL be determined in this order, using only `complete
 - **THEN** the app SHALL be English
 
 ### Requirement: Browser preference matching
-Each browser preference SHALL be checked in order. For each one the system SHALL first try an exact registry match, then the base language (e.g. `de-AT`→`de`, `en-GB`→`en`, `pt-BR`→`pt-PT`, `zh-CN`→`zh-Hans`, `no`/`nn`→`nb`), before moving to the next preference. If none matches, `en` SHALL be used. The browser's regional variant (e.g. `de-AT`) SHALL be kept as the default formatting region even when the translation language is the base language.
+Each browser preference SHALL be checked in order. For each one the system SHALL first try an exact registry match, then the base language (e.g. `de-AT`→`de`, `en-GB`→`en`, `pt-BR`→`pt-PT`, `zh-CN`→`zh-Hans`), before moving to the next preference. If none matches, `en` SHALL be used. The browser's regional variant (e.g. `de-AT`) SHALL be kept as the default formatting region even when the translation language is the base language.
 
 #### Scenario: Austrian German browser
 - **WHEN** the browser reports `de-AT` and `de` is complete
@@ -94,9 +94,9 @@ Each browser preference SHALL be checked in order. For each one the system SHALL
 ### Requirement: Flicker-free language boot
 Every app page SHALL resolve the language and set `<html lang>` and `<html dir>` synchronously before the body is painted, SHALL load the initial catalogs before revealing translated content, and SHALL NOT paint text in a different language first. If catalogs cannot be loaded within a bounded time, the page SHALL reveal itself using English.
 
-#### Scenario: Hebrew user opens a page
-- **WHEN** a user with the language `he` opens any app page
-- **THEN** the first painted frame SHALL already have `lang="he"` and `dir="rtl"` and SHALL NOT show English text
+#### Scenario: Arabic user opens a page
+- **WHEN** a user with the language `ar` opens any app page
+- **THEN** the first painted frame SHALL already have `lang="ar"` and `dir="rtl"` and SHALL NOT show English text
 
 ### Requirement: Instant language switch
 Changing the language SHALL take effect on the current page without a reload: all visible and assistive texts, document title, `lang`/`dir` and all formatted values SHALL update, and already rendered dynamic content (lists, dialogs, toasts) SHALL re-render in the new language.
@@ -123,9 +123,9 @@ All user-facing text of the browser app SHALL come from translation keys. This i
 ### Requirement: Backend errors are translatable codes
 Every API error response SHALL contain a stable machine-readable `code` (and, where needed, safe `params`) in addition to the existing `error` and English `message` fields. Bean-validation field errors SHALL expose the constraint's stable code per field. The app SHALL display errors by translating the code and SHALL fall back to a generic translated error for unknown codes. Error responses SHALL NOT echo rejected values.
 
-#### Scenario: Validation error in Polish
-- **WHEN** a Polish user submits a party without a name
-- **THEN** the API SHALL return a field error with a stable code, and the app SHALL show the Polish text for that code
+#### Scenario: Validation error in Turkish
+- **WHEN** a Turkish user submits a party without a name
+- **THEN** the API SHALL return a field error with a stable code, and the app SHALL show the Turkish text for that code
 
 #### Scenario: Unknown error code
 - **WHEN** the API returns a code the app does not know
@@ -149,8 +149,8 @@ When the active language has direction `rtl`, the app SHALL set `dir="rtl"` on `
 - **WHEN** an Arabic user opens a settings sub-page
 - **THEN** the back button SHALL be at the inline start (right) and its arrow SHALL point right
 
-#### Scenario: Username in Hebrew sentence
-- **WHEN** a Hebrew notification contains the username `@max_99`
+#### Scenario: Username in Arabic sentence
+- **WHEN** an Arabic notification contains the username `@max_99`
 - **THEN** the username SHALL render as `@max_99` without reordering
 
 ### Requirement: Locale values are validated

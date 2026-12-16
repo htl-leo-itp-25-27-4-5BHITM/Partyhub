@@ -14,13 +14,11 @@ The form is fixed per language and is part of the per-language file `docs/i18n/l
 | --- | --- |
 | de | informal **du** (confirmed by the product owner). Capitalize neither "du" nor "dein". Never "Sie". |
 | fr | **vous** |
-| es, it, nl, pl, cs, sk, hu, ro, bg, el, tr, uk, ru, sv, da, nb, fi, sl, hr | informal (T-form): tú, tu, je/jij, ty, ty, ty, te, tu, ти, εσύ, sen, ти, ты, du, du, du, sinä, ti, ti |
+| es, it, ro, tr, ru, sl | informal (T-form): tú, tu, tu, sen, ты, ti |
 | pt-PT | European Portuguese, neutral/impersonal phrasing; no "você" (and no Brazilian vocabulary) |
 | ar | Modern Standard Arabic, gender-neutral: prefer verbal nouns and neutral phrasing over gendered imperatives |
-| he | gender-neutral: infinitives ("לשמור") and plural or impersonal forms instead of gendered imperatives |
 | zh-Hans | 你 (not 您), Simplified Chinese, full-width punctuation |
 | ja | polite です/ます style; short labels may be noun phrases |
-| ko | polite 해요체 |
 | hi | आप, standard Hindi in Devanagari; established English loanwords (पार्टी, प्रोफ़ाइल, फ़ॉलो) are fine |
 
 ## Glossary
@@ -34,18 +32,18 @@ The form is fixed per language and is part of the per-language file `docs/i18n/l
 ## Placeholders, plurals and markup
 
 - App catalogs: keep every `{{name}}` placeholder exactly (same names, no translation inside the braces). Order may change. Nested `$t(...)` references stay unchanged.
-- Plurals: English has `key_one` and `key_other`. Provide exactly the CLDR categories of the language (`new Intl.PluralRules(code).resolvedOptions().pluralCategories`): for example ar `zero one two few many other`, cs/sk `one few many other`, pl/ru/uk `one few many other`, he `one two other`, ja/ko/zh-Hans only `other`. Only `zero`, `one` and `two` may drop `{{count}}`.
+- Plurals: English has `key_one` and `key_other`. Provide exactly the CLDR categories of the language (`new Intl.PluralRules(code).resolvedOptions().pluralCategories`): for example ar `zero one two few many other`, ru `one few many other`, sl `one two few other`, ja/zh-Hans only `other`. Only `zero`, `one` and `two` may drop `{{count}}`.
 - Keycloak `.properties`: messages pass through Java `MessageFormat`. Write `''` for an apostrophe and keep `{0}`, `{1}` as they are. Files are UTF-8; write characters directly, no `\uXXXX` escapes needed. Never edit the `# BEGIN generated … # END generated` block.
 - Server bundle (`i18n/server`): plain text with named `{placeholders}`; a normal apostrophe is fine (no `MessageFormat`).
 - No HTML in translations. Translations are inserted as text.
 
 ## Typography
 
-Use the language's own quotation marks („…" de, « … » fr, “…” en-style where usual, 「…」 ja, “…” zh), its decimal and list conventions in prose, and a non-breaking space where the language requires one (French before `: ; ? !`). Keep the ellipsis character `…` where English uses it. Arrows such as `←` are not mirrored automatically: in Arabic and Hebrew write the arrow that points the right way for a right-to-left reader (`→` for "back").
+Use the language's own quotation marks („…" de, « … » fr, “…” en-style where usual, 「…」 ja, “…” zh), its decimal and list conventions in prose, and a non-breaking space where the language requires one (French before `: ; ? !`). Keep the ellipsis character `…` where English uses it. Arrows such as `←` are not mirrored automatically: in Arabic write the arrow that points the right way for a right-to-left reader (`→` for "back").
 
 ## Length
 
-Labels on buttons, tabs and the bottom navigation must stay short; prefer the shortest natural wording. German, Finnish, Hungarian and Greek tend to run long: choose compact forms over literal ones.
+Labels on buttons, tabs and the bottom navigation must stay short; prefer the shortest natural wording. German, Russian and Slovenian tend to run long: choose compact forms over literal ones.
 
 ## Review record
 

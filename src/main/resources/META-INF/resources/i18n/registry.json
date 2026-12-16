@@ -75,38 +75,6 @@
       }
     },
     {
-      "code": "nl",
-      "endonym": "Nederlands",
-      "englishName": "Dutch",
-      "flag": "nl",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
-      "code": "pl",
-      "endonym": "Polski",
-      "englishName": "Polish",
-      "flag": "pl",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
-      "code": "cs",
-      "endonym": "Čeština",
-      "englishName": "Czech",
-      "flag": "cz",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
-      "code": "sk",
-      "endonym": "Slovenčina",
-      "englishName": "Slovak",
-      "flag": "sk",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
       "code": "sl",
       "endonym": "Slovenščina",
       "englishName": "Slovenian",
@@ -117,22 +85,6 @@
         "by": "Claude",
         "date": "2026-12-15"
       }
-    },
-    {
-      "code": "hr",
-      "endonym": "Hrvatski",
-      "englishName": "Croatian",
-      "flag": "hr",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
-      "code": "hu",
-      "endonym": "Magyar",
-      "englishName": "Hungarian",
-      "flag": "hu",
-      "dir": "ltr",
-      "status": "incomplete"
     },
     {
       "code": "ro",
@@ -147,22 +99,6 @@
       }
     },
     {
-      "code": "bg",
-      "endonym": "Български",
-      "englishName": "Bulgarian",
-      "flag": "bg",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
-      "code": "el",
-      "endonym": "Ελληνικά",
-      "englishName": "Greek",
-      "flag": "gr",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
       "code": "tr",
       "endonym": "Türkçe",
       "englishName": "Turkish",
@@ -173,14 +109,6 @@
         "by": "Claude",
         "date": "2026-12-15"
       }
-    },
-    {
-      "code": "uk",
-      "endonym": "Українська",
-      "englishName": "Ukrainian",
-      "flag": "ua",
-      "dir": "ltr",
-      "status": "incomplete"
     },
     {
       "code": "ru",
@@ -205,14 +133,6 @@
         "by": "Claude",
         "date": "2026-12-15"
       }
-    },
-    {
-      "code": "he",
-      "endonym": "עברית",
-      "englishName": "Hebrew",
-      "flag": "il",
-      "dir": "rtl",
-      "status": "incomplete"
     },
     {
       "code": "zh-Hans",
@@ -242,14 +162,6 @@
       }
     },
     {
-      "code": "ko",
-      "endonym": "한국어",
-      "englishName": "Korean",
-      "flag": "kr",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
       "code": "hi",
       "endonym": "हिन्दी",
       "englishName": "Hindi",
@@ -260,43 +172,6 @@
         "by": "Claude",
         "date": "2026-12-15"
       }
-    },
-    {
-      "code": "sv",
-      "endonym": "Svenska",
-      "englishName": "Swedish",
-      "flag": "se",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
-      "code": "da",
-      "endonym": "Dansk",
-      "englishName": "Danish",
-      "flag": "dk",
-      "dir": "ltr",
-      "status": "incomplete"
-    },
-    {
-      "code": "nb",
-      "endonym": "Norsk bokmål",
-      "englishName": "Norwegian Bokmål",
-      "flag": "no",
-      "dir": "ltr",
-      "keycloak": "no",
-      "aliases": [
-        "no",
-        "nn"
-      ],
-      "status": "incomplete"
-    },
-    {
-      "code": "fi",
-      "endonym": "Suomi",
-      "englishName": "Finnish",
-      "flag": "fi",
-      "dir": "ltr",
-      "status": "incomplete"
     }
   ]
 }

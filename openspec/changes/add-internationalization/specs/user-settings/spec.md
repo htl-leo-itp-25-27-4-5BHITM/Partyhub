@@ -61,9 +61,9 @@ The browser SHALL cache the theme, language and regional format preferences of t
 ### Requirement: Language settings category
 The settings overview SHALL contain a "Language" entry in the App section, showing the current language's endonym as its hint. Its sub-page SHALL offer the application language as a single dropdown, styled like the language dropdown of the PartyHub login theme: a toggle showing the current language's flag and endonym, opening a list with "Automatic" (naming the detected language) and every complete registry language. Each option SHALL show a decorative SVG flag hidden from assistive technology and the always-visible endonym marked with that language's `lang`. The current option SHALL be visibly highlighted and exposed as current to assistive technology. The sub-page SHALL offer no other controls; regional formats follow the language and the detected region automatically. It SHALL be fully keyboard operable (Enter/Space opens, arrow keys move, Escape closes and returns focus to the toggle), announce the selection to screen readers and work on all supported widths. Selecting an option SHALL apply immediately without a reload and SHALL be saved: to the account when signed in, to browser storage for guests. A failed account save SHALL roll back the selection and show a translated error.
 
-#### Scenario: Keyboard user selects Svenska
-- **WHEN** a keyboard user opens the language dropdown, moves to "Svenska" with the arrow keys and selects it
-- **THEN** the page SHALL switch to Swedish immediately, "Svenska" SHALL be announced as selected, and the choice SHALL be saved
+#### Scenario: Keyboard user selects Türkçe
+- **WHEN** a keyboard user opens the language dropdown, moves to "Türkçe" with the arrow keys and selects it
+- **THEN** the page SHALL switch to Turkish immediately, "Türkçe" SHALL be announced as selected, and the choice SHALL be saved
 
 #### Scenario: Save fails
 - **WHEN** saving the language to the account fails

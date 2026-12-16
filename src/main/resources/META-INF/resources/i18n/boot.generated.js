@@ -65,46 +65,6 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "status": "complete"
     },
     {
-      "code": "nl",
-      "endonym": "Nederlands",
-      "englishName": "Dutch",
-      "flag": "nl",
-      "dir": "ltr",
-      "keycloak": "nl",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
-      "code": "pl",
-      "endonym": "Polski",
-      "englishName": "Polish",
-      "flag": "pl",
-      "dir": "ltr",
-      "keycloak": "pl",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
-      "code": "cs",
-      "endonym": "Čeština",
-      "englishName": "Czech",
-      "flag": "cz",
-      "dir": "ltr",
-      "keycloak": "cs",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
-      "code": "sk",
-      "endonym": "Slovenčina",
-      "englishName": "Slovak",
-      "flag": "sk",
-      "dir": "ltr",
-      "keycloak": "sk",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
       "code": "sl",
       "endonym": "Slovenščina",
       "englishName": "Slovenian",
@@ -113,26 +73,6 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "keycloak": "sl",
       "aliases": [],
       "status": "complete"
-    },
-    {
-      "code": "hr",
-      "endonym": "Hrvatski",
-      "englishName": "Croatian",
-      "flag": "hr",
-      "dir": "ltr",
-      "keycloak": "hr",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
-      "code": "hu",
-      "endonym": "Magyar",
-      "englishName": "Hungarian",
-      "flag": "hu",
-      "dir": "ltr",
-      "keycloak": "hu",
-      "aliases": [],
-      "status": "incomplete"
     },
     {
       "code": "ro",
@@ -145,26 +85,6 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "status": "complete"
     },
     {
-      "code": "bg",
-      "endonym": "Български",
-      "englishName": "Bulgarian",
-      "flag": "bg",
-      "dir": "ltr",
-      "keycloak": "bg",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
-      "code": "el",
-      "endonym": "Ελληνικά",
-      "englishName": "Greek",
-      "flag": "gr",
-      "dir": "ltr",
-      "keycloak": "el",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
       "code": "tr",
       "endonym": "Türkçe",
       "englishName": "Turkish",
@@ -173,16 +93,6 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "keycloak": "tr",
       "aliases": [],
       "status": "complete"
-    },
-    {
-      "code": "uk",
-      "endonym": "Українська",
-      "englishName": "Ukrainian",
-      "flag": "ua",
-      "dir": "ltr",
-      "keycloak": "uk",
-      "aliases": [],
-      "status": "incomplete"
     },
     {
       "code": "ru",
@@ -203,16 +113,6 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "keycloak": "ar",
       "aliases": [],
       "status": "complete"
-    },
-    {
-      "code": "he",
-      "endonym": "עברית",
-      "englishName": "Hebrew",
-      "flag": "il",
-      "dir": "rtl",
-      "keycloak": "he",
-      "aliases": [],
-      "status": "incomplete"
     },
     {
       "code": "zh-Hans",
@@ -237,16 +137,6 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "status": "complete"
     },
     {
-      "code": "ko",
-      "endonym": "한국어",
-      "englishName": "Korean",
-      "flag": "kr",
-      "dir": "ltr",
-      "keycloak": "ko",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
       "code": "hi",
       "endonym": "हिन्दी",
       "englishName": "Hindi",
@@ -255,49 +145,6 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       "keycloak": "hi",
       "aliases": [],
       "status": "complete"
-    },
-    {
-      "code": "sv",
-      "endonym": "Svenska",
-      "englishName": "Swedish",
-      "flag": "se",
-      "dir": "ltr",
-      "keycloak": "sv",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
-      "code": "da",
-      "endonym": "Dansk",
-      "englishName": "Danish",
-      "flag": "dk",
-      "dir": "ltr",
-      "keycloak": "da",
-      "aliases": [],
-      "status": "incomplete"
-    },
-    {
-      "code": "nb",
-      "endonym": "Norsk bokmål",
-      "englishName": "Norwegian Bokmål",
-      "flag": "no",
-      "dir": "ltr",
-      "keycloak": "no",
-      "aliases": [
-        "no",
-        "nn"
-      ],
-      "status": "incomplete"
-    },
-    {
-      "code": "fi",
-      "endonym": "Suomi",
-      "englishName": "Finnish",
-      "flag": "fi",
-      "dir": "ltr",
-      "keycloak": "fi",
-      "aliases": [],
-      "status": "incomplete"
     }
   ],
   "catalogs": {

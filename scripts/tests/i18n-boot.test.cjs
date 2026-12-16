@@ -8,7 +8,7 @@ const resolveSource = fs.readFileSync(path.join(web, 'i18n/resolve.js'), 'utf8')
 const bootSource = fs.readFileSync(path.join(web, 'i18n/boot.js'), 'utf8');
 const real = require(path.join(web, 'i18n/registry.json'));
 
-const COMPLETE = ['en', 'de', 'he', 'fr'];
+const COMPLETE = ['en', 'de', 'ar', 'fr'];
 const registry = {
   defaultLocale: 'en',
   languages: real.languages.map(l => ({ ...l, keycloak: l.keycloak || l.code, aliases: l.aliases || [],
@@ -42,13 +42,13 @@ function boot({ languages = ['en-US'], local = {}, session = {}, ns = '', blocke
   return { root, classes, fetched, boot: window.partyhubI18nBoot };
 }
 
-test('Hebrew is applied synchronously: lang, rtl and hidden body before any catalog arrives', () => {
-  const { root, classes, boot: state } = boot({ languages: ['he-IL'] });
-  assert.equal(root.lang, 'he');
+test('Arabic is applied synchronously: lang, rtl and hidden body before any catalog arrives', () => {
+  const { root, classes, boot: state } = boot({ languages: ['ar-EG'] });
+  assert.equal(root.lang, 'ar');
   assert.equal(root.dir, 'rtl');
   assert.ok(classes.has('i18n-pending'));
-  assert.equal(state.locale, 'he');
-  assert.equal(state.formatRegion, 'IL');
+  assert.equal(state.locale, 'ar');
+  assert.equal(state.formatRegion, 'EG');
 });
 
 test('only the active language and English are fetched, from registry URLs', () => {

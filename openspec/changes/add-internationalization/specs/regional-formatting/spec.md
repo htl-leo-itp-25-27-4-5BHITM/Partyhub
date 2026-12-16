@@ -46,6 +46,6 @@ A currency amount SHALL be formatted with the currency code supplied by the data
 ### Requirement: Relative times and lists are localized
 Relative times ("in 2 hours", "yesterday") and enumerations ("Anna, Ben and Cem") SHALL be produced with the locale's relative-time and list conventions and plural rules.
 
-#### Scenario: Relative party time in Czech
-- **WHEN** a party starts in 3 days and the language is `cs`
-- **THEN** the relative label SHALL use the Czech form for 3 days
+#### Scenario: Relative party time in Russian
+- **WHEN** a party starts in 3 days and the language is `ru`
+- **THEN** the relative label SHALL use the Russian form for 3 days
