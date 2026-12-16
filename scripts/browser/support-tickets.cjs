@@ -83,7 +83,8 @@ fs.mkdirSync(evidence, {recursive: true});
       assert.equal(await user.page.locator('#ticketProgress [aria-current="step"]').innerText(), '1\nSent');
       assert.equal(await user.page.locator('.support-message-body').first().innerText(), 'The map does not load.\nOn my phone & laptop.');
       await user.page.goBack();
-      await user.page.locator('#ticketList .support-row').first().waitFor();
+      // Wait for the reloaded list: rows of older tickets may still be there from before.
+      await user.page.locator('#ticketList .support-row', {hasText: subject}).waitFor();
       assert.match(plainText(await user.page.locator('#ticketList').innerText()), new RegExp(`Fish & chips "help" <3`));
     });
 

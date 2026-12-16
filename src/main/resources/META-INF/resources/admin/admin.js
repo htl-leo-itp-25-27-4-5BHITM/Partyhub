@@ -9,6 +9,7 @@
   const count = (noun, value) => t(`admin.count.${noun}`, { count: Number(value) || 0, amount: formatNumber(value) });
 
   let currentRange = "30d";
+  let shownSeries = null; // drawn again when the width changes
   let requestToken = 0;
   const search = {
     users: { query: "", page: 0, selected: null },
@@ -67,6 +68,16 @@
       loadAudit(0);
     });
 
+    // The chart's bars and dates depend on its width.
+    let resizeTimer = null;
+    let lastWidth = window.innerWidth;
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (shownSeries && !$("panel-overview").hidden) renderSeries(shownSeries); }, 150);
+    });
+
     accountSettings = window.createAdminAccountSettings({ el, button, formatDateTime, setStatus, failureText, requestError });
     alerts = window.createAdminTicketAlerts({ decode, formatNumber,
       openQueue: () => { $("ticketStatusFilter").value = "OPEN"; selectTab($("tab-tickets")); },
@@ -97,6 +108,7 @@
     if (tab.id === "tab-users" && !$("userResults").childElementCount) runSearch("users", "", 0);
     if (tab.id === "tab-parties" && !$("partyResults").childElementCount) runSearch("parties", "", 0);
     if (tab.id === "tab-reports") loadReports(reports.page);
+    if (tab.id === "tab-overview" && shownSeries) renderSeries(shownSeries);
     if (tab.id === "tab-tickets") tickets.load();
     if (tab.id === "tab-audit") loadAudit(audit.page);
     if (tab.id === "tab-settings") accountSettings.load(message);
@@ -791,18 +803,78 @@
     return node;
   }
 
+  /**
+   * Bars for parties created and joins with a value scale (0, half, top) and dates underneath. Everything fits the
+   * width: bars get narrower, and only as many dates are shown as fit side by side, counted back from the newest.
+   */
   function renderSeries(o) {
-    const max = Math.max(1, ...o.series.map((p) => Math.max(Number(p.partiesCreated) || 0, Number(p.joins) || 0)));
+    shownSeries = o;
+    const points = o.series;
+    const top = niceTop(Math.max(1, ...points.map((p) => Math.max(Number(p.partiesCreated) || 0, Number(p.joins) || 0))));
     const weekly = o.bucket === "WEEK";
-    $("series").replaceChildren(...o.series.map((point) => {
+
+    const scale = el("div", "admin-yaxis");
+    const grid = [];
+    [1, 0.5, 0].forEach((share) => {
+      const label = el("span", null, formatNumber(top * share));
+      label.style.insetBlockEnd = `${share * 100}%`;
+      scale.append(label);
+      const line = el("div", share === 0 ? "admin-gridline admin-gridline-base" : "admin-gridline");
+      line.style.insetBlockEnd = `${share * 100}%`;
+      grid.push(line);
+    });
+
+    const bars = el("div", "admin-bars");
+    bars.append(...points.map((point) => {
       const bucket = el("div", "admin-bucket");
-      const label = t(weekly ? "admin.series.week" : "admin.series.day", {
+      bucket.title = t(weekly ? "admin.series.week" : "admin.series.day", {
         date: formatDate(point.start), parties: count("partiesCreated", point.partiesCreated), joins: count("joins", point.joins),
       });
-      bucket.title = label;
-      bucket.append(bar("admin-bar-parties", point.partiesCreated, max), bar("admin-bar-joins", point.joins, max));
+      bucket.append(bar("admin-bar-parties", point.partiesCreated, top), bar("admin-bar-joins", point.joins, top));
       return bucket;
     }));
+    const plot = el("div", "admin-plot");
+    plot.append(...grid, bars);
+
+    const dates = el("div", "admin-dates");
+    $("series").replaceChildren(scale, plot, dates);
+    const labels = points.map((p) => shortDate(p.start));
+    const widest = Math.max(0, ...labels.map(textWidth));
+    const width = plot.clientWidth || 600;
+    const room = points.length <= 1 ? 1 : Math.max(1, Math.floor(width / (widest * 1.5 + 12)) + 1);
+    const every = Math.max(1, Math.ceil((points.length - 1) / Math.max(1, room - 1)));
+    dates.append(...labels.map((label, i) => {
+      const cell = el("div", "admin-date");
+      if ((points.length - 1 - i) % every === 0) {
+        const text = el("span", null, label);
+        // The outermost dates stay inside the chart instead of being centred on its edge.
+        const center = ((i + 0.5) / points.length) * width;
+        if (center - widest / 2 < 0) cell.classList.add("admin-date-start");
+        else if (center + widest / 2 > width) cell.classList.add("admin-date-end");
+        cell.append(text);
+      }
+      return cell;
+    }));
+  }
+
+  /** A round top for the value scale: 4, 5, 10, 20, 25, 50, … at or above `value`. */
+  function niceTop(value) {
+    if (value <= 4) return 4;
+    const magnitude = 10 ** Math.floor(Math.log10(value));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => value / s <= 4) ?? 10 * magnitude;
+    return Math.ceil(value / step) * step;
+  }
+
+  /** "Jul 15" in the reader's language. */
+  function shortDate(value) {
+    return window.partyhubFormat.date(`${value}T00:00:00`, { day: "numeric", month: "short" });
+  }
+
+  /** Width of a date label in pixels, measured with the page's font at the size the CSS gives it. */
+  const measure = document.createElement("canvas").getContext("2d");
+  function textWidth(text) {
+    measure.font = `12px ${getComputedStyle(document.body).fontFamily}`;
+    return measure.measureText(text).width;
   }
 
   function bar(className, value, max) {

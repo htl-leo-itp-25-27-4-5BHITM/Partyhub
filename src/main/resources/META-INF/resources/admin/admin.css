@@ -70,6 +70,9 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
   cursor: pointer;
 }
 
+.admin-range button { white-space: nowrap; padding-inline: 6px; }
+#logoutButton { white-space: nowrap; }
+
 .admin-tabs button[aria-selected="true"],
 .admin-range button[aria-checked="true"] {
   background: var(--admin-accent);
@@ -88,7 +91,7 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 
 .admin-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 12px;
   margin-block-end: 16px;
 }
@@ -106,6 +109,7 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-tile-hint { font-size: .75rem; color: var(--admin-muted); }
 
 .admin-card { margin-block-end: 16px; }
+.admin-rankings .admin-card { margin-block-end: 0; }
 .admin-card-title { margin: 0; font-size: 1.05rem; }
 .admin-card-note { margin: 4px 0 10px; font-size: .8rem; color: var(--admin-muted); }
 
@@ -116,28 +120,51 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-swatch-joins, .admin-bar-joins { background: var(--admin-joins); }
 
 .admin-series {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  block-size: 180px;
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 180px auto;
+  column-gap: 8px;
   padding-block-start: 8px;
 }
 
+/* Value scale left of the bars: top, half and 0 */
+.admin-yaxis { position: relative; min-inline-size: 2ch; font-size: 12px; color: var(--admin-muted); }
+.admin-yaxis span { position: absolute; inset-inline-end: 0; transform: translateY(50%); line-height: 1; white-space: nowrap; }
+
+.admin-plot { position: relative; min-inline-size: 0; }
+.admin-gridline { position: absolute; inset-inline: 0; border-block-start: 1px dashed var(--admin-border); }
+.admin-gridline-base { border-block-start-style: solid; }
+
+.admin-bars,
+.admin-dates {
+  display: flex;
+  gap: clamp(1px, 0.6%, 4px);
+}
+.admin-bars { position: absolute; inset: 0; align-items: flex-end; }
+
 .admin-bucket {
-  flex: 1 0 14px;
+  flex: 1 1 0;
+  min-inline-size: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   block-size: 100%;
 }
 
-.admin-bar { inline-size: 45%; min-block-size: 1px; border-radius: 3px 3px 0 0; }
+.admin-bar { inline-size: 45%; max-inline-size: 14px; min-block-size: 1px; border-radius: 3px 3px 0 0; }
+
+/* Dates under the bars; only some cells carry one (see renderSeries) */
+.admin-dates { grid-column: 2; block-size: 1.6em; margin-block-start: 6px; font-size: 12px; color: var(--admin-ink-2); }
+.admin-date { flex: 1 1 0; min-inline-size: 0; display: flex; justify-content: center; }
+.admin-date span { white-space: nowrap; }
+/* The outermost dates line up with the chart's edge instead of being centred on it */
+.admin-date.admin-date-start { justify-content: flex-start; }
+.admin-date.admin-date-end { justify-content: flex-end; }
 
 .admin-rankings {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -145,6 +172,7 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 .admin-rank li { padding: 6px 0; border-block-end: 1px solid var(--admin-border); }
 .admin-rank li:last-child { border-block-end: none; }
 .admin-rank-line { display: flex; justify-content: space-between; gap: 8px; }
+.admin-rank-line > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }
 .admin-rank-value { font-weight: 700; white-space: nowrap; }
 .admin-meta { font-size: .78rem; color: var(--admin-muted); }
 
@@ -211,6 +239,10 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
   .admin-top { align-items: flex-start; }
   .admin-tabs { flex-wrap: wrap; }
   .admin-tabs button { flex: 1 0 30%; }
+  /* Two key figures per row on a phone */
+  .admin-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .admin-tile-value { font-size: 1.35rem; }
+  .admin-range button { font-size: .9rem; }
 }
 
 /* Reports tab */

@@ -6,6 +6,8 @@
   const t = (key, options) => i18n()?.t(key, options) ?? key;
   let shown = null;
   let appeal = undefined; // undefined: not loaded; null: none sent yet
+  let sending = false; // a message is on its way; the refresh waits
+  let renders = 0; // a refresh that started before the appeal was shown again is out of date
 
   // The API HTML-encodes the admin's message and party titles; decode them and only ever insert them as text.
   function decode(value) {
@@ -25,7 +27,7 @@
     await i18n()?.ready();
     i18n()?.onChange(() => {
       if (shown) render(shown);
-      if (appeal !== undefined) renderAppeal();
+      if (appeal !== undefined) renderAppeal(true);
     });
     const signedIn = await window.authService.init({ requireLogin: true, redirectTo: "/suspended/suspended.html" });
     if (!signedIn) return;
@@ -36,6 +38,21 @@
       i18n()?.bind($("suspendedLead"), "auth.suspended.loadFailed");
       return;
     }
+    // The team's answers appear while the page is open.
+    window.partyhubTicketRefresh({
+      active: () => appeal != null && !sending,
+      refresh: async () => {
+        const before = renders;
+        const response = await window.authService.apiCall("/api/support/appeal", { authRequired: true });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (renders !== before || sending || !data.suspended || !data.appeal) return;
+        if (window.partyhubTicketVersion(data.appeal) !== window.partyhubTicketVersion(appeal)) {
+          appeal = data.appeal;
+          renderAppeal();
+        }
+      },
+    });
     // Timers pause while a device sleeps, so also check when the page is looked at again.
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && timer !== null) refresh();
@@ -143,7 +160,8 @@
     }
   }
 
-  function renderAppeal() {
+  function renderAppeal(force = false) {
+    renders += 1;
     $("appealBox").hidden = false;
     $("appealError").textContent = "";
     const sent = appeal != null;
@@ -160,7 +178,7 @@
     const status = label("ticketStatus", appeal.status, appeal.status);
     $("appealStatus").textContent = appeal.status === "CLOSED"
       ? t("auth.suspended.appeal.closedNote") : t("auth.suspended.appeal.status", { status });
-    $("appealConversation").replaceChildren(...appeal.conversation.map((message) => {
+    window.partyhubConversation($("appealConversation"), appeal.id, appeal.conversation, (message) => {
       const item = document.createElement("li");
       item.className = message.fromTeam ? "from-team" : "from-user";
       const author = document.createElement("p");
@@ -171,7 +189,7 @@
       body.textContent = decode(message.body);
       item.append(author, body);
       return item;
-    }));
+    }, force);
   }
 
   async function sendAppeal(event) {
@@ -186,6 +204,7 @@
     field.removeAttribute("aria-invalid");
     const button = $("appealSend");
     button.disabled = true;
+    sending = true;
     try {
       const url = appeal ? `/api/support/tickets/${appeal.id}/messages` : "/api/support/appeal";
       const response = await window.authService.apiCall(url, {
@@ -210,6 +229,7 @@
     } catch (error) {
       $("appealError").textContent = t("auth.suspended.appeal.sendFailed");
     } finally {
+      sending = false;
       button.disabled = false;
     }
   }
