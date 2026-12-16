@@ -547,10 +547,41 @@ body {
 .crop-tools { display: flex; align-items: center; gap: .6rem; margin-block: .75rem .4rem; }
 #coverZoom, #coverAngle { flex: 1; width: 0; min-width: 2rem; padding: 0; accent-color: #e82761; cursor: pointer; }
 #zoomValue { font-variant-numeric: tabular-nums; min-width: 3em; }
-#autoCrop, #turnLeft, #turnRight { border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit; padding: .4rem .8rem; cursor: pointer; }
+#turnLeft, #turnRight { border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit; padding: .4rem .8rem; cursor: pointer; }
 
 #turnLeft, #turnRight { white-space: nowrap; padding-inline: .5rem; }
 #angleValue { min-width: 2.5rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) {
   .crop-tools { gap: .3rem; font-size: .85rem; }
 }
+
+.crop-modes, .crop-actions {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .88rem;
+}
+.crop-modes {
+  margin-bottom: .65rem;
+  padding: .22rem;
+  border-radius: .8rem;
+  background: #9286a921;
+}
+.crop-modes button, .crop-actions button {
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: .6rem;
+  min-height: 2.4rem;
+  padding: .3rem .55rem;
+}
+.crop-modes button { flex: 1; padding-inline: .1rem; }
+.crop-modes button[aria-pressed="true"] { background: #c71951; color: white; }
+.crop-actions { margin-top: .2rem; border-bottom: 1px solid #9286a940; }
+.crop-actions button:not(:disabled):hover { background: #9286a91c; }
+.crop-actions button:disabled, .crop-modes button:disabled { opacity: .48; cursor: default; }
+#centerCrop { margin-left: auto; }
+#cropHelp { display: block; margin-top: .7rem; line-height: 1.45; }

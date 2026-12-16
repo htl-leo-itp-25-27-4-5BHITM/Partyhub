@@ -26,11 +26,79 @@ document.addEventListener("DOMContentLoaded", async () => {
   const zoom = document.getElementById("coverZoom");
   const angle = document.getElementById("coverAngle");
   const auto = document.getElementById("autoCrop");
-  let crop, suggestion, drag, currentPhoto;
+  const original = document.getElementById("originalCrop");
+  const manual = document.getElementById("manualCrop");
+  const undo = document.getElementById("undoCrop");
+  const redo = document.getElementById("redoCrop");
+  const neutral = { x: .5, y: .5, zoom: 1, rotation: 0 };
+  const history = [], future = [];
+  let crop, suggestion, drag, currentPhoto, personal, activeMode, slider;
+  let revision = 0;
   let cropChanged = false;
   let tilt = 0;
 
-  function renderCrop(next, manual = false) {
+  function selectMode(mode) {
+    activeMode = mode;
+    for (const button of [auto, original, manual]) {
+      button.setAttribute("aria-pressed", String(mode === button));
+    }
+    undo.disabled = !history.length;
+    redo.disabled = !future.length;
+  }
+
+  function snapshot() {
+    return {
+      crop, personal, activeMode,
+      cropChanged: cropChanged || currentPhoto !== existingCover,
+      status: auto.disabled ? "" : focusStatus.textContent
+    };
+  }
+
+  function remember() {
+    revision++;
+    history.push(snapshot());
+    if (history.length > 50) history.shift();
+    future.length = 0;
+  }
+
+  function restore(from, to) {
+    if (!from.length) return;
+    revision++;
+    slider = null;
+    to.push(snapshot());
+    const state = from.pop();
+    personal = state.personal;
+    cropChanged = state.cropChanged;
+    selectMode(state.activeMode);
+    renderCrop(state.crop);
+    focusStatus.textContent = state.status;
+  }
+
+  undo.addEventListener("click", () => restore(history, future));
+  redo.addEventListener("click", () => restore(future, history));
+
+  function switchCrop(mode, next) {
+    slider = null;
+    if (activeMode !== mode || crop !== next) remember();
+    else revision++;
+    selectMode(mode);
+    cropChanged = true;
+    renderCrop(next);
+    focusStatus.textContent = mode === original ? "Centered · No added zoom or rotation" :
+      mode === manual ? "Custom crop" : next.rotation ? "Auto crop applied · Rotated " + next.rotation + "°" : "Auto crop applied";
+  }
+
+  original.addEventListener("click", () => switchCrop(original, neutral));
+  manual.addEventListener("click", () => {
+    switchCrop(manual, personal ?? crop);
+    personal = crop;
+  });
+  document.getElementById("centerCrop").addEventListener("click", () => {
+    remember();
+    renderCrop({ ...crop, x: .5, y: .5 }, true);
+  });
+
+  function renderCrop(next, edited = false) {
     crop = next;
     const degrees = next.rotation || 0;
     const fine = degrees - 90 * Math.round(degrees / 90);
@@ -40,7 +108,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     zoom.value = String(next.zoom);
     document.getElementById("zoomValue").textContent = next.zoom.toFixed(2) + "×";
     window.applyImageFocus(coverPreview, next);
-    if (manual) {
+    if (edited) {
+      personal = next;
+      selectMode(manual);
       cropChanged = true;
       focusStatus.textContent = "Custom crop";
     }
@@ -60,8 +130,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     const rotation = ((degrees + 540) % 360) - 180;
     renderCrop({ ...crop, rotation }, true);
   }
-  document.getElementById("turnLeft").addEventListener("click", () => rotate((crop.rotation || 0) - 90));
-  document.getElementById("turnRight").addEventListener("click", () => rotate((crop.rotation || 0) + 90));
+  for (const [id, delta] of [["turnLeft", -90], ["turnRight", 90]]) {
+    document.getElementById(id).addEventListener("click", () => {
+      remember();
+      rotate((crop.rotation || 0) + delta);
+    });
+  }
+  for (const control of [zoom, angle]) {
+    control.addEventListener("input", () => {
+      if (slider !== control) remember();
+      slider = control;
+    });
+    for (const event of ["change", "blur", "pointerup", "pointercancel"]) {
+      control.addEventListener(event, () => { slider = null; });
+    }
+  }
   angle.addEventListener("input", () => {
     rotate((crop.rotation || 0) - tilt + Number(angle.value));
   });
@@ -72,13 +155,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     drag = { start: bounds(), x: event.clientX, y: event.clientY, id: event.pointerId };
   });
   frame.addEventListener("pointermove", event => {
-    if (drag?.id === event.pointerId) pan(drag.start, event.clientX - drag.x, event.clientY - drag.y);
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < 4) return;
+      remember();
+      drag.moved = true;
+    }
+    pan(drag.start, dx, dy);
+  });
+  frame.addEventListener("pointerup", event => {
+    if (drag?.id !== event.pointerId || drag.moved) return;
+    const rect = frame.getBoundingClientRect();
+    const dx = event.clientX - rect.left - rect.width / 2;
+    const dy = event.clientY - rect.top - rect.height / 2;
+    const b = drag.start;
+    const x = b.clamp(b.x + (b.c * dx + b.s * dy) / b.width, 0);
+    const y = b.clamp(b.y + (b.c * dy - b.s * dx) / b.height, 0);
+    // Add only enough zoom to center the tapped point, within the slider limit.
+    const factor = Math.max(1, b.halfX / Math.min(x, 1 - x), b.halfY / Math.min(y, 1 - y));
+    remember();
+    renderCrop({ ...crop, x, y, zoom: Math.min(3, Math.ceil(crop.zoom * factor * 100) / 100) }, true);
   });
   frame.addEventListener("lostpointercapture", () => { drag = null; });
   frame.addEventListener("keydown", event => {
     const delta = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key];
     if (!crop || !delta) return;
     event.preventDefault();
+    remember();
     pan(bounds(), ...delta);
   });
   zoom.addEventListener("input", () => renderCrop({ ...crop, zoom: Number(zoom.value) }, true));
@@ -87,7 +191,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const request = new AbortController();
     focusRequest = request;
     auto.disabled = true;
-    focusStatus.textContent = "Adjusting preview with AI…";
+    const requestedAt = revision;
+    if (!cropChanged) focusStatus.textContent = "Adjusting preview with AI…";
     try {
       const body = new FormData();
       body.append("cover", file);
@@ -98,24 +203,28 @@ document.addEventListener("DOMContentLoaded", async () => {
       const next = await response.json();
       if (request.signal.aborted) return;
       suggestion = next;
-      if (!cropChanged) {
+      if (requestedAt !== revision) return;
+      if (file === existingCover || cropChanged) {
+        switchCrop(auto, next);
+      } else {
         renderCrop(next);
-        cropChanged = file === existingCover;
-        focusStatus.textContent = crop.rotation ? "Auto crop applied · Rotated " + crop.rotation + "°" : "Auto crop applied";
+        selectMode(auto);
+        cropChanged = true;
+        focusStatus.textContent = next.rotation ? "Auto crop applied · Rotated " + next.rotation + "°" : "Auto crop applied";
       }
     } catch {
-      if (!request.signal.aborted && !cropChanged) focusStatus.textContent = "Auto crop unavailable. Adjust manually.";
+      if (!request.signal.aborted && requestedAt === revision) {
+        if (file !== existingCover) cropChanged = true;
+        focusStatus.textContent = "Auto crop unavailable. Adjust manually.";
+      }
     } finally {
       if (!request.signal.aborted) auto.disabled = false;
     }
   }
 
   auto.addEventListener("click", () => {
-    cropChanged = false;
     if (!suggestion) return suggestCrop(currentPhoto);
-    renderCrop(suggestion);
-    cropChanged = currentPhoto === existingCover;
-    focusStatus.textContent = crop.rotation ? "Auto crop applied · Rotated " + crop.rotation + "°" : "Auto crop applied";
+    switchCrop(auto, suggestion);
   });
 
   async function showCoverPreview(file) {
@@ -123,7 +232,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     coverPreview.focusObserver?.disconnect();
     editor.hidden = true;
     auto.disabled = false;
-    crop = suggestion = drag = null;
+    crop = suggestion = drag = personal = slider = null;
+    history.length = future.length = 0;
+    revision++;
     cropChanged = false;
     currentPhoto = file;
     focusStatus.textContent = "";
@@ -143,7 +254,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (url !== coverPreviewUrl) return;
     editor.hidden = false;
-    renderCrop(file === existingCover ? existingFocus : { x: .5, y: .5, zoom: 1 });
+    if (file === existingCover) personal = existingFocus;
+    selectMode(personal ? manual : original);
+    renderCrop(personal ?? neutral);
     if (file !== existingCover) await suggestCrop(file);
   }
 
