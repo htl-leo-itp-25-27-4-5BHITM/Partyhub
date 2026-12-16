@@ -849,8 +849,8 @@
         const text = el("span", null, label);
         // The outermost dates stay inside the chart instead of being centred on its edge.
         const center = ((i + 0.5) / points.length) * width;
-        if (center - widest / 2 < 0) text.classList.add("admin-date-start");
-        else if (center + widest / 2 > width) text.classList.add("admin-date-end");
+        if (center - widest / 2 < 0) cell.classList.add("admin-date-start");
+        else if (center + widest / 2 > width) cell.classList.add("admin-date-end");
         cell.append(text);
       }
       return cell;
