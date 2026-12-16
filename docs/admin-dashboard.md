@@ -47,7 +47,8 @@ current access token expires (a few minutes).
 - **Users, Parties:** everything that exists now, including private accounts and parties. Admin accounts are not users.
 - **Guests:** different people who joined a party that is not over; below it the number of sign-ups. Someone who joined
   three parties is one guest and three sign-ups. Without an end time a party is over 12 hours after its start.
-- **Parties created, Joins:** in the selected range including all of today. A guest counts once per party and range, even
+- **Parties created, Joins:** in the selected range including all of today. The chart shows them per day or week; its
+  legend repeats the two totals. A guest counts once per party and range, even
   after leaving again.
 - Deleted and canceled parties are not included anywhere, so past figures can become smaller.
 - All figures of the overview are from the moment shown above them. "–" means the figure is unknown, not zero.
@@ -88,8 +89,9 @@ first, the longest waiting at the top, then answered ones; filter by status (inc
 detail admins reply, mark a ticket as in progress, close it or reopen it. Users see replies as from the
 "PartyHub team", never the account name; they get a notification when the team starts working on, answers or closes a ticket, and the ticket shows its
 progress (sent → in progress → answered → closed). Every
-reply and status change is in the audit log (target "Ticket"). The overview tile **Tickets waiting** counts open and
-in-progress tickets.
+reply and status change is in the audit log (target "Ticket"). The overview tile **Tickets waiting** counts open
+tickets, i.e. those waiting for the team's answer: the same number as on the **Tickets** tab, and it follows it while
+the page is open. Tickets in progress already have an admin and are not counted.
 
 Limits: 5 tickets that are not closed per user, 10 new tickets in 24 hours, 100 messages per ticket, 2000 characters
 per message, no HTML. Deleting an account deletes its tickets.

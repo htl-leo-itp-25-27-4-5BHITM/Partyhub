@@ -234,7 +234,7 @@
       "activeGuests": "Gostje",
       "activeGuestsHint": "{{joins}} za trenutne in prihajajoče zabave",
       "waitingTickets": "Zahtevki v čakanju",
-      "waitingTicketsHint": "Odprti ali v obdelavi"
+      "waitingTicketsHint": "Čakajo na odgovor ekipe"
     },
     "series": {
       "week": "Teden od {{date}}: {{parties}}, {{joins}}",

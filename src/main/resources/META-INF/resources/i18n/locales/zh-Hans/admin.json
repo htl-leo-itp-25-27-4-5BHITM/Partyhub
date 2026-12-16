@@ -207,7 +207,7 @@
       "activeGuests": "宾客",
       "activeGuestsHint": "当前及即将举行的派对共 {{joins}}",
       "waitingTickets": "待处理工单",
-      "waitingTicketsHint": "未处理或处理中"
+      "waitingTicketsHint": "等待团队回复"
     },
     "series": {
       "week": "{{date}} 这一周：{{parties}}，{{joins}}",

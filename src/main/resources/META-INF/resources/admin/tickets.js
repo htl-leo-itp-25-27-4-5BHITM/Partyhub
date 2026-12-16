@@ -45,7 +45,8 @@
         const result = await call("GET", `?${params}`);
         if (current !== state.request) return;
         renderList(result);
-        if (!quiet) setStatus(result.total === 0 ? t("admin.status.noTickets") : null);
+        if (result.total === 0) $("ticketResults").replaceChildren(el("li", "admin-empty", t("admin.status.noTickets")));
+        if (!quiet) setStatus(null);
       } catch (error) {
         if (current === state.request && !quiet) setStatus(failure(error));
       }
@@ -64,7 +65,11 @@
           : formatDateTime(ticket.lastActivityAt);
         entry.append(chip, el("span", null, ticket.subject ? `${categoryLabel(ticket.category)} · ${decode(ticket.subject)}` : categoryLabel(ticket.category)), document.createElement("br"),
           el("span", "admin-meta", t("admin.tickets.entryMeta", { handle: decode(ticket.userHandle), messages: messages(ticket.messages), time })));
-        entry.addEventListener("click", () => show(ticket.id));
+        entry.addEventListener("click", async () => {
+          await show(ticket.id);
+          // On a narrow screen the ticket is below the list.
+          if (window.matchMedia("(max-width: 720px)").matches) $("ticketDetail").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
         li.append(entry);
         return li;
       }));

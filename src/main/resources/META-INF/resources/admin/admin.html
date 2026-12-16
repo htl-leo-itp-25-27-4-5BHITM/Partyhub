@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=5c466e8b48"></script>
+    <script src="/i18n/boot.generated.js?v=3cb209a0ea"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -16,15 +16,15 @@
     <link rel="stylesheet" href="../global.css" />
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./admin.css?v=20261216-scale2" />
+    <link rel="stylesheet" href="./admin.css?v=20261216-polish" />
 
     <script src="../auth-service.js?v=20261214-admin-action" defer></script>
     <script src="../route-guard.js?v=20261209-admin" defer></script>
     <script src="./account-settings.js?v=20261214-devices" defer></script>
     <script src="../ticket-live.js?v=20261216-live" defer></script>
-    <script src="./tickets.js?v=20261216-live" defer></script>
-    <script src="./ticket-alerts.js?v=20261216-alerts" defer></script>
-    <script src="./admin.js?v=20261216-scale2" defer></script>
+    <script src="./tickets.js?v=20261216-polish" defer></script>
+    <script src="./ticket-alerts.js?v=20261216-polish" defer></script>
+    <script src="./admin.js?v=20261216-polish" defer></script>
   </head>
 
   <body class="admin-page" data-admin-required>
@@ -64,14 +64,14 @@
           <button type="button" role="radio" data-range="6m" aria-checked="false" data-i18n="admin.page.n6Months">6 months</button>
         </div>
 
-        <p class="admin-meta"><span id="overviewTime"></span> <span data-i18n="admin.overview.deletedNote">Deleted and canceled parties are not included.</span></p>
+        <p class="admin-meta admin-overview-note"><span id="overviewTime"></span> <span data-i18n="admin.overview.deletedNote">Deleted and canceled parties are not included.</span></p>
         <div class="admin-tiles" id="tiles" aria-label="Key figures" data-i18n-attr="aria-label:admin.page.keyFigures"></div>
 
         <section class="admin-card" aria-labelledby="seriesTitle">
           <h2 class="admin-card-title" id="seriesTitle" data-i18n="admin.page.partiesCreatedAndJoins">Parties created and joins</h2>
           <div class="admin-legend">
-            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-parties"></span><span data-i18n="admin.page.partiesCreated">Parties created</span></span>
-            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-joins"></span><span data-i18n="admin.page.joins">Joins</span></span>
+            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-parties"></span><span data-i18n="admin.page.partiesCreated">Parties created</span><strong class="admin-legend-total" id="legendParties"></strong></span>
+            <span class="admin-legend-item"><span class="admin-swatch admin-swatch-joins"></span><span data-i18n="admin.page.joins">Joins</span><strong class="admin-legend-total" id="legendJoins"></strong></span>
           </div>
           <div class="admin-series" id="series" role="img" aria-label="Parties created and joins over time" data-i18n-attr="aria-label:admin.page.partiesOverTime"></div>
         </section>

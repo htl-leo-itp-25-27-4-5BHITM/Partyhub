@@ -397,12 +397,14 @@ class SupportTicketTest extends TestBase {
         long question = ticketAt(alice, SupportCategory.QUESTION, "A question", LocalDateTime.now(), TicketStatus.OPEN);
         long answered = ticketAt(alice, SupportCategory.QUESTION, "Answered question", LocalDateTime.now(), TicketStatus.OPEN);
         teamReplies(answered, "Done");
+        ticketAt(alice, SupportCategory.PROBLEM, "Someone works on it", LocalDateTime.now(), TicketStatus.IN_PROGRESS);
 
         given().get("/api/admin/tickets/" + appeal).then().statusCode(200)
                 .body("ticket.category", is("APPEAL")).body("user.suspended", is(true))
                 .body("suspension.active", is(true)).body("suspension.category", is("SPAM"))
                 .body("suspension.durationLabel", is("7 days"));
         given().get("/api/admin/stats/dashboard").then().statusCode(200)
+                // The appeal and the open question; answered and in-progress tickets are not waiting for the team.
                 .body("overview.totals.waitingTickets", is((int) waitingBefore + 2));
         assertNotEquals(question, appeal);
     }

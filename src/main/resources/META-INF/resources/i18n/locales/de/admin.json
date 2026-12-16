@@ -216,7 +216,7 @@
       "activeGuests": "Gäste",
       "activeGuestsHint": "{{joins}} für laufende und kommende Partys",
       "waitingTickets": "Offene Tickets",
-      "waitingTicketsHint": "Offen oder in Bearbeitung"
+      "waitingTicketsHint": "Warten auf eine Antwort vom Team"
     },
     "series": {
       "week": "Woche ab {{date}}: {{parties}}, {{joins}}",

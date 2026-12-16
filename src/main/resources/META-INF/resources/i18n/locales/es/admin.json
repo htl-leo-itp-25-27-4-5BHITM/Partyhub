@@ -225,7 +225,7 @@
       "activeGuests": "Invitados",
       "activeGuestsHint": "{{joins}} en fiestas actuales y próximas",
       "waitingTickets": "Tickets pendientes",
-      "waitingTicketsHint": "Abiertos o en curso"
+      "waitingTicketsHint": "Esperando respuesta del equipo"
     },
     "series": {
       "week": "Semana del {{date}}: {{parties}}, {{joins}}",

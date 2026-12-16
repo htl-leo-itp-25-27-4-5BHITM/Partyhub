@@ -78,6 +78,9 @@
       badge.hidden = open === 0;
       $("ticketBadgeCount").textContent = formatNumber(open);
       $("ticketBadgeLabel").textContent = t("admin.ticketAlerts.waiting", { amount: formatNumber(open) });
+      // The overview tile counts the same tickets; keep it in step between overview loads.
+      const tile = document.querySelector('[data-tile="waitingTickets"] .admin-tile-value');
+      if (tile && last) tile.textContent = formatNumber(open);
       const title = document.title.replace(/^\(\d+\) /, "");
       document.title = open > 0 ? `(${open}) ${title}` : title;
     }

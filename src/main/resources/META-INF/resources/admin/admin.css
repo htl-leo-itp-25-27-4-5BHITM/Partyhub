@@ -86,7 +86,7 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
   outline-offset: 2px;
 }
 
-.admin-main { max-inline-size: 1200px; margin: 0 auto; padding: 16px 20px 48px; }
+.admin-main { max-inline-size: 1200px; margin: 0 auto; padding: 8px 20px 48px; }
 .admin-status { min-block-size: 1.2em; margin: 0 0 8px; color: var(--admin-muted); }
 
 .admin-tiles {
@@ -166,6 +166,7 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 16px;
+  align-items: start;
 }
 
 .admin-rank { margin: 0; padding-inline-start: 1.4em; }
@@ -180,6 +181,7 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 
 .admin-search input {
   flex: 1;
+  min-inline-size: 0;
   min-block-size: 40px;
   padding: 0 12px;
   border: 1px solid var(--admin-border);
@@ -276,6 +278,8 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 }
 
 .admin-report-item { padding: 10px 0; border-block-end: 1px solid var(--admin-border); }
+.admin-report-item > .admin-meta { margin: 2px 0 0; }
+.admin-audit-title { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .admin-report-item:last-child { border-block-end: none; }
 .admin-report-text { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin-priority { margin-inline-end: 8px; font-weight: 600; }
@@ -354,3 +358,23 @@ body[data-admin-required]:not([data-admin-ready]) { visibility: hidden; }
 
 .admin-toggle[aria-pressed="true"] { border-color: var(--admin-accent); color: var(--admin-accent); }
 .admin-toggle[aria-pressed="true"]::before { content: "✓ "; }
+
+/* Overview: the "as of" line belongs to the tiles below it */
+.admin-overview-note { margin: 0 0 10px; }
+.admin-range { margin-block-end: 12px; }
+
+/* Chart legend with the range's totals */
+.admin-legend-total { margin-inline-start: 6px; color: var(--admin-ink); }
+.admin-bar.admin-bar-empty { min-block-size: 0; }
+
+/* The message of an empty list, where the entries would be */
+.admin-empty {
+  padding: 14px 16px;
+  border: 1px dashed var(--admin-border);
+  border-radius: 12px;
+  color: var(--admin-muted);
+  font-size: .9rem;
+  list-style: none;
+}
+.admin-audit .admin-empty { border: none; padding-inline: 0; }
+.admin-pager[hidden] { display: none; }
