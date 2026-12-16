@@ -386,6 +386,7 @@ public class PartyResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         return Response.ok(photo.imageBytes, photo.contentType)
+                .header("X-Focus-Rotation", photo.focus == null ? 0 : photo.focus.rotation())
                 .header("X-Focus-Zoom", photo.focus == null ? 1 : photo.focus.zoom())
                 .header("X-Focus-X", photo.focus == null ? 0.5 : photo.focus.x())
                 .header("X-Focus-Y", photo.focus == null ? 0.5 : photo.focus.y())

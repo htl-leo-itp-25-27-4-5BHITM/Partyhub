@@ -19,10 +19,12 @@ class ImageFocusServiceTest {
     }
 
     @Test
-    void framesMultipleFacesAndIgnoresLowScores() {
-        var scores = FloatBuffer.wrap(new float[]{0, .95f, 0, .99f, .8f, .2f});
-        var boxes = FloatBuffer.wrap(new float[]{.125f,.25f,.25f,.5f, .5f,.25f,.625f,.5f, 0,0,1,1});
-        assertEquals(new ImageFocus(.375, .375, 1.4), FaceFocus.group(scores, boxes, 1));
+    void framesMultipleFacesWithoutStraighteningConflictingTilts() {
+        var first = new FaceFocus.Face(.1875, .375, .125, .25, 12, .95);
+        var second = new FaceFocus.Face(.5625, .375, .125, .25, -7, .93);
+        assertEquals(new ImageFocus(.375, .375, 1.4), FaceFocus.group(java.util.List.of(first, second), 0, 1, 1));
+        assertEquals(new ImageFocus(.375, .8125, 1.4, 78), FaceFocus.group(java.util.List.of(first), 90, 1, 1));
+        assertFalse(new ImageFocus(.5, .5, 1, 181).valid());
         assertEquals(1, ImageFocusService.zoom(.9, .8, .5, .88));
         assertFalse(new ImageFocus(.5, .5, 4).valid());
     }

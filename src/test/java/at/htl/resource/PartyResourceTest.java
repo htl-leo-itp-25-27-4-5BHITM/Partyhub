@@ -97,7 +97,7 @@ public class PartyResourceTest extends TestBase {
         try {
             for (int zoom : new int[]{4, 2}) {
                 String crop = """
-                        {"x":0.3,"y":0.6,"zoom":%d}
+                        {"x":0.3,"y":0.6,"zoom":%d,"rotation":-87}
                         """.formatted(zoom);
                 given().multiPart("party", party, "application/json")
                         .multiPart("cover", file, "image/jpeg")
@@ -107,7 +107,8 @@ public class PartyResourceTest extends TestBase {
             }
             given().when().get("/api/parties/{id}/cover", testPartyId)
                     .then().statusCode(200).header("X-Focus-X", "0.3")
-                    .header("X-Focus-Y", "0.6").header("X-Focus-Zoom", "2.0");
+                    .header("X-Focus-Y", "0.6").header("X-Focus-Zoom", "2.0")
+                    .header("X-Focus-Rotation", "-87");
         } finally {
             entityManager.createQuery("DELETE FROM PartyCoverPhoto WHERE partyId = :id")
                     .setParameter("id", testPartyId).executeUpdate();

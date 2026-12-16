@@ -24,12 +24,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   const editor = document.getElementById("coverEditor");
   const frame = document.getElementById("coverFrame");
   const zoom = document.getElementById("coverZoom");
+  const angle = document.getElementById("coverAngle");
   const auto = document.getElementById("autoCrop");
   let crop, suggestion, drag, currentPhoto;
   let cropChanged = false;
+  let tilt = 0;
 
   function renderCrop(next, manual = false) {
     crop = next;
+    const degrees = next.rotation || 0;
+    const fine = degrees - 90 * Math.round(degrees / 90);
+    tilt = fine === -45 && angle.value === "45" ? 45 : fine;
+    angle.value = String(tilt);
+    document.getElementById("angleValue").textContent = angle.value + "°";
     zoom.value = String(next.zoom);
     document.getElementById("zoomValue").textContent = next.zoom.toFixed(2) + "×";
     window.applyImageFocus(coverPreview, next);
@@ -40,19 +47,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function bounds() {
-    const w = frame.clientWidth, h = frame.clientHeight;
-    const scale = Math.max(w / coverPreview.naturalWidth, h / coverPreview.naturalHeight) * crop.zoom;
-    const width = coverPreview.naturalWidth * scale, height = coverPreview.naturalHeight * scale;
-    const halfX = w / (2 * width), halfY = h / (2 * height);
-    const clamp = (point, half) => Math.min(1 - half, Math.max(half, point));
-    return { width, height, halfX, halfY, x: clamp(crop.x, halfX), y: clamp(crop.y, halfY), clamp };
+    return window.cropGeometry(coverPreview, crop);
   }
 
   function pan(start, dx, dy) {
-    const x = start.clamp(start.x - dx / start.width, start.halfX);
-    const y = start.clamp(start.y - dy / start.height, start.halfY);
-    renderCrop({ x, y, zoom: crop.zoom }, true);
+    const x = start.clamp(start.x - (start.c * dx + start.s * dy) / start.width, start.halfX);
+    const y = start.clamp(start.y - (start.c * dy - start.s * dx) / start.height, start.halfY);
+    renderCrop({ ...crop, x, y }, true);
   }
+
+  function rotate(degrees) {
+    const rotation = ((degrees + 540) % 360) - 180;
+    renderCrop({ ...crop, rotation }, true);
+  }
+  document.getElementById("turnLeft").addEventListener("click", () => rotate((crop.rotation || 0) - 90));
+  document.getElementById("turnRight").addEventListener("click", () => rotate((crop.rotation || 0) + 90));
+  angle.addEventListener("input", () => {
+    rotate((crop.rotation || 0) - tilt + Number(angle.value));
+  });
 
   frame.addEventListener("pointerdown", event => {
     if (!crop || !event.isPrimary || event.button !== 0) return;
@@ -89,7 +101,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!cropChanged) {
         renderCrop(next);
         cropChanged = file === existingCover;
-        focusStatus.textContent = "Auto crop applied";
+        focusStatus.textContent = crop.rotation ? "Auto crop applied · Rotated " + crop.rotation + "°" : "Auto crop applied";
       }
     } catch {
       if (!request.signal.aborted && !cropChanged) focusStatus.textContent = "Auto crop unavailable. Adjust manually.";
@@ -103,7 +115,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!suggestion) return suggestCrop(currentPhoto);
     renderCrop(suggestion);
     cropChanged = currentPhoto === existingCover;
-    focusStatus.textContent = "Auto crop applied";
+    focusStatus.textContent = crop.rotation ? "Auto crop applied · Rotated " + crop.rotation + "°" : "Auto crop applied";
   });
 
   async function showCoverPreview(file) {

@@ -52,7 +52,7 @@ public class ImageFocusService {
             if (!faceUnavailable) {
                 try {
                     if (faces == null) faces = new FaceFocus(env);
-                    ImageFocus group = faces.detect(env, upright, aspect);
+                    ImageFocus group = faces.detect(env, upright, aspect * frameAspect, frameAspect);
                     if (group != null) return group;
                 } catch (Exception e) {
                     faceUnavailable = faces == null;

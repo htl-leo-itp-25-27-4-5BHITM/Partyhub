@@ -545,6 +545,12 @@ body {
 #coverFrame:focus-visible { outline: 3px solid #ff2e63; outline-offset: 3px; }
 #coverFrame img { display: block; width: 100%; height: 100%; pointer-events: none; }
 .crop-tools { display: flex; align-items: center; gap: .6rem; margin-block: .75rem .4rem; }
-#coverZoom { flex: 1; width: 0; min-width: 2rem; padding: 0; accent-color: #e82761; cursor: pointer; }
+#coverZoom, #coverAngle { flex: 1; width: 0; min-width: 2rem; padding: 0; accent-color: #e82761; cursor: pointer; }
 #zoomValue { font-variant-numeric: tabular-nums; min-width: 3em; }
-#autoCrop { border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit; padding: .4rem .8rem; cursor: pointer; }
+#autoCrop, #turnLeft, #turnRight { border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit; padding: .4rem .8rem; cursor: pointer; }
+
+#turnLeft, #turnRight { white-space: nowrap; padding-inline: .5rem; }
+#angleValue { min-width: 2.5rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) {
+  .crop-tools { gap: .3rem; font-size: .85rem; }
+}

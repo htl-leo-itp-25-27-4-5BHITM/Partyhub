@@ -348,6 +348,16 @@ function showModalImage(modalImage, mediaId, index) {
   showModalDetails(currentMediaList[index]);
   modalImage.alt = `Party photo ${index + 1}`;
   modalImage.removeAttribute('src');
+  const rotation = currentMediaList[index]?.focus?.rotation || 0;
+  modalImage.style.transform = "";
+  modalImage.onload = () => {
+    if (!rotation) return;
+    const c = Math.abs(Math.cos(rotation * Math.PI / 180));
+    const s = Math.abs(Math.sin(rotation * Math.PI / 180));
+    const { clientWidth: w, clientHeight: h } = modalImage;
+    const fit = Math.min(w / (c * w + s * h), h / (s * w + c * h));
+    modalImage.style.transform = `rotate(${rotation}deg) scale(${fit})`;
+  };
   loadMediaImage(mediaId)
     .then(url => {
       // Ignore late responses after the user moved on to another image
