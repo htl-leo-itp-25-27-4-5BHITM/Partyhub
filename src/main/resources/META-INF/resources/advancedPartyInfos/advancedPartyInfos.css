@@ -420,6 +420,16 @@ body {
   font-size: 0.88rem;
 }
 
+/* Guests of a private party without an invitation, under the invited members */
+.invited-subheading {
+  padding: 12px 2px 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .invited-name {
   min-inline-size: 0;
   overflow-wrap: anywhere;
