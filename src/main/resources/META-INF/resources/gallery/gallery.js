@@ -204,6 +204,7 @@ function displayGallery(mediaList) {
     const img = document.createElement('img');
     img.alt = `Party photo ${index + 1}`;
     img.loading = 'lazy';
+    img.onload = () => window.applyImageFocus(img, media.focus);
 
     const showUnavailable = () => {
       const unavailable = document.createElement('span');

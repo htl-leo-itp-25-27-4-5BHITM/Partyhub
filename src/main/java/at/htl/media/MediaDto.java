@@ -9,5 +9,5 @@ import java.time.LocalDateTime;
  */
 public record MediaDto(Long id, Long partyId, boolean canDelete,
                        Long uploaderId, String uploaderHandle, String uploaderDisplayName,
-                       LocalDateTime uploadedAt) {
+                       LocalDateTime uploadedAt, ImageFocus focus) {
 }

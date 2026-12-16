@@ -17,6 +17,10 @@ window.loadPartyCover = async function (image, party) {
       image.src = url;
       await image.decode();
       image.hidden = false;
+      window.applyImageFocus(image, {
+        x: Number(response.headers.get("X-Focus-X") ?? 0.5),
+        y: Number(response.headers.get("X-Focus-Y") ?? 0.5)
+      });
     } finally {
       URL.revokeObjectURL(url);
     }

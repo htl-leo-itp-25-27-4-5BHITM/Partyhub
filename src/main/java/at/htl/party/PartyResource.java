@@ -7,6 +7,7 @@ import java.util.Map;
 
 import at.htl.auth.CurrentUserResolver;
 import at.htl.media.FileUploadInput;
+import at.htl.media.ImageFocusService;
 import at.htl.media.ImageType;
 import at.htl.media.MediaRepository;
 import io.quarkus.security.Authenticated;
@@ -35,6 +36,9 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 @ApplicationScoped
 @Path("/api/parties")
 public class PartyResource {
+
+    @Inject
+    ImageFocusService imageFocus;
 
     @Inject
     PartyRepository partyRepository;
@@ -340,6 +344,7 @@ public class PartyResource {
             em.find(Party.class, id, LockModeType.PESSIMISTIC_WRITE);
             photo.partyId = id;
         }
+        photo.focus = imageFocus.analyze(cover.uploadedFile());
         em.merge(photo);
         if (id != null) {
             em.flush();
@@ -361,6 +366,8 @@ public class PartyResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         return Response.ok(photo.imageBytes, photo.contentType)
+                .header("X-Focus-X", photo.focus == null ? 0.5 : photo.focus.x())
+                .header("X-Focus-Y", photo.focus == null ? 0.5 : photo.focus.y())
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Cache-Control", "private, no-store")
                 .build();

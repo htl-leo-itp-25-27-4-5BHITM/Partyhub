@@ -1,5 +1,7 @@
 package at.htl.party;
 
+import at.htl.media.ImageFocus;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -17,6 +19,9 @@ class PartyCoverPhoto {
 
     @Column(name = "image_bytes", nullable = false, columnDefinition = "bytea")
     byte[] imageBytes;
+
+    @Embedded
+    ImageFocus focus;
 
     protected PartyCoverPhoto() {
     }

@@ -43,6 +43,8 @@ public class MediaRepository {
     static final String JOIN_TO_SEE_GALLERY = "Join the party to see the gallery";
 
     @Inject
+    ImageFocusService imageFocus;
+    @Inject
     EntityManager entityManager;
     @Inject
     PartyRepository partyRepository;
@@ -234,7 +236,9 @@ public class MediaRepository {
                 Path target = targetDir.resolve(fileName);
                 Files.move(upload.file().uploadedFile(), target);
                 moved.add(target);
-                created.add(new Media(party, user, partyDir + "/" + fileName));
+                Media item = new Media(party, user, partyDir + "/" + fileName);
+                item.focus = imageFocus.analyze(target);
+                created.add(item);
             }
         } catch (IOException e) {
             logger.errorf("Failed to store gallery upload for party %d: %s", partyId, e.getMessage());
@@ -280,6 +284,6 @@ public class MediaRepository {
                 uploader == null ? null : uploader.getId(),
                 uploader == null ? null : uploader.getDistinctName(),
                 uploader == null ? null : uploader.getDisplayName(),
-                media.getUploadedAt());
+                media.getUploadedAt(), media.focus);
     }
 }

@@ -142,7 +142,7 @@ public class MediaRepositoryTest {
         List<MediaDto> result = mediaRepository.getMediaByParty(party.getId(), null);
 
         assertEquals(List.of(new MediaDto(media.getId(), party.getId(), false,
-                host.getId(), "host", "host", media.getUploadedAt())), result);
+                host.getId(), "host", "host", media.getUploadedAt(), null)), result);
     }
 
     @Test

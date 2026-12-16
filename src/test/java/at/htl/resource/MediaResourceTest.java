@@ -561,6 +561,8 @@ public class MediaResourceTest extends TestBase {
             .when().post("/api/parties/{id}/media/upload", publicPartyId)
             .then()
             .statusCode(200)
+            .body("[0].focus.x", notNullValue())
+            .body("[0].focus.y", notNullValue())
             .body("[0].canDelete", is(true));
     }
 
