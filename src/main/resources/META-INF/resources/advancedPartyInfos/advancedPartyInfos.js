@@ -402,10 +402,31 @@ async function loadInvitedMembers(partyId) {
     }
 
     const invitedMembers = await response.json();
-    renderInvitedMembers(Array.isArray(invitedMembers) ? invitedMembers : []);
+    const invited = Array.isArray(invitedMembers) ? invitedMembers : [];
+    renderInvitedMembers(invited, await loadGuestsWithoutInvitation(partyId, invited));
   } catch (error) {
     console.error("Error loading invited members:", error);
     renderInvitedMembers([]);
+  }
+}
+
+/**
+ * Guests of a private party who have no invitation, e.g. because they joined while the party was still public. They
+ * keep their place, so they are listed too; without them the list would contradict "Leave Party".
+ */
+async function loadGuestsWithoutInvitation(partyId, invited) {
+  try {
+    const response = await window.authService.apiCall(`/api/parties/${encodeURIComponent(partyId)}/joined-members`, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!response.ok) return [];
+    const joined = await response.json();
+    const invitedIds = new Set(invited.map((member) => String(member.userId)));
+    return (Array.isArray(joined) ? joined : []).filter((member) => !invitedIds.has(String(member.userId)));
+  } catch (error) {
+    console.error("Error loading joined members:", error);
+    return [];
   }
 }
 
@@ -434,7 +455,7 @@ async function loadJoinedMembers(partyId) {
   }
 }
 
-function renderInvitedMembers(invitedMembers) {
+function renderInvitedMembers(invitedMembers, otherGuests = []) {
   const list = document.querySelector(".invited-list");
   const toggleText = document.querySelector(".invited-toggle span:first-child");
 
@@ -454,7 +475,6 @@ function renderInvitedMembers(invitedMembers) {
     empty.className = "invited-empty";
     empty.textContent = t("party.details.noInvited");
     list.appendChild(empty);
-    return;
   }
 
   invitedMembers.forEach((member) => {
@@ -470,6 +490,18 @@ function renderInvitedMembers(invitedMembers) {
 
     item.appendChild(createMemberProfileLink(member));
     item.appendChild(status);
+    list.appendChild(item);
+  });
+
+  if (!otherGuests.length) return;
+  const heading = document.createElement("li");
+  heading.className = "invited-subheading";
+  heading.textContent = t("party.details.joinedCount", { count: otherGuests.length });
+  list.appendChild(heading);
+  otherGuests.forEach((member) => {
+    const item = document.createElement("li");
+    item.className = "invited-item joined";
+    item.appendChild(createMemberProfileLink(member));
     list.appendChild(item);
   });
 }
