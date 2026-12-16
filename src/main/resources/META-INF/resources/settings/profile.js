@@ -149,16 +149,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const file = pictureInput.files[0];
     pictureInput.value = "";
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
-      window.settings.toast("Choose a JPEG, PNG, GIF or WebP image.", { error: true });
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      window.settings.toast("The image must be smaller than 5 MB.", { error: true });
-      return;
-    }
     const data = new FormData();
-    data.append("file", file);
+    try {
+      data.append("file", await window.photoUpload.prepare(file));
+    } catch (error) {
+      window.settings.toast(error.message, { error: true });
+      return;
+    }
     const result = await window.settings.api(`/api/users/${user.id}/upload-profile-picture`, { method: "POST", body: data });
     if (!result.ok) {
       const error = await window.settings.readError(result, "The picture could not be uploaded.");

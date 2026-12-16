@@ -31,7 +31,7 @@ class ImageTypeTest {
         Path file = dir.resolve("huge.png");
         ImageIO.write(new BufferedImage(4100, 4100, BufferedImage.TYPE_BYTE_BINARY), "png", file.toFile());
         assertTrue(ImageType.detect(file).isEmpty());
-        Files.write(file, new byte[5 * 1024 * 1024 + 1]);
+        Files.write(file, new byte[20 * 1024 * 1024 + 1]);
         assertTrue(ImageType.detect(file).isEmpty());
     }
 }

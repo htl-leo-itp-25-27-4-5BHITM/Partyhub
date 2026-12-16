@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const coverInput = document.getElementById("partyCover");
   const coverPreview = document.getElementById("partyCoverPreview");
-  const maxCoverSize = 5 * 1024 * 1024;
+  let preparedCover;
   let existingCover;
   let coverPreviewUrl;
 
@@ -59,15 +59,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  coverInput.addEventListener("change", () => {
+  coverInput.addEventListener("change", async () => {
     const file = coverInput.files[0];
-    if (file && (file.size === 0 || file.size > maxCoverSize)) {
+    clearFeedback();
+    showCoverPreview(null);
+    preparedCover = file ? window.photoUpload.prepare(file) : null;
+    if (!file) return showCoverPreview(existingCover);
+    focusStatus.textContent = "Preparing photo…";
+    try {
+      const photo = await preparedCover;
+      if (coverInput.files[0] === file) showCoverPreview(photo);
+    } catch (error) {
+      if (coverInput.files[0] !== file) return;
       coverInput.value = "";
-      showFeedback("Choose an image up to 5 MiB.", "error");
-    } else {
-      clearFeedback();
+      preparedCover = null;
+      showCoverPreview(existingCover);
+      showFeedback(error.message, "error");
     }
-    showCoverPreview(coverInput.files[0] ?? existingCover);
   });
 
   const addressInput = document.getElementById("location_address");
@@ -1407,7 +1415,7 @@ function parseBackendDate(value) {
     console.log("SAVE URL:", url);
     console.log("SAVE METHOD:", method);
 
-    const cover = coverInput.files[0];
+    const cover = await preparedCover;
     const request = { method };
     if (cover) {
       request.body = new FormData();
@@ -1431,7 +1439,7 @@ function parseBackendDate(value) {
         const problem = JSON.parse(responseText);
         message = problem.message || problem.error;
       } catch {}
-      if (cover && response.status === 413) message = "Choose an image up to 5 MiB.";
+      if (cover && response.status === 413) message = "Choose an image up to 20 MiB.";
       if (message) {
         if (cover) {
           currentStep = 1;

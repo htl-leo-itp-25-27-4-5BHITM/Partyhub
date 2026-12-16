@@ -313,8 +313,17 @@ public class MediaResourceTest extends TestBase {
 
     @Test
     @TestSecurity(user = "attendee-sub")
-    void upload_overFiveMebibytes_isRejected() {
-        byte[] big = new byte[5 * 1024 * 1024 + 1];
+    void coverPreview_acceptsMoreThanPreviousFiveMiBLimit() {
+        byte[] photo = java.util.Arrays.copyOf(PNG, 9 * 1024 * 1024);
+        given().multiPart("cover", "large.png", photo, "image/png")
+            .when().post("/api/parties/cover-focus")
+            .then().statusCode(200).body("x", notNullValue()).body("y", notNullValue());
+    }
+
+    @Test
+    @TestSecurity(user = "attendee-sub")
+    void upload_overTwentyMebibytes_isRejected() {
+        byte[] big = new byte[20 * 1024 * 1024 + 1];
         System.arraycopy(PNG, 0, big, 0, PNG.length);
         given()
             .multiPart("file", "big.png", big, "image/png")

@@ -407,7 +407,7 @@ public class UserResource {
                     .build();
         }
 
-        if (fileUpload == null || fileUpload.size() == 0 || fileUpload.size() > 5 * 1024 * 1024) {
+        if (fileUpload == null || fileUpload.size() == 0 || fileUpload.size() > ImageType.MAX_FILE_SIZE) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "An image file is required")).build();
         }

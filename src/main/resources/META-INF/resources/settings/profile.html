@@ -19,7 +19,8 @@
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
-    <script src="./profile.js?v=20261125-settings" defer></script>
+    <script src="/photo-upload.js" defer></script>
+    <script src="./profile.js?v=20261216-heic" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="./settings.css?v=20261125-settings">
@@ -42,7 +43,7 @@
               <img id="pictureImg" alt="Your profile picture" width="84" height="84">
               <div class="settings-actions">
                 <label class="settings-btn" for="pictureInput">Change picture</label>
-                <input type="file" id="pictureInput" accept="image/jpeg,image/png,image/gif,image/webp" class="visually-hidden">
+                <input type="file" id="pictureInput" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.heic,.heif" class="visually-hidden">
                 <button type="button" class="settings-btn danger" id="pictureRemove">Remove</button>
               </div>
             </div>

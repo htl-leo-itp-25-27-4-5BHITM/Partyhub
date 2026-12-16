@@ -492,8 +492,7 @@ function showError(message) {
 
 // ---------- Upload ----------
 
-const ALLOWED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MiB, same limit as the server
+
 const MAX_UPLOAD_FILES = 20;
 
 function uploadsClosed() {
@@ -537,13 +536,6 @@ function setupUpload(partyId) {
 }
 
 /** The reason a file can't be uploaded, or null if it passes the client-side checks. */
-function uploadProblem(file) {
-  if (!ALLOWED_UPLOAD_TYPES.includes(file.type)) return 'only JPEG, PNG, GIF or WebP images are allowed';
-  if (file.size === 0) return 'the file is empty';
-  if (file.size > MAX_UPLOAD_BYTES) return `${(file.size / 1048576).toFixed(1)} MB is larger than 5 MB`;
-  return null;
-}
-
 async function uploadPhotos(partyId, files) {
   if (uploadsClosed()) {
     updateUploadActions();
@@ -554,7 +546,7 @@ async function uploadPhotos(partyId, files) {
     return;
   }
   const rejected = files
-    .map(file => ({ name: file.name, reason: uploadProblem(file) }))
+    .map(file => ({ name: file.name, reason: window.photoUpload.problem(file) }))
     .filter(item => item.reason);
   if (rejected.length > 0) {
     showStatus('Nothing was uploaded. Please fix these files:', { error: true, items: rejected });
@@ -571,7 +563,12 @@ async function uploadPhotos(partyId, files) {
     addBtn.textContent = `Uploading ${i + 1} of ${files.length}…`;
     showStatus(`Uploading ${i + 1} of ${files.length}…`);
     const formData = new FormData();
-    formData.append('file', files[i], files[i].name);
+    try {
+      formData.append('file', await window.photoUpload.prepare(files[i]));
+    } catch (error) {
+      failed.push({ name: files[i].name, reason: error.message });
+      continue;
+    }
     try {
       const response = await window.authService.apiCall(
         `/api/parties/${encodeURIComponent(partyId)}/media/upload`,

@@ -30,7 +30,6 @@ import jakarta.ws.rs.core.Response;
 @ApplicationScoped
 public class MediaRepository {
 
-    static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MiB
 
     // Who may see and add to a party's gallery: everyone for a public party, only the host and joined
     // attendees for a private one (like the bring-along list). Pending invitees can see the party
@@ -209,8 +208,8 @@ public class MediaRepository {
             if (file == null || file.uploadedFile() == null || file.size() == 0) {
                 return error(Response.Status.BAD_REQUEST, "Empty files are not allowed");
             }
-            if (file.size() > MAX_FILE_SIZE) {
-                return error(Response.Status.BAD_REQUEST, "File size must be at most 5 MiB");
+            if (file.size() > ImageType.MAX_FILE_SIZE) {
+                return error(Response.Status.BAD_REQUEST, "File size must be at most 20 MiB");
             }
             Optional<ImageType> type;
             try {

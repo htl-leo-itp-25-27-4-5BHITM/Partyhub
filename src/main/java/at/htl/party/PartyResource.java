@@ -317,7 +317,7 @@ public class PartyResource {
     public Response previewCoverFocus(@RestForm("cover") FileUpload cover) throws IOException {
         if (cover == null || ImageType.detect(cover.uploadedFile()).isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "Choose a valid image up to 5 MiB.")).build();
+                    .entity(Map.of("error", "Choose a valid image up to 20 MiB.")).build();
         }
         return Response.ok(imageFocus.analyze(cover.uploadedFile()))
                 .header("Cache-Control", "no-store").build();
@@ -326,7 +326,7 @@ public class PartyResource {
     private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover) {
         if (cover == null || cover.size() == 0 || cover.size() > ImageType.MAX_FILE_SIZE) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(Map.of("error", "Choose an image up to 5 MiB.")).build();
+                    .entity(Map.of("error", "Choose an image up to 20 MiB.")).build();
         }
         PartyCoverPhoto photo = new PartyCoverPhoto();
         try {

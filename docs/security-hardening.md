@@ -18,9 +18,9 @@ Scope: Quarkus APIs, browser pages, Keycloak templates, database queries, upload
 | Deferred QR prototype | Off by default. It is not a supported authentication method and must not be enabled on public deployments. The legacy custom signing implementation is not represented as secure login. |
 | Keycloak/Qute HTML | Explicit FreeMarker HTML autoescaping; no raw user name interpolation. Qute HTML name/attribute escaping is tested. |
 | Email/push/error output | Structured JSON, constrained device-token path segments, safe mail recipients/headers and generic parser errors. No device-token logging. |
-| Request budgets | JSON 256 KiB/depth 32, multipart 8 MiB aggregate, 5 MiB/image, at most 20 gallery files. Supported raster types remain JPEG, PNG, GIF and WebP. |
+| Request budgets | JSON 256 KiB/depth 32, multipart 22 MiB aggregate, 20 MiB/image, at most 20 gallery files. Supported raster types remain JPEG, PNG, GIF and WebP. |
 
-The upload count and aggregate limits are separate: 20 small files can fit; 20 files of 5 MiB cannot. Proxy and backend enforce the same 8 MiB aggregate cap. Gallery/member visibility rules remain the accepted product behavior.
+The upload count and aggregate limits are separate: 20 small files can fit; 20 files of 20 MiB cannot. Proxy and backend enforce the same 22 MiB aggregate cap. Gallery/member visibility rules remain the accepted product behavior.
 
 ## Compatibility
 
