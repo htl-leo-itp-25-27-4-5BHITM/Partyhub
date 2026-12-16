@@ -107,6 +107,15 @@
   display:block;
 }
 
+/* PartyHub's own notifications: the app icon, as large as a profile picture, without a profile link */
+.notif-avatar > img {
+  inline-size:40px;
+  block-size:40px;
+  border-radius:10px;
+  object-fit:cover;
+  display:block;
+}
+
 /* ensure text area shrinks correctly beside avatar */
 .notif-text { flex:1 1 auto; min-inline-size:0; }
 

@@ -159,6 +159,13 @@
   const formatDay = (iso) => window.partyhubFormat.date(`${iso}T00:00:00`, { day: "numeric", month: "short" });
 
   // Draw at the real container width so text stays at its intended pixel size on phones.
+  /** Width of an axis label in pixels, measured with the chart's font (12px, see dashboard.css). */
+  const measure = document.createElement("canvas").getContext("2d");
+  function textWidth(text) {
+    measure.font = `12px ${getComputedStyle(document.body).fontFamily}`;
+    return measure.measureText(text).width;
+  }
+
   function chartWidth() {
     return Math.max(280, Math.round($("chart").clientWidth || 640));
   }
@@ -358,11 +365,17 @@
       root.append(svg("text", { x: m.left - 6, y: y(value) + 4, "text-anchor": "end" }, formatNumber(Math.round(value * 10) / 10)));
     }
 
-    const labelEvery = Math.ceil(points.length / 6);
-    points.forEach((p, i) => {
-      if (i % labelEvery === 0 || i === points.length - 1) {
-        root.append(svg("text", { x: x(i), y: height - 8, "text-anchor": "middle" }, formatDay(p.start)));
-      }
+    // Dates under the axis: only as many as fit side by side, counted back from the newest so it is always shown.
+    const labels = points.map((p) => formatDay(p.start));
+    const widest = Math.max(...labels.map(textWidth));
+    // 1.5 × the widest date: an edge date may be shifted by half its width towards its neighbour.
+    const room = points.length === 1 ? 1 : Math.max(1, Math.floor(innerW / (widest * 1.5 + 12)) + 1);
+    const labelEvery = Math.max(1, Math.ceil((points.length - 1) / Math.max(1, room - 1)));
+    labels.forEach((label, i) => {
+      if ((points.length - 1 - i) % labelEvery !== 0) return;
+      // Keep the outermost dates inside the chart instead of centring them on the edge.
+      const anchor = x(i) - widest / 2 < 0 ? "start" : x(i) + widest / 2 > width ? "end" : "middle";
+      root.append(svg("text", { x: x(i), y: height - 8, "text-anchor": anchor }, label));
     });
 
     keys.forEach(([key, field]) => {
