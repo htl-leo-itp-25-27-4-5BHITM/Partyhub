@@ -2,8 +2,8 @@
   "dashboard": {
     "page": {
       "pageTitle": "Nadzorna plošča",
-      "backToProfile": "Nazaj na profil",
-      "profile": "← Profil",
+      "backToSettings": "Nazaj – Nastavitve",
+      "settings": "Nastavitve",
       "timeRange": "Časovno obdobje",
       "n7Days": "7 dni",
       "n30Days": "30 dni",

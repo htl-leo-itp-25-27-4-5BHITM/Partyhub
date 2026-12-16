@@ -2,8 +2,8 @@
   "dashboard": {
     "page": {
       "pageTitle": "لوحة المعلومات",
-      "backToProfile": "العودة إلى الملف الشخصي",
-      "profile": "→ الملف الشخصي",
+      "backToSettings": "رجوع – الإعدادات",
+      "settings": "الإعدادات",
       "timeRange": "الفترة الزمنية",
       "n7Days": "7 أيام",
       "n30Days": "30 يومًا",

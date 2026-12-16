@@ -2,8 +2,8 @@
   "dashboard": {
     "page": {
       "pageTitle": "Painel",
-      "backToProfile": "Voltar ao perfil",
-      "profile": "← Perfil",
+      "backToSettings": "Voltar – Definições",
+      "settings": "Definições",
       "timeRange": "Período",
       "n7Days": "7 dias",
       "n30Days": "30 dias",

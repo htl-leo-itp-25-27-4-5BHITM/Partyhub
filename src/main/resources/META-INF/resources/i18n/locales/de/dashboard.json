@@ -2,8 +2,8 @@
   "dashboard": {
     "page": {
       "pageTitle": "Dashboard",
-      "backToProfile": "Zurück zum Profil",
-      "profile": "← Profil",
+      "backToSettings": "Zurück – Einstellungen",
+      "settings": "Einstellungen",
       "timeRange": "Zeitraum",
       "n7Days": "7 Tage",
       "n30Days": "30 Tage",

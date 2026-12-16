@@ -40,6 +40,10 @@ body.dashboard-page .app-shell {
   font-size: 0.9rem;
 }
 
+/* The arrow points back in the reading direction */
+.dash-back::before { content: "← "; }
+[dir="rtl"] .dash-back::before { content: "→ "; }
+
 .dash-back:hover {
   color: var(--dash-ink);
 }
@@ -64,6 +68,8 @@ body.dashboard-page .app-shell {
 
 .dash-range button {
   flex: 1;
+  white-space: nowrap;
+  padding-inline: 6px;
   min-block-size: 40px;
   border: none;
   border-radius: 10px;
@@ -102,9 +108,14 @@ body.dashboard-page .app-shell {
 /* KPI tiles */
 .dash-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  /* Six tiles: two rows of three, on a phone three rows of two */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-block-end: 16px;
+}
+
+@media (min-width: 600px) {
+  .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .dash-tile {
@@ -311,3 +322,10 @@ body.dashboard-page .app-shell {
   font-size: 0.8rem;
   color: var(--dash-ink-3);
 }
+
+@media (max-width: 420px) {
+  .dash-range button { font-size: .9rem; }
+}
+
+/* Legend totals: the same numbers as the tiles */
+.dash-legend-total { margin-inline-start: 6px; font-weight: 700; color: var(--dash-ink); }
