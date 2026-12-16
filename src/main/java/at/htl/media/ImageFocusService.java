@@ -22,10 +22,16 @@ public class ImageFocusService {
     private static final int SIZE = 320;
     private static final int AREA = SIZE * SIZE;
     private OrtSession session;
+    private FaceFocus faces;
+    private boolean faceUnavailable;
     private boolean unavailable;
 
     // Only called after ImageType.detect. Serialize inference to bound native memory per instance.
-    public synchronized ImageFocus analyze(Path path) {
+    public ImageFocus analyze(Path path) {
+        return analyze(path, 16.0 / 9);
+    }
+
+    public synchronized ImageFocus analyze(Path path, double frameAspect) {
         if (unavailable) return ImageFocus.CENTER;
         try {
             var env = OrtEnvironment.getEnvironment();
@@ -39,10 +45,23 @@ public class ImageFocusService {
             }
             BufferedImage image = ImageIO.read(path.toFile());
             if (image == null) return ImageFocus.CENTER;
-            try (var tensor = OnnxTensor.createTensor(env, pixels(image), new long[]{1, 3, SIZE, SIZE});
+            int rotation = orientation(path);
+            double ratio = (double) image.getWidth() / image.getHeight();
+            double aspect = (rotation >= 5 && rotation <= 8 ? 1 / ratio : ratio) / frameAspect;
+            BufferedImage upright = thumbnail(image, rotation);
+            if (!faceUnavailable) {
+                try {
+                    if (faces == null) faces = new FaceFocus(env);
+                    ImageFocus group = faces.detect(env, upright, aspect);
+                    if (group != null) return group;
+                } catch (Exception e) {
+                    faceUnavailable = faces == null;
+                    LOG.warn("Face detection failed, using saliency", e);
+                }
+            }
+            try (var tensor = OnnxTensor.createTensor(env, pixels(upright), new long[]{1, 3, SIZE, SIZE});
                  var result = session.run(Map.of(session.getInputNames().iterator().next(), tensor))) {
-                var raw = centroid(((OnnxTensor) result.get(0)).getFloatBuffer(), SIZE);
-                return orient(raw, orientation(path));
+                return centroid(((OnnxTensor) result.get(0)).getFloatBuffer(), SIZE, aspect);
             }
         } catch (Exception | LinkageError e) {
             unavailable = session == null;
@@ -80,15 +99,25 @@ public class ImageFocusService {
         };
     }
 
-    private static FloatBuffer pixels(BufferedImage source) {
+    private static BufferedImage thumbnail(BufferedImage source, int rotation) {
         var scaled = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
         var graphics = scaled.createGraphics();
         try {
             graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            var origin = orient(new ImageFocus(0, 0), rotation);
+            var x = orient(new ImageFocus(1, 0), rotation);
+            var y = orient(new ImageFocus(0, 1), rotation);
+            graphics.transform(new java.awt.geom.AffineTransform(
+                    x.x() - origin.x(), x.y() - origin.y(), y.x() - origin.x(), y.y() - origin.y(),
+                    SIZE * origin.x(), SIZE * origin.y()));
             graphics.drawImage(source, 0, 0, SIZE, SIZE, null);
         } finally {
             graphics.dispose();
         }
+        return scaled;
+    }
+
+    private static FloatBuffer pixels(BufferedImage scaled) {
         int[] rgb = scaled.getRGB(0, 0, SIZE, SIZE, null, 0, SIZE);
         float max = 1;
         for (int p : rgb) {
@@ -104,7 +133,14 @@ public class ImageFocusService {
         return FloatBuffer.wrap(data);
     }
 
-    static ImageFocus centroid(FloatBuffer mask, int size) {
+    // aspect is the upright photo ratio divided by the destination ratio.
+    static double zoom(double width, double height, double aspect, double fill) {
+        double extent = Math.max(width * Math.max(1, aspect), height * Math.max(1, 1 / aspect));
+        return Math.clamp(fill / extent, 1, 1.4);
+    }
+
+    static ImageFocus centroid(FloatBuffer mask, int size, double aspect) {
+        int left = size, top = size, right = 0, bottom = 0;
         double x = 0, y = 0, weight = 0;
         for (int i = 0; i < size * size; i++) {
             float score = mask.get(i);
@@ -112,12 +148,36 @@ public class ImageFocusService {
             x += (i % size + 0.5) * score;
             y += (i / size + 0.5) * score;
             weight += score;
+            left = Math.min(left, i % size);
+            right = Math.max(right, i % size + 1);
+            top = Math.min(top, i / size);
+            bottom = Math.max(bottom, i / size + 1);
         }
-        return weight == 0 ? ImageFocus.CENTER : new ImageFocus(x / weight / size, y / weight / size);
+        if (weight == 0) return ImageFocus.CENTER;
+        double width = (right - left) / (double) size;
+        double height = (bottom - top) / (double) size;
+        double z = zoom(width, height, aspect, .88);
+        double cx = x / weight / size, cy = y / weight / size;
+        // A tall subject already exceeds the crop. Allow limited lateral movement
+        // without cutting into its horizontal bounds.
+        if (height > aspect && aspect < 1 && width < .8) {
+            double offset = Math.abs(cx - .5);
+            double panZoom = Math.min(1.15, 1 / Math.max(.01, 1 - 2 * offset));
+            z = Math.max(z, Math.min(.9 / width, panZoom));
+        }
+        // Keep the entire foreground in frame when possible. For tall subjects
+        // favor the upper portion over the center of the torso.
+        double halfW = Math.min(1, 1 / aspect) / (2 * z);
+        double halfH = Math.min(1, aspect) / (2 * z);
+        if (width < 2 * halfW) cx = Math.clamp(cx, right / (double) size - halfW, left / (double) size + halfW);
+        if (height < 2 * halfH) cy = Math.clamp(cy, bottom / (double) size - halfH, top / (double) size + halfH);
+        else cy = Math.min(cy, top / (double) size + .95 * halfH);
+        return new ImageFocus(cx, cy, z);
     }
 
     @PreDestroy
     void close() throws OrtException {
+        if (faces != null) faces.close();
         if (session != null) session.close();
     }
 }

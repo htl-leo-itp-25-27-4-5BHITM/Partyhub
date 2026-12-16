@@ -236,7 +236,7 @@ public class MediaRepository {
                 Files.move(upload.file().uploadedFile(), target);
                 moved.add(target);
                 Media item = new Media(party, user, partyDir + "/" + fileName);
-                item.focus = imageFocus.analyze(target);
+                item.focus = imageFocus.analyze(target, 1);
                 created.add(item);
             }
         } catch (IOException e) {

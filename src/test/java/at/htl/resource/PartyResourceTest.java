@@ -87,6 +87,34 @@ public class PartyResourceTest extends TestBase {
     }
 
     @Test
+    @TestSecurity(user = "test-sub")
+    void coverStoresValidatedCrop() {
+        String party = """
+                {"title":"Test Party","visibility":"PUBLIC","latitude":48.2082,"longitude":16.3738,
+                 "time_start":"2035-10-10T12:00:00","time_end":"2035-10-10T14:00:00"}
+                """;
+        var file = new java.io.File("deployment/gallery/spring-party-photo.jpg");
+        try {
+            for (int zoom : new int[]{4, 2}) {
+                String crop = """
+                        {"x":0.3,"y":0.6,"zoom":%d}
+                        """.formatted(zoom);
+                given().multiPart("party", party, "application/json")
+                        .multiPart("cover", file, "image/jpeg")
+                        .multiPart("crop", crop, "application/json")
+                        .when().put("/api/parties/{id}", testPartyId)
+                        .then().statusCode(zoom == 4 ? 400 : 200);
+            }
+            given().when().get("/api/parties/{id}/cover", testPartyId)
+                    .then().statusCode(200).header("X-Focus-X", "0.3")
+                    .header("X-Focus-Y", "0.6").header("X-Focus-Zoom", "2.0");
+        } finally {
+            entityManager.createQuery("DELETE FROM PartyCoverPhoto WHERE partyId = :id")
+                    .setParameter("id", testPartyId).executeUpdate();
+        }
+    }
+
+    @Test
     void testGetAllParties() {
         given()
             .when().get("/api/parties")

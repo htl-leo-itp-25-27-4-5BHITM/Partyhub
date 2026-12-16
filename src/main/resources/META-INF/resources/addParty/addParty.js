@@ -21,42 +21,118 @@ document.addEventListener("DOMContentLoaded", async () => {
   let focusRequest;
   const focusStatus = document.getElementById("coverFocusStatus");
 
+  const editor = document.getElementById("coverEditor");
+  const frame = document.getElementById("coverFrame");
+  const zoom = document.getElementById("coverZoom");
+  const auto = document.getElementById("autoCrop");
+  let crop, suggestion, drag, currentPhoto;
+  let cropChanged = false;
+
+  function renderCrop(next, manual = false) {
+    crop = next;
+    zoom.value = String(next.zoom);
+    document.getElementById("zoomValue").textContent = next.zoom.toFixed(2) + "×";
+    window.applyImageFocus(coverPreview, next);
+    if (manual) {
+      cropChanged = true;
+      focusStatus.textContent = "Custom crop";
+    }
+  }
+
+  function bounds() {
+    const w = frame.clientWidth, h = frame.clientHeight;
+    const scale = Math.max(w / coverPreview.naturalWidth, h / coverPreview.naturalHeight) * crop.zoom;
+    const width = coverPreview.naturalWidth * scale, height = coverPreview.naturalHeight * scale;
+    const halfX = w / (2 * width), halfY = h / (2 * height);
+    const clamp = (point, half) => Math.min(1 - half, Math.max(half, point));
+    return { width, height, halfX, halfY, x: clamp(crop.x, halfX), y: clamp(crop.y, halfY), clamp };
+  }
+
+  function pan(start, dx, dy) {
+    const x = start.clamp(start.x - dx / start.width, start.halfX);
+    const y = start.clamp(start.y - dy / start.height, start.halfY);
+    renderCrop({ x, y, zoom: crop.zoom }, true);
+  }
+
+  frame.addEventListener("pointerdown", event => {
+    if (!crop || !event.isPrimary || event.button !== 0) return;
+    frame.setPointerCapture(event.pointerId);
+    drag = { start: bounds(), x: event.clientX, y: event.clientY, id: event.pointerId };
+  });
+  frame.addEventListener("pointermove", event => {
+    if (drag?.id === event.pointerId) pan(drag.start, event.clientX - drag.x, event.clientY - drag.y);
+  });
+  frame.addEventListener("lostpointercapture", () => { drag = null; });
+  frame.addEventListener("keydown", event => {
+    const delta = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key];
+    if (!crop || !delta) return;
+    event.preventDefault();
+    pan(bounds(), ...delta);
+  });
+  zoom.addEventListener("input", () => renderCrop({ ...crop, zoom: Number(zoom.value) }, true));
+
+  async function suggestCrop(file) {
+    const request = new AbortController();
+    focusRequest = request;
+    auto.disabled = true;
+    focusStatus.textContent = "Adjusting preview with AI…";
+    try {
+      const body = new FormData();
+      body.append("cover", file);
+      const response = await window.authService.apiCall("/api/parties/cover-focus", {
+        method: "POST", body, signal: request.signal
+      });
+      if (!response.ok) throw new Error("Preview unavailable");
+      const next = await response.json();
+      if (request.signal.aborted) return;
+      suggestion = next;
+      if (!cropChanged) {
+        renderCrop(next);
+        cropChanged = file === existingCover;
+        focusStatus.textContent = "Auto crop applied";
+      }
+    } catch {
+      if (!request.signal.aborted && !cropChanged) focusStatus.textContent = "Auto crop unavailable. Adjust manually.";
+    } finally {
+      if (!request.signal.aborted) auto.disabled = false;
+    }
+  }
+
+  auto.addEventListener("click", () => {
+    cropChanged = false;
+    if (!suggestion) return suggestCrop(currentPhoto);
+    renderCrop(suggestion);
+    cropChanged = currentPhoto === existingCover;
+    focusStatus.textContent = "Auto crop applied";
+  });
+
   async function showCoverPreview(file) {
     focusRequest?.abort();
     coverPreview.focusObserver?.disconnect();
-    coverPreview.style.objectPosition = "50% 50%";
+    editor.hidden = true;
+    auto.disabled = false;
+    crop = suggestion = drag = null;
+    cropChanged = false;
+    currentPhoto = file;
     focusStatus.textContent = "";
     if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
     coverPreviewUrl = file ? URL.createObjectURL(file) : null;
-    coverPreview.hidden = !coverPreviewUrl;
-    if (coverPreviewUrl) coverPreview.src = coverPreviewUrl;
-    else {
+    if (!file) {
       coverPreview.removeAttribute("src");
       return;
     }
-
-    const request = new AbortController();
-    focusRequest = request;
+    const url = coverPreviewUrl;
+    coverPreview.src = url;
     try {
-      let focus = existingFocus;
-      if (file !== existingCover) {
-        focusStatus.textContent = "Adjusting preview with AI…";
-        const body = new FormData();
-        body.append("cover", file);
-        const response = await window.authService.apiCall("/api/parties/cover-focus", {
-          method: "POST", body, signal: request.signal
-        });
-        if (!response.ok) throw new Error("Preview unavailable");
-        focus = await response.json();
-      }
       await coverPreview.decode();
-      if (request.signal.aborted) return;
-      window.applyImageFocus(coverPreview, focus);
-      focusStatus.textContent = file === existingCover ? "" :
-        (focus.x === 0.5 && focus.y === 0.5 ? "Centered preview" : "AI framing applied");
     } catch {
-      if (!request.signal.aborted) focusStatus.textContent = "AI framing unavailable. Showing centered preview.";
+      if (url === coverPreviewUrl) focusStatus.textContent = "Could not display this photo.";
+      return;
     }
+    if (url !== coverPreviewUrl) return;
+    editor.hidden = false;
+    renderCrop(file === existingCover ? existingFocus : { x: .5, y: .5, zoom: 1 });
+    if (file !== existingCover) await suggestCrop(file);
   }
 
   coverInput.addEventListener("change", async () => {
@@ -716,10 +792,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           .then(async (coverResponse) => {
             if (!coverResponse.ok) return;
             existingCover = await coverResponse.blob();
-            existingFocus = {
-              x: Number(coverResponse.headers.get("X-Focus-X") ?? 0.5),
-              y: Number(coverResponse.headers.get("X-Focus-Y") ?? 0.5)
-            };
+            existingFocus = window.coverFocus(coverResponse);
             if (!coverInput.files.length) showCoverPreview(existingCover);
           })
           .catch(() => {});
@@ -1415,12 +1488,15 @@ function parseBackendDate(value) {
     console.log("SAVE URL:", url);
     console.log("SAVE METHOD:", method);
 
-    const cover = await preparedCover;
+    const cover = (await preparedCover) ?? (cropChanged ? existingCover : null);
     const request = { method };
     if (cover) {
       request.body = new FormData();
       request.body.append("party", new Blob([JSON.stringify(payload)], { type: "application/json" }));
       request.body.append("cover", cover);
+      if (cropChanged && crop && cover === currentPhoto) {
+        request.body.append("crop", new Blob([JSON.stringify(crop)], { type: "application/json" }));
+      }
     } else {
       request.headers = { "Content-Type": "application/json" };
       request.body = JSON.stringify(payload);

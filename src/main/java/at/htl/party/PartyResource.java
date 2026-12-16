@@ -7,6 +7,7 @@ import java.util.Map;
 
 import at.htl.auth.CurrentUserResolver;
 import at.htl.media.FileUploadInput;
+import at.htl.media.ImageFocus;
 import at.htl.media.ImageFocusService;
 import at.htl.media.ImageType;
 import at.htl.media.MediaRepository;
@@ -291,8 +292,9 @@ public class PartyResource {
             @RestForm("party") @PartType(MediaType.APPLICATION_JSON)
             @jakarta.validation.constraints.NotNull @Valid
             @jakarta.validation.groups.ConvertGroup(to = at.htl.validation.OnCreate.class) PartyCreateDto party,
-            @RestForm("cover") FileUpload cover) {
-        return savePartyWithCover(null, party, cover);
+            @RestForm("cover") FileUpload cover,
+            @RestForm("crop") @PartType(MediaType.APPLICATION_JSON) ImageFocus crop) {
+        return savePartyWithCover(null, party, cover, crop);
     }
 
     @PUT
@@ -305,8 +307,9 @@ public class PartyResource {
             @PathParam("id") @jakarta.validation.constraints.Positive Long id,
             @RestForm("party") @PartType(MediaType.APPLICATION_JSON)
             @jakarta.validation.constraints.NotNull @Valid PartyCreateDto party,
-            @RestForm("cover") FileUpload cover) {
-        return savePartyWithCover(id, party, cover);
+            @RestForm("cover") FileUpload cover,
+            @RestForm("crop") @PartType(MediaType.APPLICATION_JSON) ImageFocus crop) {
+        return savePartyWithCover(id, party, cover, crop);
     }
 
     @POST
@@ -323,7 +326,10 @@ public class PartyResource {
                 .header("Cache-Control", "no-store").build();
     }
 
-    private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover) {
+    private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover, ImageFocus crop) {
+        if (crop != null && !crop.valid()) {
+            return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", "Invalid crop")).build();
+        }
         if (cover == null || cover.size() == 0 || cover.size() > ImageType.MAX_FILE_SIZE) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "Choose an image up to 20 MiB.")).build();
@@ -358,7 +364,7 @@ public class PartyResource {
             em.find(Party.class, id, LockModeType.PESSIMISTIC_WRITE);
             photo.partyId = id;
         }
-        photo.focus = imageFocus.analyze(cover.uploadedFile());
+        photo.focus = crop != null ? crop : imageFocus.analyze(cover.uploadedFile());
         em.merge(photo);
         if (id != null) {
             em.flush();
@@ -380,6 +386,7 @@ public class PartyResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         return Response.ok(photo.imageBytes, photo.contentType)
+                .header("X-Focus-Zoom", photo.focus == null ? 1 : photo.focus.zoom())
                 .header("X-Focus-X", photo.focus == null ? 0.5 : photo.focus.x())
                 .header("X-Focus-Y", photo.focus == null ? 0.5 : photo.focus.y())
                 .header("X-Content-Type-Options", "nosniff")
