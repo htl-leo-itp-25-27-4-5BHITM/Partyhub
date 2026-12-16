@@ -532,11 +532,13 @@ body {
   border-radius: 0.5rem;
 }
 
-#coverEditor { width: min(100%, 28rem); margin-block: .6rem; }
+#coverEditor { width: 100%; margin-block: .6rem; }
 #coverFrame {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: .6rem;
+  position: relative;
+  user-select: none;
   touch-action: none;
   cursor: grab;
   background: #80808018;
@@ -555,19 +557,23 @@ body {
   .crop-tools { gap: .3rem; font-size: .85rem; }
 }
 
-.crop-modes, .crop-actions {
+.crop-header, .crop-actions {
   display: flex;
   align-items: center;
   gap: .25rem;
   font-size: .88rem;
 }
-.crop-modes {
-  margin-bottom: .65rem;
-  padding: .22rem;
-  border-radius: .8rem;
-  background: #9286a921;
+.crop-header { margin-bottom: .6rem; }
+.crop-header strong { margin-right: auto; font-size: 1rem; }
+#coverFrame.editing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(100% - 1px), #ffffff85 0) 0 0 / 33.333% 100%,
+              linear-gradient(transparent calc(100% - 1px), #ffffff85 0) 0 0 / 100% 33.333%;
 }
-.crop-modes button, .crop-actions button {
+.crop-header button, .crop-actions button {
   font: inherit;
   font-weight: 500;
   cursor: pointer;
@@ -578,10 +584,10 @@ body {
   min-height: 2.4rem;
   padding: .3rem .55rem;
 }
-.crop-modes button { flex: 1; padding-inline: .1rem; }
-.crop-modes button[aria-pressed="true"] { background: #c71951; color: white; }
+#autoCrop { background: #c71951; color: white; padding-inline: .85rem; border-radius: 2rem; }
+#originalCrop:hover { background: #9286a91c; }
 .crop-actions { margin-top: .2rem; border-bottom: 1px solid #9286a940; }
 .crop-actions button:not(:disabled):hover { background: #9286a91c; }
-.crop-actions button:disabled, .crop-modes button:disabled { opacity: .48; cursor: default; }
+.crop-actions button:disabled, .crop-header button:disabled { opacity: .48; cursor: default; }
 #centerCrop { margin-left: auto; }
 #cropHelp { display: block; margin-top: .7rem; line-height: 1.45; }

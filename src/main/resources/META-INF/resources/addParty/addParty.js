@@ -27,28 +27,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   const angle = document.getElementById("coverAngle");
   const auto = document.getElementById("autoCrop");
   const original = document.getElementById("originalCrop");
-  const manual = document.getElementById("manualCrop");
   const undo = document.getElementById("undoCrop");
   const redo = document.getElementById("redoCrop");
   const neutral = { x: .5, y: .5, zoom: 1, rotation: 0 };
   const history = [], future = [];
-  let crop, suggestion, drag, currentPhoto, personal, activeMode, slider;
+  const pointers = new Map();
+  let crop, suggestion, drag, currentPhoto, slider;
+  let gestureEdited = false;
   let revision = 0;
   let cropChanged = false;
   let tilt = 0;
 
-  function selectMode(mode) {
-    activeMode = mode;
-    for (const button of [auto, original, manual]) {
-      button.setAttribute("aria-pressed", String(mode === button));
-    }
+  function updateHistory() {
     undo.disabled = !history.length;
     redo.disabled = !future.length;
   }
 
   function snapshot() {
     return {
-      crop, personal, activeMode,
+      crop,
       cropChanged: cropChanged || currentPhoto !== existingCover,
       status: auto.disabled ? "" : focusStatus.textContent
     };
@@ -67,9 +64,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     slider = null;
     to.push(snapshot());
     const state = from.pop();
-    personal = state.personal;
     cropChanged = state.cropChanged;
-    selectMode(state.activeMode);
+    updateHistory();
     renderCrop(state.crop);
     focusStatus.textContent = state.status;
   }
@@ -77,21 +73,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   undo.addEventListener("click", () => restore(history, future));
   redo.addEventListener("click", () => restore(future, history));
 
-  function switchCrop(mode, next) {
-    slider = null;
-    if (activeMode !== mode || crop !== next) remember();
-    else revision++;
-    selectMode(mode);
-    cropChanged = true;
-    renderCrop(next);
-    focusStatus.textContent = mode === original ? "Centered · No added zoom or rotation" :
-      mode === manual ? "Custom crop" : next.rotation ? "Auto crop applied · Rotated " + next.rotation + "°" : "Auto crop applied";
+  function applySuggestion(next) {
+    remember();
+    renderCrop(next, true);
+    focusStatus.textContent = next.rotation ? "AI crop applied · Rotated " + next.rotation + "°" : "AI crop applied";
   }
 
-  original.addEventListener("click", () => switchCrop(original, neutral));
-  manual.addEventListener("click", () => {
-    switchCrop(manual, personal ?? crop);
-    personal = crop;
+  original.addEventListener("click", () => {
+    remember();
+    renderCrop(neutral, true);
   });
   document.getElementById("centerCrop").addEventListener("click", () => {
     remember();
@@ -109,21 +99,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("zoomValue").textContent = next.zoom.toFixed(2) + "×";
     window.applyImageFocus(coverPreview, next);
     if (edited) {
-      personal = next;
-      selectMode(manual);
+      updateHistory();
       cropChanged = true;
-      focusStatus.textContent = "Custom crop";
+      focusStatus.textContent = "";
     }
   }
 
   function bounds() {
-    return window.cropGeometry(coverPreview, crop);
+    return { ...window.cropGeometry(coverPreview, crop), zoom: crop.zoom };
   }
 
+  // Work in the photo's axes, even when the photo has been rotated.
   function pan(start, dx, dy) {
-    const x = start.clamp(start.x - (start.c * dx + start.s * dy) / start.width, start.halfX);
-    const y = start.clamp(start.y - (start.c * dy - start.s * dx) / start.height, start.halfY);
-    renderCrop({ ...crop, x, y }, true);
+    const u = (start.c * dx + start.s * dy) / start.width;
+    const v = (start.c * dy - start.s * dx) / start.height;
+    // At a flush edge, increase zoom just enough for the photo to follow the drag.
+    const factor = Math.max(1,
+      (start.halfX + u) / start.x, (start.halfX - u) / (1 - start.x),
+      (start.halfY + v) / start.y, (start.halfY - v) / (1 - start.y));
+    const scale = Math.min(3 / start.zoom, factor);
+    const x = start.clamp(start.x - u / scale, start.halfX / scale);
+    const y = start.clamp(start.y - v / scale, start.halfY / scale);
+    renderCrop({ ...crop, x, y, zoom: start.zoom * scale }, true);
   }
 
   function rotate(degrees) {
@@ -149,35 +146,69 @@ document.addEventListener("DOMContentLoaded", async () => {
     rotate((crop.rotation || 0) - tilt + Number(angle.value));
   });
 
+  function gesture() {
+    const [a, b = a] = pointers.values();
+    const rect = frame.getBoundingClientRect();
+    return {
+      x: (a.clientX + b.clientX - rect.left - rect.right) / 2,
+      y: (a.clientY + b.clientY - rect.top - rect.bottom) / 2,
+      distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+    };
+  }
+
+  function pinch(start, point) {
+    const b = start.bounds;
+    const level = Math.min(3, Math.max(1, b.zoom * point.distance / Math.max(1, start.distance)));
+    const scale = level / b.zoom;
+    // Keep the source point between the fingertips anchored during a pinch.
+    const dx = start.x - point.x / scale, dy = start.y - point.y / scale;
+    const x = b.clamp(b.x + (b.c * dx + b.s * dy) / b.width, b.halfX / scale);
+    const y = b.clamp(b.y + (b.c * dy - b.s * dx) / b.height, b.halfY / scale);
+    renderCrop({ ...crop, x, y, zoom: level }, true);
+  }
+
   frame.addEventListener("pointerdown", event => {
-    if (!crop || !event.isPrimary || event.button !== 0) return;
+    if (!crop || event.button !== 0 || pointers.size >= 2) return;
     frame.setPointerCapture(event.pointerId);
-    drag = { start: bounds(), x: event.clientX, y: event.clientY, id: event.pointerId };
+    pointers.set(event.pointerId, event);
+    drag = { ...gesture(), bounds: bounds(), tapped: pointers.size === 1 };
   });
   frame.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    if (!drag.moved) {
-      if (Math.hypot(dx, dy) < 4) return;
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, event);
+    const point = gesture();
+    const dx = point.x - drag.x, dy = point.y - drag.y;
+    if (!gestureEdited) {
+      if (Math.hypot(dx, dy, point.distance - drag.distance) < 4) return;
       remember();
-      drag.moved = true;
+      gestureEdited = true;
+      frame.classList.add("editing");
     }
-    pan(drag.start, dx, dy);
+    if (pointers.size === 2) pinch(drag, point);
+    else pan(drag.bounds, dx, dy);
   });
-  frame.addEventListener("pointerup", event => {
-    if (drag?.id !== event.pointerId || drag.moved) return;
-    const rect = frame.getBoundingClientRect();
-    const dx = event.clientX - rect.left - rect.width / 2;
-    const dy = event.clientY - rect.top - rect.height / 2;
-    const b = drag.start;
-    const x = b.clamp(b.x + (b.c * dx + b.s * dy) / b.width, 0);
-    const y = b.clamp(b.y + (b.c * dy - b.s * dx) / b.height, 0);
-    // Add only enough zoom to center the tapped point, within the slider limit.
-    const factor = Math.max(1, b.halfX / Math.min(x, 1 - x), b.halfY / Math.min(y, 1 - y));
-    remember();
-    renderCrop({ ...crop, x, y, zoom: Math.min(3, Math.ceil(crop.zoom * factor * 100) / 100) }, true);
-  });
-  frame.addEventListener("lostpointercapture", () => { drag = null; });
+
+  function endGesture(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    if (pointers.size) {
+      drag = { ...gesture(), bounds: bounds(), tapped: false };
+      return;
+    }
+    if (event.type === "pointerup" && !gestureEdited && drag.tapped) {
+      const b = drag.bounds;
+      const x = b.clamp(b.x + (b.c * drag.x + b.s * drag.y) / b.width, 0);
+      const y = b.clamp(b.y + (b.c * drag.y - b.s * drag.x) / b.height, 0);
+      const factor = Math.max(1, b.halfX / Math.min(x, 1 - x), b.halfY / Math.min(y, 1 - y));
+      remember();
+      renderCrop({ ...crop, x, y, zoom: Math.min(3, crop.zoom * factor) }, true);
+    }
+    gestureEdited = false;
+    frame.classList.remove("editing");
+    drag = null;
+  }
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    frame.addEventListener(event, endGesture);
+  }
   frame.addEventListener("keydown", event => {
     const delta = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key];
     if (!crop || !delta) return;
@@ -192,7 +223,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     focusRequest = request;
     auto.disabled = true;
     const requestedAt = revision;
-    if (!cropChanged) focusStatus.textContent = "Adjusting preview with AI…";
+    focusStatus.textContent = "Adjusting preview with AI…";
     try {
       const body = new FormData();
       body.append("cover", file);
@@ -204,14 +235,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (request.signal.aborted) return;
       suggestion = next;
       if (requestedAt !== revision) return;
-      if (file === existingCover || cropChanged) {
-        switchCrop(auto, next);
-      } else {
-        renderCrop(next);
-        selectMode(auto);
-        cropChanged = true;
-        focusStatus.textContent = next.rotation ? "Auto crop applied · Rotated " + next.rotation + "°" : "Auto crop applied";
-      }
+      applySuggestion(next);
     } catch {
       if (!request.signal.aborted && requestedAt === revision) {
         if (file !== existingCover) cropChanged = true;
@@ -224,7 +248,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   auto.addEventListener("click", () => {
     if (!suggestion) return suggestCrop(currentPhoto);
-    switchCrop(auto, suggestion);
+    applySuggestion(suggestion);
   });
 
   async function showCoverPreview(file) {
@@ -232,7 +256,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     coverPreview.focusObserver?.disconnect();
     editor.hidden = true;
     auto.disabled = false;
-    crop = suggestion = drag = personal = slider = null;
+    crop = suggestion = drag = slider = null;
+    pointers.clear();
+    gestureEdited = false;
+    frame.classList.remove("editing");
     history.length = future.length = 0;
     revision++;
     cropChanged = false;
@@ -254,10 +281,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (url !== coverPreviewUrl) return;
     editor.hidden = false;
-    if (file === existingCover) personal = existingFocus;
-    selectMode(personal ? manual : original);
-    renderCrop(personal ?? neutral);
-    if (file !== existingCover) await suggestCrop(file);
+    updateHistory();
+    renderCrop(file === existingCover ? existingFocus : neutral);
   }
 
   coverInput.addEventListener("change", async () => {
@@ -1619,9 +1644,9 @@ function parseBackendDate(value) {
       request.body = new FormData();
       request.body.append("party", new Blob([JSON.stringify(payload)], { type: "application/json" }));
       request.body.append("cover", cover);
-      if (cropChanged && crop && cover === currentPhoto) {
-        request.body.append("crop", new Blob([JSON.stringify(crop)], { type: "application/json" }));
-      }
+      // Always send an explicit crop so saving without AI skips server inference.
+      const framing = cover === currentPhoto && crop ? crop : neutral;
+      request.body.append("crop", new Blob([JSON.stringify(framing)], { type: "application/json" }));
     } else {
       request.headers = { "Content-Type": "application/json" };
       request.body = JSON.stringify(payload);
