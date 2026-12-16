@@ -225,7 +225,7 @@
       "activeGuests": "Invitați",
       "activeGuestsHint": "{{joins}} la petrecerile curente și viitoare",
       "waitingTickets": "Tichete în așteptare",
-      "waitingTicketsHint": "Deschise sau în lucru"
+      "waitingTicketsHint": "Așteaptă un răspuns de la echipă"
     },
     "series": {
       "week": "Săptămâna din {{date}}: {{parties}}, {{joins}}",

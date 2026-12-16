@@ -234,7 +234,7 @@
       "activeGuests": "Гости",
       "activeGuestsHint": "{{joins}} на текущих и предстоящих вечеринках",
       "waitingTickets": "Ожидающие обращения",
-      "waitingTicketsHint": "Открытые или в работе"
+      "waitingTicketsHint": "Ждут ответа команды"
     },
     "series": {
       "week": "Неделя с {{date}}: {{parties}}, {{joins}}",

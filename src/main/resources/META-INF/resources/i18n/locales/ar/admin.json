@@ -252,7 +252,7 @@
       "activeGuests": "الضيوف",
       "activeGuestsHint": "{{joins}} في الحفلات الحالية والقادمة",
       "waitingTickets": "تذاكر بانتظار الرد",
-      "waitingTicketsHint": "مفتوحة أو قيد المعالجة"
+      "waitingTicketsHint": "بانتظار رد الفريق"
     },
     "series": {
       "week": "أسبوع {{date}}: {{parties}}، {{joins}}",

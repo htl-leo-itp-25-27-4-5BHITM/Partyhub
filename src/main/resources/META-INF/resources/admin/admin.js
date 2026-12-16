@@ -184,7 +184,8 @@
     try {
       const result = await getJson(`${base}?q=${encodeURIComponent(state.query)}&page=${page}&size=${PAGE_SIZE}`);
       renderResults(kind, result);
-      setStatus(result.total === 0 ? t("admin.status.nothingFound") : null);
+      if (result.total === 0) (kind === "users" ? $("userResults") : $("partyResults")).replaceChildren(emptyItem(t("admin.status.nothingFound")));
+      setStatus(null);
     } catch (error) {
       setStatus(failureText(error));
     }
@@ -199,6 +200,7 @@
       const detail = await getJson(`/api/admin/${kind}/${id}`);
       if (search[kind].selected !== id) return;
       target.replaceChildren(...(kind === "users" ? userDetail(detail) : partyDetail(detail)));
+      revealDetail(target);
       const tools = el("section", "admin-moderation");
       target.append(tools);
       if (kind === "users") await userModeration(tools, detail);
@@ -234,7 +236,8 @@
       const result = await getJson(`/api/admin/reports?${params}`);
       if (request !== reports.request) return;
       renderReportResults(result);
-      setStatus(result.total === 0 ? t("admin.status.noReports") : null);
+      if (result.total === 0) $("reportResults").replaceChildren(emptyItem(t("admin.status.noReports")));
+      setStatus(null);
     } catch (error) {
       if (request === reports.request) setStatus(failureText(error));
     }
@@ -302,6 +305,7 @@
       const detail = await getJson(`/api/admin/reports/${encodeURIComponent(type)}/${encodeURIComponent(id)}`);
       if (reports.selected !== key) return;
       $("reportDetail").replaceChildren(...reportDetail(detail));
+      revealDetail($("reportDetail"));
     } catch (error) {
       $("reportDetail").replaceChildren(el("p", "admin-card-note", failureText(error)));
     }
@@ -737,7 +741,7 @@
     try {
       const result = await getJson(`/api/admin/audit?${params}`);
       $("auditList").replaceChildren(...(result.items.length ? result.items.map(auditItem)
-        : [el("li", "admin-meta", t("admin.audit.empty"))]));
+        : [emptyItem(t("admin.audit.empty"))]));
       renderPagerFor($("auditPager"), result, (next) => loadAudit(next));
       setStatus(null);
     } catch (error) {
@@ -753,8 +757,8 @@
       : decode(String(snapshot.title || snapshot.partyTitle || snapshot.handle || snapshot.label || `#${a.targetId}`));
     const meta = [formatDateTime(a.createdAt), decode(a.admin)];
     if (a.category) meta.push(reasonLabel(a.category));
-    item.append(el("strong", null, t("admin.audit.line", { action: actionLabel(a.action), type: targetLabel(a.targetType), target })),
-      el("span", "admin-meta", ` · ${meta.join(" · ")}`));
+    item.append(el("strong", "admin-audit-title", t("admin.audit.line", { action: actionLabel(a.action), type: targetLabel(a.targetType), target })),
+      el("p", "admin-meta", meta.join(" · ")));
     const affected = a.affected || {};
     const details = [];
     if (affected.duration) {
@@ -792,12 +796,14 @@
       tile(t("admin.tiles.activeGuests"), totals.activeGuests, t("admin.tiles.activeGuestsHint", { joins: count("signUps", totals.activeJoins) })),
       tile(t("admin.tiles.partiesCreated"), o.partiesCreated, rangeLabel(o.range)),
       tile(t("admin.tiles.joins"), o.joins, rangeLabel(o.range)),
-      tile(t("admin.tiles.waitingTickets"), totals.waitingTickets, t("admin.tiles.waitingTicketsHint")),
+      tile(t("admin.tiles.waitingTickets"), totals.waitingTickets, t("admin.tiles.waitingTicketsHint"), "waitingTickets"),
     );
   }
 
-  function tile(label, value, hint) {
+  /** `key` names a tile other parts of the page keep up to date (see ticket-alerts.js). */
+  function tile(label, value, hint, key) {
     const node = el("div", "admin-tile");
+    if (key) node.dataset.tile = key;
     node.append(el("div", "admin-tile-label", label), el("div", "admin-tile-value", formatNumber(value)));
     if (hint) node.append(el("div", "admin-tile-hint", hint));
     return node;
@@ -809,6 +815,9 @@
    */
   function renderSeries(o) {
     shownSeries = o;
+    // The legend carries the totals of the range, the same numbers as the tiles above.
+    $("legendParties").textContent = formatNumber(o.partiesCreated);
+    $("legendJoins").textContent = formatNumber(o.joins);
     const points = o.series;
     const top = niceTop(Math.max(1, ...points.map((p) => Math.max(Number(p.partiesCreated) || 0, Number(p.joins) || 0))));
     const weekly = o.bucket === "WEEK";
@@ -880,6 +889,8 @@
   function bar(className, value, max) {
     const node = el("div", `admin-bar ${className}`);
     node.style.height = `${(100 * (Number(value) || 0)) / max}%`;
+    // A day with nothing shows nothing; a small value stays visible.
+    if (!Number(value)) node.classList.add("admin-bar-empty");
     return node;
   }
 
@@ -938,8 +949,20 @@
     renderPagerFor(pager, result, (page) => runSearch(kind, search[kind].query, page));
   }
 
+  /** The message of an empty list, inside the list where the entries would be. */
+  function emptyItem(text) {
+    return el("li", "admin-empty", text);
+  }
+
+  /** On a narrow screen the detail is below the list: bring it into view after choosing an entry. */
+  function revealDetail(detail) {
+    if (window.matchMedia("(max-width: 720px)").matches) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function renderPagerFor(pager, result, go) {
     const pages = Math.max(1, Math.ceil(result.total / result.size));
+    // One page needs no paging; the list shows everything.
+    pager.hidden = pages <= 1 && result.page === 0;
     const previous = el("button", "admin-button", t("admin.pager.previous"));
     const next = el("button", "admin-button", t("admin.pager.next"));
     previous.type = next.type = "button";

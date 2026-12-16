@@ -216,7 +216,7 @@
       "activeGuests": "मेहमान",
       "activeGuestsHint": "मौजूदा और आने वाली पार्टियों में {{joins}}",
       "waitingTickets": "इंतज़ार में टिकट",
-      "waitingTicketsHint": "खुले या जिन पर काम चल रहा है"
+      "waitingTicketsHint": "टीम के जवाब के इंतज़ार में"
     },
     "series": {
       "week": "{{date}} का सप्ताह: {{parties}}, {{joins}}",

@@ -216,7 +216,7 @@
       "activeGuests": "Misafirler",
       "activeGuestsHint": "Güncel ve yaklaşan partilerde {{joins}}",
       "waitingTickets": "Bekleyen talepler",
-      "waitingTicketsHint": "Açık veya işlemde"
+      "waitingTicketsHint": "Ekipten yanıt bekliyor"
     },
     "series": {
       "week": "{{date}} haftası: {{parties}}, {{joins}}",

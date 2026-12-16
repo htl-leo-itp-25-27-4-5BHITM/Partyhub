@@ -207,7 +207,7 @@
       "activeGuests": "ゲスト",
       "activeGuestsHint": "開催中・今後のパーティーの{{joins}}",
       "waitingTickets": "対応待ちのお問い合わせ",
-      "waitingTicketsHint": "未対応または対応中"
+      "waitingTicketsHint": "チームの回答待ち"
     },
     "series": {
       "week": "{{date}}の週：{{parties}}、{{joins}}",
