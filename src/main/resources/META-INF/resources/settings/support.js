@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const CATEGORIES = ["QUESTION", "PROBLEM", "ACCOUNT", "OTHER"];
   const MAX = 2000;
   let shown = null; // the ticket in the detail view
+  let writing = false; // a reply or closing is on its way; the refresh waits
+  let renders = 0; // a refresh that started before the ticket was shown again is out of date
   let request = 0; // only the newest answer may fill the page
 
   function decode(value) {
@@ -207,14 +209,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  function renderTicket(ticket) {
+  function renderTicket(ticket, force = false) {
     shown = ticket;
+    renders += 1;
     $("ticketTitle").textContent = subjectOf(ticket);
     $("ticketStatus").replaceWith(Object.assign(statusChip(ticket.status), { id: "ticketStatus" }));
     $("ticketCategoryLabel").textContent = enumLabel("supportCategory", ticket.category);
     $("ticketProgress").replaceChildren(window.partyhubTicketProgress(ticket.status));
     $("ticketStatusHint").textContent = t(`settings.support.statusHint.${ticket.status}`);
-    $("ticketConversation").replaceChildren(...ticket.conversation.map((message) => {
+    window.partyhubConversation($("ticketConversation"), ticket.id, ticket.conversation, (message) => {
       const item = document.createElement("li");
       item.className = message.fromTeam ? "support-message from-team" : "support-message from-user";
       const author = document.createElement("p");
@@ -225,7 +228,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       body.textContent = decode(message.body);
       item.append(author, body);
       return item;
-    }));
+    }, force);
     $("replyForm").hidden = !ticket.canWrite;
     $("closeTicket").hidden = ticket.status === "CLOSED";
     const note = $("ticketNote");
@@ -250,6 +253,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!check(message, $("replyMessageError"), message.value.trim() !== "")) return;
     const button = $("sendReply");
     window.settings.setBusy(button, true);
+    writing = true;
     try {
       const response = await window.settings.api(`/api/support/tickets/${shown.id}/messages`, {
         method: "POST",
@@ -267,6 +271,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       renderTicket(await response.json());
       window.settings.toast(t("settings.support.replySent"));
     } finally {
+      writing = false;
       window.settings.setBusy(button, false);
     }
   });
@@ -281,6 +286,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!confirmed) return;
     const button = $("closeTicket");
     window.settings.setBusy(button, true);
+    writing = true;
     try {
       const response = await window.settings.api(`/api/support/tickets/${shown.id}/close`, { method: "POST", authRequired: true });
       if (!response.ok) {
@@ -292,6 +298,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       renderTicket(await response.json());
       window.settings.toast(t("settings.support.closed"));
     } finally {
+      writing = false;
       window.settings.setBusy(button, false);
     }
   });
@@ -299,9 +306,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Re-render in a new language. The address says what is shown, also while a ticket is still loading.
   i18n.onChange(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.has("ticket") && shown && String(shown.id) === params.get("ticket")) renderTicket(shown);
+    if (params.has("ticket") && shown && String(shown.id) === params.get("ticket")) renderTicket(shown, true);
     else if (params.has("new")) fillCategories();
     else route();
+  });
+
+  // The team's replies and status changes appear while the ticket is open.
+  window.partyhubTicketRefresh({
+    active: () => shown && !$("ticketSection").hidden && !writing,
+    refresh: async () => {
+      const id = shown.id;
+      const before = renders;
+      const response = await window.settings.api(`/api/support/tickets/${id}`, { authRequired: true });
+      if (!response.ok) return;
+      const ticket = await response.json();
+      if (renders !== before || shown?.id !== id || $("ticketSection").hidden || writing) return;
+      if (window.partyhubTicketVersion(ticket) !== window.partyhubTicketVersion(shown)) renderTicket(ticket);
+    },
   });
 
   route();

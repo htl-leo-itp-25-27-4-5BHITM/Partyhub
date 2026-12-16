@@ -9,7 +9,7 @@
   /** helpers from admin.js */
   window.createAdminTickets = function ({ el, button, textarea, formatDateTime, formatNumber, setStatus, failureText, requestError,
     decode, renderPagerFor, openUser, changed }) {
-    const state = { page: 0, selected: null, request: 0, detailRequest: 0 };
+    const state = { page: 0, selected: null, request: 0, detailRequest: 0, busy: false, shown: null };
 
     const statusLabel = (status) => (exists(`enum.ticketStatus.${status}`) ? t(`enum.ticketStatus.${status}`) : status);
     const categoryLabel = (category) => (exists(`enum.supportCategory.${category}`) ? t(`enum.supportCategory.${category}`) : category);
@@ -33,20 +33,21 @@
       return error?.body?.code ? window.partyhubI18n.errorText(error.body) : failureText(error);
     }
 
-    async function load(page = state.page) {
+    /** `quiet`: an automatic refresh, which leaves the status line alone. */
+    async function load(page = state.page, quiet = false) {
       state.page = page;
       const current = ++state.request;
       const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
       if ($("ticketStatusFilter").value) params.set("status", $("ticketStatusFilter").value);
       if ($("ticketCategoryFilter").value) params.set("category", $("ticketCategoryFilter").value);
-      setStatus(t("admin.status.loadingTickets"));
+      if (!quiet) setStatus(t("admin.status.loadingTickets"));
       try {
         const result = await call("GET", `?${params}`);
         if (current !== state.request) return;
         renderList(result);
-        setStatus(result.total === 0 ? t("admin.status.noTickets") : null);
+        if (!quiet) setStatus(result.total === 0 ? t("admin.status.noTickets") : null);
       } catch (error) {
-        if (current === state.request) setStatus(failure(error));
+        if (current === state.request && !quiet) setStatus(failure(error));
       }
     }
 
@@ -84,8 +85,16 @@
       }
     }
 
-    function render({ ticket, user, suspension }) {
+    /** Shows a ticket. `force: false` (automatic refresh) keeps the messages already shown and appends new ones. */
+    function render(detail, force = true) {
+      const { ticket, user, suspension } = detail;
       const target = $("ticketDetail");
+      state.shown = detail;
+      // A reply being typed stays, with its cursor, when the same ticket is shown again.
+      const same = target.dataset.ticket === String(ticket.id);
+      const oldReply = same ? $("ticketReply") : null;
+      const draft = oldReply && { value: oldReply.value, focused: document.activeElement === oldReply,
+        start: oldReply.selectionStart, end: oldReply.selectionEnd };
       const chip = el("span", "admin-chip admin-ticket-status", statusLabel(ticket.status));
       chip.dataset.status = ticket.status;
       const rows = [
@@ -102,14 +111,14 @@
       if (suspension) nodes.push(suspensionBox(suspension));
       nodes.push(button(t("admin.tickets.openUser"), false, () => openUser(user.id)));
 
-      const conversation = el("ol", "admin-ticket-conversation");
+      const conversation = (same && target.querySelector("ol.admin-ticket-conversation")) || el("ol", "admin-ticket-conversation");
       conversation.setAttribute("aria-label", t("admin.tickets.conversation"));
-      conversation.replaceChildren(...ticket.conversation.map((m) => {
+      window.partyhubConversation(conversation, ticket.id, ticket.conversation, (m) => {
         const item = el("li", m.fromTeam ? "admin-ticket-message from-team" : "admin-ticket-message");
         const author = m.fromTeam ? t("admin.tickets.fromTeam", { admin: decode(m.admin) }) : t("admin.tickets.fromUser", { handle: decode(user.handle) });
         item.append(el("p", "admin-meta", `${author} · ${formatDateTime(m.createdAt)}`), el("p", "admin-report-text", decode(m.body)));
         return item;
-      }));
+      }, force);
       nodes.push(conversation);
 
       const actions = el("div", "admin-report-actions");
@@ -147,7 +156,19 @@
           () => change(ticket.id, "/status", { status: "OPEN" }, t("admin.tickets.reopened"))));
       }
       nodes.push(actions);
+      // The live region announcing new messages follows the list.
+      const live = conversation.nextElementSibling?.hasAttribute("data-conversation-live") ? conversation.nextElementSibling : null;
+      if (live) nodes.splice(nodes.indexOf(conversation) + 1, 0, live);
       target.replaceChildren(...nodes);
+      target.dataset.ticket = String(ticket.id);
+      const reply = $("ticketReply");
+      if (draft && reply) {
+        reply.value = draft.value;
+        if (draft.focused) {
+          reply.focus();
+          reply.setSelectionRange(draft.start, draft.end);
+        }
+      }
     }
 
     function suspensionBox(s) {
@@ -163,8 +184,11 @@
 
     /** Sends a reply or status change, then shows the current ticket and list. */
     async function change(id, path, body, success) {
+      state.busy = true;
       try {
         await call("POST", `/${id}${path}`, body);
+        // Sent: the reply field starts empty again.
+        if ($("ticketReply")) $("ticketReply").value = "";
         // An admin who reopens a ticket needs no alert about it.
         changed?.({ reopened: body?.status === "OPEN" ? id : null });
         await show(id, success);
@@ -173,8 +197,25 @@
       } catch (error) {
         setStatus(failure(error));
         await show(id);
+      } finally {
+        state.busy = false;
       }
     }
+
+    // New messages and status changes appear while a ticket is open in the Tickets tab.
+    const version = (d) => `${window.partyhubTicketVersion(d.ticket)}|${d.user.suspended}|${d.suspension?.active ?? ""}`;
+    window.partyhubTicketRefresh({
+      active: () => state.selected != null && state.shown != null && !state.busy && !$("panel-tickets").hidden,
+      refresh: async () => {
+        const id = state.selected;
+        const before = state.detailRequest;
+        const detail = await call("GET", `/${id}`);
+        if (state.detailRequest !== before || state.selected !== id || state.busy) return;
+        if (version(detail) === version(state.shown)) return;
+        render(detail, false);
+        load(state.page, true);
+      },
+    });
 
     $("ticketFilters").addEventListener("submit", (event) => {
       event.preventDefault();
