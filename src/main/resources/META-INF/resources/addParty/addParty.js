@@ -17,12 +17,46 @@ document.addEventListener("DOMContentLoaded", async () => {
   let existingCover;
   let coverPreviewUrl;
 
-  function showCoverPreview(file) {
+  let existingFocus;
+  let focusRequest;
+  const focusStatus = document.getElementById("coverFocusStatus");
+
+  async function showCoverPreview(file) {
+    focusRequest?.abort();
+    coverPreview.focusObserver?.disconnect();
+    coverPreview.style.objectPosition = "50% 50%";
+    focusStatus.textContent = "";
     if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
     coverPreviewUrl = file ? URL.createObjectURL(file) : null;
     coverPreview.hidden = !coverPreviewUrl;
     if (coverPreviewUrl) coverPreview.src = coverPreviewUrl;
-    else coverPreview.removeAttribute("src");
+    else {
+      coverPreview.removeAttribute("src");
+      return;
+    }
+
+    const request = new AbortController();
+    focusRequest = request;
+    try {
+      let focus = existingFocus;
+      if (file !== existingCover) {
+        focusStatus.textContent = "Adjusting preview with AI…";
+        const body = new FormData();
+        body.append("cover", file);
+        const response = await window.authService.apiCall("/api/parties/cover-focus", {
+          method: "POST", body, signal: request.signal
+        });
+        if (!response.ok) throw new Error("Preview unavailable");
+        focus = await response.json();
+      }
+      await coverPreview.decode();
+      if (request.signal.aborted) return;
+      window.applyImageFocus(coverPreview, focus);
+      focusStatus.textContent = file === existingCover ? "" :
+        (focus.x === 0.5 && focus.y === 0.5 ? "Centered preview" : "AI framing applied");
+    } catch {
+      if (!request.signal.aborted) focusStatus.textContent = "AI framing unavailable. Showing centered preview.";
+    }
   }
 
   coverInput.addEventListener("change", () => {
@@ -674,6 +708,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           .then(async (coverResponse) => {
             if (!coverResponse.ok) return;
             existingCover = await coverResponse.blob();
+            existingFocus = {
+              x: Number(coverResponse.headers.get("X-Focus-X") ?? 0.5),
+              y: Number(coverResponse.headers.get("X-Focus-Y") ?? 0.5)
+            };
             if (!coverInput.files.length) showCoverPreview(existingCover);
           })
           .catch(() => {});

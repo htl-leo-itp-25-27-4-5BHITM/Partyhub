@@ -40,7 +40,8 @@
       defer
     ></script>
     <script src="../party-drafts.js?v=20261127-stage-navigation" defer></script>
-    <script src="./addParty.js?v=20261209-existing-invites" defer></script>
+    <script src="/image-focus.js" defer></script>
+    <script src="./addParty.js?v=20261216-focus" defer></script>
     <script src="./bringAlongStep.js?v=20261127-stage-navigation" defer></script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
@@ -100,8 +101,9 @@
               <label class="field-label" for="partyCover">Cover photo (optional)</label>
               <input id="partyCover" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
                      aria-describedby="partyCoverHelp" />
-              <small id="partyCoverHelp">JPEG, PNG, GIF or WebP, up to 5 MiB. Drafts only save form details.</small>
+              <small id="partyCoverHelp">JPEG, PNG, GIF or WebP, up to 5 MiB. Selected photos are sent to PartyHub for AI framing. Drafts only save form details.</small>
               <img id="partyCoverPreview" class="party-cover-preview" alt="Party cover preview" hidden />
+              <small id="coverFocusStatus" role="status"></small>
             </div>
             <div class="field">
               <div class="field-label">Start</div>

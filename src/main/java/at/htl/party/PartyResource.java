@@ -309,6 +309,20 @@ public class PartyResource {
         return savePartyWithCover(id, party, cover);
     }
 
+    @POST
+    @Path("/cover-focus")
+    @Authenticated
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response previewCoverFocus(@RestForm("cover") FileUpload cover) throws IOException {
+        if (cover == null || ImageType.detect(cover.uploadedFile()).isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Choose a valid image up to 5 MiB.")).build();
+        }
+        return Response.ok(imageFocus.analyze(cover.uploadedFile()))
+                .header("Cache-Control", "no-store").build();
+    }
+
     private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover) {
         if (cover == null || cover.size() == 0 || cover.size() > ImageType.MAX_FILE_SIZE) {
             return Response.status(Response.Status.BAD_REQUEST)

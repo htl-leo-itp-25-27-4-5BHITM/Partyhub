@@ -206,6 +206,17 @@ public class MediaResourceTest extends TestBase {
 
     @Test
     @TestSecurity(user = "attendee-sub")
+    void coverPreviewValidatesImageAndReturnsFocusWithoutPartyId() {
+        given().multiPart("cover", "photo.png", PNG, "image/png")
+            .when().post("/api/parties/cover-focus")
+            .then().statusCode(200).body("x", notNullValue()).body("y", notNullValue());
+        given().multiPart("cover", "photo.png", new byte[]{1, 2}, "image/png")
+            .when().post("/api/parties/cover-focus")
+            .then().statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "attendee-sub")
     void upload_withoutFilePart_isRejectedByValidation() {
         given()
             .multiPart("other", "not a file")
