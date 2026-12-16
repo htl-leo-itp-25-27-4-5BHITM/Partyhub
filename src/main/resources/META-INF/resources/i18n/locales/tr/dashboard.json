@@ -2,8 +2,8 @@
   "dashboard": {
     "page": {
       "pageTitle": "Kontrol paneli",
-      "backToProfile": "Profile dön",
-      "profile": "← Profil",
+      "backToSettings": "Geri – Ayarlar",
+      "settings": "Ayarlar",
       "timeRange": "Zaman aralığı",
       "n7Days": "7 gün",
       "n30Days": "30 gün",

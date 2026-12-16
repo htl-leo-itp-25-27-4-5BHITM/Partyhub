@@ -2,8 +2,8 @@
   "dashboard": {
     "page": {
       "pageTitle": "Panou",
-      "backToProfile": "Înapoi la profil",
-      "profile": "← Profil",
+      "backToSettings": "Înapoi – Setări",
+      "settings": "Setări",
       "timeRange": "Interval de timp",
       "n7Days": "7 zile",
       "n30Days": "30 de zile",

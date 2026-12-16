@@ -257,6 +257,8 @@
             label: decode(p.title),
             value: p.percent,
             detail: t("dashboard.charts.guestsOfLimit", { count: p.maxPeople, guests: formatNumber(p.guests), max: formatNumber(p.maxPeople) }),
+            // Next to the bar: "75% (6/8)", so the percentage can be checked at a glance.
+            short: `${formatNumber(p.guests)}/${formatNumber(p.maxPeople)}`,
           })),
           { format: formatPercent, max: 100, emptyText: t("dashboard.charts.capacityEmpty") }
         );
@@ -300,6 +302,7 @@
         const swatch = el("i");
         swatch.style.background = item.color;
         span.append(swatch, document.createTextNode(item.label));
+        if (item.total != null) span.append(el("strong", "dash-legend-total", item.total));
         return span;
       })
     );
@@ -341,7 +344,9 @@
       ["lost", "followersLost"],
       ["joins", "joins"],
     ];
-    renderLegend(keys.map(([key]) => ({ label: seriesLabel(key), color: SERIES[key].color })));
+    // The legend carries each line's total for the range, the same numbers as the tiles above.
+    renderLegend(keys.map(([key, field]) => ({ label: seriesLabel(key), color: SERIES[key].color,
+      total: formatNumber(points.reduce((sum, p) => sum + (Number(p[field]) || 0), 0)) })));
     renderTable(
       [t(timeline.bucket === "WEEK" ? "dashboard.charts.weekOf" : "dashboard.charts.day"),
         seriesLabel("gained"), seriesLabel("lost"), seriesLabel("joins")],
@@ -431,7 +436,7 @@
     const width = chartWidth();
     const rowH = 34;
     const labelW = Math.min(160, Math.round(width * 0.34));
-    const valueW = 64;
+    const valueW = rows.some((r) => r.short) ? 104 : 64;
     const height = rows.length * rowH + 8;
     const scaleMax = Math.max(max ?? 0, niceMax(Math.max(1, ...rows.map((r) => r.value))));
     const barMax = width - labelW - valueW;
@@ -445,7 +450,8 @@
       const w = Math.max(row.value > 0 ? 4 : 0, (row.value / scaleMax) * barMax);
       const bar = svg("rect", { x: labelW, y: top + 7, width: w, height: rowH - 14, rx: 4, fill: SINGLE_COLOR });
       root.append(bar);
-      root.append(svg("text", { class: "value-label", x: labelW + w + 6, y: top + rowH / 2 + 4 }, format(row.value)));
+      root.append(svg("text", { class: "value-label", x: labelW + w + 6, y: top + rowH / 2 + 4 },
+        row.short ? `${format(row.value)} (${row.short})` : format(row.value)));
 
       const hit = svg("rect", { x: 0, y: top, width, height: rowH, fill: "transparent" });
       hit.addEventListener("pointermove", (event) =>

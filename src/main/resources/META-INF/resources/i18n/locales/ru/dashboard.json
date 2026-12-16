@@ -2,8 +2,8 @@
   "dashboard": {
     "page": {
       "pageTitle": "Статистика",
-      "backToProfile": "Назад к профилю",
-      "profile": "← Профиль",
+      "backToSettings": "Назад – Настройки",
+      "settings": "Настройки",
       "timeRange": "Период",
       "n7Days": "7 дней",
       "n30Days": "30 дней",
