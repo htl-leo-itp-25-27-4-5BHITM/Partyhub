@@ -66,6 +66,7 @@ public class PartyRepositoryTest {
         return new PartyCreateDto(
                 "Created Party",
                 "Created Description",
+                null,
                 12.0,
                 null,
                 LocalDateTime.now().plusDays(1),
@@ -437,7 +438,7 @@ public class PartyRepositoryTest {
             entityManager.persist(party);
         }
         entityManager.flush();
-        var filters = new at.htl.party.FilterParams("Discovery", null, null, null, null, null, null, null, null);
+        var filters = new at.htl.party.FilterParams("Discovery", List.of(), null, null, null, null, null, null, null, null);
         assertEquals(List.of("Ongoing"), partyRepository.findVisibleParties(filters, null, null, null, "asc", false).stream().map(Party::getTitle).toList());
         assertEquals(2, partyRepository.findVisibleParties(filters, host.getId(), null, null, null, false).size());
         assertEquals(3, partyRepository.findVisibleParties(filters, host.getId(), null, null, null, true).size());

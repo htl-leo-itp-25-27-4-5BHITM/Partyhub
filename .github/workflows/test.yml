@@ -121,6 +121,9 @@ jobs:
           npm ci --prefix scripts/browser
           npx --prefix scripts/browser playwright install --with-deps chromium
 
+      - name: Party language discovery on list and map
+        run: node scripts/browser/party-languages.cjs
+
       - name: Browser exploit and access-control regressions
         run: npm --prefix scripts/browser test
         env:

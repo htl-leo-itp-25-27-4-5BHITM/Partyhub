@@ -58,6 +58,7 @@ public class ValidationDemoTest {
         var dto = new at.htl.party.PartyCreateDto(
             "'; DROP TABLE parties; --",
             "A party",
+            null,
             10.0,
             null,
             LocalDateTime.now().plusDays(1),
@@ -81,6 +82,7 @@ public class ValidationDemoTest {
         var dto = new at.htl.party.PartyCreateDto(
             "Summer Beach Party",
             "A fun party at the beach",
+            null,
             25.0,
             null,
             LocalDateTime.of(2026, 6, 15, 18, 0),

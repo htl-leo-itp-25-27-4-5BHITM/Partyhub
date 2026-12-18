@@ -238,6 +238,7 @@ public class PartyRepository {
 
         party.setTitle(partyCreateDto.title());
         party.setDescription(partyCreateDto.description());
+        if (partyCreateDto.contentLanguage() != null) party.setContentLanguage(partyCreateDto.contentLanguage());
         party.setFee(partyCreateDto.fee());
         // Clients without currency support (the iOS app) keep the stored currency.
         if (partyCreateDto.feeCurrency() != null) {
@@ -829,6 +830,7 @@ public class PartyRepository {
         Party party = new Party();
         party.setTitle(dto.title());
         party.setDescription(dto.description());
+        if (dto.contentLanguage() != null) party.setContentLanguage(dto.contentLanguage());
         party.setFee(dto.fee());
         party.setFeeCurrency(dto.feeCurrency() == null ? "EUR" : dto.feeCurrency());
         party.setTime_start(dto.time_start());
@@ -990,6 +992,9 @@ public class PartyRepository {
         if (dateFrom != null && !dateFrom.isBlank()) jpql.append(" AND p.time_start >= :dateFrom");
         if (dateTo != null && !dateTo.isBlank()) jpql.append(" AND p.time_start <= :dateTo");
 
+        if (!filters.contentLanguages().isEmpty()) {
+            jpql.append(" AND p.contentLanguage IN :languages");
+        }
         if (filters.hasTextSearch()) {
             String searchTerm = "%" + filters.query().trim().toLowerCase() + "%";
             jpql.append(" AND (LOWER(p.title) LIKE :query ")
@@ -1028,6 +1033,7 @@ public class PartyRepository {
         query.setParameter("userId", userId != null ? userId : -1L);
         query.setParameter("suspensionNow", now);
         if (!includePast) query.setParameter("now", now);
+        if (!filters.contentLanguages().isEmpty()) query.setParameter("languages", filters.contentLanguages());
         if (from != null) query.setParameter("dateFrom", from);
         if (to != null) query.setParameter("dateTo", to);
 
