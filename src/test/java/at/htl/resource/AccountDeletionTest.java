@@ -26,6 +26,7 @@ import static org.mockito.Mockito.*;
 class AccountDeletionTest extends TestBase {
     @Inject EntityManager em;
     @Inject AccountCleanup cleanup;
+    @Inject at.htl.user.AccountDeletionResource deletion;
     @ConfigProperty(name = "partyhub.profile-picture.upload-dir") String profiles;
     @ConfigProperty(name = "partyhub.media.upload-dir") String gallery;
 
@@ -93,6 +94,19 @@ class AccountDeletionTest extends TestBase {
             assertEquals(0L, em.createQuery("select count(d) from AccountDeletion d where d.subject = :subject", Long.class)
                     .setParameter("subject", "deletion-test").getSingleResult());
         });
+        // Roll back after every local delete ran. No external cleanup may escape this transaction.
+        class SimulatedFailure extends RuntimeException {}
+        assertThrows(SimulatedFailure.class, () -> QuarkusTransaction.requiringNew().run(() -> {
+            assertEquals(202, deletion.delete("permanent").getStatus());
+            assertNull(em.find(User.class, (long) userId));
+            throw new SimulatedFailure();
+        }));
+        QuarkusTransaction.requiringNew().run(() -> {
+            assertNotNull(em.find(User.class, (long) userId));
+            assertNotNull(em.find(Party.class, hostedId));
+            assertNotNull(em.find(at.htl.support.SupportTicket.class, (long) ticketId));
+        });
+        verify(keycloak, never()).deleteIdentity(anyString());
         files.forEach(path -> assertTrue(Files.exists(path)));
         given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(202);
         given().get("/api/users/me").then().statusCode(401);

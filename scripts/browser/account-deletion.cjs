@@ -65,6 +65,27 @@ function databaseClean(userId, subject) {
     assert.equal((await page.request.post(base + '/api/support/tickets', { headers, data: {
       category: 'ACCOUNT', subject: 'Deletion test', message: 'Temporary test ticket'
     } })).status(), 201);
+    // Simulate a Google registration and a return under a different account. Never contact Google.
+    const preview = base + '/api/users/me/deletion';
+    await page.route(preview, route => route.fulfill({ json: { blockers: [], google: true } }));
+    await page.reload();
+    const authorization = kc + '/realms/partyhub/protocol/openid-connect/auth?**';
+    await page.route(authorization, route => route.fulfill({ contentType: 'text/html', body: '' }));
+    const redirect = page.waitForRequest(authorization);
+    await page.click('#continue');
+    const params = new URL((await redirect).url()).searchParams;
+    assert.equal(params.get('kc_idp_hint'), 'google');
+    assert.equal(params.get('prompt'), 'login');
+    assert.equal(params.get('max_age'), '0');
+    await page.unroute(authorization);
+    await page.unroute(preview);
+    await page.goto(base + '/settings/delete-account.html');
+    await page.locator('#continue').waitFor();
+    await page.evaluate(() => sessionStorage.setItem('partyhub:delete:reauth', 'another-account'));
+    await page.goto(base + '/settings/delete-account.html?confirm=1');
+    await page.locator('#status').waitFor();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+
     const key = await page.evaluate(() => {
       const owned = 'partyhub:party-draft:v1:' + window.authService.getCurrentUserId();
       localStorage.setItem(owned, 'private draft');
