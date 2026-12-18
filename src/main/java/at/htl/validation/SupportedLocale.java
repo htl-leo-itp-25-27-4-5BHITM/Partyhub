@@ -10,6 +10,8 @@ import java.lang.annotation.*;
 @Documented
 @Constraint(validatedBy = SupportedLocaleValidator.class)
 public @interface SupportedLocale {
+    /** ISO 639 special values mul and und are only meaningful for user-written content. */
+    boolean contentLanguage() default false;
     String message() default "Language is not supported";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};

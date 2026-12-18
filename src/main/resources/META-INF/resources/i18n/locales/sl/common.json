@@ -1,5 +1,12 @@
 {
   "common": {
+    "contentLanguage": {
+      "label": "Jezik objave",
+      "all": "Vsi jeziki",
+      "unknown": "Ni navedeno",
+      "multiple": "Večjezično",
+      "reset": "Ponastavi"
+    },
     "languageLink": {
       "label": "Jezik:"
     },

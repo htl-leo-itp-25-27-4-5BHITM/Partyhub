@@ -17,7 +17,7 @@ async function boot(storage = new Map(), user = '1', search = '') {
       textContent: '', innerHTML: '', style: {}, dataset: {}, replaceChildren() {} });
     return nodes.get(id);
   };
-  const names = ['title', 'description', 'time_start', 'time_end', 'location_address', 'entry_costs', 'theme', 'min_age', 'max_age', 'website'];
+  const names = ['title', 'description', 'contentLanguage', 'time_start', 'time_end', 'location_address', 'entry_costs', 'theme', 'min_age', 'max_age', 'website'];
   const form = node('form');
   form.elements = Object.fromEntries(names.map(name => [name, node(name)]));
   form.querySelectorAll = () => names.map(node);
@@ -35,7 +35,7 @@ async function boot(storage = new Map(), user = '1', search = '') {
       querySelector: selector => selector === '.party-form' ? form : node(selector), querySelectorAll: selector => selector === '.wizard-step' ? indicators : [] },
     localStorage: { get length() { return storage.size; }, key: i => Array.from(storage.keys())[i] ?? null, getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
     window: { location: { search, href: 'http://localhost/addParty/addParty.html' + search }, history: { back() {}, replaceState(_, __, url) { context.window.location.href = String(url); } }, confirm: () => true,
-      getCurrentUserId: () => user, partyhubI18n: englishI18n(), partyhubFormat: englishFormat(), addEventListener() {},
+      getCurrentUserId: () => user, partyhubI18n: { ...englishI18n(), languages: () => [] }, partyhubFormat: englishFormat(), addEventListener() {},
       BringAlongStep: { load: async () => {}, snapshot: () => bring, restore: draft => { restored = draft; } },
       authService: { apiCall: async () => ({ ok: true, json: async () => [], status: 200 }) } },
   };
@@ -43,6 +43,7 @@ async function boot(storage = new Map(), user = '1', search = '') {
   context.window.crypto = context.crypto;
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('src/main/resources/META-INF/resources/party-drafts.js', 'utf8'), context);
+  vm.runInContext(fs.readFileSync('src/main/resources/META-INF/resources/party-languages.js', 'utf8'), context);
   vm.runInContext(source, context);
   await ready();
   await new Promise(resolve => setImmediate(resolve));
@@ -53,6 +54,7 @@ test('saves incomplete values and restores only via its draft URL', async () => 
   const first = await boot();
   first.node('title').value = 'Unfinished party';
   first.node('description').value = 'Notes';
+  first.node('contentLanguage').value = 'de';
   first.node('time_start').value = '25.12.2026 20:00';
   first.click('saveDraft');
   assert.equal(first.node('draftSaveLabel').textContent, 'Saved');
@@ -60,6 +62,7 @@ test('saves incomplete values and restores only via its draft URL', async () => 
   const draft = first.context.window.PartyDrafts.forUser('1').list()[0];
   const second = await boot(first.storage, '1', '?draft=' + draft.id);
   assert.equal(second.node('title').value, 'Unfinished party');
+  assert.equal(second.node('contentLanguage').value, 'de');
   assert.equal(second.node('time_start').value, '25.12.2026 20:00');
   assert.equal(second.restored().pending.name, 'Ice');
   assert.equal(second.restored().items[0].name, 'Water');
@@ -139,7 +142,7 @@ test('direct navigation skips incomplete stages, retains fields and saves the se
   const draft = store.list()[0];
   assert.equal(draft.step, 3);
   const reopened = await boot(app.storage, '1', '?draft=' + draft.id);
-  for (const name of ['title', 'description', 'time_start', 'time_end', 'location_address']) {
+  for (const name of ['title', 'description', 'contentLanguage', 'time_start', 'time_end', 'location_address']) {
     assert.equal(reopened.node(name).value, app.node(name).value);
   }
   assert.equal(reopened.node('stepTitle').textContent, 'Other Infos');

@@ -1,5 +1,12 @@
 {
   "common": {
+    "contentLanguage": {
+      "label": "Idioma da publicação",
+      "all": "Todos os idiomas",
+      "unknown": "Não especificado",
+      "multiple": "Multilingue",
+      "reset": "Repor"
+    },
     "languageLink": {
       "label": "Idioma:"
     },

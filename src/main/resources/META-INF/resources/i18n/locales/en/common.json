@@ -1,5 +1,12 @@
 {
   "common": {
+    "contentLanguage": {
+      "label": "Post language",
+      "all": "All languages",
+      "unknown": "Not specified",
+      "multiple": "Multilingual",
+      "reset": "Reset"
+    },
     "languageLink": {
       "label": "Language:"
     },

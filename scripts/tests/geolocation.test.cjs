@@ -19,13 +19,13 @@ async function boot(mode) {
   const navigator = { geolocation };
   const elements = new Map();
   const element = id => {
-    if (!elements.has(id)) elements.set(id, {clientWidth:800, clientHeight:600, value:'', hidden:true, disabled:true, classList:{remove(){},add(){}}, addEventListener(){}, getElement(){return null}, setAttribute(){}, focus(){}, innerHTML:''});
+    if (!elements.has(id)) elements.set(id, {clientWidth:800, clientHeight:600, value:'', hidden:true, disabled:true, classList:{remove(){},add(){}}, addEventListener(){}, getElement(){return null}, setAttribute(){}, removeAttribute(){}, focus(){}, innerHTML:''});
     return elements.get(id);
   };
   const Control = {extend: () => class {addTo(){ return this; }}};
   const context = vm.createContext({
     document: { addEventListener(_, callback) { ready = callback; }, getElementById: element, querySelectorAll(){return []}, querySelector(){return element('locate')} },
-    window: { partyhubI18n: englishI18n(), partyhubFormat: englishFormat(), addEventListener(name, callback) { events[name] = callback; }, backend: { getAllParties: async () => [] } },
+    window: { partyhubI18n: englishI18n(), partyhubFormat: englishFormat(), addEventListener(name, callback) { events[name] = callback; }, partyLanguages: { setupFilter: () => ({ url: () => "/api/parties" }) }, authService: { apiCall: async () => ({ ok: true, json: async () => [] }) } },
     navigator, localStorage: { getItem() { return null; } },
     L: { Control, control: { zoom: () => ({ addTo() { return this; }, remove() {} }) }, divIcon: () => ({}), map: () => chain, tileLayer: () => chain, layerGroup() { const layer = { addTo() { return this; }, clearLayers() { this.cleared = true; } }; layers.push(layer); return layer; }, marker(position) { markers.push(position); return chain; }, circle: () => chain, icon: () => ({}) },
     console: { debug() {}, warn() {} }, requestAnimationFrame() {}, setTimeout() {}, setInterval() {}, Date, Number

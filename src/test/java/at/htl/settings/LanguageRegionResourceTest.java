@@ -126,7 +126,7 @@ public class LanguageRegionResourceTest extends TestBase {
         put("{\"locale\":\"it\"}").statusCode(200);
         Mockito.clearInvocations(keycloak);
 
-        for (String locale : List.of("xx", "ko", "../../admin", "DE")) {
+        for (String locale : List.of("xx", "ko", "../../admin", "DE", "und", "mul")) {
             put("{\"locale\":\"" + locale + "\"}")
                     .statusCode(400)
                     .body("error", is("invalid_input")).body("code", is("invalid_input"))

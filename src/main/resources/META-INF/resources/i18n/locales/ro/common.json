@@ -1,5 +1,12 @@
 {
   "common": {
+    "contentLanguage": {
+      "label": "Limba postării",
+      "all": "Toate limbile",
+      "unknown": "Nespecificată",
+      "multiple": "Multilingvă",
+      "reset": "Resetează"
+    },
     "languageLink": {
       "label": "Limba:"
     },
