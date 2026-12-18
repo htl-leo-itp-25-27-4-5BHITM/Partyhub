@@ -26,6 +26,8 @@ async function createIdentity() {
 
 // PostgreSQL 16 psql extended protocol. Bind the disposable account's identifiers as parameters.
 function databaseClean(userId, subject) {
+  const database = process.env.PARTYHUB_TEST_DB || 'demo';
+  assert.match(database, /^[a-zA-Z0-9_]+$/);
   const digest = createHash('sha256').update(subject).digest('hex');
   const input = `SELECT NOT EXISTS (SELECT FROM users WHERE id = $1 OR keycloak_id = $2)
     AND NOT EXISTS (SELECT FROM calendar_subscription WHERE user_id = $1)
@@ -36,7 +38,7 @@ function databaseClean(userId, subject) {
     \\bind :account :subject :digest
     \\g
   `;
-  return execFileSync('docker', ['compose', 'exec', '-T', 'postgres', 'psql', '-XAtq', '-U', 'demo',
+  return execFileSync('docker', ['compose', 'exec', '-T', 'postgres', 'psql', '-XAtq', '-U', 'demo', '-d', database,
     '-v', 'ON_ERROR_STOP=1', '-v', 'account=' + userId, '-v', 'subject=' + subject, '-v', 'digest=' + digest],
     { input, encoding: 'utf8', timeout: 5000 }).trim() === 't';
 }
