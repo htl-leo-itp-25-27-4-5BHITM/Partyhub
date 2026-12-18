@@ -42,7 +42,7 @@ class AccountDeletionTest extends TestBase {
         QuarkusMock.installMockForType(policy, ReauthPolicy.class);
         var keycloak = mock(KeycloakAccountService.class);
         QuarkusMock.installMockForType(keycloak, KeycloakAccountService.class);
-        when(keycloak.registeredWithGoogle(any())).thenReturn(true);
+        when(keycloak.registeredWithGoogle(any(), eq("deletion-test"))).thenReturn(true);
         int userId = given().get("/api/users/me").then().statusCode(200).extract().path("id");
         String profile = given().multiPart("file", "user.png", ImageFixtures.png(640), "image/png")
                 .post("/api/users/{id}/upload-profile-picture", userId)

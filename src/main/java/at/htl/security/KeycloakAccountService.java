@@ -61,8 +61,26 @@ public class KeycloakAccountService {
         return false;
     }
 
+    boolean googleManaged(String subject) {
+        if (subject == null || !subject.matches("[a-zA-Z0-9_-]+")) {
+            throw new KeycloakUnavailableException("Missing or invalid account subject");
+        }
+        String linksUrl = adminUrl() + "/users/" + pathSegment(subject) + "/federated-identity";
+        JsonNode links = send(HttpRequest.newBuilder(URI.create(linksUrl)).GET(), "read linked identities");
+        if (!links.isArray()) throw new KeycloakUnavailableException("Invalid linked identities");
+        boolean googleManaged = false;
+        for (JsonNode link : links) {
+            switch (link.path("identityProvider").asText("")) {
+                case "google-register" -> googleManaged = true;
+                case "google" -> { /* Sign-in link alone does not determine registration. */ }
+                default -> throw new KeycloakUnavailableException("Unknown identity provider");
+            }
+        }
+        return googleManaged;
+    }
+
     /** Reads the authenticated user's own provider links using their existing access token. */
-    public boolean registeredWithGoogle(String accessToken) {
+    public boolean registeredWithGoogle(String accessToken, String subject) {
         if (accessToken == null || accessToken.isBlank()) {
             throw new KeycloakUnavailableException("Missing Keycloak access token");
         }
@@ -72,6 +90,11 @@ public class KeycloakAccountService {
                     .header("Authorization", "Bearer " + accessToken)
                     .header("Accept", "application/json")
                     .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            // Imported users may lack the account audience. The subject comes from the
+            // verified PartyHub principal, never from a request parameter or profile field.
+            if (response.statusCode() == 401 || response.statusCode() == 403) {
+                return googleManaged(subject);
+            }
             if (response.statusCode() != 200) {
                 logger.warnf("Keycloak registration provider lookup failed with HTTP %d", response.statusCode());
                 throw new KeycloakUnavailableException("Keycloak refused registration provider lookup");

@@ -53,6 +53,19 @@ function databaseClean(userId, subject) {
       await page.fill('#password', password);
       await page.click('#kc-login');
     }
+    // Imported identities may lack the Keycloak account audience. Review only, never delete this fixture.
+    const imported = await browser.newPage();
+    try {
+      await imported.goto(base + '/settings/delete-account.html');
+      await imported.fill('#username', 'michael_wagner');
+      await imported.fill('#password', 'Demo-michael_wagner-2026!');
+      const previewResponse = imported.waitForResponse(r => r.url() === base + '/api/users/me/deletion');
+      await imported.click('#kc-login');
+      assert.equal((await previewResponse).status(), 200, 'Imported account cannot review deletion');
+    } finally {
+      await imported.close();
+    }
+
     await page.goto(base + '/settings/index.html');
     await login();
     await page.locator('[href="delete-account.html"]').click();
