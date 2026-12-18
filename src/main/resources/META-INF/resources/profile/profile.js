@@ -1859,25 +1859,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       link.href = `/advancedPartyInfos/advancedPartyInfos.html?id=${encodeURIComponent(party.id)}`;
     }
 
-    if (party.hasCoverPhoto && party.id != null) {
-      const preview = document.createElement("img");
-      preview.alt = "";
-      window.authService.apiCall(`/api/parties/${encodeURIComponent(party.id)}/cover`, {
-        authRequired: false,
-      }).then(async response => {
-        if (!response.ok) return;
-        const blob = await response.blob();
-        if (!article.isConnected) return;
-        const url = URL.createObjectURL(blob);
-        preview.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
-        preview.addEventListener("error", () => {
-          URL.revokeObjectURL(url);
-          preview.remove();
-        }, { once: true });
-        preview.src = url;
-        article.querySelector(".party-preview").append(preview);
-      }).catch(() => {});
-    }
+    window.loadPartyCover(article.querySelector(".party-preview img"), party);
 
     const infoValues = node.querySelectorAll(".info-value");
     const startDate = getPartyDate(party);
