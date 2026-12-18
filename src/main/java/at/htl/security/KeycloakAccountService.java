@@ -95,6 +95,40 @@ public class KeycloakAccountService {
         }
     }
 
+    /** A sign-in link (google) can belong to a local account. Only google-register owns the address. */
+    public record AccountCapabilities(boolean googleManaged, boolean canChangePassword) {
+        @com.fasterxml.jackson.annotation.JsonProperty
+        public boolean canChangeEmail() {
+            return !googleManaged && canChangePassword;
+        }
+    }
+
+    /** Also usable at confirmation time, when the only authority is the request owner's stored subject. */
+    public AccountCapabilities capabilities(String subject) {
+        if (subject == null || !subject.matches("[a-zA-Z0-9_-]+")) {
+            throw new KeycloakUnavailableException("Missing or invalid account subject");
+        }
+        String linksUrl = adminUrl() + "/users/" + pathSegment(subject) + "/federated-identity";
+        JsonNode links = send(HttpRequest.newBuilder(URI.create(linksUrl)).GET(), "read linked identities");
+        if (!links.isArray()) throw new KeycloakUnavailableException("Invalid linked identities");
+        boolean googleManaged = false;
+        for (JsonNode link : links) {
+            switch (link.path("identityProvider").asText("")) {
+                case "google-register" -> googleManaged = true;
+                case "google" -> { /* Sign-in link alone does not determine registration. */ }
+                default -> throw new KeycloakUnavailableException("Unknown identity provider");
+            }
+        }
+        JsonNode credentials = send(HttpRequest.newBuilder(URI.create(credentialsUrl(subject))).GET(), "read credentials");
+        if (!credentials.isArray()) throw new KeycloakUnavailableException("Invalid credentials");
+        boolean password = false;
+        for (JsonNode credential : credentials) {
+            if (!credential.path("type").isTextual()) throw new KeycloakUnavailableException("Invalid credential");
+            if ("password".equals(credential.path("type").asText())) password = true;
+        }
+        return new AccountCapabilities(googleManaged, password);
+    }
+
     /** Sets the account's e-mail and marks it verified, since the user just confirmed the link. */
     public void updateEmail(String keycloakId, String email) {
         try {

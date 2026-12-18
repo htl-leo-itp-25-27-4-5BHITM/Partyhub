@@ -48,6 +48,8 @@ public class EmailChangeFlowTest extends TestBase {
     @BeforeEach
     void setUp() {
         keycloak = Mockito.mock(KeycloakAccountService.class);
+        Mockito.when(keycloak.capabilities(anyString()))
+                .thenReturn(new KeycloakAccountService.AccountCapabilities(false, true));
         Mockito.when(keycloak.passwordResetUrl()).thenReturn("http://kc.test/reset");
         QuarkusMock.installMockForType(keycloak, KeycloakAccountService.class);
         mailbox.clear();
@@ -108,6 +110,59 @@ public class EmailChangeFlowTest extends TestBase {
 
     private User reload() {
         return QuarkusTransaction.requiringNew().call(() -> em.find(User.class, userId));
+    }
+
+    @Test
+    void capabilitiesUseTheAuthenticatedSubjectAndNeverExposeCredentials() {
+        String path = "/api/me/email-change/capabilities";
+        given().get(path).then().statusCode(401);
+        given().header("X-User-Id", userId).get(path + "?userId=1").then().statusCode(200)
+                .header("Cache-Control", is("private, no-store"))
+                .body("googleManaged", is(false), "canChangeEmail", is(true), "canChangePassword", is(true));
+        Mockito.verify(keycloak).capabilities(reload().getKeycloakId());
+        Mockito.when(keycloak.capabilities(anyString()))
+                .thenReturn(new KeycloakAccountService.AccountCapabilities(true, false));
+        given().header("X-User-Id", userId).get(path).then().statusCode(200)
+                .body("googleManaged", is(true), "canChangeEmail", is(false), "canChangePassword", is(false));
+    }
+
+    @Test
+    void googleRegistrationBlocksNewRequestsResendsAndPreviouslyIssuedLinksButAllowsCancellation() {
+        requestChange(newEmail).then().statusCode(201);
+        String link = token(CONFIRM, awaitMails(newEmail, 1).get(0));
+        awaitMails(oldEmail, 1);
+        mailbox.clear();
+        Mockito.when(keycloak.capabilities(anyString()))
+                .thenReturn(new KeycloakAccountService.AccountCapabilities(true, false));
+
+        requestChange(newEmail).then().statusCode(403).body("code", is("EMAIL_READ_ONLY"));
+        given().header("X-User-Id", userId).post("/api/me/email-change/resend").then().statusCode(403);
+        assertEquals(403, confirm(link));
+        assertEquals(oldEmail, reload().getEmail());
+        Mockito.verify(keycloak, Mockito.never()).updateEmail(anyString(), anyString());
+        assertEquals(0, mailbox.getTotalMessagesSent());
+        given().header("X-User-Id", userId).delete("/api/me/email-change").then().statusCode(204);
+        assertEquals(410, confirm(link));
+    }
+
+    @Test
+    void providerLookupFailureDoesNotSendMailOrConsumeValidLinks() {
+        requestChange(newEmail).then().statusCode(201);
+        String link = token(CONFIRM, awaitMails(newEmail, 1).get(0));
+        awaitMails(oldEmail, 1);
+        mailbox.clear();
+        Mockito.when(keycloak.capabilities(anyString()))
+                .thenThrow(new KeycloakAccountService.KeycloakUnavailableException("offline"));
+        given().header("X-User-Id", userId).get("/api/me/email-change/capabilities").then().statusCode(503);
+        requestChange(newEmail).then().statusCode(503);
+        given().header("X-User-Id", userId).post("/api/me/email-change/resend").then().statusCode(503);
+        assertEquals(503, confirm(link));
+        assertEquals(oldEmail, reload().getEmail());
+        Mockito.verify(keycloak, Mockito.never()).updateEmail(anyString(), anyString());
+        assertEquals(0, mailbox.getTotalMessagesSent());
+        Mockito.doReturn(new KeycloakAccountService.AccountCapabilities(false, true))
+                .when(keycloak).capabilities(anyString());
+        assertEquals(204, confirm(link));
     }
 
     @Test

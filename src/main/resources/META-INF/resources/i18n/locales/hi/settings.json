@@ -289,6 +289,9 @@
       "title": "PartyHub पर {{name}}"
     },
     "common": {
+      "googleEmail": "यह ईमेल पता Google प्रबंधित करता है।",
+      "noPassword": "इस खाते का कोई PartyHub पासवर्ड नहीं है।",
+      "readOnly": "खाते में बदलाव उपलब्ध नहीं हैं।",
       "saveFailed": "सेव नहीं हो सका। कृपया फिर से कोशिश करें।",
       "noEmail": "कोई ईमेल पता नहीं"
     },

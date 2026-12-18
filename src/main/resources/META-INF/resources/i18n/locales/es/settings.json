@@ -291,6 +291,9 @@
       "title": "{{name}} en PartyHub"
     },
     "common": {
+      "googleEmail": "Google gestiona esta dirección de correo electrónico.",
+      "noPassword": "Esta cuenta no tiene contraseña de PartyHub.",
+      "readOnly": "No se puede modificar la cuenta.",
       "saveFailed": "No se ha podido guardar. Inténtalo de nuevo.",
       "noEmail": "Sin dirección de correo"
     },

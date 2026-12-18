@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=4fbd87e39c"></script>
+    <script src="/i18n/boot.generated.js?v=2f24fbd5f3"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -22,8 +22,8 @@
     <script src="../auth-service.js?v=20261214-admin-action" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
-    <script src="./settings-common.js?v=20261125-settings" defer></script>
-    <script src="./profile.js?v=20261125-settings" defer></script>
+    <script src="./settings-common.js?v=20261218-account" defer></script>
+    <script src="./profile.js?v=20261218-account" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="./settings.css?v=20261125-settings">
@@ -69,7 +69,7 @@
               <div class="form-group">
                 <label for="email" data-i18n="settings.profile.eMail">E-mail</label>
                 <input type="email" id="email" readonly aria-describedby="email-hint">
-                <p class="field-hint" id="email-hint"><a class="text-link" href="email.html" data-i18n="settings.profile.changeEMailAddress">Change e-mail address</a></p>
+                <p class="field-hint" id="email-hint" hidden><a class="text-link" href="email.html" data-i18n="settings.profile.changeEMailAddress">Change e-mail address</a></p>
               </div>
               <div class="form-group">
                 <label for="phoneNumber"><span data-i18n="settings.profile.phoneNumber">Phone number</span> <span class="field-hint" data-i18n="settings.profile.optional">(optional)</span></label>

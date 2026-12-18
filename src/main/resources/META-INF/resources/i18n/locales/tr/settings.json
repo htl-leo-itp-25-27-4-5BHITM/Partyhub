@@ -306,6 +306,9 @@
       "title": "PartyHub'da {{name}}"
     },
     "common": {
+      "googleEmail": "Bu e-posta adresini Google yönetiyor.",
+      "noPassword": "Bu hesabın PartyHub şifresi yok.",
+      "readOnly": "Hesap değişiklikleri yapılamıyor.",
       "saveFailed": "Kaydedilemedi. Lütfen tekrar dene.",
       "noEmail": "E-posta adresi yok"
     },

@@ -18,7 +18,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const pendingSection = document.getElementById("pendingSection");
   // Server codes with their own text (settings.email.problems.<CODE>); others use readError().
   const PROBLEMS = ["SAME_EMAIL", "EMAIL_TAKEN", "RATE_LIMITED", "TEMPORARY_ERROR", "NO_PENDING_CHANGE"];
-  const problemText = (problem) => (PROBLEMS.includes(problem.code) ? t(`settings.email.problems.${problem.code}`) : problem.text);
+  const problemText = (problem) => {
+    if (problem.code === "EMAIL_READ_ONLY") return t("settings.common.readOnly");
+    return PROBLEMS.includes(problem.code) ? t(`settings.email.problems.${problem.code}`) : problem.text;
+  };
 
   async function loadCurrentEmail() {
     const response = await window.settings.api("/api/users/me");
@@ -96,12 +99,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  const access = await window.settings.capabilities();
+  if (!access?.canChangeEmail) {
+    sessionStorage.removeItem(RESUME_KEY);
+    const hint = document.getElementById("emailHint");
+    i18n.bind(hint, access?.googleManaged ? "settings.common.googleEmail" : "settings.common.readOnly");
+    hint.hidden = false;
+  } else {
+    document.getElementById("emailActions").hidden = false;
+    document.getElementById("resendBtn").hidden = false;
+  }
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    submit(input.value.trim());
+    if (access?.canChangeEmail) submit(input.value.trim());
   });
 
   document.getElementById("resendBtn").addEventListener("click", async (event) => {
+    if (!access?.canChangeEmail) return;
     const button = event.currentTarget;
     window.settings.setBusy(button, true);
     try {
@@ -140,7 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadPending();
   const resume = new URLSearchParams(window.location.search).get("resume");
   const stored = sessionStorage.getItem(RESUME_KEY);
-  if (resume && stored) {
+  if (access?.canChangeEmail && resume && stored) {
     history.replaceState(null, "", "/settings/email.html");
     input.value = stored;
     sessionStorage.removeItem(RESUME_KEY);

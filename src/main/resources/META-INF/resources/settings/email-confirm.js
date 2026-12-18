@@ -48,7 +48,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("newLinkBtn").hidden = true;
         show("settings.emailConfirm.changed", "success");
       } else {
-        show(problem(body?.code, "settings.emailConfirm.changeFailed"), "error");
+        if (body?.code === "EMAIL_READ_ONLY") {
+          document.getElementById("newLinkBtn").hidden = true;
+          show("settings.common.readOnly", "error");
+        } else {
+          show(problem(body?.code, "settings.emailConfirm.changeFailed"), "error");
+        }
       }
       return;
     }

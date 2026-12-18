@@ -308,6 +308,9 @@
       "title": "{{name}} pe PartyHub"
     },
     "common": {
+      "googleEmail": "Google gestionează această adresă de e-mail.",
+      "noPassword": "Acest cont nu are o parolă PartyHub.",
+      "readOnly": "Modificările contului nu sunt disponibile.",
       "saveFailed": "Salvarea nu a reușit. Încearcă din nou.",
       "noEmail": "Nicio adresă de e-mail"
     },
