@@ -232,6 +232,16 @@ public class KeycloakAccountService {
         return issuer + "/login-actions/reset-credentials?client_id=frontend";
     }
 
+    /** Check the configured service account before committing irreversible local changes. */
+    public void requireDeletionAccess(String subject) {
+        if (!subject.matches("[a-zA-Z0-9_-]+")) throw new IllegalArgumentException("Invalid subject");
+        JsonNode user = send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + subject)).GET(),
+                "check identity deletion access");
+        if (!subject.equals(user.path("id").asText()) || !user.path("access").path("manage").asBoolean()) {
+            throw new KeycloakUnavailableException("Identity management unavailable");
+        }
+    }
+
     public void deleteIdentity(String subject) {
         if (!subject.matches("[a-zA-Z0-9_-]+")) throw new IllegalArgumentException("Invalid subject");
         sendAs(null, HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + subject)).DELETE(), "delete identity", true);

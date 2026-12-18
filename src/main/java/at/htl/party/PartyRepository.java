@@ -206,7 +206,9 @@ public class PartyRepository {
         party.getMedia().forEach(imageFiles::removeMediaAfterCommit);
         entityManager.createQuery("delete from PartyCoverPhoto where partyId = :partyId")
                 .setParameter("partyId", party.getId()).executeUpdate();
+        Long locationId = party.getLocation().getId();
         entityManager.remove(party);
+        locationRepository.removeUnused(List.of(locationId));
         bringAlongChanged.fire(new BringAlongChanged(party.getId()));
     }
 
@@ -235,6 +237,7 @@ public class PartyRepository {
 
         validatePrivateInvitees(partyCreateDto, userId);
         String oldSignature = partyUpdateSignature(party);
+        Long previousLocation = party.getLocation().getId();
 
         party.setTitle(partyCreateDto.title());
         party.setDescription(partyCreateDto.description());
@@ -266,6 +269,9 @@ public class PartyRepository {
             party.setLocation(newLocation);
         }
 
+        if (!previousLocation.equals(party.getLocation().getId())) {
+            locationRepository.removeUnused(List.of(previousLocation));
+        }
         party.setTheme(partyCreateDto.theme());
         Set<Long> newlyInvitedUserIds = inviteSelectedUsersForPrivateParty(partyCreateDto, party, host, userId);
 

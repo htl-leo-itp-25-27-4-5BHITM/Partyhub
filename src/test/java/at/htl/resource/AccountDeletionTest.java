@@ -39,14 +39,17 @@ class AccountDeletionTest extends TestBase {
     void requiresConfirmationAndFreshLoginAndPreventsRecreation() throws Exception {
         var policy = mock(ReauthPolicy.class);
         QuarkusMock.installMockForType(policy, ReauthPolicy.class);
-        QuarkusMock.installMockForType(mock(KeycloakAccountService.class), KeycloakAccountService.class);
+        var keycloak = mock(KeycloakAccountService.class);
+        QuarkusMock.installMockForType(keycloak, KeycloakAccountService.class);
+        when(keycloak.registeredWithGoogle(any())).thenReturn(true);
         int userId = given().get("/api/users/me").then().statusCode(200).extract().path("id");
         String profile = given().multiPart("file", "user.png", ImageFixtures.png(640), "image/png")
                 .post("/api/users/{id}/upload-profile-picture", userId)
                 .then().statusCode(200).extract().path("filename");
         given().delete("/api/users/me").then().statusCode(400);
         given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(403);
-        given().get("/api/users/me/deletion").then().statusCode(200);
+        given().get("/api/users/me/deletion").then().statusCode(200)
+                .body("google", org.hamcrest.Matchers.is(true));
         when(policy.recentlyAuthenticated()).thenReturn(true);
         int ticketId = given().contentType("application/json")
                 .body(java.util.Map.of("category", "ACCOUNT", "subject", "Before I go", "message", "Please keep nothing."))
@@ -62,6 +65,10 @@ class AccountDeletionTest extends TestBase {
             hosted.getUsers().add(other);
             Party joined = party(other, location, "Unrelated");
             joined.getUsers().add(actor);
+            Location exclusive = new Location();
+            exclusive.setAddress("deletion-only");
+            em.persist(exclusive);
+            party(actor, exclusive, "Past").setTime_start(LocalDateTime.now().minusDays(2));
             return hosted.getId();
         });
         int mediaId = given().multiPart("file", "party.png", ImageFixtures.png(640), "image/png")
@@ -77,13 +84,41 @@ class AccountDeletionTest extends TestBase {
             Party hosted = em.find(Party.class, hostedId);
             hosted.setTime_start(LocalDateTime.now().minusDays(1));
         });
+        doThrow(new KeycloakAccountService.KeycloakUnavailableException("unavailable"))
+                .doNothing().when(keycloak).requireDeletionAccess("deletion-test");
+        given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(503);
+        given().get("/api/users/me").then().statusCode(200);
+        QuarkusTransaction.requiringNew().run(() -> {
+            assertNotNull(em.find(Party.class, hostedId));
+            assertEquals(0L, em.createQuery("select count(d) from AccountDeletion d where d.subject = :subject", Long.class)
+                    .setParameter("subject", "deletion-test").getSingleResult());
+        });
+        files.forEach(path -> assertTrue(Files.exists(path)));
         given().header("X-Confirm-Deletion", "permanent").delete("/api/users/me").then().statusCode(202);
         given().get("/api/users/me").then().statusCode(401);
         String digest = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
                 .digest("deletion-test".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        doThrow(new KeycloakAccountService.KeycloakUnavailableException("temporary"))
+                .doNothing().when(keycloak).deleteIdentity("deletion-test");
         cleanup.process(digest);
+        cleanup.process(digest);
+        verify(keycloak, times(1)).deleteIdentity("deletion-test");
+        QuarkusTransaction.requiringNew().run(() -> {
+            assertEquals(1, em.createQuery("update AccountDeletion set nextAttempt = :now where digest = :digest " +
+                            "and nextAttempt > :now and subject is not null and files is null")
+                    .setParameter("now", java.time.Instant.now()).setParameter("digest", digest).executeUpdate());
+        });
+        cleanup.process(digest);
+        cleanup.process(digest);
+        verify(keycloak, times(2)).deleteIdentity("deletion-test");
         files.forEach(path -> assertFalse(Files.exists(path)));
         QuarkusTransaction.requiringNew().run(() -> {
+            assertNull(em.find(User.class, (long) userId));
+            assertEquals(0L, em.createQuery("select count(l) from Location l where l.address = :address", Long.class)
+                    .setParameter("address", "deletion-only").getSingleResult());
+            assertEquals(1L, em.createQuery("select count(d) from AccountDeletion d where d.digest = :digest " +
+                            "and d.subject is null and d.issuer is null and d.files is null and d.nextAttempt is null", Long.class)
+                    .setParameter("digest", digest).getSingleResult());
             assertNull(em.find(Party.class, hostedId));
             assertNull(em.find(at.htl.support.SupportTicket.class, (long) ticketId));
             assertEquals(0L, em.createQuery("SELECT COUNT(m) FROM SupportMessage m WHERE m.ticket.id = :id", Long.class)

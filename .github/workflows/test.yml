@@ -128,6 +128,10 @@ jobs:
           # Playwright still logs in through Keycloak and uses real bearer tokens.
           EXPECT_AUTH_BYPASS_DISABLED: 'false'
 
+      - name: Verify account deletion in PostgreSQL and Keycloak
+        run: node scripts/browser/account-deletion.cjs
+        timeout-minutes: 3
+
       - name: Upload browser security evidence
         if: always()
         uses: actions/upload-artifact@v4

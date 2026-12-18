@@ -21,3 +21,11 @@ After cleanup only a SHA-256 digest of the Keycloak subject remains to deny repr
 ## Verification
 
 Run the repository security checks and, against a disposable local dev realm and database, run `node scripts/browser/account-deletion.cjs` with Playwright installed in scripts/browser. This creates a random password account, verifies its subject, tests cancellation and deletion at mobile width, replays the old token and verifies removal via Keycloak admin. Configure PLAYWRIGHT_CHROMIUM_EXECUTABLE for a system browser.
+
+## Failure checks and recovery
+
+Before committing local deletion the API reads the matching Keycloak user with the backend service account and checks its management access. A missing secret, inaccessible user or missing permission returns 503. Check the configured issuer, the `partyhub-keycloak-admin` secret and the service account's `manage-users` role. Restore access and retry. After 202 the durable job handles retries independently for Keycloak and uploads. A missing identity on DELETE is already complete. The log identifies the pending stage without exposing subjects or file paths.
+
+The original local reproduction completed identity deletion but left the address of a cancelled party in PostgreSQL. Cancellation, moving a party and account deletion now remove affected locations only when no party uses them. Existing unreferenced addresses cannot be reliably attributed to a former owner and are outside this targeted cleanup.
+
+Run the browser test from the project root with the disposable Compose stack. Set `COMPOSE_PROJECT_NAME` if the stack uses a custom name. It uses PostgreSQL 16 psql with bound parameters to check user, ticket, notification settings, calendar subscription and queue state. It checks Keycloak separately and recreates the same email with a fresh subject before removing that fixture.
