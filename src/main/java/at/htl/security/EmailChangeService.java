@@ -178,13 +178,18 @@ public class EmailChangeService {
         logger.infof("E-mail change confirmed for user %s", user.getId());
     }
 
-    /** "This wasn't me": ends the pending change and returns Keycloak's password reset page. */
+    /** "This wasn't me": always cancel, offer a reset only for an existing local password. */
     @Transactional
     public String reportNotMe(String token) {
         EmailChangeRequest request = findValid(CANCEL_LINK, token);
         logger.infof("E-mail change for user %s cancelled from the old address", request.getUser().getId());
         em.remove(request);
-        return keycloak.passwordResetUrl();
+        try {
+            return keycloak.capabilities(request.getUser().getKeycloakId()).canChangePassword()
+                    ? keycloak.passwordResetUrl() : null;
+        } catch (KeycloakAccountService.KeycloakUnavailableException unavailable) {
+            return null;
+        }
     }
 
     private static final String CONFIRM_LINK = "SELECT r FROM EmailChangeRequest r WHERE r.confirmTokenHash = :hash";

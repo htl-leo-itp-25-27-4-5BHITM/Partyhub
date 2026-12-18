@@ -273,6 +273,20 @@ public class EmailChangeFlowTest extends TestBase {
     }
 
     @Test
+    void notMeStillCancelsWithoutOfferingAPasswordResetWhenProviderIsUnavailable() {
+        requestChange(newEmail).then().statusCode(201);
+        String confirmToken = token(CONFIRM, awaitMails(newEmail, 1).get(0));
+        String cancelToken = token(CANCEL, awaitMails(oldEmail, 1).get(0));
+        Mockito.when(keycloak.capabilities(anyString()))
+                .thenThrow(new KeycloakAccountService.KeycloakUnavailableException("offline"));
+        given().contentType("application/json").body(java.util.Map.of("token", cancelToken))
+                .post("/api/email-change/not-me").then().statusCode(200)
+                .body("passwordResetUrl", org.hamcrest.Matchers.nullValue());
+        assertEquals(410, confirm(confirmToken));
+        assertEquals(oldEmail, reload().getEmail());
+    }
+
+    @Test
     void expiredLinkIsRejected() {
         requestChange(newEmail).then().statusCode(201);
         String token = token(CONFIRM, awaitMails(newEmail, 1).get(0));

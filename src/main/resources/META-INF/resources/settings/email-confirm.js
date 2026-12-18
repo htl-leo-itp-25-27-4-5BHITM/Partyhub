@@ -61,6 +61,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (response.ok && body?.passwordResetUrl) {
       show("settings.emailConfirm.stopped", "success", false);
       setTimeout(() => window.location.replace(body.passwordResetUrl), 2500);
+    } else if (response.ok) {
+      document.getElementById("newLinkBtn").hidden = true;
+      show("settings.email.cancelled", "success");
     } else {
       document.getElementById("newLinkBtn").hidden = true;
       show(problem(body?.code, "settings.emailConfirm.invalid"), "error");

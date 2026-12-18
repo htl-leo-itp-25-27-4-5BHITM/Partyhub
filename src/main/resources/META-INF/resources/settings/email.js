@@ -29,8 +29,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const current = document.getElementById("currentEmail");
     if (me.email) current.textContent = me.email;
     else i18n.bind(current, "settings.common.noEmail");
+    return response.ok ? me.id : null;
   }
-  loadCurrentEmail();
+  const accountId = loadCurrentEmail().catch(() => null);
 
   function showStatus(message, kind) {
     status.textContent = message || "";
@@ -84,7 +85,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const problem = await window.settings.readError(response, "settings.email.changeFailed");
       if (problem.code === "REAUTH_REQUIRED") {
         // Keycloak asks for the current password, then returns here and we resubmit.
-        sessionStorage.setItem(RESUME_KEY, newEmail);
+        sessionStorage.setItem(RESUME_KEY, JSON.stringify({ userId: await accountId, newEmail }));
         await window.authService.login({ redirectTo: "/settings/email.html?resume=1", prompt: "login", maxAge: 0 });
         return;
       }
@@ -155,10 +156,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadPending();
   const resume = new URLSearchParams(window.location.search).get("resume");
   const stored = sessionStorage.getItem(RESUME_KEY);
-  if (access?.canChangeEmail && resume && stored) {
+  sessionStorage.removeItem(RESUME_KEY);
+  if (resume === "1") {
     history.replaceState(null, "", "/settings/email.html");
-    input.value = stored;
-    sessionStorage.removeItem(RESUME_KEY);
-    submit(stored);
+    if (!access?.canChangeEmail || !stored) return;
+    let pending;
+    try {
+      pending = JSON.parse(stored);
+    } catch {
+      return; // Old, unbound requests must be entered again.
+    }
+    const currentId = await accountId;
+    if (currentId == null || pending?.userId !== currentId || typeof pending.newEmail !== "string") return;
+    input.value = pending.newEmail;
+    submit(pending.newEmail);
   }
 });
