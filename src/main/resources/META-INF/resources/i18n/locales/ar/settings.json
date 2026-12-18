@@ -297,6 +297,9 @@
       "title": "{{name}} على PartyHub"
     },
     "common": {
+      "googleEmail": "تدير Google عنوان البريد الإلكتروني هذا.",
+      "noPassword": "ليس لهذا الحساب كلمة مرور في PartyHub.",
+      "readOnly": "لا يمكن تعديل الحساب.",
       "saveFailed": "تعذّر الحفظ. يُرجى المحاولة مجددًا.",
       "noEmail": "لا يوجد بريد إلكتروني"
     },

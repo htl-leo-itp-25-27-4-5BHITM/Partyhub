@@ -26,6 +26,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (user.email) email.textContent = user.email;
   else i18n.bind(email, "settings.common.noEmail");
 
+  window.settings.capabilities().then((access) => {
+    document.getElementById("password-row").hidden = !access?.canChangePassword;
+    if (access?.googleManaged) {
+      const owner = document.getElementById("email-owner");
+      i18n.bind(owner, "settings.common.googleEmail");
+      owner.hidden = false;
+    }
+  });
+
   try {
     const response = await window.settings.api("/api/me/privacy");
     if (response.ok) {

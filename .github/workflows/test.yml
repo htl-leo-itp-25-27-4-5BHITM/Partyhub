@@ -121,6 +121,9 @@ jobs:
           npm ci --prefix scripts/browser
           npx --prefix scripts/browser playwright install --with-deps chromium
 
+      - name: Provider-aware account settings
+        run: node scripts/browser/account-capabilities.cjs
+
       - name: Browser exploit and access-control regressions
         run: npm --prefix scripts/browser test
         env:
