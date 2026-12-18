@@ -304,6 +304,9 @@
       "title": "PartyHub の{{name}}さん"
     },
     "common": {
+      "googleEmail": "このメールアドレスは Google が管理しています。",
+      "noPassword": "このアカウントには PartyHub のパスワードがありません。",
+      "readOnly": "アカウントの設定を変更できません。",
       "saveFailed": "保存できませんでした。もう一度お試しください。",
       "noEmail": "メールアドレスなし"
     },

@@ -117,5 +117,19 @@
     return window.authService.getCurrentUser();
   }
 
-  window.settings = { toast, confirmDialog, readError, api, bindSwitch, setBusy, ready };
+  // Only enable changes after the server has checked this account's links and credentials.
+  async function capabilities() {
+    try {
+      const response = await api("/api/me/email-change/capabilities", { cache: "no-store" });
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (typeof data.googleManaged !== "boolean" || typeof data.canChangePassword !== "boolean"
+          || typeof data.canChangeEmail !== "boolean") return null;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  window.settings = { capabilities, toast, confirmDialog, readError, api, bindSwitch, setBusy, ready };
 })();

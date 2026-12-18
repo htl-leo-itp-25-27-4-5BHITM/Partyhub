@@ -2,6 +2,15 @@
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await window.settings.ready())) return;
 
+  const access = await window.settings.capabilities();
+  if (!access?.canChangePassword) {
+    const hint = document.getElementById("passwordHint");
+    window.partyhubI18n.bind(hint, access ? "settings.common.noPassword" : "settings.common.readOnly");
+    hint.hidden = false;
+    return;
+  }
+  document.getElementById("passwordActions").hidden = false;
+
   const status = document.getElementById("passwordStatus");
   const result = new URLSearchParams(window.location.search).get("kc_action_status");
   // Keycloak's kc_action_status -> settings.password.result.<status> and the box style.

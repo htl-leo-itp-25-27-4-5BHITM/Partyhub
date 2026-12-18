@@ -19,6 +19,8 @@ import java.util.*;
 @Produces(MediaType.APPLICATION_JSON)
 public class AccountDeletionResource {
     @Inject EntityManager em;
+    @Inject at.htl.location.LocationRepository locations;
+    @Inject at.htl.security.KeycloakAccountService keycloak;
     @Inject CurrentUserResolver current;
     @Inject ReauthPolicy reauth;
     @ConfigProperty(name = "partyhub.keycloak.issuer") String issuer;
@@ -57,11 +59,19 @@ public class AccountDeletionResource {
         User user = current.requireCurrentUser();
         String subject = user.getKeycloakId();
         if (subject == null || !subject.equals(current.authenticatedSubject()) || !subject.matches("[a-zA-Z0-9_-]+")) return Response.status(403).build();
+        try {
+            keycloak.requireDeletionAccess(subject);
+        } catch (at.htl.security.KeycloakAccountService.KeycloakUnavailableException unavailable) {
+            return Response.status(503).entity(Map.of("code", "IDENTITY_UNAVAILABLE")).build();
+        }
         em.lock(user, LockModeType.PESSIMISTIC_WRITE);
         var active = blockers(user, true);
         if (!active.isEmpty()) return Response.status(409).entity(new Preview(user.getDistinctName(), active, false)).build();
 
         long id = user.getId();
+        List<Long> locationIds = em.createQuery(
+                "select distinct p.location.id from Party p where p.host_user.id = :id", Long.class)
+                .setParameter("id", id).getResultList();
         AccountDeletion job = new AccountDeletion();
         job.digest = AccountDeletion.digest(subject);
         job.subject = subject;
@@ -79,6 +89,7 @@ public class AccountDeletionResource {
         for (String statement : CLEANUP) {
             em.createQuery(statement).setParameter("id", id).executeUpdate();
         }
+        locations.removeUnused(locationIds);
         return Response.accepted(Map.of("status", "pending")).build();
     }
 

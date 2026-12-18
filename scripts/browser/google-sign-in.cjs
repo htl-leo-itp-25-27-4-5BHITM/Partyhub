@@ -141,9 +141,36 @@ async function run() {
     }
   }
 
+  async function checkAccountSettings(page, googleManaged) {
+    const headers = {authorization: 'Bearer ' + await page.evaluate(() => window.authService.getAccessToken()),
+      accept: 'application/json'};
+    const capabilities = await page.request.get(base + '/api/me/email-change/capabilities', {headers});
+    assert.equal(capabilities.status(), 200);
+    assert.deepEqual(await capabilities.json(), {googleManaged, canChangeEmail: !googleManaged, canChangePassword: !googleManaged});
+    if (googleManaged) {
+      const change = await page.request.post(base + '/api/me/email-change', {
+        headers, data: {newEmail: 'blocked-' + fixture + '@example.test'},
+      });
+      assert.equal(change.status(), 403);
+      assert.equal((await change.json()).code, 'EMAIL_READ_ONLY');
+      const review = await page.request.get(base + '/api/users/me/deletion', {headers});
+      assert.equal(review.status(), 200);
+      assert.equal((await review.json()).google, true);
+    }
+    const account = realm + '/account/';
+    const before = await page.request.get(account, {headers});
+    assert.equal(before.status(), 200);
+    const user = await before.json();
+    const direct = await page.request.post(account, {headers, data: {...user, email: 'blocked-' + fixture + '@example.test'}});
+    assert.equal(direct.status(), 400);
+    assert.equal((await direct.json()).errorMessage, 'error-user-attribute-read-only');
+    assert.equal((await (await page.request.get(account, {headers})).json()).email, user.email);
+  }
+
   async function signedIn(page) {
     try {
-      await page.waitForURL(base + '/profile/**');
+      await page.waitForURL(url => url.origin === new URL(base).origin &&
+        (url.pathname.startsWith('/profile/') || url.pathname === '/settings/confirm-name.html'));
     } catch (error) {
       const detail = (await page.locator('body').innerText()).trim().replace(/\s+/g, ' ').slice(0, 240);
       throw Error('Sign-in stopped at ' + new URL(page.url()).pathname + ' ' + detail, {cause: error});
@@ -261,6 +288,7 @@ async function run() {
     await withLogin(async page => {
       await page.locator('#social-google').click();
       assert.deepEqual(await signedIn(page), existing);
+      await checkAccountSettings(page, false);
     });
     console.log('PASS matching and returning Google login reuse the original PartyHub profile');
 
@@ -296,6 +324,7 @@ async function run() {
     await withLogin(async page => {
       await page.locator('#social-google').click();
       assert.deepEqual(await signedIn(page), registered);
+      await checkAccountSettings(page, true);
     });
     console.log('PASS Google registration creates one account and later Google sign-in reuses it');
 

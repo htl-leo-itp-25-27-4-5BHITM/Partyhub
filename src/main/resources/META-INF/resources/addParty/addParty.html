@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=4fbd87e39c"></script>
+    <script src="/i18n/boot.generated.js?v=042d72d402"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,7 +44,8 @@
     ></script>
     <script src="../party-drafts.js?v=20261127-stage-navigation" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
-    <script src="./addParty.js?v=20261213-currency" defer></script>
+    <script src="/party-languages.js?v=1" defer></script>
+    <script src="./addParty.js?v=20261218-language" defer></script>
     <script src="./bringAlongStep.js?v=20261127-stage-navigation" defer></script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
@@ -99,6 +100,12 @@
             <div class="field">
               <div class="field-label" data-i18n="addParty.form.description">Description</div>
               <input name="description" placeholder="What is happening?" data-i18n-attr="placeholder:addParty.form.whatIsHappening" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="contentLanguage" data-i18n="common.contentLanguage.label">Post language</label>
+              <div class="select-wrap">
+                <select id="contentLanguage" name="contentLanguage" class="party-select"></select>
+              </div>
             </div>
             <div class="field">
               <label class="field-label" for="partyCover" data-i18n="addParty.form.coverPhotoOptional">Cover photo (optional)</label>

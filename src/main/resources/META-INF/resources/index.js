@@ -280,24 +280,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   const partySearch = document.getElementById("homePartySearch");
   const searchStatus = document.getElementById("homeSearchStatus");
   let upcomingParties = [];
+  let loadVersion = 0;
+  const languageFilter = window.partyLanguages.setupFilter(loadAllPartiesToMap);
 
   partySearch?.addEventListener("input", renderPartiesOnMap);
 
   async function loadAllPartiesToMap() {
+    const version = ++loadVersion;
     let parties;
     try {
-      parties = window.backend?.getAllParties
-        ? await window.backend.getAllParties()
-        : await getAllParties();
+      const response = await (window.authService?.apiCall || fetch)(languageFilter.url(), {
+        authRequired: false, cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Cannot load parties");
+      parties = await response.json();
+      if (!Array.isArray(parties)) throw new Error("Invalid party list");
+      if (version !== loadVersion) return;
     } catch (error) {
-      window.partyOnboarding?.setParties(null);
-      setStatus("home.map.loadFailed");
-      return;
-    }
-
-    // Debug: show what we received
-    console.debug("loadAllPartiesToMap: received parties:", parties);
-    if (!Array.isArray(parties)) {
+      if (version !== loadVersion) return;
+      upcomingParties = [];
+      renderPartiesOnMap();
       window.partyOnboarding?.setParties(null);
       setStatus("home.map.loadFailed");
       return;
@@ -324,7 +326,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const matches = upcomingParties.filter(party => {
       const day = startOfDayLocal(parsePartyStart(party));
       const dateMatches = dateFilter === "all" || (dateFilter === "today" ? day.getTime() === today.getTime() : day >= saturday && day < monday);
-      return dateMatches && (!query || [party.title, party.location?.address, party.location_address]
+      return dateMatches && (!query || [party.title, party.description, party.theme, party.location?.address, party.location_address]
         .filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
     });
     closeSelection();
@@ -528,17 +530,3 @@ document.addEventListener("DOMContentLoaded", async () => {
   scheduleDailyRefresh();
   startGeolocation();
 });
-
-async function getAllParties() {
-  try {
-    const response = await (window.authService?.apiCall || fetch)("/api/parties", {
-      authRequired: false
-    });
-    if (!response.ok) throw new Error("Network response was not ok");
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Error fetching parties:", error);
-    return null;
-  }
-}
