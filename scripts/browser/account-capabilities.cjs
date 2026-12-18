@@ -94,7 +94,13 @@ const google = { googleManaged: true, canChangeEmail: false, canChangePassword: 
     await visible('#password-row');
     await open('password.html');
     await visible('#changePasswordBtn');
-    await open('email.html');
+    await page.evaluate(() => sessionStorage.setItem('partyhub_email_change_input',
+      JSON.stringify({ userId: 99, newEmail: 'different-account@example.org' })));
+    await open('email.html?resume=1');
+    await page.waitForFunction(() => !location.search);
+    assert.deepEqual(writes, ['DELETE']);
+    assert.equal(await page.locator('#newEmail').inputValue(), '');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('partyhub_email_change_input')), null);
     await page.locator('#newEmail').fill('new@example.org');
     await page.locator('#submitBtn').click();
     await visible('#pendingSection');
