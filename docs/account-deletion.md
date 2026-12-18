@@ -24,6 +24,8 @@ Run the repository security checks and, against a disposable local dev realm and
 
 ## Failure checks and recovery
 
+Imported accounts can have a valid PartyHub API token without the Keycloak account audience. This reproduced as HTTP 401 on the linked-accounts lookup and HTTP 503 on the deletion review. On 401 or 403, the backend now reads federated identities using the service account and the authenticated subject. If the lookup fails, the review still fails closed. No client-supplied ID participates in this check.
+
 Before committing local deletion the API reads the matching Keycloak user with the backend service account and checks its management access. A missing secret, inaccessible user or missing permission returns 503. Check the configured issuer, the `partyhub-keycloak-admin` secret and the service account's `manage-users` role. Restore access and retry. After 202 the durable job handles retries independently for Keycloak and uploads. A missing identity on DELETE is already complete. The log identifies the pending stage without exposing subjects or file paths.
 
 The original local reproduction completed identity deletion but left the address of a cancelled party in PostgreSQL. Cancellation, moving a party and account deletion now remove affected locations only when no party uses them. Existing unreferenced addresses cannot be reliably attributed to a former owner and are outside this targeted cleanup.

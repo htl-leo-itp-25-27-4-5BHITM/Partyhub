@@ -243,7 +243,7 @@ public class CurrentUserResolver {
     }
 
     public boolean registeredWithGoogle() {
-        return keycloakAccounts.registeredWithGoogle(safeString(jwt::getRawToken).orElse(null));
+        return keycloakAccounts.registeredWithGoogle(safeString(jwt::getRawToken).orElse(null), authenticatedSubject());
     }
 
     /** Compare a linked identity with the actual principal before destructive provider operations. */
