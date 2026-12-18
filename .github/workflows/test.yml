@@ -141,6 +141,13 @@ jobs:
         run: node scripts/browser/account-deletion.cjs
         timeout-minutes: 3
 
+      - name: Exercise Google registration and account permissions with a local OIDC provider
+        timeout-minutes: 5
+        run: |
+          scripts/keycloak-configure-google-flow.sh --local
+          export PARTYHUB_TEST_OIDC_HOST=$(docker inspect -f '{{range.NetworkSettings.Networks}}{{.Gateway}}{{end}}' "$(docker compose ps -q keycloak)")
+          node scripts/browser/google-sign-in.cjs
+
       - name: Upload browser security evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -147,6 +147,16 @@ async function run() {
     const capabilities = await page.request.get(base + '/api/me/email-change/capabilities', {headers});
     assert.equal(capabilities.status(), 200);
     assert.deepEqual(await capabilities.json(), {googleManaged, canChangeEmail: !googleManaged, canChangePassword: !googleManaged});
+    if (googleManaged) {
+      const change = await page.request.post(base + '/api/me/email-change', {
+        headers, data: {newEmail: 'blocked-' + fixture + '@example.test'},
+      });
+      assert.equal(change.status(), 403);
+      assert.equal((await change.json()).code, 'EMAIL_READ_ONLY');
+      const review = await page.request.get(base + '/api/users/me/deletion', {headers});
+      assert.equal(review.status(), 200);
+      assert.equal((await review.json()).google, true);
+    }
     const account = realm + '/account/';
     const before = await page.request.get(account, {headers});
     assert.equal(before.status(), 200);
