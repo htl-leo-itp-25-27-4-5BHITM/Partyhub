@@ -1,6 +1,5 @@
 package at.htl.party;
 
-import at.htl.validation.OnCreate;
 import at.htl.validation.TextInput;
 import at.htl.validation.Website;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -36,7 +35,8 @@ public record PartyCreateDto(
         @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictTextDeserializer.class)
         String feeCurrency,
 
-        @NotNull(message = "Start time is required", groups = OnCreate.class)
+        // Required on create and update: an update without a start time would clear it.
+        @NotNull(message = "Start time is required")
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
         LocalDateTime time_start,
 
@@ -63,10 +63,12 @@ public record PartyCreateDto(
         @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictTextDeserializer.class)
         String website,
 
+        @NotNull(message = "Location coordinates are required")
         @DecimalMin("-90") @DecimalMax("90")
         @JsonDeserialize(using=at.htl.validation.StrictDoubleDeserializer.class)
         Double latitude,
 
+        @NotNull(message = "Location coordinates are required")
         @DecimalMin("-180") @DecimalMax("180")
         @JsonDeserialize(using=at.htl.validation.StrictDoubleDeserializer.class)
         Double longitude,
@@ -100,5 +102,17 @@ public record PartyCreateDto(
             && (latitude == null || Double.isFinite(latitude))
             && (longitude == null || Double.isFinite(longitude))
             && (fee == null || Double.isFinite(fee));
+    }
+
+    @AssertTrue(message = "End time must be after the start time")
+    @JsonIgnore
+    public boolean isTimeRangeValid() {
+        return time_start == null || time_end == null || time_end.isAfter(time_start);
+    }
+
+    @AssertTrue(message = "Minimum age must not exceed maximum age")
+    @JsonIgnore
+    public boolean isAgeRangeValid() {
+        return min_age == null || max_age == null || min_age <= max_age;
     }
 }
