@@ -149,6 +149,42 @@ public class PartyResourceTest extends TestBase {
             .statusCode(404);
     }
 
+    private static String partyAt(double latitude, double longitude, String address) {
+        return "{\"title\":\"Test Party\",\"visibility\":\"PUBLIC\",\"time_start\":\"2027-05-01T20:00:00\","
+                + "\"latitude\":" + latitude + ",\"longitude\":" + longitude + ",\"location_address\":\"" + address + "\"}";
+    }
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void addressChangeAtTheSameCoordinatesIsSaved() {
+        given().contentType(ContentType.JSON)
+            .body(partyAt(48.2082, 16.3738, "Corrected Street 5"))
+            .when().put("/api/parties/" + testPartyId)
+            .then().statusCode(200)
+            .body("location.address", is("Corrected Street 5"));
+
+        given().when().get("/api/parties/" + testPartyId)
+            .then().statusCode(200)
+            .body("location.address", is("Corrected Street 5"));
+    }
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void partiesAtTheSameCoordinatesKeepTheirOwnAddress() {
+        String location = given().contentType(ContentType.JSON)
+            .body(partyAt(48.2082, 16.3738, "Side Entrance"))
+            .when().post("/api/parties")
+            .then().statusCode(201)
+            .extract().header("Location");
+
+        given().when().get(java.net.URI.create(location).getPath())
+            .then().statusCode(200)
+            .body("location.address", is("Side Entrance"));
+        given().when().get("/api/parties/" + testPartyId)
+            .then().statusCode(200)
+            .body("location.address", is("Test Address"));
+    }
+
     @Test
     void testSortParties_asc() {
         given()
