@@ -71,16 +71,6 @@
       "unfollow": "Unfollow",
       "requested": "Requested"
     },
-    "qr": {
-      "generating": "Generating...",
-      "authUnavailable": "Auth not available. Please login.",
-      "loginRequired": "Please log in to generate QR code.",
-      "loginShort": "Please log in.",
-      "failed": "Could not generate QR.",
-      "user": "User: {{username}} (ID: {{id}})",
-      "error": "Error generating QR.",
-      "signIn": "Sign in with QR"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} - {{end}}",

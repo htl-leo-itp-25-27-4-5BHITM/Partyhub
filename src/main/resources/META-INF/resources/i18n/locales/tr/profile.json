@@ -71,16 +71,6 @@
       "unfollow": "Takibi bırak",
       "requested": "İstek gönderildi"
     },
-    "qr": {
-      "generating": "Oluşturuluyor…",
-      "authUnavailable": "Kimlik doğrulama kullanılamıyor. Lütfen giriş yap.",
-      "loginRequired": "QR kodu oluşturmak için lütfen giriş yap.",
-      "loginShort": "Lütfen giriş yap.",
-      "failed": "QR kodu oluşturulamadı.",
-      "user": "Kullanıcı: {{username}} (ID: {{id}})",
-      "error": "QR kodu oluşturulurken hata oluştu.",
-      "signIn": "QR ile giriş yap"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} - {{end}}",

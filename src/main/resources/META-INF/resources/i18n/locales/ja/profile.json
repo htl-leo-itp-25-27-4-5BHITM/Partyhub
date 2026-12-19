@@ -71,16 +71,6 @@
       "unfollow": "フォロー解除",
       "requested": "リクエスト済み"
     },
-    "qr": {
-      "generating": "生成中…",
-      "authUnavailable": "認証を利用できません。ログインしてください。",
-      "loginRequired": "QR コードを生成するにはログインしてください。",
-      "loginShort": "ログインしてください。",
-      "failed": "QR コードを生成できませんでした。",
-      "user": "ユーザー：{{username}}（ID：{{id}}）",
-      "error": "QR コードの生成中にエラーが発生しました。",
-      "signIn": "QR コードでサインイン"
-    },
     "party": {
       "dateTime": "{{date}} {{time}}",
       "range": "{{start}}〜{{end}}",

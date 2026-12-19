@@ -71,16 +71,6 @@
       "unfollow": "取消关注",
       "requested": "已请求"
     },
-    "qr": {
-      "generating": "正在生成…",
-      "authUnavailable": "认证服务不可用，请登录。",
-      "loginRequired": "请登录后生成二维码。",
-      "loginShort": "请登录。",
-      "failed": "无法生成二维码。",
-      "user": "用户：{{username}}（ID：{{id}}）",
-      "error": "生成二维码时出错。",
-      "signIn": "用二维码登录"
-    },
     "party": {
       "dateTime": "{{date}} {{time}}",
       "range": "{{start}} - {{end}}",

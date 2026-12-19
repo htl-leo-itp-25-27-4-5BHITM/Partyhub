@@ -714,131 +714,6 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   // -----------------------------
-  // QR helper for profile owner
-  // -----------------------------
-  async function initQrHelper() {
-    const showBtn = document.getElementById("showQrBtn");
-    const preview = document.getElementById("qrPreview");
-    const qrImg = document.getElementById("profileQrImg");
-    const info = document.getElementById("profileQrInfo");
-
-    const loggedInUserId = getStoredUserId();
-
-    if (
-      !loggedInUserId ||
-      viewedUserId == null ||
-      String(loggedInUserId) !== String(viewedUserId)
-    ) {
-      if (showBtn) {
-        showBtn.style.display = "none";
-      }
-
-      return;
-    }
-
-    if (showBtn) {
-      showBtn.style.display = "inline-block";
-    }
-
-    if (!showBtn) {
-      return;
-    }
-
-    try {
-      showBtn.replaceWith(showBtn.cloneNode(true));
-    } catch {
-      // ignore
-    }
-
-    const btn = document.getElementById("showQrBtn");
-
-    if (!btn) {
-      return;
-    }
-
-    btn.addEventListener("click", async (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-
-      btn.disabled = true;
-
-      const originalText = btn.textContent;
-      btn.textContent = t("profile.qr.generating");
-
-      if (info) {
-        info.textContent = "";
-      }
-
-      try {
-        if (!window.authService || !window.authService.apiCall) {
-          if (info) {
-            info.textContent = t("profile.qr.authUnavailable");
-          }
-
-          return;
-        }
-
-        let userId = getStoredUserId();
-
-        if (!userId) {
-          const urlParams = new URLSearchParams(window.location.search);
-          const urlUserId = urlParams.get("userId");
-
-          if (urlUserId) {
-            sessionStorage.setItem(STORAGE_KEY, urlUserId);
-            userId = getStoredUserId();
-          } else {
-            if (info) {
-              info.textContent = t("profile.qr.loginRequired");
-            }
-
-            return;
-          }
-        }
-
-        const response = await window.authService.apiCall(
-          `/api/qr/generate?userId=${encodeURIComponent(userId)}`
-        );
-
-        if (!response.ok) {
-          if (info) {
-            info.textContent = t(response.status === 401 ? "profile.qr.loginShort" : "profile.qr.failed");
-          }
-
-          return;
-        }
-
-        const data = await response.json();
-        const payload = encodeURIComponent(data.payload);
-        const imageUrl =
-          data.imageUrl ||
-          `https://chart.googleapis.com/chart?cht=qr&chs=300x300&chl=${payload}`;
-
-        if (qrImg) {
-          qrImg.src = imageUrl;
-        }
-
-        if (info) {
-          info.textContent = t("profile.qr.user", { username: data.username, id: data.userId });
-        }
-
-        if (preview) {
-          preview.style.display = "block";
-        }
-      } catch (error) {
-        console.error("showQr failed", error);
-
-        if (info) {
-          info.textContent = t("profile.qr.error");
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-      }
-    });
-  }
-
-  // -----------------------------
   // Init profile load
   // -----------------------------
   // True when the page shows the signed-in user's own profile (no handle or id in the URL).
@@ -1205,12 +1080,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         console.debug("refreshCreatedPartiesCount failed", error);
       }
     }
-
-    try {
-      await initQrHelper();
-    } catch (error) {
-      console.debug("initQrHelper failed", error);
-    }
   }
 
   // -----------------------------
@@ -1351,12 +1220,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     if (loggedInUserId == null) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "edit-account-btn";
-      btn.textContent = t("profile.qr.signIn");
-      btn.disabled = true;
-      container.appendChild(btn);
       return;
     }
 

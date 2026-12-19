@@ -71,16 +71,6 @@
       "unfollow": "Nu mai urmări",
       "requested": "Cerere trimisă"
     },
-    "qr": {
-      "generating": "Se generează…",
-      "authUnavailable": "Autentificarea nu este disponibilă. Conectează-te.",
-      "loginRequired": "Conectează-te pentru a genera codul QR.",
-      "loginShort": "Conectează-te.",
-      "failed": "Codul QR nu a putut fi generat.",
-      "user": "Utilizator: {{username}} (ID: {{id}})",
-      "error": "Eroare la generarea codului QR.",
-      "signIn": "Conectează-te cu cod QR"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} - {{end}}",

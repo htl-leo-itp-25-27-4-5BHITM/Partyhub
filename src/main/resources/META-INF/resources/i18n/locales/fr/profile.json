@@ -71,16 +71,6 @@
       "unfollow": "Se désabonner",
       "requested": "Demande envoyée"
     },
-    "qr": {
-      "generating": "Génération…",
-      "authUnavailable": "Authentification indisponible. Veuillez vous connecter.",
-      "loginRequired": "Veuillez vous connecter pour générer un QR code.",
-      "loginShort": "Veuillez vous connecter.",
-      "failed": "Impossible de générer le QR code.",
-      "user": "Utilisateur : {{username}} (ID : {{id}})",
-      "error": "Erreur lors de la génération du QR code.",
-      "signIn": "Se connecter avec un QR code"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} - {{end}}",

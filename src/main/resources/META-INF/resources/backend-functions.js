@@ -107,21 +107,6 @@ async function getPartyById(partyId, userId = getUserIdFromStorage()) {
   }
 }
 
-async function updateParty(partyId, payload) {
-  try {
-    const response = await fetch(`/api/party/${partyId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    if (!response.ok) throw new Error("Network response was not ok");
-    return await response.json();
-  } catch (error) {
-    console.error("Error updating party:", error);
-    return null;
-  }
-}
-
 async function deleteParty(partyId) {
   try {
     const response = await apiRequest(`/api/parties/${partyId}`, { method: "DELETE" });
@@ -452,7 +437,6 @@ window.backend = {
   filterParties,
   getPartyById,
   getPartiesByUser,
-  updateParty,
   deleteParty,
   attendParty,
   leaveParty,

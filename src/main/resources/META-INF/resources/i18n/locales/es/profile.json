@@ -71,16 +71,6 @@
       "unfollow": "Dejar de seguir",
       "requested": "Solicitado"
     },
-    "qr": {
-      "generating": "Generando…",
-      "authUnavailable": "Autenticación no disponible. Inicia sesión.",
-      "loginRequired": "Inicia sesión para generar el código QR.",
-      "loginShort": "Inicia sesión.",
-      "failed": "No se ha podido generar el código QR.",
-      "user": "Usuario: {{username}} (ID: {{id}})",
-      "error": "Error al generar el código QR.",
-      "signIn": "Iniciar sesión con QR"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} - {{end}}",
