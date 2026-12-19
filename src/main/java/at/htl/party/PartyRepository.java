@@ -70,6 +70,9 @@ public class PartyRepository {
     @Inject
     HistoryRecorder historyRecorder;
 
+    @Inject
+    at.htl.block.BlockRepository blockRepository;
+
     private static final DateTimeFormatter PARTY_DTF = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private static final String INVITATION_PENDING = "PENDING";
     private static final String INVITATION_ACCEPTED = "ACCEPTED";
@@ -680,6 +683,12 @@ public class PartyRepository {
                     .entity(at.htl.validation.ApiError.legacy("host_cannot_join", "Hosts cannot join their own party"))
                     .build();
         }
+        if (isBlockedWithHost(party, userId)) {
+            // Answer like a missing party so the block stays silent.
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
+                    .build();
+        }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
@@ -883,6 +892,12 @@ public class PartyRepository {
                     .findFirst()
                     .orElse(null);
         }
+    }
+
+    /** Whether the user and the party's host block each other in either direction. */
+    public boolean isBlockedWithHost(Party party, Long userId) {
+        return party.getHost_user() != null && userId != null
+                && blockRepository.isBlockedEitherWay(userId, party.getHost_user().getId());
     }
 
     private Set<User> ensureUsers(Party party) {

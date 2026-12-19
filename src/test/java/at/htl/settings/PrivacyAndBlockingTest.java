@@ -246,6 +246,63 @@ public class PrivacyAndBlockingTest extends TestBase {
         assertTrue(forHost.contains(partyId.intValue()));
     }
 
+    private Long publicPartyHostedBy(Long hostId) {
+        return QuarkusTransaction.requiringNew().call(() -> {
+            Location location = new Location();
+            location.setAddress("Join Street 1");
+            location.setLatitude(48.31);
+            location.setLongitude(14.31);
+            em.persist(location);
+            Party party = new Party();
+            party.setLocation(location);
+            party.setTitle("Join check party");
+            party.setVisibility("PUBLIC");
+            party.setHost_user(em.find(User.class, hostId));
+            party.setTime_start(LocalDateTime.now().plusDays(2));
+            party.setTime_end(LocalDateTime.now().plusDays(2).plusHours(4));
+            em.persist(party);
+            return party.getId();
+        });
+    }
+
+    @Test
+    void blockedUsersCannotJoinEachOthersParties() {
+        Long partyId = publicPartyHostedBy(a);
+
+        // The host blocked the guest.
+        as(a).when().put("/api/me/blocks/{id}", b).then().statusCode(204);
+        as(b).when().post("/api/parties/{id}/join", partyId).then().statusCode(404);
+        as(b).when().get("/api/parties/{id}/join/status", partyId).then().statusCode(200).body("attending", is(false));
+
+        // The guest blocked the host.
+        as(c).when().put("/api/me/blocks/{id}", a).then().statusCode(204);
+        as(c).when().post("/api/parties/{id}/join", partyId).then().statusCode(404);
+        as(c).when().get("/api/parties/{id}/join/status", partyId).then().statusCode(200).body("attending", is(false));
+    }
+
+    @Test
+    void blockedUsersCannotAcceptAnInvitationToEachOthersParty() {
+        Long partyId = publicPartyHostedBy(a);
+        as(a).contentType("application/json")
+                .body("{\"recipient\":" + b + ",\"partyId\":" + partyId + "}")
+                .when().post("/api/invitations").then().statusCode(201);
+        Long invitationId = QuarkusTransaction.requiringNew().call(() -> em.createQuery(
+                        "SELECT i.id FROM Invitation i WHERE i.party.id = :p AND i.recipient.id = :r", Long.class)
+                .setParameter("p", partyId).setParameter("r", b).getSingleResult());
+
+        as(b).when().put("/api/me/blocks/{id}", a).then().statusCode(204);
+        as(b).when().post("/api/invitations/{id}/accept", invitationId).then().statusCode(404);
+        as(b).when().get("/api/parties/{id}/join/status", partyId).then().statusCode(200).body("attending", is(false));
+    }
+
+    @Test
+    void followStatusIsOnlyAnsweredForTheCallersOwnRelationships() {
+        follow(a, b);
+        as(a).when().get("/api/users/{x}/followers/{y}/status", a, b).then().statusCode(200).body(is("true"));
+        as(b).when().get("/api/users/{x}/followers/{y}/status", a, b).then().statusCode(200).body(is("true"));
+        as(c).when().get("/api/users/{x}/followers/{y}/status", a, b).then().statusCode(403);
+    }
+
     @Test
     void blockListIsOwnAndUnblockDoesNotRestoreFollows() {
         follow(a, b);
