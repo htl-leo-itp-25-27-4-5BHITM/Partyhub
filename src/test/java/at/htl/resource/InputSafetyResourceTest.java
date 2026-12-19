@@ -84,7 +84,6 @@ class InputSafetyResourceTest extends TestBase {
             given().contentType("application/json").body("{\"emailEnabled\":" + bad + "}")
                     .put("/api/users/" + owner + "/notification-settings").then().statusCode(400);
         }
-        given().contentType("application/json").body("null").post("/api/qr/exchange").then().statusCode(400);
     }
 
     @Test void boundedSearchAndJsonBudgetsApply() {

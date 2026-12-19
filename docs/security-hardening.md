@@ -15,7 +15,6 @@ Scope: Quarkus APIs, browser pages, Keycloak templates, database queries, upload
 | Follows, notifications and favorites | Caller participates in follow changes; only recipient acts on their notifications/invitations; saved parties are scoped to the caller. |
 | Private galleries and uploads | Existing party visibility/membership checks retained; only host/uploader deletes. Real decoded raster checks, bounded dimensions/frames/bytes, generated names and contained paths. Legacy profile files are rechecked; untrusted SVG is not served as active content. |
 | JWT/header identity | Normal bearer validation; dev/test bypass identities carry an explicit marker. A numeric token subject cannot impersonate the same numeric local ID. Deployed mode ignores the bypass flag. |
-| Deferred QR prototype | Off by default. It is not a supported authentication method and must not be enabled on public deployments. The legacy custom signing implementation is not represented as secure login. |
 | Keycloak/Qute HTML | Explicit FreeMarker HTML autoescaping; no raw user name interpolation. Qute HTML name/attribute escaping is tested. |
 | Email/push/error output | Structured JSON, constrained device-token path segments, safe mail recipients/headers and generic parser errors. No device-token logging. |
 | Request budgets | JSON 256 KiB/depth 32, multipart 8 MiB aggregate, 5 MiB/image, at most 20 gallery files. Supported raster types remain JPEG, PNG, GIF and WebP. |
@@ -44,7 +43,7 @@ The Playwright script requires a disposable local server on port 8080, the dev s
 
 Use a dedicated PostgreSQL database such as `partyhub_validation`; do not run dev-mode clean/seed against persistent data. Set `partyhub.auth.bypass-enabled=false` and `quarkus.mailer.mock=true` for browser checks. The host JDK must support the Quarkus version; newer JDKs may need `JAVA_TOOL_OPTIONS='--add-opens=java.base/java.lang=ALL-UNNAMED'` for the local server.
 
-Attacker/owner/recipient coverage lives in `AccessControlResourceTest`, `AuthenticationBoundaryTest`, `DisabledQrResourceTest` and `scripts/browser/input-validation.cjs`. Other suites cover upload transaction cleanup and image spoofing, malformed input, template escaping and outbound serialization. Source review and regression tests do not establish that every possible vulnerability is absent.
+Attacker/owner/recipient coverage lives in `AccessControlResourceTest`, `AuthenticationBoundaryTest` and `scripts/browser/input-validation.cjs`. Other suites cover upload transaction cleanup and image spoofing, malformed input, template escaping and outbound serialization. Source review and regression tests do not establish that every possible vulnerability is absent.
 
 ## Local verification
 
@@ -52,7 +51,7 @@ The final local run passed 503 Java tests (including ownership/privacy, injectio
 
 ## Deployment and follow-up
 
-Deploy through the gated pipeline. Leave bypass and QR disabled. Roll back an application image only for a verified regression; do not clean production databases or bulk-escape old records. The widening migration is forward-only and safe for the previous application to read.
+Deploy through the gated pipeline. Leave the bypass disabled. Roll back an application image only for a verified regression; do not clean production databases or bulk-escape old records. The widening migration is forward-only and safe for the previous application to read.
 
 No blocking CSP, additional cosmetic format rules, iOS changes or unrelated planning/live backend code is included. A future CSP rollout needs its own compatibility test for Leaflet, CDNs, inline scripts, map tiles and Keycloak. See [authorization rollout](authorization-rollout.md) for verified account linking, API audience issuance and the required existing-realm migration before deployment.
 

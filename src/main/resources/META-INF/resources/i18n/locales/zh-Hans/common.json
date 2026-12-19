@@ -101,7 +101,6 @@
     "distance_invalid": "请选择有效的距离。",
     "range_invalid": "请选择有效的时间范围。",
     "payload_missing": "请求为空。请重试。",
-    "qr_unavailable": "二维码暂时不可用。",
     "request_too_large": "上传内容太大。",
     "not_found": "未找到。",
     "own_content": "你不能举报自己的内容。",

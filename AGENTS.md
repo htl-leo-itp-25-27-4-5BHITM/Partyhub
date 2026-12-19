@@ -62,7 +62,7 @@ To modify the theme:
 - Derive the acting user from `CurrentUserResolver`; never authorize from a user ID supplied in a URL/body/header. Check ownership, membership or recipient authority before changes and notifications.
 - Party edits and invitations require the stored host. Private invitations also require mutual accepted follows. Profile and notification-setting edits require the profile owner.
 - Keycloak owns identity provisioning through `/api/users/me`. `POST /api/users` cannot create arbitrary accounts; use authenticated `PUT /api/users/{ownId}` for profile changes.
-- `X-User-Id` is strictly for explicitly enabled dev/test environments; NORMAL launch mode never accepts it. Numeric bearer subjects are not local database IDs. Unsupported custom QR login is disabled by default.
+- `X-User-Id` is strictly for explicitly enabled dev/test environments; NORMAL launch mode never accepts it. Numeric bearer subjects are not local database IDs.
 
 ### Validation and output
 

@@ -27,7 +27,7 @@ Since `add-internationalization`, application and validation errors share one en
 | `host_only`, `host_cannot_join`, `forbidden_other_user`, `media_delete_forbidden`, `invitation_delete_forbidden`, `gallery_members_only`, `bring_along_members_only`, `identity_managed_by_keycloak` | Not allowed |
 | `image_required`, `image_empty`, `image_too_large`, `image_type_unsupported`, `image_unreadable`, `image_store_failed`, `gallery_upload_closed` | Uploads |
 | `location_longitude_required`, `location_latitude_required`, `location_required_for_distance`, `distance_invalid`, `range_invalid`, `payload_missing` | Query parameters |
-| `qr_unavailable`, `request_too_large`, `not_found`, `own_content`, `too_many_reports`, `nothing_pending` | Other (existing codes kept) |
+| `request_too_large`, `not_found`, `own_content`, `too_many_reports`, `nothing_pending` | Other (existing codes kept) |
 | `too_many_open_tickets`, `too_many_tickets`, `ticket_full`, `ticket_closed`, `ticket_status_conflict`, `appeal_exists`, `not_suspended` | Support tickets |
 
 ## Endpoint rows
@@ -65,12 +65,12 @@ Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`Pa
 | 27 | GET `/api/parties/{id}/can-edit` | path id | 200, 404 | `{canEdit, role, partyId, userId}` | No client | Server-only. |
 | 28 | GET `/api/parties/{id}/locations` | path id | 200, 404 | `UserLocation` list | none | **Removed** by `secure-user-location-endpoints` (PR #162); returns 404. The spec forbids an attendee-location roster (D022). |
 | 29 | GET `/api/parties/{id}/media` | path id; party Viewer (anonymous for public parties); private parties only host or joined attendee | 200, 403 `{error}` (pending invitee), 404 | `MediaDto[]` (`id`, `partyId`, `canDelete`, `uploaderId`, `uploaderHandle`, `uploaderDisplayName`, `uploadedAt`) | B `backend-functions.js:162`, `gallery.js:45`, `advancedPartyInfos.js:598`; H | Match on route. Viewer boundary added by `fix-party-media-upload-and-serving` (G036); members-only for private parties by `private-gallery-members-only`. |
-| 30 | GET `/api/qr/generate` | optional ignored `userId` | 200, 500 | QR payload | B `profile.js:698`, `register_login/qr-login.html:115`; H | **Deferred** (D021); G046/G049. |
-| 31 | GET `/api/qr/status/{token}` | path token | 200, 404 | status | B `qr-login.html:137`; H | Deferred; G047. |
-| 32 | GET `/api/qr/image/user/{userId}` | path id | 200 PNG, 404, 500 | image | No client; H | Deferred; G047. |
-| 33 | GET `/api/qr/image/{token}` | path token | 200 PNG, 404, 500 | image | No client; H | Deferred. |
-| 34 | POST `/api/qr/exchange` | JSON token | 200, 400, 404 | mobile token | No client; H | Deferred; G048. |
-| 35 | POST `/api/qr/mobile/me` | JSON/header token | 200, 400, 401, 500 | user id | No client | Deferred; G008/G048. |
+| 30 | ~~GET `/api/qr/generate`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
+| 31 | ~~GET `/api/qr/status/{token}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
+| 32 | ~~GET `/api/qr/image/user/{userId}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
+| 33 | ~~GET `/api/qr/image/{token}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
+| 34 | ~~POST `/api/qr/exchange`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
+| 35 | ~~POST `/api/qr/mobile/me`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
 | 36 | POST `/api/users` | JSON `UserCreateDto`, `@Valid` with no constraints | 201 | created user | No client; H setup | Q011; no validation (G064). |
 | 37 | GET `/api/users?q=` | optional `q` | 200 | `User` entity list | B `backend-functions.js:174`, `addParty.js:336`, `profile.js:1380,1491`, `script.js:4`; H | Match on route. Raw fields G026. |
 | 38 | GET `/api/users/{id}` | path id | 200, 404 | `User` entity | B `backend-functions.js:185`, `editProfile.js:27`, `profile.js:1000`; I `ProfileView.swift:253`; H | Match. |

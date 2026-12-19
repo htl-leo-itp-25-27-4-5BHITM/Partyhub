@@ -195,7 +195,6 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
         const intact=await(await api.get(base+`/api/parties/${privateId}`,{headers})).json();assert.equal(intact.title,party.title);
         assert.equal((await api.post(base+'/api/users',{data:{displayName:'Unauthenticated exploit'}})).status(),401);
         assert.equal((await api.post(base+'/api/users',{headers:other,data:{displayName:'Forged identity'}})).status(),403);
-        assert.equal((await api.post(base+'/api/qr/mobile/me',{data:{mobile_token:'forged-token'}})).status(),404);
       } finally {await outsiderContext.close();}
     });
     for(const id of createdParties) await api.delete(base+`/api/parties/${id}`,{headers});

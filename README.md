@@ -176,7 +176,7 @@ Partyhub/
 ├── src/main/java/at/htl/      # Backend, one package per domain:
 │   ├── auth/ config/ user/ follow/ party/ invitation/
 │   ├── media/ notification/ notificationsettings/
-│   ├── location/ user_location/ profile_picture/ qr/ validation/
+│   ├── location/ user_location/ profile_picture/ validation/
 ├── src/main/resources/
 │   ├── META-INF/resources/    # Browser app (HTML/JS/CSS)
 │   ├── application.properties # Profiles: dev, staging, prod
@@ -224,7 +224,6 @@ Authentication is handled by Keycloak; clients read the issuer from
 - **Invitations**: `/api/invitations/*`
 - **Favorites**: `GET /api/favorites` lists your visible saved parties; `GET`, `PUT` and `DELETE /api/parties/{id}/favorite` read, save and remove your own favorite. Repeated saves do not create duplicates.
 - **Notifications**: `/api/notifications/*`
-- **QR login**: `/api/qr/*` (deferred prototype, not a supported login)
 
 The complete method/path/status list is in
 [`docs/openspec-baseline/api-contract-matrix.md`](docs/openspec-baseline/api-contract-matrix.md);

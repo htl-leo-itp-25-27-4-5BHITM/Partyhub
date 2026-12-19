@@ -121,7 +121,7 @@ const DATA = [
     `/gallery/gallery.html?id=${partyId}`, '/notifications/notifications.html', '/dashboard/dashboard.html',
     '/admin/admin.html', '/homepage/homepage.html', '/suspended/suspended.html', '/auth/callback.html',
     '/register_login/login/login.html', '/register_login/register/register.html', '/register_login/start.html',
-    '/register_login/logout.html', '/register_login/qr-login.html', '/register_login/email-verified.html',
+    '/register_login/logout.html', '/register_login/email-verified.html',
     '/settings/index.html', '/settings/language.html', '/settings/appearance.html', '/settings/blocked.html',
     '/settings/confirm-name.html', '/settings/email-confirm.html', '/settings/email.html',
     '/settings/notifications.html', '/settings/password.html', '/settings/privacy.html', '/settings/profile.html',

@@ -112,7 +112,6 @@ public class AccountDeletionResource {
             "delete from SupportMessage where ticket.id in (select t.id from SupportTicket t where t.user.id = :id)",
             "delete from SupportTicket where user.id = :id",
             "delete from UserSuspension where user.id = :id",
-            "delete from QrLogin where userId = :id",
             "delete from EmailChangeAttempt where userId = :id",
             "delete from EmailChangeRequest where user.id = :id",
             "delete from CalendarSubscription where userId = :id",

@@ -22,7 +22,7 @@ Hard rules for working in this repo. How-to details are in the `partyhub-develop
 - Request DTOs are records. Every constraint has a `message`. Use `OnCreate`/`OnUpdate` groups when create and update differ.
 - Free-text input gets `@SafeText` and/or `@NoHtml`. Party names get `@ValidPartyName`.
 - Echo user input back only through `Encode.forHtml(...)`.
-- Endpoints that change data are `@Authenticated`, and the write runs inside `@Transactional`, on the resource method or the repository method it calls. Exceptions: user registration (`createUser`) and the deferred QR-login prototype.
+- Endpoints that change data are `@Authenticated`, and the write runs inside `@Transactional`, on the resource method or the repository method it calls. Exception: user registration (`createUser`).
 - Queries go through Hibernate/Panache with bound parameters. Never build SQL by string concatenation.
 
 ## Behaviour and specs

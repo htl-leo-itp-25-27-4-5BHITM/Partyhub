@@ -116,7 +116,6 @@
     "distance_invalid": "Izberi veljavno razdaljo.",
     "range_invalid": "Izberi veljavno časovno obdobje.",
     "payload_missing": "Zahteva je bila prazna. Poskusi znova.",
-    "qr_unavailable": "Koda QR trenutno ni na voljo.",
     "request_too_large": "Nalaganje je preveliko.",
     "not_found": "Ni najdeno.",
     "own_content": "Svoje vsebine ne moreš prijaviti.",

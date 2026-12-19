@@ -103,14 +103,6 @@ struct PartyHubiOSApp: App {
             NotificationCenter.default.post(name: .showPartyDetail, object: partyId)
             return
         }
-
-        if url.host == "login",
-           let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-           let userIdString = components.queryItems?.first(where: { $0.name == "userId" })?.value,
-           let userId = Int(userIdString) {
-            NotificationCenter.default.post(name: .legacyQRLogin, object: userId)
-            return
-        }
     }
 
     @MainActor
@@ -298,8 +290,4 @@ struct PartyHubiOSApp: App {
             }
         }
     }
-}
-
-extension Notification.Name {
-    static let legacyQRLogin = Notification.Name("partyhub.legacyQRLogin")
 }

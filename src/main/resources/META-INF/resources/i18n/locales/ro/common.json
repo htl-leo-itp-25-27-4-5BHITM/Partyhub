@@ -111,7 +111,6 @@
     "distance_invalid": "Alege o distanță validă.",
     "range_invalid": "Alege un interval de timp valid.",
     "payload_missing": "Cererea a fost goală. Încearcă din nou.",
-    "qr_unavailable": "Codul QR nu este disponibil acum.",
     "request_too_large": "Fișierul încărcat este prea mare.",
     "not_found": "Nu a fost găsit.",
     "own_content": "Nu poți raporta propriul conținut.",
