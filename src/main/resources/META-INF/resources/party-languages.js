@@ -41,7 +41,6 @@ window.partyLanguages = (() => {
     open.type = "button";
     open.setAttribute("aria-haspopup", "dialog");
     i18n.bindAttr(open, "title", "common.contentLanguage.filter");
-    open.setAttribute("aria-labelledby", "languagePickerTitle languageSummary");
     const summary = document.createElement("span");
     summary.id = "languageSummary";
     const count = document.createElement("span");
@@ -57,6 +56,7 @@ window.partyLanguages = (() => {
     dialog.className = "language-picker";
     const title = i18n.bind(document.createElement("h2"), "common.contentLanguage.filter");
     title.id = "languagePickerTitle";
+    open.setAttribute("aria-labelledby", `${title.id} ${summary.id}`);
     dialog.setAttribute("aria-labelledby", title.id);
     const list = document.createElement("div");
     const inputs = choices().map(language => {
