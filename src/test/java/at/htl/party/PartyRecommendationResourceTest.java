@@ -140,6 +140,9 @@ class PartyRecommendationResourceTest {
         });
         given().header("X-User-Id", viewer).put("/api/parties/{id}/favorite", favorite)
                 .then().statusCode(200);
+        feed(viewer).get(FEED).then().statusCode(200)
+                .body("title", contains(prefix + "Candidate", prefix + "Saved"))
+                .body("recommendationReason", contains("theme", "discover"));
         given().header("X-User-Id", viewer).queryParam("q", prefix + "Candidate")
                 .get(FEED).then().statusCode(200).body("recommendationReason", contains("theme"));
 

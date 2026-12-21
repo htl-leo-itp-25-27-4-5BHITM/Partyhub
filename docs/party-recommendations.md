@@ -21,8 +21,10 @@ The query uses the existing visibility rules, including pending private invitati
 | Popularity | 0–10 | Half a point per attendee up to 20 |
 | Discovery | 0 or 5 | Neither the host nor the theme matches the viewer's history or follows |
 
-Ties favor earlier starts, then lower IDs. Each host gets one slot per round, so another host's first party comes before a repeat. Pagination happens after this step. The default page size is 50. Results can move between requests as parties and relationships change.
+A saved party stays eligible, but its own save provides no theme or host points for that party. A different saved or joined party can still establish a match. Following the host also counts independently.
 
-The caption picks the first applicable reason in order of friends, theme, nearby (within 20 km), host, popular (at least five attendees), then discovery. For a new user without coordinates or follows, attendance distinguishes parties before the tie breakers and host rotation apply.
+Within each host's parties, order by score and subtract three points for each higher-ranked party from that host. The first keeps its score, the second loses three points, and the third loses six. Sort all parties by adjusted score before pagination. Both sorts break ties by earlier start and then lower ID. The default page size is 50. Results can move between requests as parties and relationships change.
+
+The caption explains the highest-scoring eligible signal. Nearby requires a distance of at most 20 km, and popular requires at least five attendees. Ties favor friends, theme, nearby, host, then popular. Discovery is the fallback caption when no specific reason qualifies. For a new user without coordinates or follows, attendance and the repeat-host deduction determine the order before tie breakers.
 
 These weights are initial product choices. Tests validate the rules and access boundaries. Measuring whether recommendations improve saves or joins would require a separate evaluation with real users.
