@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Modifier la couverture",
+      "auto": "Recadrage IA",
+      "reset": "Réinitialiser",
+      "move": "Déplacer avec les flèches",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "center": "Centrer",
+      "zoom": "Agrandissement",
+      "left": "Tourner de 90° à gauche",
+      "tilt": "Inclinaison",
+      "right": "Tourner de 90° à droite",
+      "help": "Fais glisser pour déplacer, pince pour zoomer ou touche pour cibler.",
+      "applied": "Recadrage IA appliqué",
+      "adjusting": "Ajustement par IA…",
+      "unavailable": "IA indisponible. Ajuste manuellement.",
+      "preparing": "Préparation de la photo…"
+    },
     "form": {
       "pageTitle": "Créer une soirée",
       "addNewParty": "Nouvelle soirée",
@@ -49,9 +67,9 @@
       "themePlaceholder": "Années 90, etc.",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "p. ex. des chips",
-      "coverHint": "JPEG, PNG, GIF ou WebP, 5 Mio max. Les brouillons n’enregistrent que les champs du formulaire.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF ou WebP, 20 Mio max. Les brouillons n’enregistrent que les champs du formulaire.",
       "bringAlongHint": "Facultatif : ajoutez ce qu’il faut et en quelle quantité. Les invités pourront ensuite indiquer ce qu’ils apportent – vous pourrez aussi modifier la liste plus tard sur la page de la soirée.",
-      "coverTooLarge": "Choisissez une image de 5 Mio maximum.",
+      "coverTooLarge": "Choisissez une image de 20 Mio maximum.",
       "draftNotFound": "Brouillon introuvable. Vous pouvez commencer une nouvelle soirée.",
       "draftUnreadable": "Impossible d’ouvrir ce brouillon. Revenez aux brouillons et réessayez.",
       "saved": "Enregistré",

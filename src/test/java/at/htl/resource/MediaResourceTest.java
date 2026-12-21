@@ -206,6 +206,17 @@ public class MediaResourceTest extends TestBase {
 
     @Test
     @TestSecurity(user = "attendee-sub")
+    void coverPreviewValidatesImageAndReturnsFocusWithoutPartyId() {
+        given().multiPart("cover", "photo.png", PNG, "image/png")
+            .when().post("/api/parties/cover-focus")
+            .then().statusCode(200).body("x", notNullValue()).body("y", notNullValue());
+        given().multiPart("cover", "photo.png", new byte[]{1, 2}, "image/png")
+            .when().post("/api/parties/cover-focus")
+            .then().statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "attendee-sub")
     void upload_withoutFilePart_isRejectedByValidation() {
         given()
             .multiPart("other", "not a file")
@@ -302,8 +313,17 @@ public class MediaResourceTest extends TestBase {
 
     @Test
     @TestSecurity(user = "attendee-sub")
-    void upload_overFiveMebibytes_isRejected() {
-        byte[] big = new byte[5 * 1024 * 1024 + 1];
+    void coverPreview_acceptsMoreThanPreviousFiveMiBLimit() {
+        byte[] photo = java.util.Arrays.copyOf(PNG, 9 * 1024 * 1024);
+        given().multiPart("cover", "large.png", photo, "image/png")
+            .when().post("/api/parties/cover-focus")
+            .then().statusCode(200).body("x", notNullValue()).body("y", notNullValue());
+    }
+
+    @Test
+    @TestSecurity(user = "attendee-sub")
+    void upload_overTwentyMebibytes_isRejected() {
+        byte[] big = new byte[20 * 1024 * 1024 + 1];
         System.arraycopy(PNG, 0, big, 0, PNG.length);
         given()
             .multiPart("file", "big.png", big, "image/png")
@@ -611,6 +631,8 @@ public class MediaResourceTest extends TestBase {
             .when().post("/api/parties/{id}/media/upload", publicPartyId)
             .then()
             .statusCode(200)
+            .body("[0].focus.x", notNullValue())
+            .body("[0].focus.y", notNullValue())
             .body("[0].canDelete", is(true));
     }
 

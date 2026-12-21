@@ -97,7 +97,7 @@
     "identity_managed_by_keycloak": "你的账号由登录服务管理。",
     "image_required": "请选择一张图片。",
     "image_empty": "图片为空。",
-    "image_too_large": "图片太大（最大 5 MiB）。",
+    "image_too_large": "图片太大（最大 20 MiB）。",
     "image_type_unsupported": "请选择 JPEG、PNG、GIF 或 WebP 格式的图片。",
     "image_unreadable": "无法读取该图片。",
     "image_store_failed": "图片未能保存。请重试。",

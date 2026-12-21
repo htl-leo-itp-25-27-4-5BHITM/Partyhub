@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Editar capa",
+      "auto": "Recorte com IA",
+      "reset": "Repor",
+      "move": "Mover com as setas",
+      "undo": "Anular",
+      "redo": "Refazer",
+      "center": "Centrar",
+      "zoom": "Ampliação",
+      "left": "Rodar 90° à esquerda",
+      "tilt": "Inclinação",
+      "right": "Rodar 90° à direita",
+      "help": "Arrasta para mover, usa dois dedos para ampliar ou toca para focar.",
+      "applied": "Recorte com IA aplicado",
+      "adjusting": "A ajustar com IA…",
+      "unavailable": "IA indisponível. Ajusta manualmente.",
+      "preparing": "A preparar a foto…"
+    },
     "form": {
       "pageTitle": "Criar festa",
       "addNewParty": "Adicionar nova festa",
@@ -49,9 +67,9 @@
       "themePlaceholder": "Anos 90, etc.",
       "websitePlaceholder": "https://…",
       "itemPlaceholder": "p. ex. batatas fritas",
-      "coverHint": "JPEG, PNG, GIF ou WebP, até 5 MiB. Os rascunhos só guardam os dados do formulário.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF ou WebP, até 20 MiB. Os rascunhos só guardam os dados do formulário.",
       "bringAlongHint": "Opcional: indique o que é preciso e em que quantidade. Os convidados podem depois dizer o que vão levar – a lista também pode ser alterada mais tarde na página da festa.",
-      "coverTooLarge": "Escolha uma imagem com até 5 MiB.",
+      "coverTooLarge": "Escolha uma imagem com até 20 MiB.",
       "draftNotFound": "Rascunho não encontrado. Pode começar uma nova festa.",
       "draftUnreadable": "Não foi possível abrir este rascunho. Volte aos rascunhos e tente novamente.",
       "saved": "Guardado",

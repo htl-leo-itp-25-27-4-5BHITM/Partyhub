@@ -1372,7 +1372,7 @@ body.bg-light.profile-page .app-shell > .container {
   margin-block-end: .5rem;
 }
 
-.party-preview img {
+.party-preview img:not([hidden]) {
   display: block;
   inline-size: 100%;
   block-size: 100%;

@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "编辑封面",
+      "auto": "AI 裁剪",
+      "reset": "重置",
+      "move": "使用方向键移动",
+      "undo": "撤销",
+      "redo": "重做",
+      "center": "居中",
+      "zoom": "缩放",
+      "left": "向左旋转 90°",
+      "tilt": "倾斜",
+      "right": "向右旋转 90°",
+      "help": "拖动以移动，双指捏合以缩放，轻触以对焦。",
+      "applied": "已应用 AI 裁剪",
+      "adjusting": "正在使用 AI 调整…",
+      "unavailable": "AI 不可用，请手动调整。",
+      "preparing": "正在准备照片…"
+    },
     "form": {
       "pageTitle": "创建派对",
       "addNewParty": "新建派对",
@@ -49,9 +67,9 @@
       "themePlaceholder": "90 年代等",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "例如：薯片",
-      "coverHint": "JPEG、PNG、GIF 或 WebP，最大 5 MiB。草稿只保存表单内容。",
+      "coverHint": "HEIC, HEIF, JPEG、PNG、GIF 或 WebP，最大 20 MiB。草稿只保存表单内容。",
       "bringAlongHint": "可选：添加需要的东西和数量。宾客随后可以说明自己带什么——你之后也可以在派对页面修改清单。",
-      "coverTooLarge": "请选择不超过 5 MiB 的图片。",
+      "coverTooLarge": "请选择不超过 20 MiB 的图片。",
       "draftNotFound": "找不到草稿。你可以创建一个新派对。",
       "draftUnreadable": "无法打开这个草稿。请返回草稿列表后重试。",
       "saved": "已保存",

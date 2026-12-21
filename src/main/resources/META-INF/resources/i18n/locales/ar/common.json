@@ -122,7 +122,7 @@
     "identity_managed_by_keycloak": "تتم إدارة حسابك عبر خدمة تسجيل الدخول.",
     "image_required": "يُرجى اختيار صورة.",
     "image_empty": "الصورة فارغة.",
-    "image_too_large": "الصورة كبيرة جدًا (الحد الأقصى 5 MiB).",
+    "image_too_large": "الصورة كبيرة جدًا (الحد الأقصى 20 MiB).",
     "image_type_unsupported": "يُرجى اختيار صورة بصيغة JPEG أو PNG أو GIF أو WebP.",
     "image_unreadable": "تعذّرت قراءة الصورة.",
     "image_store_failed": "تعذّر حفظ الصورة. يُرجى المحاولة مجددًا.",

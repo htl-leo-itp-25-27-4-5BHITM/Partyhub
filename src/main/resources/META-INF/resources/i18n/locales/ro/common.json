@@ -107,7 +107,7 @@
     "identity_managed_by_keycloak": "Contul tău este gestionat de serviciul de conectare.",
     "image_required": "Alege o imagine.",
     "image_empty": "Imaginea este goală.",
-    "image_too_large": "Imaginea este prea mare (maximum 5 MiB).",
+    "image_too_large": "Imaginea este prea mare (maximum 20 MiB).",
     "image_type_unsupported": "Alege o imagine JPEG, PNG, GIF sau WebP.",
     "image_unreadable": "Imaginea nu a putut fi citită.",
     "image_store_failed": "Imaginea nu a putut fi salvată. Încearcă din nou.",

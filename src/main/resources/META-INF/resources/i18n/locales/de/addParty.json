@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Titelbild bearbeiten",
+      "auto": "KI-Zuschnitt",
+      "reset": "Zurücksetzen",
+      "move": "Mit Pfeiltasten verschieben",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "center": "Zentrieren",
+      "zoom": "Vergrößerung",
+      "left": "90° nach links drehen",
+      "tilt": "Neigung",
+      "right": "90° nach rechts drehen",
+      "help": "Zum Verschieben ziehen, mit zwei Fingern zoomen oder zum Fokussieren tippen.",
+      "applied": "KI-Zuschnitt angewendet",
+      "adjusting": "KI passt den Ausschnitt an…",
+      "unavailable": "KI nicht verfügbar. Passe den Ausschnitt manuell an.",
+      "preparing": "Foto wird vorbereitet…"
+    },
     "form": {
       "pageTitle": "Party erstellen",
       "addNewParty": "Neue Party hinzufügen",
@@ -49,9 +67,9 @@
       "themePlaceholder": "90er usw.",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "z. B. Chips",
-      "coverHint": "JPEG, PNG, GIF oder WebP, bis 5 MiB. Entwürfe speichern nur die Formulardaten.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF oder WebP, bis 20 MiB. Entwürfe speichern nur die Formulardaten.",
       "bringAlongHint": "Optional: Trag ein, was gebraucht wird und wie viel. Gäste können dann sagen, was sie mitbringen – du kannst die Liste auch später auf der Partyseite ändern.",
-      "coverTooLarge": "Wähle ein Bild bis 5 MiB.",
+      "coverTooLarge": "Wähle ein Bild bis 20 MiB.",
       "draftNotFound": "Entwurf nicht gefunden. Du kannst eine neue Party anlegen.",
       "draftUnreadable": "Dieser Entwurf konnte nicht geöffnet werden. Geh zurück zu den Entwürfen und versuch es noch einmal.",
       "saved": "Gespeichert",

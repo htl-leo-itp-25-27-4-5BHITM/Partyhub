@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Modifica copertina",
+      "auto": "Ritaglio IA",
+      "reset": "Ripristina",
+      "move": "Sposta con le frecce",
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "center": "Centra",
+      "zoom": "Ingrandimento",
+      "left": "Ruota a sinistra di 90°",
+      "tilt": "Inclinazione",
+      "right": "Ruota a destra di 90°",
+      "help": "Trascina per spostare, pizzica per ingrandire o tocca per mettere a fuoco.",
+      "applied": "Ritaglio IA applicato",
+      "adjusting": "Regolazione con IA…",
+      "unavailable": "IA non disponibile. Regola manualmente.",
+      "preparing": "Preparazione foto…"
+    },
     "form": {
       "pageTitle": "Crea festa",
       "addNewParty": "Nuova festa",
@@ -49,9 +67,9 @@
       "themePlaceholder": "Anni '90 ecc.",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "es. patatine",
-      "coverHint": "JPEG, PNG, GIF o WebP, fino a 5 MiB. Le bozze salvano solo i dati del modulo.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF o WebP, fino a 20 MiB. Le bozze salvano solo i dati del modulo.",
       "bringAlongHint": "Facoltativo: aggiungi cosa serve e in che quantità. Gli ospiti potranno indicare cosa portano – puoi modificare la lista anche più tardi nella pagina della festa.",
-      "coverTooLarge": "Scegli un'immagine fino a 5 MiB.",
+      "coverTooLarge": "Scegli un'immagine fino a 20 MiB.",
       "draftNotFound": "Bozza non trovata. Puoi iniziare una nuova festa.",
       "draftUnreadable": "Impossibile aprire questa bozza. Torna alle bozze e riprova.",
       "saved": "Salvato",

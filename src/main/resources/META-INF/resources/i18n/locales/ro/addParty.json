@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Editează coperta",
+      "auto": "Decupare IA",
+      "reset": "Resetează",
+      "move": "Mută cu săgețile",
+      "undo": "Anulează",
+      "redo": "Refă",
+      "center": "Centrează",
+      "zoom": "Mărire",
+      "left": "Rotește la stânga 90°",
+      "tilt": "Înclinare",
+      "right": "Rotește la dreapta 90°",
+      "help": "Trage pentru a muta, folosește două degete pentru a mări sau atinge pentru a focaliza.",
+      "applied": "Decupare IA aplicată",
+      "adjusting": "Ajustare cu IA…",
+      "unavailable": "IA indisponibilă. Ajustează manual.",
+      "preparing": "Se pregătește fotografia…"
+    },
     "form": {
       "pageTitle": "Creează o petrecere",
       "addNewParty": "Adaugă o petrecere nouă",
@@ -49,9 +67,9 @@
       "themePlaceholder": "anii ’90 etc.",
       "websitePlaceholder": "https://…",
       "itemPlaceholder": "ex. chipsuri",
-      "coverHint": "JPEG, PNG, GIF sau WebP, până la 5 MiB. Ciornele salvează doar datele din formular.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF sau WebP, până la 20 MiB. Ciornele salvează doar datele din formular.",
       "bringAlongHint": "Opțional: adaugă ce e nevoie și în ce cantitate. Invitații pot spune apoi ce aduc – poți modifica lista și mai târziu, pe pagina petrecerii.",
-      "coverTooLarge": "Alege o imagine de până la 5 MiB.",
+      "coverTooLarge": "Alege o imagine de până la 20 MiB.",
       "draftNotFound": "Ciorna nu a fost găsită. Poți începe o petrecere nouă.",
       "draftUnreadable": "Ciorna nu a putut fi deschisă. Revino la Ciorne și încearcă din nou.",
       "saved": "Salvat",

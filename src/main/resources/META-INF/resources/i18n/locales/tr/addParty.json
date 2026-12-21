@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Kapağı düzenle",
+      "auto": "YZ ile kırp",
+      "reset": "Sıfırla",
+      "move": "Ok tuşlarıyla taşı",
+      "undo": "Geri al",
+      "redo": "Yinele",
+      "center": "Ortala",
+      "zoom": "Yakınlaştırma",
+      "left": "90° sola döndür",
+      "tilt": "Eğim",
+      "right": "90° sağa döndür",
+      "help": "Taşımak için sürükle, büyütmek için iki parmağını aç veya odaklamak için dokun.",
+      "applied": "YZ kırpması uygulandı",
+      "adjusting": "YZ ile ayarlanıyor…",
+      "unavailable": "YZ kullanılamıyor. Elle ayarla.",
+      "preparing": "Fotoğraf hazırlanıyor…"
+    },
     "form": {
       "pageTitle": "Parti oluştur",
       "addNewParty": "Yeni parti ekle",
@@ -49,9 +67,9 @@
       "themePlaceholder": "90'lar vb.",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "ör. cips",
-      "coverHint": "JPEG, PNG, GIF veya WebP, en fazla 5 MiB. Taslaklar yalnızca form bilgilerini kaydeder.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF veya WebP, en fazla 20 MiB. Taslaklar yalnızca form bilgilerini kaydeder.",
       "bringAlongHint": "İsteğe bağlı: neyin ve kaç tane gerektiğini ekle. Misafirler daha sonra ne getireceklerini söyleyebilir; getirilecekler listesini sonradan parti sayfasında da değiştirebilirsin.",
-      "coverTooLarge": "En fazla 5 MiB boyutunda bir görsel seç.",
+      "coverTooLarge": "En fazla 20 MiB boyutunda bir görsel seç.",
       "draftNotFound": "Taslak bulunamadı. Yeni bir parti başlatabilirsin.",
       "draftUnreadable": "Bu taslak açılamadı. Taslaklara dönüp tekrar dene.",
       "saved": "Kaydedildi",

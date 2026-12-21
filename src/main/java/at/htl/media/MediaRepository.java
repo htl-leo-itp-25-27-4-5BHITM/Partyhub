@@ -38,6 +38,8 @@ public class MediaRepository {
     static final String JOIN_TO_SEE_GALLERY = "Join the party to see the gallery";
 
     @Inject
+    ImageFocusService imageFocus;
+    @Inject
     EntityManager entityManager;
     @Inject
     PartyRepository partyRepository;
@@ -192,14 +194,16 @@ public class MediaRepository {
                     return error(Response.Status.BAD_REQUEST, "image_empty", "Empty files are not allowed");
                 }
                 if (file.size() > ImageType.MAX_FILE_SIZE) {
-                    return error(Response.Status.BAD_REQUEST, "image_too_large", "File size must be at most 5 MiB");
+                    return error(Response.Status.BAD_REQUEST, "image_too_large", "File size must be at most 20 MiB");
                 }
                 var result = ImageOptimizer.process(file.uploadedFile(), ImageOptimizer.Purpose.GALLERY);
                 if (result.isEmpty()) {
                     return error(Response.Status.BAD_REQUEST, "image_type_unsupported", "Only image files (JPEG, PNG, GIF, WebP) are allowed");
                 }
                 String reference = imageFiles.storeMedia(partyId, result.get());
-                created.add(new Media(party, user, reference));
+                Media item = new Media(party, user, reference);
+                item.focus = imageFocus.analyze(file.uploadedFile(), 1);
+                created.add(item);
             }
             created.forEach(entityManager::persist);
             entityManager.flush();
@@ -223,6 +227,6 @@ public class MediaRepository {
                 uploader == null ? null : uploader.getId(),
                 uploader == null ? null : uploader.getDistinctName(),
                 uploader == null ? null : uploader.getDisplayName(),
-                media.getUploadedAt());
+                media.getUploadedAt(), media.focus);
     }
 }

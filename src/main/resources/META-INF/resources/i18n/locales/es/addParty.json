@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Editar portada",
+      "auto": "Recorte con IA",
+      "reset": "Restablecer",
+      "move": "Mover con las flechas",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "center": "Centrar",
+      "zoom": "Ampliación",
+      "left": "Girar 90° a la izquierda",
+      "tilt": "Inclinación",
+      "right": "Girar 90° a la derecha",
+      "help": "Arrastra para mover, pellizca para ampliar o toca para enfocar.",
+      "applied": "Recorte con IA aplicado",
+      "adjusting": "Ajustando con IA…",
+      "unavailable": "IA no disponible. Ajusta manualmente.",
+      "preparing": "Preparando foto…"
+    },
     "form": {
       "pageTitle": "Crear fiesta",
       "addNewParty": "Nueva fiesta",
@@ -49,9 +67,9 @@
       "themePlaceholder": "Años 90, etc.",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "p. ej., patatas fritas",
-      "coverHint": "JPEG, PNG, GIF o WebP, hasta 5 MiB. Los borradores solo guardan los datos del formulario.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF o WebP, hasta 20 MiB. Los borradores solo guardan los datos del formulario.",
       "bringAlongHint": "Opcional: añade qué hace falta y cuánto. Así los invitados pueden decir qué van a llevar; también puedes cambiar la lista más tarde en la página de la fiesta.",
-      "coverTooLarge": "Elige una imagen de hasta 5 MiB.",
+      "coverTooLarge": "Elige una imagen de hasta 20 MiB.",
       "draftNotFound": "No se ha encontrado el borrador. Puedes empezar una fiesta nueva.",
       "draftUnreadable": "No se ha podido abrir este borrador. Vuelve a Borradores e inténtalo de nuevo.",
       "saved": "Guardado",

@@ -107,7 +107,7 @@
     "identity_managed_by_keycloak": "Votre compte est géré par le service de connexion.",
     "image_required": "Veuillez choisir une image.",
     "image_empty": "L’image est vide.",
-    "image_too_large": "L’image est trop volumineuse (5 Mio maximum).",
+    "image_too_large": "L’image est trop volumineuse (20 Mio maximum).",
     "image_type_unsupported": "Veuillez choisir une image JPEG, PNG, GIF ou WebP.",
     "image_unreadable": "Impossible de lire l’image.",
     "image_store_failed": "Impossible d’enregistrer l’image. Veuillez réessayer.",

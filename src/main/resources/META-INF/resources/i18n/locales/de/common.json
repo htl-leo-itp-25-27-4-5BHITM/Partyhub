@@ -102,7 +102,7 @@
     "identity_managed_by_keycloak": "Dein Konto wird über den Anmeldedienst verwaltet.",
     "image_required": "Bitte wähle ein Bild aus.",
     "image_empty": "Das Bild ist leer.",
-    "image_too_large": "Das Bild ist zu groß (maximal 5 MiB).",
+    "image_too_large": "Das Bild ist zu groß (maximal 20 MiB).",
     "image_type_unsupported": "Bitte wähle ein JPEG-, PNG-, GIF- oder WebP-Bild.",
     "image_unreadable": "Das Bild konnte nicht gelesen werden.",
     "image_store_failed": "Das Bild konnte nicht gespeichert werden. Bitte versuch es noch einmal.",

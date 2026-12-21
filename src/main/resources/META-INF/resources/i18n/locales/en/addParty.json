@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Edit cover",
+      "auto": "AI crop",
+      "reset": "Reset",
+      "move": "Move with arrow keys",
+      "undo": "Undo",
+      "redo": "Redo",
+      "center": "Center",
+      "zoom": "Zoom",
+      "left": "Rotate left 90°",
+      "tilt": "Tilt",
+      "right": "Rotate right 90°",
+      "help": "Drag to move, pinch to zoom or tap to focus.",
+      "applied": "AI crop applied",
+      "adjusting": "Adjusting with AI…",
+      "unavailable": "AI unavailable. Adjust manually.",
+      "preparing": "Preparing photo…"
+    },
     "form": {
       "pageTitle": "Create Party",
       "addNewParty": "Add new Party",
@@ -49,9 +67,9 @@
       "themePlaceholder": "90s, etc.",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "e.g. Chips",
-      "coverHint": "JPEG, PNG, GIF or WebP, up to 5 MiB. Drafts only save form details.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF or WebP, up to 20 MiB. Drafts only save form details.",
       "bringAlongHint": "Optional: add what's needed and how many. Guests can then say what they bring – you can also change the list later on the party page.",
-      "coverTooLarge": "Choose an image up to 5 MiB.",
+      "coverTooLarge": "Choose an image up to 20 MiB.",
       "draftNotFound": "Draft not found. You can start a new party.",
       "draftUnreadable": "This draft could not be opened. Return to Drafts and try again.",
       "saved": "Saved",
