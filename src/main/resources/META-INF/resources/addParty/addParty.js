@@ -22,27 +22,295 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const coverInput = document.getElementById("partyCover");
   const coverPreview = document.getElementById("partyCoverPreview");
-  const maxCoverSize = 5 * 1024 * 1024;
+  let preparedCover;
   let existingCover;
   let coverPreviewUrl;
 
-  function showCoverPreview(file) {
-    if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
-    coverPreviewUrl = file ? URL.createObjectURL(file) : null;
-    coverPreview.hidden = !coverPreviewUrl;
-    if (coverPreviewUrl) coverPreview.src = coverPreviewUrl;
-    else coverPreview.removeAttribute("src");
+  let existingFocus;
+  let focusRequest;
+  const focusStatus = document.getElementById("coverFocusStatus");
+
+  const editor = document.getElementById("coverEditor");
+  const frame = document.getElementById("coverFrame");
+  const zoom = document.getElementById("coverZoom");
+  const angle = document.getElementById("coverAngle");
+  const auto = document.getElementById("autoCrop");
+  const original = document.getElementById("originalCrop");
+  const undo = document.getElementById("undoCrop");
+  const redo = document.getElementById("redoCrop");
+  const neutral = { x: .5, y: .5, zoom: 1, rotation: 0 };
+  const history = [], future = [];
+  const pointers = new Map();
+  let crop, suggestion, drag, currentPhoto, slider;
+  let gestureEdited = false;
+  let revision = 0;
+  let cropChanged = false;
+  let tilt = 0;
+
+  function updateHistory() {
+    undo.disabled = !history.length;
+    redo.disabled = !future.length;
   }
 
-  coverInput.addEventListener("change", () => {
-    const file = coverInput.files[0];
-    if (file && (file.size === 0 || file.size > maxCoverSize)) {
-      coverInput.value = "";
-      showFeedback("addParty.form.coverTooLarge", "error");
-    } else {
-      clearFeedback();
+  function snapshot() {
+    return {
+      crop,
+      cropChanged: cropChanged || currentPhoto !== existingCover,
+      status: auto.disabled ? "" : focusStatus.textContent
+    };
+  }
+
+  function remember() {
+    revision++;
+    history.push(snapshot());
+    if (history.length > 50) history.shift();
+    future.length = 0;
+  }
+
+  function restore(from, to) {
+    if (!from.length) return;
+    revision++;
+    slider = null;
+    to.push(snapshot());
+    const state = from.pop();
+    cropChanged = state.cropChanged;
+    updateHistory();
+    renderCrop(state.crop);
+    focusStatus.textContent = state.status;
+  }
+
+  undo.addEventListener("click", () => restore(history, future));
+  redo.addEventListener("click", () => restore(future, history));
+
+  function applySuggestion(next) {
+    remember();
+    renderCrop(next, true);
+    focusStatus.textContent = t("addParty.crop.applied");
+  }
+
+  original.addEventListener("click", () => {
+    remember();
+    renderCrop(neutral, true);
+  });
+  document.getElementById("centerCrop").addEventListener("click", () => {
+    remember();
+    renderCrop({ ...crop, x: .5, y: .5 }, true);
+  });
+
+  function renderCrop(next, edited = false) {
+    crop = next;
+    const degrees = next.rotation || 0;
+    const fine = degrees - 90 * Math.round(degrees / 90);
+    tilt = fine === -45 && angle.value === "45" ? 45 : fine;
+    angle.value = String(tilt);
+    document.getElementById("angleValue").textContent = angle.value + "°";
+    zoom.value = String(next.zoom);
+    document.getElementById("zoomValue").textContent = next.zoom.toFixed(2) + "×";
+    window.applyImageFocus(coverPreview, next);
+    if (edited) {
+      updateHistory();
+      cropChanged = true;
+      focusStatus.textContent = "";
     }
-    showCoverPreview(coverInput.files[0] ?? existingCover);
+  }
+
+  function bounds() {
+    return { ...window.cropGeometry(coverPreview, crop), zoom: crop.zoom };
+  }
+
+  // Work in the photo's axes, even when the photo has been rotated.
+  function pan(start, dx, dy) {
+    const u = (start.c * dx + start.s * dy) / start.width;
+    const v = (start.c * dy - start.s * dx) / start.height;
+    // At a flush edge, increase zoom just enough for the photo to follow the drag.
+    const factor = Math.max(1,
+      (start.halfX + u) / start.x, (start.halfX - u) / (1 - start.x),
+      (start.halfY + v) / start.y, (start.halfY - v) / (1 - start.y));
+    const scale = Math.min(3 / start.zoom, factor);
+    const x = start.clamp(start.x - u / scale, start.halfX / scale);
+    const y = start.clamp(start.y - v / scale, start.halfY / scale);
+    renderCrop({ ...crop, x, y, zoom: start.zoom * scale }, true);
+  }
+
+  function rotate(degrees) {
+    const rotation = ((degrees + 540) % 360) - 180;
+    renderCrop({ ...crop, rotation }, true);
+  }
+  for (const [id, delta] of [["turnLeft", -90], ["turnRight", 90]]) {
+    document.getElementById(id).addEventListener("click", () => {
+      remember();
+      rotate((crop.rotation || 0) + delta);
+    });
+  }
+  for (const control of [zoom, angle]) {
+    control.addEventListener("input", () => {
+      if (slider !== control) remember();
+      slider = control;
+    });
+    for (const event of ["change", "blur", "pointerup", "pointercancel"]) {
+      control.addEventListener(event, () => { slider = null; });
+    }
+  }
+  angle.addEventListener("input", () => {
+    rotate((crop.rotation || 0) - tilt + Number(angle.value));
+  });
+
+  function gesture() {
+    const [a, b = a] = pointers.values();
+    const rect = frame.getBoundingClientRect();
+    return {
+      x: (a.clientX + b.clientX - rect.left - rect.right) / 2,
+      y: (a.clientY + b.clientY - rect.top - rect.bottom) / 2,
+      distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+    };
+  }
+
+  function pinch(start, point) {
+    const b = start.bounds;
+    const level = Math.min(3, Math.max(1, b.zoom * point.distance / Math.max(1, start.distance)));
+    const scale = level / b.zoom;
+    // Keep the source point between the fingertips anchored during a pinch.
+    const dx = start.x - point.x / scale, dy = start.y - point.y / scale;
+    const x = b.clamp(b.x + (b.c * dx + b.s * dy) / b.width, b.halfX / scale);
+    const y = b.clamp(b.y + (b.c * dy - b.s * dx) / b.height, b.halfY / scale);
+    renderCrop({ ...crop, x, y, zoom: level }, true);
+  }
+
+  frame.addEventListener("pointerdown", event => {
+    if (!crop || event.button !== 0 || pointers.size >= 2) return;
+    frame.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, event);
+    drag = { ...gesture(), bounds: bounds(), tapped: pointers.size === 1 };
+  });
+  frame.addEventListener("pointermove", event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, event);
+    const point = gesture();
+    const dx = point.x - drag.x, dy = point.y - drag.y;
+    if (!gestureEdited) {
+      if (Math.hypot(dx, dy, point.distance - drag.distance) < 4) return;
+      remember();
+      gestureEdited = true;
+      frame.classList.add("editing");
+    }
+    if (pointers.size === 2) pinch(drag, point);
+    else pan(drag.bounds, dx, dy);
+  });
+
+  function endGesture(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    if (pointers.size) {
+      drag = { ...gesture(), bounds: bounds(), tapped: false };
+      return;
+    }
+    if (event.type === "pointerup" && !gestureEdited && drag.tapped) {
+      const b = drag.bounds;
+      const x = b.clamp(b.x + (b.c * drag.x + b.s * drag.y) / b.width, 0);
+      const y = b.clamp(b.y + (b.c * drag.y - b.s * drag.x) / b.height, 0);
+      const factor = Math.max(1, b.halfX / Math.min(x, 1 - x), b.halfY / Math.min(y, 1 - y));
+      remember();
+      renderCrop({ ...crop, x, y, zoom: Math.min(3, crop.zoom * factor) }, true);
+    }
+    gestureEdited = false;
+    frame.classList.remove("editing");
+    drag = null;
+  }
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    frame.addEventListener(event, endGesture);
+  }
+  frame.addEventListener("keydown", event => {
+    const delta = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key];
+    if (!crop || !delta) return;
+    event.preventDefault();
+    remember();
+    pan(bounds(), ...delta);
+  });
+  zoom.addEventListener("input", () => renderCrop({ ...crop, zoom: Number(zoom.value) }, true));
+
+  async function suggestCrop(file) {
+    const request = new AbortController();
+    focusRequest = request;
+    auto.disabled = true;
+    const requestedAt = revision;
+    focusStatus.textContent = t("addParty.crop.adjusting");
+    try {
+      const body = new FormData();
+      body.append("cover", file);
+      const response = await window.authService.apiCall("/api/parties/cover-focus", {
+        method: "POST", body, signal: request.signal
+      });
+      if (!response.ok) throw new Error("Preview unavailable");
+      const next = await response.json();
+      if (request.signal.aborted) return;
+      suggestion = next;
+      if (requestedAt !== revision) return;
+      applySuggestion(next);
+    } catch {
+      if (!request.signal.aborted && requestedAt === revision) {
+        if (file !== existingCover) cropChanged = true;
+        focusStatus.textContent = t("addParty.crop.unavailable");
+      }
+    } finally {
+      if (!request.signal.aborted) auto.disabled = false;
+    }
+  }
+
+  auto.addEventListener("click", () => {
+    if (!suggestion) return suggestCrop(currentPhoto);
+    applySuggestion(suggestion);
+  });
+
+  async function showCoverPreview(file) {
+    focusRequest?.abort();
+    coverPreview.focusObserver?.disconnect();
+    editor.hidden = true;
+    auto.disabled = false;
+    crop = suggestion = drag = slider = null;
+    pointers.clear();
+    gestureEdited = false;
+    frame.classList.remove("editing");
+    history.length = future.length = 0;
+    revision++;
+    cropChanged = false;
+    currentPhoto = file;
+    focusStatus.textContent = "";
+    if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+    coverPreviewUrl = file ? URL.createObjectURL(file) : null;
+    if (!file) {
+      coverPreview.removeAttribute("src");
+      return;
+    }
+    const url = coverPreviewUrl;
+    coverPreview.src = url;
+    try {
+      await coverPreview.decode();
+    } catch {
+      if (url === coverPreviewUrl) focusStatus.textContent = t("error.image_unreadable");
+      return;
+    }
+    if (url !== coverPreviewUrl) return;
+    editor.hidden = false;
+    updateHistory();
+    renderCrop(file === existingCover ? existingFocus : neutral);
+  }
+
+  coverInput.addEventListener("change", async () => {
+    const file = coverInput.files[0];
+    clearFeedback();
+    showCoverPreview(null);
+    preparedCover = file ? window.photoUpload.prepare(file) : null;
+    if (!file) return showCoverPreview(existingCover);
+    focusStatus.textContent = t("addParty.crop.preparing");
+    try {
+      const photo = await preparedCover;
+      if (coverInput.files[0] === file) showCoverPreview(photo);
+    } catch (error) {
+      if (coverInput.files[0] !== file) return;
+      coverInput.value = "";
+      preparedCover = null;
+      showCoverPreview(existingCover);
+      showFeedbackText(window.photoUpload.problem(file) || window.partyhubI18n.t("error.image_unreadable"), "error");
+    }
   });
 
   const addressInput = document.getElementById("location_address");
@@ -779,6 +1047,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           .then(async (coverResponse) => {
             if (!coverResponse.ok) return;
             existingCover = await coverResponse.blob();
+            existingFocus = window.coverFocus(coverResponse);
             if (!coverInput.files.length) showCoverPreview(existingCover);
           })
           .catch(() => {});
@@ -1478,12 +1747,15 @@ function parseBackendDate(value) {
     console.log("SAVE URL:", url);
     console.log("SAVE METHOD:", method);
 
-    const cover = coverInput.files[0];
+    const cover = (await preparedCover) ?? (cropChanged ? existingCover : null);
     const request = { method };
     if (cover) {
       request.body = new FormData();
       request.body.append("party", new Blob([JSON.stringify(payload)], { type: "application/json" }));
       request.body.append("cover", cover);
+      // Always send an explicit crop so saving without AI skips server inference.
+      const framing = cover === currentPhoto && crop ? crop : neutral;
+      request.body.append("crop", new Blob([JSON.stringify(framing)], { type: "application/json" }));
     } else {
       request.headers = { "Content-Type": "application/json" };
       request.body = JSON.stringify(payload);

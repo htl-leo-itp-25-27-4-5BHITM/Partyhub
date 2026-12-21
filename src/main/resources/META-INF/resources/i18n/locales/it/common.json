@@ -107,7 +107,7 @@
     "identity_managed_by_keycloak": "Il tuo account è gestito dal servizio di accesso.",
     "image_required": "Scegli un'immagine.",
     "image_empty": "L'immagine è vuota.",
-    "image_too_large": "L'immagine è troppo grande (massimo 5 MiB).",
+    "image_too_large": "L'immagine è troppo grande (massimo 20 MiB).",
     "image_type_unsupported": "Scegli un'immagine JPEG, PNG, GIF o WebP.",
     "image_unreadable": "Impossibile leggere l'immagine.",
     "image_store_failed": "Impossibile salvare l'immagine. Riprova.",

@@ -32,7 +32,7 @@ public enum ImageType {
         return extension;
     }
 
-    public static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
+    public static final long MAX_FILE_SIZE = 20L * 1024 * 1024;
     public static final long MAX_PIXELS = 16_000_000;
 
     /** Cheap content-type check for serving: nosniff + a raster MIME type prevents active content.

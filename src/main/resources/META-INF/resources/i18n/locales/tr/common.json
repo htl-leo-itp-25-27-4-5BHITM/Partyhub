@@ -102,7 +102,7 @@
     "identity_managed_by_keycloak": "Hesabın giriş hizmeti tarafından yönetiliyor.",
     "image_required": "Lütfen bir görsel seç.",
     "image_empty": "Görsel boş.",
-    "image_too_large": "Görsel çok büyük (en fazla 5 MiB).",
+    "image_too_large": "Görsel çok büyük (en fazla 20 MiB).",
     "image_type_unsupported": "Lütfen JPEG, PNG, GIF veya WebP formatında bir görsel seç.",
     "image_unreadable": "Görsel okunamadı.",
     "image_store_failed": "Görsel kaydedilemedi. Lütfen tekrar dene.",

@@ -25,6 +25,9 @@ public class Media {
     @Column(name = "uploaded_at")
     private LocalDateTime uploadedAt;
 
+    @Embedded
+    ImageFocus focus;
+
     public Media() {
 
     }

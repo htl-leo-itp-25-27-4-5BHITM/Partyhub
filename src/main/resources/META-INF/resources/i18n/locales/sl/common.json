@@ -112,7 +112,7 @@
     "identity_managed_by_keycloak": "Tvoj račun upravlja storitev za prijavo.",
     "image_required": "Izberi sliko.",
     "image_empty": "Slika je prazna.",
-    "image_too_large": "Slika je prevelika (največ 5 MiB).",
+    "image_too_large": "Slika je prevelika (največ 20 MiB).",
     "image_type_unsupported": "Izberi sliko JPEG, PNG, GIF ali WebP.",
     "image_unreadable": "Slike ni bilo mogoče prebrati.",
     "image_store_failed": "Slike ni bilo mogoče shraniti. Poskusi znova.",

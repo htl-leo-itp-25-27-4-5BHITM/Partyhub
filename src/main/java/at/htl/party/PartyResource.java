@@ -8,6 +8,8 @@ import at.htl.auth.CurrentUserResolver;
 import at.htl.validation.SupportedLocale;
 import at.htl.media.FileUploadInput;
 import at.htl.media.ImageOptimizer;
+import at.htl.media.ImageFocus;
+import at.htl.media.ImageFocusService;
 import at.htl.media.ImageType;
 import at.htl.media.MediaRepository;
 import io.quarkus.security.Authenticated;
@@ -36,6 +38,9 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 @ApplicationScoped
 @Path("/api/parties")
 public class PartyResource {
+
+    @Inject
+    ImageFocusService imageFocus;
 
     @Inject
     PartyRepository partyRepository;
@@ -290,8 +295,9 @@ public class PartyResource {
             @RestForm("party") @PartType(MediaType.APPLICATION_JSON)
             @jakarta.validation.constraints.NotNull @Valid
             @jakarta.validation.groups.ConvertGroup(to = at.htl.validation.OnCreate.class) PartyCreateDto party,
-            @RestForm("cover") FileUpload cover) {
-        return savePartyWithCover(null, party, cover);
+            @RestForm("cover") FileUpload cover,
+            @RestForm("crop") @PartType(MediaType.APPLICATION_JSON) ImageFocus crop) {
+        return savePartyWithCover(null, party, cover, crop);
     }
 
     @PUT
@@ -304,14 +310,32 @@ public class PartyResource {
             @PathParam("id") @jakarta.validation.constraints.Positive Long id,
             @RestForm("party") @PartType(MediaType.APPLICATION_JSON)
             @jakarta.validation.constraints.NotNull @Valid PartyCreateDto party,
-            @RestForm("cover") FileUpload cover) {
-        return savePartyWithCover(id, party, cover);
+            @RestForm("cover") FileUpload cover,
+            @RestForm("crop") @PartType(MediaType.APPLICATION_JSON) ImageFocus crop) {
+        return savePartyWithCover(id, party, cover, crop);
     }
 
-    private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover) {
+    @POST
+    @Path("/cover-focus")
+    @Authenticated
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response previewCoverFocus(@RestForm("cover") FileUpload cover) throws IOException {
+        if (cover == null || ImageType.detect(cover.uploadedFile()).isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Choose a valid image up to 20 MiB.")).build();
+        }
+        return Response.ok(imageFocus.analyze(cover.uploadedFile()))
+                .header("Cache-Control", "no-store").build();
+    }
+
+    private Response savePartyWithCover(Long id, PartyCreateDto party, FileUpload cover, ImageFocus crop) {
+        if (crop != null && !crop.valid()) {
+            return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", "Invalid crop")).build();
+        }
         if (cover == null || cover.size() == 0 || cover.size() > ImageType.MAX_FILE_SIZE) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(at.htl.validation.ApiError.legacy("image_too_large", "Choose an image up to 5 MiB.")).build();
+                    .entity(at.htl.validation.ApiError.legacy("image_too_large", "Choose an image up to 20 MiB.")).build();
         }
         Long callerId = currentUserResolver.requireCurrentUserId();
         if (id != null) {
@@ -354,6 +378,7 @@ public class PartyResource {
             em.find(Party.class, id, LockModeType.PESSIMISTIC_WRITE);
             photo.partyId = id;
         }
+        photo.focus = crop != null ? crop : imageFocus.analyze(cover.uploadedFile());
         em.merge(photo);
         if (id != null) {
             em.flush();
@@ -362,7 +387,7 @@ public class PartyResource {
         return response;
     }
 
-    record CoverImage(byte[] bytes, String type) {}
+    record CoverImage(byte[] bytes, String type, ImageFocus focus) {}
 
     @GET
     @Path("/{id}/cover")
@@ -375,12 +400,16 @@ public class PartyResource {
         }
         // A card fetch should not transfer the full bytea column from PostgreSQL.
         String query = "preview".equals(variant)
-                ? "select coalesce(c.previewBytes, c.imageBytes), coalesce(c.previewType, c.contentType) from PartyCoverPhoto c where c.partyId = :id"
-                : "select c.imageBytes, c.contentType from PartyCoverPhoto c where c.partyId = :id";
+                ? "select coalesce(c.previewBytes, c.imageBytes), coalesce(c.previewType, c.contentType), c.focus from PartyCoverPhoto c where c.partyId = :id"
+                : "select c.imageBytes, c.contentType, c.focus from PartyCoverPhoto c where c.partyId = :id";
         var photos = em.createQuery(query, CoverImage.class).setParameter("id", id).getResultList();
         if (photos.isEmpty()) return Response.status(Response.Status.NOT_FOUND).build();
         CoverImage photo = photos.getFirst();
         return Response.ok(photo.bytes(), photo.type())
+                .header("X-Focus-Rotation", photo.focus == null ? 0 : photo.focus.rotation())
+                .header("X-Focus-Zoom", photo.focus == null ? 1 : photo.focus.zoom())
+                .header("X-Focus-X", photo.focus == null ? 0.5 : photo.focus.x())
+                .header("X-Focus-Y", photo.focus == null ? 0.5 : photo.focus.y())
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Cache-Control", "private, no-store")
                 .build();

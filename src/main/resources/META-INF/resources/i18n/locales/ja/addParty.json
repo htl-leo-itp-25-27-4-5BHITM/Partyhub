@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "カバーを編集",
+      "auto": "AIで切り抜く",
+      "reset": "リセット",
+      "move": "矢印キーで移動",
+      "undo": "元に戻す",
+      "redo": "やり直す",
+      "center": "中央に配置",
+      "zoom": "拡大",
+      "left": "左に90°回転",
+      "tilt": "傾き",
+      "right": "右に90°回転",
+      "help": "ドラッグで移動、ピンチで拡大、タップでフォーカスします。",
+      "applied": "AIで切り抜きました",
+      "adjusting": "AIで調整中…",
+      "unavailable": "AIを利用できません。手動で調整してください。",
+      "preparing": "写真を準備中…"
+    },
     "form": {
       "pageTitle": "パーティーを作成",
       "addNewParty": "新しいパーティーを追加",
@@ -49,9 +67,9 @@
       "themePlaceholder": "90年代など",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "例：ポテトチップス",
-      "coverHint": "JPEG、PNG、GIF、WebP（最大5 MiB）。下書きにはフォームの内容のみ保存されます。",
+      "coverHint": "HEIC, HEIF, JPEG、PNG、GIF、WebP（最大20 MiB）。下書きにはフォームの内容のみ保存されます。",
       "bringAlongHint": "任意：必要なものと数量を追加します。ゲストは何を持っていくかを伝えられます。リストは後からパーティーページでも変更できます。",
-      "coverTooLarge": "5 MiB以下の画像を選んでください。",
+      "coverTooLarge": "20 MiB以下の画像を選んでください。",
       "draftNotFound": "下書きが見つかりません。新しいパーティーを作成できます。",
       "draftUnreadable": "この下書きを開けませんでした。下書き一覧に戻って、もう一度お試しください。",
       "saved": "保存しました",

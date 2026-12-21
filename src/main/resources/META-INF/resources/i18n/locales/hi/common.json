@@ -102,7 +102,7 @@
     "identity_managed_by_keycloak": "आपका खाता लॉग इन सेवा द्वारा प्रबंधित है।",
     "image_required": "कृपया एक इमेज चुनें।",
     "image_empty": "इमेज खाली है।",
-    "image_too_large": "इमेज बहुत बड़ी है (अधिकतम 5 MiB)।",
+    "image_too_large": "इमेज बहुत बड़ी है (अधिकतम 20 MiB)।",
     "image_type_unsupported": "कृपया JPEG, PNG, GIF या WebP इमेज चुनें।",
     "image_unreadable": "इमेज पढ़ी नहीं जा सकी।",
     "image_store_failed": "इमेज सेव नहीं हो सकी। कृपया फिर से कोशिश करें।",

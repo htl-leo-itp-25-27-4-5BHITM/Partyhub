@@ -160,16 +160,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const file = pictureInput.files[0];
     pictureInput.value = "";
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
-      window.settings.toast(t("settings.profile.pictureType"), { error: true });
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      window.settings.toast(t("settings.profile.pictureSize", { max: window.partyhubFormat.number(5) }), { error: true });
-      return;
-    }
     const data = new FormData();
-    data.append("file", file);
+    try {
+      data.append("file", await window.photoUpload.prepare(file));
+    } catch (error) {
+      window.settings.toast(window.photoUpload.problem(file) || window.partyhubI18n.t("error.image_unreadable"), { error: true });
+      return;
+    }
     const result = await window.settings.api(`/api/users/${user.id}/upload-profile-picture`, { method: "POST", body: data });
     if (!result.ok) {
       const problem = await window.settings.readError(result, "settings.profile.pictureFailed");

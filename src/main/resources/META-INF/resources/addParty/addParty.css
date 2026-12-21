@@ -551,3 +551,63 @@ body {
   object-fit: cover;
   border-radius: 0.5rem;
 }
+
+#coverEditor { inline-size: 100%; margin-block: .6rem; }
+#coverFrame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: .6rem;
+  position: relative;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+  background: #80808018;
+}
+#coverFrame:active { cursor: grabbing; }
+#coverFrame:focus-visible { outline: 3px solid #ff2e63; outline-offset: 3px; }
+#coverFrame img { display: block; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.crop-tools { display: flex; align-items: center; gap: .6rem; margin-block: .75rem .4rem; }
+#coverZoom, #coverAngle { flex: 1; inline-size: 0; min-inline-size: 2rem; padding: 0; accent-color: #e82761; cursor: pointer; }
+#zoomValue { font-variant-numeric: tabular-nums; min-inline-size: 3em; }
+#turnLeft, #turnRight { border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit; padding: .4rem .8rem; cursor: pointer; }
+
+#turnLeft, #turnRight { white-space: nowrap; padding-inline: .5rem; }
+#angleValue { min-inline-size: 2.5rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) {
+  .crop-tools { gap: .3rem; font-size: .85rem; }
+}
+
+.crop-header, .crop-actions {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .88rem;
+}
+.crop-header { margin-block-end: .6rem; }
+.crop-header strong { margin-inline-end: auto; font-size: 1rem; }
+#coverFrame.editing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(100% - 1px), #ffffff85 0) 0 0 / 33.333% 100%,
+              linear-gradient(transparent calc(100% - 1px), #ffffff85 0) 0 0 / 100% 33.333%;
+}
+.crop-header button, .crop-actions button {
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: .6rem;
+  min-block-size: 2.4rem;
+  padding: .3rem .55rem;
+}
+#autoCrop { background: #c71951; color: white; padding-inline: .85rem; border-radius: 2rem; }
+#originalCrop:hover { background: #9286a91c; }
+.crop-actions { margin-block-start: .2rem; border-block-end: 1px solid #9286a940; }
+.crop-actions button:not(:disabled):hover { background: #9286a91c; }
+.crop-actions button:disabled, .crop-header button:disabled { opacity: .48; cursor: default; }
+#centerCrop { margin-inline-start: auto; }
+#cropHelp { display: block; margin-block-start: .7rem; line-height: 1.45; }

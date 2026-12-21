@@ -1,5 +1,23 @@
 {
   "addParty": {
+    "crop": {
+      "edit": "Uredi naslovno sliko",
+      "auto": "Izrez z UI",
+      "reset": "Ponastavi",
+      "move": "Premakni s puščicami",
+      "undo": "Razveljavi",
+      "redo": "Uveljavi",
+      "center": "Na sredino",
+      "zoom": "Povečava",
+      "left": "Zasukaj za 90° levo",
+      "tilt": "Nagib",
+      "right": "Zasukaj za 90° desno",
+      "help": "Povleci za premik, razmakni prsta za povečavo ali tapni za ostrenje.",
+      "applied": "Izrez z UI je uporabljen",
+      "adjusting": "Prilagajanje z UI…",
+      "unavailable": "UI ni na voljo. Prilagodi ročno.",
+      "preparing": "Priprava fotografije…"
+    },
     "form": {
       "pageTitle": "Ustvari zabavo",
       "addNewParty": "Dodaj novo zabavo",
@@ -49,9 +67,9 @@
       "themePlaceholder": "90. leta itd.",
       "websitePlaceholder": "https://...",
       "itemPlaceholder": "npr. čips",
-      "coverHint": "JPEG, PNG, GIF ali WebP, do 5 MiB. Osnutki shranijo le podatke obrazca.",
+      "coverHint": "HEIC, HEIF, JPEG, PNG, GIF ali WebP, do 20 MiB. Osnutki shranijo le podatke obrazca.",
       "bringAlongHint": "Neobvezno: dodaj, kaj je potrebno in koliko. Gostje lahko nato povedo, kaj prinesejo – seznam lahko pozneje spremeniš tudi na strani zabave.",
-      "coverTooLarge": "Izberi sliko do 5 MiB.",
+      "coverTooLarge": "Izberi sliko do 20 MiB.",
       "draftNotFound": "Osnutka ni mogoče najti. Lahko začneš novo zabavo.",
       "draftUnreadable": "Tega osnutka ni bilo mogoče odpreti. Vrni se na osnutke in poskusi znova.",
       "saved": "Shranjeno",

@@ -107,7 +107,7 @@
     "identity_managed_by_keycloak": "A sua conta é gerida pelo serviço de início de sessão.",
     "image_required": "Escolha uma imagem.",
     "image_empty": "A imagem está vazia.",
-    "image_too_large": "A imagem é demasiado grande (máximo 5 MiB).",
+    "image_too_large": "A imagem é demasiado grande (máximo 20 MiB).",
     "image_type_unsupported": "Escolha uma imagem JPEG, PNG, GIF ou WebP.",
     "image_unreadable": "Não foi possível ler a imagem.",
     "image_store_failed": "Não foi possível guardar a imagem. Tente novamente.",

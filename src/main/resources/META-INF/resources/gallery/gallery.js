@@ -220,6 +220,7 @@ function displayGallery(mediaList) {
     const img = document.createElement('img');
     img.alt = t('gallery.page.photoAlt', { number: formatNumber(index + 1) });
     img.loading = 'lazy';
+    img.onload = () => window.applyImageFocus(img, media.focus);
 
     const showUnavailable = () => {
       const unavailable = document.createElement('span');
@@ -382,6 +383,17 @@ function showModalImage(modalImage, mediaId, index) {
   showModalDetails(currentMediaList[index]);
   modalImage.alt = t('gallery.page.photoAlt', { number: formatNumber(index + 1) });
   modalImage.removeAttribute('src');
+  const rotation = currentMediaList[index]?.focus?.rotation || 0;
+  modalImage.style.transform = "";
+  modalImage.onload = () => {
+    if (!rotation) return;
+    const c = Math.abs(Math.cos(rotation * Math.PI / 180));
+    const s = Math.abs(Math.sin(rotation * Math.PI / 180));
+    const { clientWidth: w, clientHeight: h } = modalImage;
+    const fit = Math.min(w / (c * w + s * h), h / (s * w + c * h));
+    // eslint-disable-next-line i18next/no-literal-string -- CSS geometry
+    modalImage.style.transform = `rotate(${rotation}deg) scale(${fit})`;
+  };
   loadMediaImage(mediaId)
     .then(url => {
       // Ignore late responses after the user moved on to another image
@@ -533,8 +545,7 @@ function showError(key) {
 
 // ---------- Upload ----------
 
-const ALLOWED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MiB, same limit as the server
+
 const MAX_UPLOAD_FILES = 20;
 
 function uploadsClosed() {
@@ -577,17 +588,6 @@ function setupUpload(partyId) {
   });
 }
 
-/** The reason a file can't be uploaded, or null if it passes the client-side checks. */
-function uploadProblem(file) {
-  if (!ALLOWED_UPLOAD_TYPES.includes(file.type)) return t('gallery.upload.wrongType');
-  if (file.size === 0) return t('gallery.upload.empty');
-  if (file.size > MAX_UPLOAD_BYTES) {
-    const size = window.partyhubFormat.number(file.size / 1048576, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    return t('gallery.upload.tooLarge', { size, max: formatNumber(5) });
-  }
-  return null;
-}
-
 async function uploadPhotos(partyId, files) {
   if (uploadsClosed()) {
     updateUploadActions();
@@ -598,7 +598,7 @@ async function uploadPhotos(partyId, files) {
     return;
   }
   const rejected = files
-    .map(file => ({ name: file.name, reason: uploadProblem(file) }))
+    .map(file => ({ name: file.name, reason: window.photoUpload.problem(file) }))
     .filter(item => item.reason);
   if (rejected.length > 0) {
     showStatus(t('gallery.upload.rejected'), { error: true, items: rejected });
@@ -616,7 +616,12 @@ async function uploadPhotos(partyId, files) {
     addBtn.textContent = progress;
     showStatus(progress);
     const formData = new FormData();
-    formData.append('file', files[i], files[i].name);
+    try {
+      formData.append('file', await window.photoUpload.prepare(files[i]));
+    } catch (error) {
+      failed.push({ name: files[i].name, reason: t("error.image_unreadable") });
+      continue;
+    }
     try {
       const response = await window.authService.apiCall(
         `/api/parties/${encodeURIComponent(partyId)}/media/upload`,
