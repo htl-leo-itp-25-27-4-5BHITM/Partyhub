@@ -66,8 +66,7 @@ public class PartyEmailDigestService {
         if (settings.getRecommendationToken() == null) settings.setRecommendationToken(UUID.randomUUID());
         String url = webUrl.resolve(RecommendationUnsubscribeResource.PATH + "/" + settings.getRecommendationToken()).toString();
         var mail = email.compose(settings.getUser(), parties, url);
-        settings.setLastRecommendationDate(now.toLocalDate());
-        parties.stream().map(Party::getId).forEach(settings.getSentPartyIds()::add);
+        settings.recordRecommendations(now.toLocalDate(), parties.stream().map(Party::getId).toList());
         em.flush();
         mailer.send(mail);
     }

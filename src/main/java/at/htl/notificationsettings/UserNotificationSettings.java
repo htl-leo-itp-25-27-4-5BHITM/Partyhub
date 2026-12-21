@@ -7,6 +7,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -169,12 +170,13 @@ public class UserNotificationSettings {
         return lastRecommendationDate;
     }
 
-    public void setLastRecommendationDate(LocalDate lastRecommendationDate) {
-        this.lastRecommendationDate = lastRecommendationDate;
+    public void recordRecommendations(LocalDate date, Collection<Long> partyIds) {
+        sentPartyIds.addAll(partyIds);
+        lastRecommendationDate = date;
     }
 
     public Set<Long> getSentPartyIds() {
-        return sentPartyIds;
+        return Set.copyOf(sentPartyIds);
     }
 
     public boolean isFollowEvents() {
