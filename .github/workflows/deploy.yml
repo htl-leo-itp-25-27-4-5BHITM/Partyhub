@@ -66,12 +66,12 @@ jobs:
           docker manifest inspect "$REGISTRY_PREFIX/partyhub-keycloak:$keycloak_tag" > /dev/null || keycloak_tag="$IMAGE_TAG"
           echo "Deploying backend $IMAGE_TAG and Keycloak $keycloak_tag"
           scripts/render-k8s.sh rendered "$IMAGE_TAG" "$keycloak_tag"
-          kubectl apply -f rendered
+          scripts/apply-k8s.sh rendered
 
       - name: Wait for rollouts
         run: |
           kubectl rollout status deployment/postgres --timeout=180s
-          kubectl rollout status deployment/keycloak-db --timeout=180s
+          kubectl rollout status deployment/keycloak-postgres --timeout=180s
           kubectl rollout status deployment/keycloak --timeout=600s
           kubectl rollout status deployment/quarkus --timeout=300s
           echo "Deployment successful."

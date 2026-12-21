@@ -5,6 +5,26 @@ PartyHub keeps using `postgres` / `demo` and its existing storage. Keycloak uses
 scripts only connect to the application database. The legacy `keycloak` database
 on `postgres` is retained for rollback; nothing drops it automatically.
 
+## Cloud workload naming
+
+The PostgreSQL Deployment is `keycloak-postgres`, producing pods named
+`keycloak-postgres-…`; its container is `postgres`. The Service remains
+`keycloak-db`, and the existing `keycloak-db-pvc` and database Secret are reused.
+Keycloak's database hostname and stored identities therefore stay unchanged.
+
+The deployment pipeline runs `scripts/apply-k8s.sh <rendered-directory>`. It first
+validates the manifests with a server dry run, then deletes only the legacy
+`keycloak-db` Deployment with foreground cascading deletion and waits for its
+pods to terminate before applying the renamed workload. It never deletes the
+Service or PVC. This prevents two PostgreSQL servers from opening the same data
+directory. Subsequent deployments skip the absent legacy Deployment. Expect a
+brief authentication interruption on the first rollout. If applying fails after
+the old Deployment stops, fix the error and rerun the same deployment; the PVC
+retains the data. Do not deploy older manifests alongside `keycloak-postgres`.
+For a manual rename, use the same script rather than applying the new Deployment
+directly. Verify database readiness, Keycloak readiness and an existing-account
+login after rollout.
+
 ## Local cutover
 
 Run `./scripts/migrate-keycloak-db.sh`, then
@@ -56,10 +76,12 @@ before applying any manifests. There is no automatic cloud migration.
    password in Keycloak separately; the bootstrap value only applies to a new admin.
 
 2. Start only the dedicated database, then stop the current Keycloak writer.
+   If the legacy `keycloak-db` Deployment already exists, perform the safe
+   workload rename described above first; do not start a second database on its PVC.
 
    ```bash
    kubectl apply -f k8s/keycloak-db.yaml
-   kubectl rollout status deployment/keycloak-db --timeout=180s
+   kubectl rollout status deployment/keycloak-postgres --timeout=180s
    # Patch the Deployment directly: the student account lacks deployments/scale access.
    kubectl patch deployment/keycloak --type=merge -p '{"spec":{"replicas":0}}'
    kubectl wait --for=delete pod -l app=keycloak --timeout=180s
@@ -80,10 +102,10 @@ before applying any manifests. There is no automatic cloud migration.
      --format=custom > "$BACKUP"
    test -s "$BACKUP"
    # Must be 0; STOP if it isn't. Never overwrite an already-used destination.
-   TABLES=$(kubectl exec deployment/keycloak-db -- psql -U keycloak -d keycloak -Atc \
+   TABLES=$(kubectl exec deployment/keycloak-postgres -- psql -U keycloak -d keycloak -Atc \
      "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
    test "$TABLES" = 0
-   kubectl exec -i deployment/keycloak-db -- pg_restore -U keycloak -d keycloak \
+   kubectl exec -i deployment/keycloak-postgres -- pg_restore -U keycloak -d keycloak \
      --no-owner --no-privileges --exit-on-error --single-transaction < "$BACKUP"
    ```
 
@@ -94,7 +116,7 @@ before applying any manifests. There is no automatic cloud migration.
    SQL="SELECT 'realms', count(*), md5(string_agg(id, ',' ORDER BY id)) FROM realm
         UNION ALL SELECT 'users', count(*), md5(string_agg(id, ',' ORDER BY id)) FROM user_entity"
    kubectl exec deployment/postgres -- psql -U demo -d keycloak -c "$SQL"
-   kubectl exec deployment/keycloak-db -- psql -U keycloak -d keycloak -c "$SQL"
+   kubectl exec deployment/keycloak-postgres -- psql -U keycloak -d keycloak -c "$SQL"
    # Only after successful restore and comparison:
    kubectl patch secret keycloak-database-secret --type=merge \
      -p '{"stringData":{"migration-complete":"true"}}'

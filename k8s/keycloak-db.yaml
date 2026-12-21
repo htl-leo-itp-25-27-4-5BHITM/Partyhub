@@ -19,7 +19,7 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: keycloak-db
+  name: keycloak-postgres
   labels:
     app.kubernetes.io/name: postgresql
     app.kubernetes.io/instance: keycloak-db
@@ -44,7 +44,7 @@ spec:
         kubernetes.io/description: "PostgreSQL database for Keycloak authentication data."
     spec:
       containers:
-      - name: keycloak-db
+      - name: postgres
         image: postgres:16-alpine
         ports:
         - containerPort: 5432
