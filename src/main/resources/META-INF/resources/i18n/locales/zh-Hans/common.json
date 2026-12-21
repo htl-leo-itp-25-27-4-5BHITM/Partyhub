@@ -1,6 +1,7 @@
 {
   "common": {
     "contentLanguage": {
+      "filter": "按语言筛选",
       "label": "帖子语言",
       "all": "所有语言",
       "unknown": "未指定",

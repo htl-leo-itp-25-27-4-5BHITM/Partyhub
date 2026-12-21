@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=042d72d402"></script>
+    <script src="/i18n/boot.generated.js?v=561d30f322"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -33,13 +33,13 @@
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
     <script src="../party-drafts.js?v=20261123-multiple" defer></script>
     <script src="/party-cover.js?v=20261209-cover-view" defer></script>
-    <script src="/party-languages.js?v=1" defer></script>
+    <script src="/party-languages.js?v=2" defer></script>
     <script src="./listPartys.js?v=20261218-language" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/onboarding.css?v=8" />
     <script src="/onboarding.js?v=10" defer></script>
-    <link rel="stylesheet" href="/party-languages.css?v=1" />
+    <link rel="stylesheet" href="/party-languages.css?v=2" />
 </head>
 
   <body class="bg-light">
@@ -80,9 +80,8 @@
               </svg>
             </label>
             <input id="partySearch" type="search" placeholder="Search parties" autocomplete="off" data-i18n-attr="placeholder:common.ui.searchParties" />
+            <div id="partyLanguages"></div>
           </div>
-
-          <div id="partyLanguages"></div>
           <div class="filter-toolbar">
             <label class="filter-select-control" for="partyFilter">
               <span data-i18n="parties.list.filter">Filter</span>

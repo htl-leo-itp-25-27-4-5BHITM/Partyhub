@@ -1,6 +1,7 @@
 {
   "common": {
     "contentLanguage": {
+      "filter": "Filtrează după limbă",
       "label": "Limba postării",
       "all": "Toate limbile",
       "unknown": "Nespecificată",

@@ -1,6 +1,7 @@
 {
   "common": {
     "contentLanguage": {
+      "filter": "Filtriraj po jeziku",
       "label": "Jezik objave",
       "all": "Vsi jeziki",
       "unknown": "Ni navedeno",
