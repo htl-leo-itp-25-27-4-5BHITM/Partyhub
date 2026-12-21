@@ -91,6 +91,13 @@ public class Party {
     public PartySocialService.Summary getDiscoverySocial() { return discoverySocial; }
     public void setDiscoverySocial(PartySocialService.Summary summary) { discoverySocial = summary; }
 
+    @Transient
+    private String recommendationReason;
+
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public String getRecommendationReason() { return recommendationReason; }
+    public void setRecommendationReason(String reason) { recommendationReason = reason; }
+
     public Party() {}
 
     public Long getId() {

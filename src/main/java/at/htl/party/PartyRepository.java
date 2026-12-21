@@ -970,6 +970,15 @@ public class PartyRepository {
 
     public List<Party> findVisibleParties(FilterParams filters, Long userId, String dateFrom, String dateTo,
                                           String sort, boolean includePast) {
+        return queryVisibleParties(filters, userId, dateFrom, dateTo, sort, includePast, false);
+    }
+
+    List<Party> recommendationCandidates(FilterParams filters, Long viewerId, String dateFrom, String dateTo) {
+        return queryVisibleParties(filters, viewerId, dateFrom, dateTo, "asc", false, true);
+    }
+
+    private List<Party> queryVisibleParties(FilterParams filters, Long userId, String dateFrom, String dateTo,
+                                             String sort, boolean includePast, boolean recommendations) {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime from = dateFrom == null || dateFrom.isBlank() ? null
                 : dateFrom.trim().length() == 10 ? java.time.LocalDate.parse(dateFrom.trim()).atStartOfDay() : parseDateTime(dateFrom);
@@ -992,6 +1001,11 @@ public class PartyRepository {
             "AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED + " "
         );
 
+        if (recommendations) {
+            jpql.append(" AND p.host_user.id <> :userId")
+                .append(" AND NOT EXISTS (SELECT memberUser.id FROM Party joinedParty JOIN joinedParty.users memberUser")
+                .append(" WHERE joinedParty = p AND memberUser.id = :userId)");
+        }
         if (!includePast) {
             jpql.append(" AND (p.time_end > :now OR (p.time_end IS NULL AND p.time_start >= :now))");
         }
@@ -1060,6 +1074,8 @@ public class PartyRepository {
             query.setParameter("longitude", filters.userLongitude());
             query.setParameter("distance", filters.distanceKm());
         }
+        // Rank a bounded chronological window before applying the requested page.
+        if (recommendations) return query.setMaxResults(500).getResultList();
         int limit = filters.limit() != null ? filters.limit() : 50;
         int offset = filters.offset() != null ? filters.offset() : 0;
         return query.setMaxResults(limit).setFirstResult(offset).getResultList();
@@ -1072,13 +1088,14 @@ public class PartyRepository {
             .toList();
     }
 
-    private double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+    static double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
         final int EARTH_RADIUS_KM = 6371;
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
                    Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        a = Math.min(1.0, a);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return EARTH_RADIUS_KM * c;
     }
