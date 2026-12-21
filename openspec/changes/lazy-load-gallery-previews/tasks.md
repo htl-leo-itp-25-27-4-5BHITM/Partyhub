@@ -14,4 +14,4 @@
 ## 3. Integration
 
 - [x] 3.1 Run `npm run lint:i18n`, `npm run lint:css` and `./mvnw clean test`; all pass
-- [ ] 3.2 Open a PR from branch `fix/lazy-load-gallery-previews` with a `fix:` commit and "Closes #310"
+- [x] 3.2 Open a PR from branch `fix/lazy-load-gallery-previews` with a `fix:` commit and "Closes #310"
