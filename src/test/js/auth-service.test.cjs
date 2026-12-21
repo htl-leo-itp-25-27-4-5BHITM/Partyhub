@@ -35,15 +35,27 @@ function harness(initial={}, responder, {local={}, windowProps={}}={}) {
  await assert.rejects(looping.auth.handleCallback());assert.equal(looping.navigations.length,0);
  const restored=harness();await restored.auth.login();restored.fire('pageshow',{persisted:true});await restored.auth.login();assert.equal(restored.navigations.length,2);
 
- for (const pending of [true, false]) {
-  const transaction={state:'s',nonce:'n',codeVerifier:'v',redirectTo:'/profile/profile.html',createdAt:Date.now()};
+ const deletionPath='/settings/delete-account.html?confirm=1';
+ const retry=harness();
+ await retry.auth.login({redirectTo:deletionPath,prompt:'select_account',maxAge:0,reauthenticateGoogle:true});
+ const retryCallback=harness(Object.fromEntries(retry.store));
+ const state=JSON.parse(retry.store.get('partyhub_oidc_transaction')).state;
+ retryCallback.window.location.search='?error=temporarily_unavailable&error_description=authentication_expired&state='+state;
+ await retryCallback.auth.handleCallback();
+ const params=new URL(retryCallback.navigations[0]).searchParams;
+ assert.equal(params.get('prompt'),'select_account');
+ assert.equal(params.get('max_age'),'0');
+ assert.equal(params.get('kc_idp_hint'),'google');
+
+ for (const [pending,redirectTo] of [[true,'/profile/profile.html'],[false,'/profile/profile.html'],[true,deletionPath]]) {
+  const transaction={state:'s',nonce:'n',codeVerifier:'v',redirectTo,createdAt:Date.now()};
   const callback=harness({'partyhub_oidc_transaction':JSON.stringify(transaction)}, async (url) => ({ok:true,json:async()=>url.endsWith('/token')
    ? {access_token:'access',expires_in:300,id_token:'x.'+Buffer.from(JSON.stringify({nonce:'n'})).toString('base64url')+'.x'}
    : {id:1,profileConfirmationPending:pending}}));
   callback.window.location.pathname='/auth/callback.html';
   callback.window.location.search='?code=c&state=s';
   await callback.auth.handleCallback();
-  assert.deepEqual(callback.navigations,[pending?'/settings/confirm-name.html':'/profile/profile.html']);
+  assert.deepEqual(callback.navigations,[pending && redirectTo!==deletionPath?'/settings/confirm-name.html':redirectTo]);
  }
  const cached=harness({'partyhub_keycloak_session':JSON.stringify({accessToken:'access',expiresAt:Date.now()+300000}), 'partyhub_current_user':JSON.stringify({id:1,profileConfirmationPending:true})});
  assert.equal(await cached.auth.init(),false);

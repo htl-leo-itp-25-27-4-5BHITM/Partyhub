@@ -90,7 +90,7 @@ function databaseClean(userId, subject) {
     await page.click('#continue');
     const params = new URL((await redirect).url()).searchParams;
     assert.equal(params.get('kc_idp_hint'), 'google');
-    assert.equal(params.get('prompt'), 'login');
+    assert.equal(params.get('prompt'), 'select_account');
     assert.equal(params.get('max_age'), '0');
     await page.unroute(authorization);
     await page.unroute(preview);
