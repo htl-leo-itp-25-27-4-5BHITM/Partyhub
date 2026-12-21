@@ -16,4 +16,4 @@
 
 ## 3. Pull request
 
-- [ ] 3.1 Open a PR `docs: add award demo case (#302)` with the story, the moved project-award folders and the `docs/intent.md` link; verify the PR is open and lists the changed files
+- [x] 3.1 Open a PR `docs: add award demo case (#302)` with the story, the moved project-award folders and the `docs/intent.md` link; verify the PR is open and lists the changed files
