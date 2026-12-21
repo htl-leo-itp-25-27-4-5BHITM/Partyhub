@@ -1,17 +1,18 @@
 .home-search__field, .filter-search {
   container-type: inline-size;
-  padding-inline-end: 4px;
+  padding-inline-end: 0;
 }
 
 #partyLanguages:not([hidden]) {
   display: flex;
-  align-items: center;
+  align-self: stretch;
   flex: none;
   max-inline-size: 48%;
   position: relative;
 }
 
 #partyLanguages::before {
+  align-self: center;
   content: "";
   position: absolute;
   inline-size: 1px;
