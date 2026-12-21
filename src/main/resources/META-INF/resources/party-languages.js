@@ -40,16 +40,22 @@ window.partyLanguages = (() => {
     const open = document.createElement("button");
     open.type = "button";
     open.setAttribute("aria-haspopup", "dialog");
-    open.append(i18n.bind(document.createElement("span"), "common.contentLanguage.label"));
+    i18n.bindAttr(open, "title", "common.contentLanguage.filter");
+    open.setAttribute("aria-labelledby", "languagePickerTitle languageSummary");
     const summary = document.createElement("span");
-    open.append(summary);
+    summary.id = "languageSummary";
+    const count = document.createElement("span");
+    count.className = "language-count";
+    count.setAttribute("aria-hidden", "true");
+    open.append(summary, count);
     const reset = i18n.bind(document.createElement("button"), "common.contentLanguage.reset");
     reset.type = "button";
+    i18n.bindAttr(reset, "title", "common.contentLanguage.reset");
     container.append(open, reset);
 
     const dialog = document.createElement("dialog");
     dialog.className = "language-picker";
-    const title = i18n.bind(document.createElement("h2"), "common.contentLanguage.label");
+    const title = i18n.bind(document.createElement("h2"), "common.contentLanguage.filter");
     title.id = "languagePickerTitle";
     dialog.setAttribute("aria-labelledby", title.id);
     const list = document.createElement("div");
@@ -74,11 +80,17 @@ window.partyLanguages = (() => {
 
     function render() {
       reset.hidden = !selected.length;
+      open.setAttribute("data-active", String(selected.length > 0));
+      count.textContent = selected.length || "";
       summary.replaceChildren();
       if (!selected.length) i18n.bind(summary, "common.contentLanguage.all");
       else {
         i18n.clear(summary);
-        summary.append(...choices().filter(l => selected.includes(l.code)).map(l => label(document.createElement("bdi"), l)));
+        const languages = choices().filter(l => selected.includes(l.code));
+        languages.forEach((language, index) => {
+          if (index) summary.append(", ");
+          summary.append(label(document.createElement("bdi"), language));
+        });
       }
     }
 

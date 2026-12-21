@@ -1,6 +1,7 @@
 {
   "common": {
     "contentLanguage": {
+      "filter": "Filtra per lingua",
       "label": "Lingua del post",
       "all": "Tutte le lingue",
       "unknown": "Non specificata",

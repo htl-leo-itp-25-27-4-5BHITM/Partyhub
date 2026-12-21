@@ -1,6 +1,7 @@
 {
   "common": {
     "contentLanguage": {
+      "filter": "Dile göre filtrele",
       "label": "Gönderi dili",
       "all": "Tüm diller",
       "unknown": "Belirtilmemiş",

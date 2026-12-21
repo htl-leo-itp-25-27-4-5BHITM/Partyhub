@@ -60,10 +60,13 @@ async function localRoute(route) {
 
     await page.goto(base + '/listPartys/listPartys.html');
     await expectResults(['Tanzabend', 'Movie night', 'Disco']);
+    assert.equal(await picker.innerText(), 'All languages');
+    assert.equal(await picker.evaluate(el => !!el.closest('.filter-search')), true);
     await choose(['de', 'und']);
+    assert.equal(await picker.locator('.language-count').innerText(), '2');
     await expectResults(['Tanzabend', 'Disco']);
     await page.evaluate(() => window.partyhubI18n.setLanguage('de'));
-    assert.match(await picker.innerText(), /Beitragssprache/);
+    assert.equal(await picker.getAttribute("title"), "Nach Sprache filtern");
     await expectResults(['Tanzabend', 'Disco']);
     await page.fill('#partySearch', 'Film');
     await page.locator('#partiesContainer .loading').waitFor();
@@ -71,6 +74,7 @@ async function localRoute(route) {
 
     await page.goto(base + '/index.html');
     await expectResults(['Tanzabend', 'Disco'], true);
+    assert.equal(await picker.evaluate(el => !!el.closest('.home-search__field')), true);
     await page.fill('#homePartySearch', 'Film');
     await expectResults([], true);
     await reset.click();
