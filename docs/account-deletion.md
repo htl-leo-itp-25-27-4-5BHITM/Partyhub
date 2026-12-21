@@ -2,7 +2,7 @@
 
 Settings → Account → Delete account opens a review page. A host must cancel upcoming or ongoing parties or wait until they end. The links open party details. PartyHub uses its existing end time rule, falling back to the start time when there is no end. Undated events block deletion.
 
-The browser requests fresh Keycloak authentication, directing Google registrations through the Google sign-in broker. Returning with another account cancels confirmation. A separate dialog focuses “Keep my account” by default. Cancelling leaves the account intact.
+“Verify identity” requests fresh Keycloak authentication with `max_age=0`. Google registrations use the Google sign-in broker with `prompt=select_account` because Keycloak forwards the prompt to Google. Password accounts use `prompt=login`. A pending profile name does not interrupt the return to deletion review. Returning with another account cancels confirmation. A separate dialog focuses “Keep my account” by default. Cancelling leaves the account intact.
 
 ## API and ownership
 
@@ -31,3 +31,5 @@ Before committing local deletion the API reads the matching Keycloak user with t
 The original local reproduction completed identity deletion but left the address of a cancelled party in PostgreSQL. Cancellation, moving a party and account deletion now remove affected locations only when no party uses them. Existing unreferenced addresses cannot be reliably attributed to a former owner and are outside this targeted cleanup.
 
 Run the browser test from the project root with the disposable Compose stack. Set `COMPOSE_PROJECT_NAME` if the stack uses a custom name and `PARTYHUB_TEST_DB` if the server uses a database other than `demo`. It uses PostgreSQL 16 psql with bound parameters to check user, ticket, notification settings, calendar subscription and queue state. It checks Keycloak separately and recreates the same email with a fresh subject before removing that fixture.
+
+The [Google sign-in browser regression](google-sign-in.md#local-browser-regression) also checks the outbound Google account chooser request and exercises deletion with a signed local provider. It verifies the returning subject, explicit confirmation, HTTP 202 response and rejection of the old token.

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=561d30f322"></script>
+    <script src="/i18n/boot.generated.js?v=8c99cfe740"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -19,15 +19,15 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
     <link rel="stylesheet" href="../global.css">
     <link rel="stylesheet" href="../index.css">
-    <script src="../auth-service.js?v=account-delete" defer></script>
+    <script src="../auth-service.js?v=delete-reauth-2" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
     <script src="./settings-common.js?v=20261125-settings" defer></script>
     <script src="../party-drafts.js?v=account-delete" defer></script>
-    <script src="./delete-account.js" defer></script>
+    <script src="./delete-account.js?v=2" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
-    <link rel="stylesheet" href="./settings.css?v=account-delete">
+    <link rel="stylesheet" href="./settings.css?v=account-delete-2">
 </head>
 <body class="settings-page" data-auth-required>
     <div class="app-shell">
@@ -43,7 +43,7 @@
         <section class="settings-section">
           <p id="status" class="status-box" role="status" hidden></p>
           <a id="home" class="text-link" href="/index.html" hidden data-i18n="settings.deletion.home"></a>
-          <div class="settings-card padded deletion-card" id="review" hidden>
+          <div class="deletion-card" id="review" hidden>
             <strong id="handle" dir="auto"></strong>
             <div id="blocked" hidden>
               <h2 data-i18n="settings.deletion.blocked"></h2>
@@ -51,9 +51,23 @@
               <ul id="parties"></ul>
             </div>
             <div id="effects">
-              <p data-i18n="settings.deletion.intro"></p>
-              <p data-i18n="settings.deletion.past"></p>
-              <p class="field-hint" data-i18n="settings.deletion.note"></p>
+              <h2 data-i18n="settings.deletion.removed"></h2>
+              <ul class="deletion-list" role="list">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="4"/><path d="M3 21v-2a7 6 0 0 1 14 0v2M17 4a4 4 0 0 1 0 7m2 3q3 1 3 6"/></svg>
+                  <span data-i18n="settings.deletion.intro"></span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h4"/></svg>
+                  <span data-i18n="settings.deletion.calendar"></span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m5 21 10-10 6 6"/></svg>
+                  <span data-i18n="settings.deletion.past"></span>
+                </li>
+              </ul>
+              <p class="deletion-note"><span id="google-note" hidden data-i18n="settings.deletion.google"></span> <span data-i18n="settings.deletion.note"></span></p>
+              <p id="step" class="deletion-step" data-i18n="settings.deletion.step"></p>
             </div>
             <div class="settings-actions">
               <a class="settings-btn" href="index.html" id="keep" data-i18n="settings.deletion.keep"></a>

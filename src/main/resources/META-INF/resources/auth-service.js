@@ -222,6 +222,9 @@
       redirectTo,
       createdAt: Date.now(),
       expiredRetry: Boolean(options.expiredRetry),
+      prompt: options.prompt,
+      maxAge: options.maxAge,
+      reauthenticateGoogle: options.reauthenticateGoogle === true,
     });
 
     const kcAction = options.kcAction || "";
@@ -352,7 +355,14 @@
       // authorization request completes without asking for credentials.
       const expiredTransaction = readJson(LOGIN_TRANSACTION_KEY);
       if (!expiredTransaction?.expiredRetry) {
-        await login({ redirectTo: expiredTransaction?.redirectTo || "/index.html", expiredRetry: true });
+        // Preserve the fresh authentication request across a Keycloak session retry.
+        await login({
+          redirectTo: expiredTransaction?.redirectTo || "/index.html",
+          expiredRetry: true,
+          prompt: expiredTransaction?.prompt,
+          maxAge: expiredTransaction?.maxAge,
+          reauthenticateGoogle: expiredTransaction?.reauthenticateGoogle
+        });
         return;
       }
     }
@@ -421,11 +431,13 @@
       return;
     }
     await syncLanguage();
-    if (needsProfileConfirmation()) {
+    // A pending Google profile must still be able to finish the deletion review.
+    const target = safeReturnPath(transaction.redirectTo);
+    if (needsProfileConfirmation() && target !== "/settings/delete-account.html?confirm=1") {
       window.location.replace("/settings/confirm-name.html");
       return;
     }
-    window.location.replace(withActionStatus(safeReturnPath(transaction.redirectTo), params.get("kc_action_status")));
+    window.location.replace(withActionStatus(target, params.get("kc_action_status")));
   }
 
   /** Hands Keycloak's application-initiated action result (success/cancelled/error) to the target page. */
