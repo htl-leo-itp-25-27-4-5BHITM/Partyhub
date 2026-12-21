@@ -11,6 +11,17 @@ import java.util.*;
 @ApplicationScoped
 public class PartyRecommendationService {
     @Inject EntityManager em;
+    @Inject PartyRepository parties;
+    @Inject PartySocialService social;
+
+    public List<Party> recommendForEmail(Long viewerId, LocalDateTime now, Set<Long> sentPartyIds) {
+        List<Party> candidates = parties.emailRecommendationCandidates(viewerId, now, sentPartyIds);
+        social.enrichVisibleParties(candidates, viewerId, false);
+        return rank(candidates, viewerId, null, null).stream()
+                .filter(party -> !"discover".equals(party.getRecommendationReason()))
+                .limit(5)
+                .toList();
+    }
 
     /** Only pass eligible parties with social summaries for this authenticated viewer. */
     public List<Party> rank(List<Party> candidates, Long viewerId, Double latitude, Double longitude) {

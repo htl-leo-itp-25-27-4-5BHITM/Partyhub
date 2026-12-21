@@ -1,5 +1,6 @@
 package at.htl.security;
 
+import at.htl.notificationsettings.UserNotificationSettingsRepository;
 import at.htl.user.User;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
@@ -33,6 +34,9 @@ public class EmailChangeService {
 
     @Inject
     EntityManager em;
+
+    @Inject
+    UserNotificationSettingsRepository notificationSettings;
 
     @Inject
     KeycloakAccountService keycloak;
@@ -162,6 +166,7 @@ public class EmailChangeService {
                     "Your e-mail could not be changed right now. Please try the link again later.");
         }
         OffsetDateTime now = OffsetDateTime.now();
+        notificationSettings.findForUpdate(user.getId()).ifPresent(settings -> settings.setRecommendationToken(null));
         user.setEmail(newEmail);
         user.setEmailChangedAt(now);
         em.remove(request);

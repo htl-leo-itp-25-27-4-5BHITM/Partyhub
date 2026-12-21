@@ -52,7 +52,28 @@ public class UserNotificationSettingsResourceTest extends TestBase {
             .statusCode(200)
             .body("emailEnabled", is(true))
             .body("inAppEnabled", is(true))
-            .body("partyInvites", is(true));
+            .body("partyInvites", is(true))
+            .body("recommendedParties", is(false));
+    }
+
+    @Test
+    void recommendationsRequireExplicitConsentAndSurviveOtherUpdates() {
+        String path = "/api/me/notification-settings";
+        given().header("X-User-Id", userId).contentType("application/json")
+            .body("{\"recommendedParties\":\"true\"}").when().put(path)
+            .then().statusCode(400);
+        given().header("X-User-Id", userId).contentType("application/json")
+            .body("{\"partyUpdates\":true}").when().put(path)
+            .then().statusCode(200).body("recommendedParties", is(false));
+        given().header("X-User-Id", userId).contentType("application/json")
+            .body("{\"recommendedParties\":true}").when().put(path)
+            .then().statusCode(200).body("recommendedParties", is(true));
+        given().header("X-User-Id", userId).contentType("application/json")
+            .body("{\"emailEnabled\":false,\"partyUpdates\":false}").when().put(path)
+            .then().statusCode(200).body("recommendedParties", is(true));
+        given().header("X-User-Id", userId).contentType("application/json")
+            .body("{\"recommendedParties\":false}").when().put(path)
+            .then().statusCode(200).body("recommendedParties", is(false)).body("partyUpdates", is(false));
     }
 
     @Test

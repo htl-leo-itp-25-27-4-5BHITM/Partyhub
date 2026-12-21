@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const groups = {
     masterCard: ["allEnabled"],
     channelCard: ["inAppEnabled", "emailEnabled"],
-    categoryCard: ["partyInvites", "invitationResponses", "partyUpdates", "partyCancellations", "followEvents", "unfollows"],
+    categoryCard: ["partyInvites", "invitationResponses", "partyUpdates", "partyCancellations", "recommendedParties", "followEvents", "unfollows"],
   };
   const inputs = {};
 
@@ -24,8 +24,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const masterOn = inputs.allEnabled.checked;
     Object.entries(inputs).forEach(([key, input]) => {
       if (key === "allEnabled") return;
-      input.disabled = !masterOn;
-      input.closest(".switch-row").classList.toggle("disabled", !masterOn);
+      input.disabled = !masterOn || (key === "recommendedParties" && !inputs.emailEnabled.checked);
+      input.closest(".switch-row").classList.toggle("disabled", input.disabled);
     });
   }
 
@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       input.setAttribute("role", "switch");
       input.setAttribute("aria-labelledby", titleEl.id);
       input.setAttribute("aria-describedby", hintEl.id);
-      input.checked = state[key] !== false;
+      input.checked = key === "recommendedParties" ? state[key] === true : state[key] !== false;
       const track = document.createElement("span");
       track.className = "track";
       wrap.append(input, track);
@@ -60,15 +60,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       card.appendChild(row);
       inputs[key] = input;
 
+      if (key === "allEnabled" || key === "emailEnabled") {
+        input.addEventListener("change", updateDisabled);
+        input.addEventListener("rollback", updateDisabled);
+      }
       window.settings.bindSwitch(input, async (value) => {
-        if (key === "allEnabled") updateDisabled();
         const result = await window.settings.api("/api/me/notification-settings", {
           method: "PUT",
           body: JSON.stringify({ [key]: value }),
         });
         if (!result.ok) throw new Error(`notification setting not saved (${result.status})`);
       });
-      input.addEventListener("rollback", () => { if (key === "allEnabled") updateDisabled(); });
     });
   });
   updateDisabled();

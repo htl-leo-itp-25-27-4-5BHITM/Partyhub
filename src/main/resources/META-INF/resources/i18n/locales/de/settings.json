@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "Per E-Mail",
-          "hint": "Inklusive der wöchentlichen Party-Übersicht"
+          "hint": "Erhalte deine ausgewählten Benachrichtigungen per E-Mail"
         },
         "partyInvites": {
           "title": "Partyeinladungen",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "Party-Updates",
-          "hint": "Änderungen an Partys, zu denen du gehst, und die wöchentliche Übersicht"
+          "hint": "Änderungen an Partys, zu denen du gehst"
         },
         "partyCancellations": {
           "title": "Abgesagte Partys",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "Entfolgt",
           "hint": "Wenn dir jemand nicht mehr folgt"
+        },
+        "recommendedParties": {
+          "title": "Empfohlene Partys",
+          "hint": "Erhalte donnerstags eine E-Mail, wenn wir passende Partys für dich finden"
         }
       }
     },

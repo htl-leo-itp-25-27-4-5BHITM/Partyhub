@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "Par e-mail",
-          "hint": "Y compris le récapitulatif hebdomadaire des soirées"
+          "hint": "Recevez les notifications de votre choix par e-mail"
         },
         "partyInvites": {
           "title": "Invitations à des soirées",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "Mises à jour des soirées",
-          "hint": "Modifications des soirées auxquelles vous participez, et le récapitulatif hebdomadaire"
+          "hint": "Modifications des soirées auxquelles vous participez"
         },
         "partyCancellations": {
           "title": "Soirées annulées",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "Désabonnements",
           "hint": "Quand quelqu’un se désabonne de vous"
+        },
+        "recommendedParties": {
+          "title": "Soirées recommandées",
+          "hint": "Recevez un e-mail le jeudi si nous trouvons des soirées qui pourraient vous intéresser"
         }
       }
     },

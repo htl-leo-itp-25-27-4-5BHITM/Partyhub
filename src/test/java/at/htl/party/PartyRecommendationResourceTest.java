@@ -16,9 +16,12 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 class PartyRecommendationResourceTest {
@@ -26,6 +29,7 @@ class PartyRecommendationResourceTest {
     private final String prefix = "Rec" + System.nanoTime();
     private final List<Long> users = new ArrayList<>();
     @Inject EntityManager em;
+    @Inject PartyRecommendationService recommendations;
 
     @AfterEach
     void cleanup() {
@@ -102,6 +106,67 @@ class PartyRecommendationResourceTest {
         Long stranger = QuarkusTransaction.requiringNew().call(() -> user().getId());
         feed(stranger).queryParam("user_id", viewer).get(FEED).then().statusCode(200)
                 .body("title", not(hasItem(prefix + "Invited")));
+    }
+
+    @Test
+    void emailRequiresAnUnsentPublicFutureMatchWithinTwoWeeks() {
+        QuarkusTransaction.requiringNew().run(() -> {
+            User me = user();
+            User host = user();
+            User blocked = user();
+            em.persist(new UserBlock(me.getId(), blocked.getId()));
+            // Use an isolated date window so unrelated fixture parties cannot influence the email.
+            int day = 36500;
+            LocalDateTime now = LocalDateTime.now().plusDays(day).withNano(0);
+            Party history = party(host, "History", day - 1);
+            history.getUsers().add(me);
+            history.setTheme(prefix);
+            party(user(), "Discovery only", day + 1);
+            party(blocked, "Blocked", day + 1).setTheme(prefix);
+            party(me, "Mine", day + 1).setTheme(prefix);
+            party(host, "Joined", day + 1).getUsers().add(me);
+            party(host, "Ongoing", day).setTime_start(now.minusMinutes(1));
+            party(host, "Too late", day + 15);
+            Party invited = party(host, "Invited", day + 1);
+            invited.setVisibility("PRIVATE");
+            Invitation invitation = new Invitation();
+            invitation.setParty(invited);
+            invitation.setSender(host);
+            invitation.setRecipient(me);
+            em.persist(invitation);
+            Party match = party(host, "Last day", day + 14);
+            match.setTime_start(now.plusDays(14));
+
+            List<Party> picks = recommendations.recommendForEmail(me.getId(), now, Set.of());
+            assertEquals(List.of(match), picks);
+            assertEquals("host", picks.getFirst().getRecommendationReason());
+            assertTrue(recommendations.recommendForEmail(me.getId(), now, Set.of(match.getId())).isEmpty());
+        });
+    }
+
+    @Test
+    void emailRanksBeforeLimitingAndBackfillsPreviouslySentPicks() {
+        QuarkusTransaction.requiringNew().run(() -> {
+            User me = user();
+            User host = user();
+            int day = 36500;
+            LocalDateTime now = LocalDateTime.now().plusDays(day);
+            Party history = party(host, "History", day - 1);
+            history.getUsers().add(me);
+            history.setTheme(prefix);
+            Party weaker = party(host, "Host match", day + 1);
+            List<Party> matches = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                Party match = party(user(), "Theme " + i, day + i + 2);
+                match.setTheme(prefix);
+                matches.add(match);
+            }
+
+            assertEquals(matches, recommendations.recommendForEmail(me.getId(), now, Set.of()));
+            Party sent = matches.removeFirst();
+            matches.add(weaker);
+            assertEquals(matches, recommendations.recommendForEmail(me.getId(), now, Set.of(sent.getId())));
+        });
     }
 
     @Test

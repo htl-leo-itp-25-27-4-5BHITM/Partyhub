@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "Por correo",
-          "hint": "Incluido el resumen semanal de fiestas"
+          "hint": "Recibe por correo las notificaciones que elijas"
         },
         "partyInvites": {
           "title": "Invitaciones a fiestas",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "Novedades de fiestas",
-          "hint": "Cambios en las fiestas a las que vas y el resumen semanal"
+          "hint": "Cambios en las fiestas a las que vas"
         },
         "partyCancellations": {
           "title": "Fiestas canceladas",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "Dejar de seguir",
           "hint": "Cuando alguien deja de seguirte"
+        },
+        "recommendedParties": {
+          "title": "Fiestas recomendadas",
+          "hint": "Recibe un correo los jueves si encontramos fiestas que te puedan interesar"
         }
       }
     },

@@ -185,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "By e-mail",
-          "hint": "Including the weekly party digest"
+          "hint": "Get the notifications you choose by e-mail"
         },
         "partyInvites": {
           "title": "Party invitations",
@@ -197,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Party updates",
-          "hint": "Changes to parties you go to, and the weekly digest"
+          "hint": "Changes to parties you go to"
         },
         "partyCancellations": {
           "title": "Cancelled parties",
@@ -210,6 +210,10 @@
         "unfollows": {
           "title": "Unfollows",
           "hint": "When someone stops following you"
+        },
+        "recommendedParties": {
+          "title": "Recommended parties",
+          "hint": "Get a Thursday e-mail when we find parties that match your interests"
         }
       }
     },

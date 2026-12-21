@@ -185,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "E-postayla",
-          "hint": "Haftalık parti özeti dahil"
+          "hint": "Seçtiğin bildirimleri e-postayla al"
         },
         "partyInvites": {
           "title": "Parti davetleri",
@@ -197,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Parti güncellemeleri",
-          "hint": "Gittiğin partilerdeki değişiklikler ve haftalık özet"
+          "hint": "Gittiğin partilerdeki değişiklikler"
         },
         "partyCancellations": {
           "title": "İptal edilen partiler",
@@ -210,6 +210,10 @@
         "unfollows": {
           "title": "Takibi bırakanlar",
           "hint": "Biri seni takip etmeyi bıraktığında"
+        },
+        "recommendedParties": {
+          "title": "Önerilen partiler",
+          "hint": "İlgini çekebilecek partiler bulursak perşembe günleri e-posta al"
         }
       }
     },

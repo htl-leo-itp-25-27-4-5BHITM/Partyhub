@@ -101,18 +101,28 @@ async function exercise({page, api, user}, other) {
     restore.push([notifications, originalAlerts]);
     if (!originalAlerts.allEnabled) await save(notifications, master);
     const expected = {...originalAlerts, allEnabled: true};
-    for (const key of ['emailEnabled', 'partyUpdates']) {
+    const recommendations = toggle('recommendedParties');
+    assert.equal(await page.locator('#label-recommendedParties').textContent(), 'Recommended parties');
+    assert.equal(await recommendations.isChecked(), expected.recommendedParties);
+    assert.equal(await recommendations.isDisabled(), !expected.emailEnabled);
+    if (!expected.emailEnabled) {
+      await save(notifications, toggle('emailEnabled'));
+      expected.emailEnabled = true;
+    }
+    for (const key of ['recommendedParties', 'emailEnabled', 'partyUpdates']) {
       await save(notifications, toggle(key));
       expected[key] = !expected[key];
       assert.deepEqual(await api(notifications), expected);
     }
+    assert.ok(await recommendations.isDisabled());
+    assert.equal(await recommendations.isChecked(), expected.recommendedParties);
     await save(notifications, master);
     expected.allEnabled = false;
     assert.deepEqual(await api(notifications), expected);
     await page.reload();
     await master.waitFor();
     assert.equal(await master.isChecked(), false);
-    for (const key of ['emailEnabled', 'partyUpdates', 'inAppEnabled']) {
+    for (const key of ['emailEnabled', 'partyUpdates', 'inAppEnabled', 'recommendedParties']) {
       assert.ok(await toggle(key).isDisabled());
       assert.equal(await toggle(key).isChecked(), expected[key]);
     }

@@ -3,6 +3,7 @@ package at.htl.notificationsettings;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 
 import java.util.Optional;
@@ -20,6 +21,11 @@ public class UserNotificationSettingsRepository {
         }
         UserNotificationSettings settings = entityManager.find(UserNotificationSettings.class, userId);
         return Optional.ofNullable(settings);
+    }
+
+    /** Serialize partial updates with digest delivery and unsubscribe. */
+    public Optional<UserNotificationSettings> findForUpdate(Long userId) {
+        return Optional.ofNullable(entityManager.find(UserNotificationSettings.class, userId, LockModeType.PESSIMISTIC_WRITE));
     }
 
     public void save(UserNotificationSettings settings) {

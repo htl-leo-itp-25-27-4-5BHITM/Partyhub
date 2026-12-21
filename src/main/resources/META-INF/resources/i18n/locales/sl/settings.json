@@ -185,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "Po e-pošti",
-          "hint": "Vključno s tedenskim povzetkom zabav"
+          "hint": "Prejemaj izbrana obvestila po e-pošti"
         },
         "partyInvites": {
           "title": "Povabila na zabave",
@@ -197,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Posodobitve zabav",
-          "hint": "Spremembe zabav, ki se jih udeležiš, in tedenski povzetek"
+          "hint": "Spremembe zabav, ki se jih udeležiš"
         },
         "partyCancellations": {
           "title": "Odpovedane zabave",
@@ -210,6 +210,10 @@
         "unfollows": {
           "title": "Prenehanja sledenja",
           "hint": "Ko ti nekdo preneha slediti"
+        },
+        "recommendedParties": {
+          "title": "Priporočene zabave",
+          "hint": "Ob četrtkih prejmi e-pošto, če najdemo zabave, ki bi te utegnile zanimati"
         }
       }
     },
