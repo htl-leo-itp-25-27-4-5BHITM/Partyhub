@@ -977,6 +977,36 @@ public class PartyRepository {
         return queryVisibleParties(filters, viewerId, dateFrom, dateTo, "asc", false, true);
     }
 
+    private static final int RECOMMENDATION_WINDOW = 500;
+    private static final String VISIBLE_HOST = """
+            AND NOT EXISTS (SELECT b FROM UserBlock b WHERE (b.blockerId = :userId AND b.blockedId = p.host_user.id)
+                OR (b.blockedId = :userId AND b.blockerId = p.host_user.id))
+            """ + " AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED;
+
+    private static final String NOT_HOSTED_OR_JOINED = """
+             AND p.host_user.id <> :userId
+             AND NOT EXISTS (SELECT memberUser.id FROM Party joinedParty JOIN joinedParty.users memberUser
+                 WHERE joinedParty = p AND memberUser.id = :userId)
+            """;
+
+    // Email is restricted to public events even when the recipient holds a private invitation.
+    List<Party> emailRecommendationCandidates(Long viewerId, LocalDateTime now, Set<Long> sentPartyIds) {
+        String jpql = """
+                SELECT p FROM Party p
+                WHERE p.visibility = 'PUBLIC' AND p.time_start > :now AND p.time_start <= :until
+                AND (p.time_end IS NULL OR p.time_end > :now)
+                """ + VISIBLE_HOST + NOT_HOSTED_OR_JOINED
+                + (sentPartyIds.isEmpty() ? "" : " AND p.id NOT IN :sentPartyIds")
+                + " ORDER BY p.time_start ASC, p.id ASC";
+        var query = entityManager.createQuery(jpql, Party.class)
+                .setParameter("userId", viewerId)
+                .setParameter("now", now)
+                .setParameter("until", now.plusDays(14))
+                .setParameter("suspensionNow", now);
+        if (!sentPartyIds.isEmpty()) query.setParameter("sentPartyIds", sentPartyIds);
+        return query.setMaxResults(RECOMMENDATION_WINDOW).getResultList();
+    }
+
     private List<Party> queryVisibleParties(FilterParams filters, Long userId, String dateFrom, String dateTo,
                                              String sort, boolean includePast, boolean recommendations) {
         LocalDateTime now = LocalDateTime.now();
@@ -994,18 +1024,10 @@ public class PartyRepository {
             "   OR p.host_user.id = :userId " +
             "   OR (i.recipient.id = :userId AND i.status = 'PENDING') " +
             "   OR pu.id = :userId) " +
-            // Parties of hosts who block the viewer, or whom the viewer blocked, are not shown.
-            "AND NOT EXISTS (SELECT b FROM UserBlock b WHERE (b.blockerId = :userId AND b.blockedId = p.host_user.id) " +
-            "   OR (b.blockedId = :userId AND b.blockerId = p.host_user.id)) " +
-            // Parties of suspended hosts are hidden until the suspension ends.
-            "AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED + " "
+            VISIBLE_HOST
         );
 
-        if (recommendations) {
-            jpql.append(" AND p.host_user.id <> :userId")
-                .append(" AND NOT EXISTS (SELECT memberUser.id FROM Party joinedParty JOIN joinedParty.users memberUser")
-                .append(" WHERE joinedParty = p AND memberUser.id = :userId)");
-        }
+        if (recommendations) jpql.append(NOT_HOSTED_OR_JOINED);
         if (!includePast) {
             jpql.append(" AND (p.time_end > :now OR (p.time_end IS NULL AND p.time_start >= :now))");
         }
@@ -1075,7 +1097,7 @@ public class PartyRepository {
             query.setParameter("distance", filters.distanceKm());
         }
         // Rank a bounded chronological window before applying the requested page.
-        if (recommendations) return query.setMaxResults(500).getResultList();
+        if (recommendations) return query.setMaxResults(RECOMMENDATION_WINDOW).getResultList();
         int limit = filters.limit() != null ? filters.limit() : 50;
         int offset = filters.offset() != null ? filters.offset() : 0;
         return query.setMaxResults(limit).setFirstResult(offset).getResultList();

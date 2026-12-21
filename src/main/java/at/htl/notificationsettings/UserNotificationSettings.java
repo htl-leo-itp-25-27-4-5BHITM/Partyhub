@@ -1,7 +1,15 @@
 package at.htl.notificationsettings;
 
 import at.htl.user.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "user_notification_settings")
@@ -32,6 +40,25 @@ public class UserNotificationSettings {
 
     @Column(name = "party_updates", nullable = false)
     private boolean partyUpdates = true;
+
+    /** Separate, explicit opt-in for the weekly recommendation email. */
+    @Column(name = "recommended_parties", nullable = false)
+    private boolean recommendedParties;
+
+    @JsonIgnore
+    @Column(name = "recommendation_token", unique = true)
+    private UUID recommendationToken;
+
+    @JsonIgnore
+    @Column(name = "last_recommendation_date")
+    private LocalDate lastRecommendationDate;
+
+    @JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "recommended_party_sent", joinColumns = @JoinColumn(name = "settings_id"))
+    @Column(name = "party_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Set<Long> sentPartyIds = new HashSet<>();
 
     @Column(name = "follow_events", nullable = false)
     private boolean followEvents = true;
@@ -119,6 +146,35 @@ public class UserNotificationSettings {
 
     public void setPartyUpdates(boolean partyUpdates) {
         this.partyUpdates = partyUpdates;
+    }
+
+    public boolean isRecommendedParties() {
+        return recommendedParties;
+    }
+
+    public void setRecommendedParties(boolean recommendedParties) {
+        this.recommendedParties = recommendedParties;
+        if (!recommendedParties) recommendationToken = null;
+    }
+
+    public UUID getRecommendationToken() {
+        return recommendationToken;
+    }
+
+    public void setRecommendationToken(UUID recommendationToken) {
+        this.recommendationToken = recommendationToken;
+    }
+
+    public LocalDate getLastRecommendationDate() {
+        return lastRecommendationDate;
+    }
+
+    public void setLastRecommendationDate(LocalDate lastRecommendationDate) {
+        this.lastRecommendationDate = lastRecommendationDate;
+    }
+
+    public Set<Long> getSentPartyIds() {
+        return sentPartyIds;
     }
 
     public boolean isFollowEvents() {

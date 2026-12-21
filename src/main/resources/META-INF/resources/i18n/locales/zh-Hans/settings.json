@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "电子邮件",
-          "hint": "包括每周派对摘要"
+          "hint": "通过电子邮件接收你选择的通知"
         },
         "partyInvites": {
           "title": "派对邀请",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "派对更新",
-          "hint": "你参加的派对的变动，以及每周摘要"
+          "hint": "你参加的派对的变动"
         },
         "partyCancellations": {
           "title": "取消的派对",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "取消关注",
           "hint": "有人取消关注你时"
+        },
+        "recommendedParties": {
+          "title": "推荐派对",
+          "hint": "如果发现你可能感兴趣的派对，将在周四通过电子邮件通知你"
         }
       }
     },

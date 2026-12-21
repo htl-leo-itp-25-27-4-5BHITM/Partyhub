@@ -102,7 +102,11 @@ public class CurrentUserResolver {
     private User syncEmailFromToken(User user) {
         claimAsString("email")
                 .filter(tokenEmail -> shouldTakeTokenEmail(user, tokenEmail, safeIssuedAt()))
-                .ifPresent(user::setEmail);
+                .ifPresent(email -> {
+                    notificationSettingsRepository.findForUpdate(user.getId())
+                            .ifPresent(settings -> settings.setRecommendationToken(null));
+                    user.setEmail(email);
+                });
         return user;
     }
 

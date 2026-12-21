@@ -32,7 +32,7 @@ kind: Ingress
 metadata:
   name: partyhub-calendar-feed
   annotations:
-    # Feed URLs contain bearer credentials.
+    # Feed and unsubscribe URLs contain bearer credentials.
     nginx.ingress.kubernetes.io/enable-access-log: "false"
 spec:
   ingressClassName: nginx
@@ -41,6 +41,13 @@ spec:
     http:
       paths:
       - path: /api/calendar/feed
+        pathType: Prefix
+        backend:
+          service:
+            name: quarkus
+            port:
+              number: 8080
+      - path: /api/recommendations/unsubscribe
         pathType: Prefix
         backend:
           service:

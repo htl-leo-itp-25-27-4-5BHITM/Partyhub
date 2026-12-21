@@ -185,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "Prin e-mail",
-          "hint": "Inclusiv rezumatul săptămânal al petrecerilor"
+          "hint": "Primește prin e-mail notificările pe care le alegi"
         },
         "partyInvites": {
           "title": "Invitații la petreceri",
@@ -197,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Actualizări ale petrecerilor",
-          "hint": "Schimbări la petrecerile la care mergi și rezumatul săptămânal"
+          "hint": "Schimbări la petrecerile la care mergi"
         },
         "partyCancellations": {
           "title": "Petreceri anulate",
@@ -210,6 +210,10 @@
         "unfollows": {
           "title": "Renunțări la urmărire",
           "hint": "Când cineva nu te mai urmărește"
+        },
+        "recommendedParties": {
+          "title": "Petreceri recomandate",
+          "hint": "Primește un e-mail joia dacă găsim petreceri care te-ar putea interesa"
         }
       }
     },

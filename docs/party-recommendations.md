@@ -28,3 +28,11 @@ Within each host's parties, order by score and subtract three points for each hi
 The caption explains the highest-scoring eligible signal. Nearby requires a distance of at most 20 km, and popular requires at least five attendees. Ties favor friends, theme, nearby, host, then popular. Discovery is the fallback caption when no specific reason qualifies. For a new user without coordinates or follows, attendance and the repeat-host deduction determine the order before tie breakers.
 
 These weights are initial product choices. Tests validate the rules and access boundaries. Measuring whether recommendations improve saves or joins would require a separate evaluation with real users.
+
+## Weekly recommendation email
+
+**Settings → Notifications → Recommended parties** opts a user into a Thursday email at 10:00 Europe/Vienna. The preference defaults off, including for existing users. Both the master and email switches must be on. Party updates stay independent. The global `partyhub.notifications.email.enabled` switch and account suspensions also gate delivery.
+
+The job ranks up to 500 visible public parties starting within the next 14 days. It excludes hosted, joined and previously emailed parties before ranking. No device coordinates are used. Up to five picks with a specific reason (friends, theme, host or popularity) are sent. An empty selection produces no email. The database tracks the last successful send date and party IDs for each recipient. Removing the party or settings row clears corresponding history.
+
+Set `partyhub.web.url` to the public HTTPS origin for party links and one-click unsubscribe headers. The email link opens a confirmation page so mail scanners cannot unsubscribe a user by fetching it. A POST with `List-Unsubscribe=One-Click` and the opaque link token disables only this subscription. Disabling it or changing email addresses invalidates the link. Keep these URLs out of access logs.

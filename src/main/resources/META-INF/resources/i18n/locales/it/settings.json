@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "Via e-mail",
-          "hint": "Incluso il riepilogo settimanale delle feste"
+          "hint": "Ricevi via e-mail le notifiche che scegli"
         },
         "partyInvites": {
           "title": "Inviti alle feste",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "Aggiornamenti delle feste",
-          "hint": "Modifiche alle feste a cui partecipi e il riepilogo settimanale"
+          "hint": "Modifiche alle feste a cui partecipi"
         },
         "partyCancellations": {
           "title": "Feste annullate",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "Smesso di seguirti",
           "hint": "Quando qualcuno smette di seguirti"
+        },
+        "recommendedParties": {
+          "title": "Feste consigliate",
+          "hint": "Ricevi un’e-mail il giovedì se troviamo feste che potrebbero interessarti"
         }
       }
     },
