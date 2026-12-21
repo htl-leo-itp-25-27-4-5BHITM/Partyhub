@@ -9,6 +9,7 @@
     "test:admin-devices": "node admin-devices.cjs",
     "test:i18n-boot": "node i18n-boot.cjs",
     "test:party-currency": "node party-currency.cjs",
+    "test:settings": "node user-settings.cjs && npm run test:language-settings",
     "test:language-settings": "node language-settings.cjs",
     "test:login-theme-locale": "node login-theme-locale.cjs",
     "test:login-theme-form-keep": "node login-theme-form-keep.cjs",

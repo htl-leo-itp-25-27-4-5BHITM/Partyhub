@@ -3,7 +3,7 @@
 //
 // The served registry marks de, es, fr and sv as complete with small stub catalogs, because only
 // English is complete before the translations land. Signed-in cases use a stubbed session and
-// routed API answers: they check the page logic, not authentication (real logins: i18n-sync.cjs).
+// routed API answers: they check the page logic, not authentication.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -104,7 +104,7 @@ async function pick(page, name) {
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
   const results = [];
   try {
     // Guest: no link on the start page, nothing stored on arrival, keyboard-only selection of Svenska.
