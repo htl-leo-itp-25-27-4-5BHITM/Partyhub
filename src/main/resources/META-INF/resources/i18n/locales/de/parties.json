@@ -28,7 +28,16 @@
       "todayAt": "Heute, {{time}}",
       "tomorrowAt": "Morgen, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "Entwürfe ({{count}})"
+      "draftsCount": "Entwürfe ({{count}})",
+      "forYou": "Für dich",
+      "reasons": {
+        "friends": "Freunde sind dabei",
+        "theme": "Passt zu deinen Interessen",
+        "nearby": "In deiner Nähe",
+        "host": "Ein bekannter Gastgeber",
+        "popular": "Beliebte Party",
+        "discover": "Entdecke etwas Neues"
+      }
     }
   }
 }

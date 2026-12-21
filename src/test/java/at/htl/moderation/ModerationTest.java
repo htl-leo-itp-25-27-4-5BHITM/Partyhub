@@ -206,6 +206,8 @@ class ModerationTest extends TestBase {
         given().header("X-User-Id", guest).get("/api/parties/" + later).then().statusCode(404);
         given().header("X-User-Id", outsider).get("/api/parties?q=Later " + tag).then().statusCode(200)
                 .body("id", not(hasItem((int) later)));
+        given().header("X-User-Id", outsider).get("/api/parties/recommended?q=Later " + tag).then().statusCode(200)
+                .body("id", not(hasItem((int) later)));
     }
 
     @Test

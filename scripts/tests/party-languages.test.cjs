@@ -42,6 +42,7 @@ test('discovery and editor start independent of UI language, preserve selection 
   page.choose(['und', 'de']);
   const map = boot(page.saved());
   assert.equal(map.filter.url(), '/api/parties?language=und&language=de');
+  assert.equal(map.filter.url('/api/parties/recommended'), '/api/parties/recommended?language=und&language=de');
   map.filter.setEnabled(false);
   assert.equal(map.filter.url(), '/api/parties', 'personal views ignore discovery preferences');
   map.filter.setEnabled(true);

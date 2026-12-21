@@ -125,10 +125,10 @@ window.partyLanguages = (() => {
     render();
     return {
       setEnabled(enabled) { container.hidden = !enabled; },
-      url() {
+      url(path = "/api/parties") {
         const params = new URLSearchParams();
         if (!container.hidden) for (const code of selected) params.append("language", code);
-        return params.size ? "/api/parties?" + params : "/api/parties";
+        return params.size ? path + "?" + params : path;
       }
     };
   }
