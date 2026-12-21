@@ -73,7 +73,7 @@ const TECHNICAL_PROPERTIES = [
   'second', 'timeZone', 'hourCycle', 'loading', 'decoding', 'accept', 'autocomplete', 'inputmode',
   'sort', 'order', 'filter', 'view', 'tab', 'scope', 'visibility', 'privacy', 'layout', 'prompt',
   'max_age', 'kc_action', 'response_type', 'i18nKey', 'labelKey', 'titleKey', 'hintKey', 'textKey',
-  'messageKey', 'ns', 'namespace', 'dateFormat', 'altFormat', 'locale',
+  'messageKey', 'ns', 'namespace', 'dateFormat', 'altFormat', 'locale', 'rootMargin',
 ];
 
 export default [
