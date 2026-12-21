@@ -1,3 +1,5 @@
+let languageFilter;
+let loadVersion = 0;
 const partyListState = {
     parties: [],
     invitations: [],
@@ -23,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     window.partyhubI18n.onChange(() => {
         if (partyListState.parties.length) renderParties();
     });
+    languageFilter = window.partyLanguages.setupFilter(loadAllParties);
     initFilterControls();
     prepareCreateButton();
     await loadAllParties();
@@ -60,7 +63,10 @@ function initFilterControls() {
     if (filterSelect) {
         filterSelect.addEventListener('change', () => {
             partyListState.filter = filterSelect.value || 'all';
-            renderParties();
+            const previousUrl = languageFilter.url();
+            languageFilter.setEnabled(!['invited', 'hosted'].includes(partyListState.filter));
+            if (previousUrl !== languageFilter.url()) loadAllParties();
+            else renderParties();
         });
     }
 
@@ -73,6 +79,7 @@ function initFilterControls() {
 }
 
 async function loadAllParties() {
+    const version = ++loadVersion;
     const container = document.getElementById('partiesContainer');
 
     try {
@@ -85,11 +92,14 @@ async function loadAllParties() {
             fetchReceivedInvites()
         ]);
 
+        if (version !== loadVersion) return;
         partyListState.parties = parties;
         partyListState.invitations = invitations;
         updateFilterAvailability();
         renderParties();
     } catch (error) {
+        if (version !== loadVersion) return;
+        partyListState.parties = [];
         console.error('Error loading parties:', error);
         if (container) {
             showListMessage(container, 'parties.list.loadFailed');
@@ -116,7 +126,7 @@ async function resolveCurrentUserId() {
 }
 
 async function fetchParties() {
-    const response = await (window.authService?.apiCall || fetch)('/api/parties', {
+    const response = await (window.authService?.apiCall || fetch)(languageFilter.url(), {
         authRequired: false,
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache' }

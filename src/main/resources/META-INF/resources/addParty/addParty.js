@@ -121,6 +121,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   init();
 
   async function init() {
+    window.partyLanguages.setupEditor(document.getElementById("contentLanguage"));
     setupCurrencySelect();
     setupFlatpickr();
     setupStepButtons();
@@ -926,6 +927,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   setInputValue("title", title);
   setInputValue("description", description);
+  setInputValue("contentLanguage", party.contentLanguage || "und");
 
   const realAddressInput = document.getElementById("location_address");
 
@@ -1440,6 +1442,7 @@ function parseBackendDate(value) {
   const payload = {
     title: state.title,
     description: state.description,
+    contentLanguage: getInputValue("contentLanguage") || "und",
     time_start: toBackendDate(state.time_start),
     time_end: toBackendDate(state.time_end),
 

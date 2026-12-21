@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import at.htl.auth.CurrentUserResolver;
+import at.htl.validation.SupportedLocale;
 import at.htl.media.FileUploadInput;
 import at.htl.media.ImageOptimizer;
 import at.htl.media.ImageType;
@@ -58,6 +59,8 @@ public class PartyResource {
     @Transactional
     public Response getParties(
             @QueryParam("q") String q,
+            @QueryParam("language") @jakarta.validation.constraints.Size(max = 64)
+            List<@SupportedLocale(contentLanguage = true) String> contentLanguages,
             @QueryParam("theme") String theme,
             @QueryParam("date_from") @jakarta.validation.constraints.Size(max=32) String dateFrom,
             @QueryParam("date_to") @jakarta.validation.constraints.Size(max=32) String dateTo,
@@ -87,7 +90,7 @@ public class PartyResource {
         }
 
         try {
-            FilterParams filters = new FilterParams(q, theme, userAge, free, userLatitude, userLongitude, distanceKm, limit, offset);
+            FilterParams filters = new FilterParams(q, contentLanguages, theme, userAge, free, userLatitude, userLongitude, distanceKm, limit, offset);
             List<Party> parties = partyRepository.findVisibleParties(filters, actualUserId, dateFrom, dateTo, sort,
                     Boolean.TRUE.equals(includePast) && actualUserId != null);
             partySocialService.enrichVisibleParties(parties, actualUserId, false);

@@ -95,7 +95,8 @@ class BringAlongResourceTest extends TestBase {
             Party party = em.find(Party.class, partyId);
             if (party != null) em.remove(party);
             for (Long id : users) em.remove(em.find(User.class, id));
-            em.remove(em.find(Location.class, locationId));
+            Location location = em.find(Location.class, locationId);
+            if (location != null) em.remove(location);
         });
     }
 
@@ -300,6 +301,7 @@ class BringAlongResourceTest extends TestBase {
         as(anna).body("{\"quantity\":1}").put(pledge(id)).then().statusCode(200);
         as(hostId).delete("/api/parties/" + partyId).then().statusCode(204);
         QuarkusTransaction.requiringNew().run(() -> {
+            Assertions.assertNull(em.find(Location.class, locationId));
             Assertions.assertEquals(0L, em.createQuery("select count(i) from BringAlongItem i", Long.class).getSingleResult());
             Assertions.assertEquals(0L, em.createQuery("select count(p) from BringAlongPledge p", Long.class).getSingleResult());
         });

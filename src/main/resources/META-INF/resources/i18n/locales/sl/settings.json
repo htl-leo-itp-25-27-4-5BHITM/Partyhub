@@ -310,6 +310,9 @@
       "title": "{{name}} na PartyHubu"
     },
     "common": {
+      "googleEmail": "Ta e-poštni naslov upravlja Google.",
+      "noPassword": "Ta račun nima gesla za PartyHub.",
+      "readOnly": "Spremembe računa niso na voljo.",
       "saveFailed": "Shranjevanje ni uspelo. Poskusi znova.",
       "noEmail": "Ni e-poštnega naslova"
     },

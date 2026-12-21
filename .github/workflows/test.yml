@@ -106,6 +106,14 @@ jobs:
         with:
           working-directory: api
 
+      - name: Install browser regression dependencies
+        run: |
+          npm ci --prefix scripts/browser
+          npx --prefix scripts/browser playwright install --with-deps chromium
+
+      - name: Link the local email-change fixture through Keycloak
+        run: node scripts/browser/authorization.cjs --email-fixture
+
       - name: Run HTTPYac API tests (sequential)
         run: |
           set -o pipefail
@@ -116,10 +124,11 @@ jobs:
         env:
           CI: true
 
-      - name: Install browser regression dependencies
-        run: |
-          npm ci --prefix scripts/browser
-          npx --prefix scripts/browser playwright install --with-deps chromium
+      - name: Provider-aware account settings
+        run: node scripts/browser/account-capabilities.cjs
+
+      - name: Party language discovery on list and map
+        run: node scripts/browser/party-languages.cjs
 
       - name: Browser exploit and access-control regressions
         run: npm --prefix scripts/browser test
@@ -127,6 +136,17 @@ jobs:
           # This job's HTTPYac fixture server deliberately enables the dev-only header.
           # Playwright still logs in through Keycloak and uses real bearer tokens.
           EXPECT_AUTH_BYPASS_DISABLED: 'false'
+
+      - name: Verify account deletion in PostgreSQL and Keycloak
+        run: node scripts/browser/account-deletion.cjs
+        timeout-minutes: 3
+
+      - name: Exercise Google registration and account permissions with a local OIDC provider
+        timeout-minutes: 5
+        run: |
+          scripts/keycloak-configure-google-flow.sh --local
+          export PARTYHUB_TEST_OIDC_HOST=$(docker inspect -f '{{range.NetworkSettings.Networks}}{{.Gateway}}{{end}}' "$(docker compose ps -q keycloak)")
+          node scripts/browser/google-sign-in.cjs
 
       - name: Upload browser security evidence
         if: always()

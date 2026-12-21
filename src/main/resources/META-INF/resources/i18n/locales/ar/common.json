@@ -1,5 +1,12 @@
 {
   "common": {
+    "contentLanguage": {
+      "label": "لغة المنشور",
+      "all": "كل اللغات",
+      "unknown": "غير محددة",
+      "multiple": "متعدد اللغات",
+      "reset": "إعادة ضبط"
+    },
     "languageLink": {
       "label": "اللغة:"
     },

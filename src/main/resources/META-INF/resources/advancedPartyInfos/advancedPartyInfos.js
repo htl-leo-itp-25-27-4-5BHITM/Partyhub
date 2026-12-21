@@ -137,6 +137,22 @@ async function loadPartyDetails(partyId) {
       headers: { "Cache-Control": "no-cache" },
     });
 
+    if (response.status === 404) {
+      // Private and missing parties deliberately have the same anonymous response.
+      document.querySelector(".party-card").classList.add("unavailable");
+      const title = document.querySelector(".party-title");
+      if (window.authService && !window.authService.isLoggedIn()) {
+        bindText(title, "party.details.pageTitle");
+        const login = document.getElementById("party-login");
+        login.hidden = false;
+        login.querySelector("button").addEventListener("click", () =>
+          window.authService.login({ redirectTo: window.location.pathname + window.location.search }));
+      } else {
+        bindText(title, "party.details.notFound");
+      }
+      return;
+    }
+
     if (!response.ok) {
       throw new Error(`Failed to fetch party details. Status: ${response.status}`);
     }

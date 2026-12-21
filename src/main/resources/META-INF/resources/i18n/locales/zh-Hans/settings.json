@@ -287,6 +287,9 @@
       "title": "{{name}} 在 PartyHub 上"
     },
     "common": {
+      "googleEmail": "此电子邮件地址由 Google 管理。",
+      "noPassword": "此账号没有 PartyHub 密码。",
+      "readOnly": "账号暂时无法更改。",
       "saveFailed": "无法保存，请重试。",
       "noEmail": "没有电子邮箱地址"
     },

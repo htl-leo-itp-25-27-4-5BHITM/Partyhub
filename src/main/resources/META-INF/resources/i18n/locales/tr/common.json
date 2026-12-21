@@ -1,5 +1,12 @@
 {
   "common": {
+    "contentLanguage": {
+      "label": "Gönderi dili",
+      "all": "Tüm diller",
+      "unknown": "Belirtilmemiş",
+      "multiple": "Çok dilli",
+      "reset": "Sıfırla"
+    },
     "languageLink": {
       "label": "Dil:"
     },

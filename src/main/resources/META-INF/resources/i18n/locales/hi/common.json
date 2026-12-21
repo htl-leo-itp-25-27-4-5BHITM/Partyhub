@@ -1,5 +1,12 @@
 {
   "common": {
+    "contentLanguage": {
+      "label": "पोस्ट की भाषा",
+      "all": "सभी भाषाएँ",
+      "unknown": "निर्दिष्ट नहीं",
+      "multiple": "बहुभाषी",
+      "reset": "रीसेट करें"
+    },
     "languageLink": {
       "label": "भाषा:"
     },
