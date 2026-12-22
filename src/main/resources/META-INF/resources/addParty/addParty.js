@@ -91,6 +91,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     website: null,
   };
 
+  // 0 is a valid latitude/longitude (equator, prime meridian), so test for finite numbers.
+  const hasCoordinates = () =>
+    Number.isFinite(state.latitude) && Number.isFinite(state.longitude);
+
   const params = new URLSearchParams(window.location.search);
 
   const editPartyId =
@@ -516,11 +520,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     clearAddressSuggestions();
 
-    console.log("Selected address:", {
-      address: state.location_address,
-      latitude: state.latitude,
-      longitude: state.longitude,
-    });
 
     updateMapMarker();
   }
@@ -730,7 +729,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       item.classList.toggle("selected", checked);
     }
 
-    console.log("Selected users:", selectedUsers);
   }
 
   async function loadPartyForEdit(id) {
@@ -766,12 +764,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
       }
 
-      console.log("Loaded party:", party);
-      console.log("All field names:", Object.keys(party));
-      console.log("Address location_address:", party.location_address);
-      console.log("Address locationAddress:", party.locationAddress);
-      console.log("Address address:", party.address);
-      console.log("Address location:", party.location);
 
       fillFormWithParty(party);
       if (party.hasCoverPhoto) {
@@ -905,7 +897,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.latitude = latitude !== null ? Number(latitude) : null;
   state.longitude = longitude !== null ? Number(longitude) : null;
 
-  if (!locationAddress && state.latitude && state.longitude) {
+  if (!locationAddress && hasCoordinates()) {
     reverseGeocodeAddress(state.latitude, state.longitude);
   }
 
@@ -948,8 +940,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   setDateValues(party);
   setVisibilityFromParty();
 
-  console.log("Address written into field:", locationAddress);
-  console.log("State after loading:", state);
 }
 
   function setInputValue(name, value) {
@@ -987,7 +977,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const foundAddress = result.display_name || "";
 
-    console.log("Address found from coordinates:", foundAddress);
 
     if (foundAddress) {
       state.location_address = foundAddress;
@@ -1021,13 +1010,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     party.end ||
     null;
 
-  console.log("Start time from backend:", startValue);
-  console.log("End time from backend:", endValue);
 
   if (startValue) {
     const startDate = parseBackendDate(startValue);
 
-    console.log("StartDate parsed:", startDate);
 
     if (startDate && !isNaN(startDate.getTime())) {
       state.time_start = startDate;
@@ -1046,7 +1032,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (endValue) {
     const endDate = parseBackendDate(endValue);
 
-    console.log("EndDate parsed:", endDate);
 
     if (endDate && !isNaN(endDate.getTime())) {
       state.time_end = endDate;
@@ -1288,11 +1273,11 @@ function parseBackendDate(value) {
   async function showMapPreview() {
     readFormIntoState();
 
-    if (!state.latitude || !state.longitude) {
+    if (!hasCoordinates()) {
       await geocodeTypedAddress();
     }
 
-    if (!state.latitude || !state.longitude) {
+    if (!hasCoordinates()) {
       if (mapElement) {
         mapElement.style.display = "none";
       }
@@ -1383,7 +1368,7 @@ function parseBackendDate(value) {
   }
 
   function updateMapMarker() {
-    if (!state.latitude || !state.longitude) {
+    if (!hasCoordinates()) {
       return;
     }
 
@@ -1428,7 +1413,7 @@ function parseBackendDate(value) {
   }
   readFormIntoState();
 
-  if (!state.latitude || !state.longitude) {
+  if (!hasCoordinates()) {
     await geocodeTypedAddress();
   }
 
@@ -1464,7 +1449,6 @@ function parseBackendDate(value) {
 
   };
 
-  console.log("PAYLOAD:", payload);
 
   try {
     setSavingState(true);
@@ -1475,8 +1459,6 @@ function parseBackendDate(value) {
 
     const method = isEditMode ? "PUT" : "POST";
 
-    console.log("SAVE URL:", url);
-    console.log("SAVE METHOD:", method);
 
     const cover = coverInput.files[0];
     const request = { method };
@@ -1492,8 +1474,6 @@ function parseBackendDate(value) {
 
     const responseText = await response.text();
 
-    console.log("SAVE STATUS:", response.status);
-    console.log("SAVE RESPONSE TEXT:", responseText);
 
     if (!response.ok) {
       console.error("Backend error:", responseText);
@@ -1523,11 +1503,10 @@ function parseBackendDate(value) {
       try {
         savedParty = JSON.parse(responseText);
       } catch (error) {
-        console.warn("Response was not JSON:", responseText);
+        console.warn("Response was not JSON.");
       }
     }
 
-    console.log("Saved party:", savedParty);
 
     if (!isEditMode) window.partyOnboarding?.complete("publish");
 

@@ -159,7 +159,6 @@ async function loadPartyDetails(partyId) {
 
     const party = await response.json();
 
-    console.log("Loaded party details:", party);
 
     currentParty = party;
     // Language changes refresh the labels without restarting a pending image decode.
@@ -233,7 +232,6 @@ async function checkAttendanceStatus(partyId, party = null) {
 
     const status = await response.json();
 
-    console.log("Join Status:", status);
 
     const isAttending =
       status.attending ??
@@ -661,7 +659,6 @@ async function updatePartyDisplay(party) {
   updateMaxAttendees(party);
   await updateMediaCount(party);
 
-  console.log("Party details updated:", party);
 }
 
 function updatePartyTitle(party) {
