@@ -12,9 +12,9 @@ Append `?variant=preview` for the smaller image. All other requests use the full
 
 ## Processing
 
-- The server checks raster signatures and decodes each frame. It accepts JPEG, PNG, GIF and WebP within 5 MiB per file, 8 MiB per multipart request and 20 files per gallery request. The limits are 16 million pixels per frame, 100 frames and 32 million cumulative pixels. Two processing jobs can run concurrently in each JVM. Gallery batches process files sequentially.
+- The server checks raster signatures and decodes each frame. It accepts JPEG, PNG, GIF and WebP within 20 MiB per file, 22 MiB per multipart request and 20 files per gallery request. The limits are 16 million pixels per frame, 100 frames and 32 million cumulative pixels. Two processing jobs can run concurrently in each JVM. Gallery batches process files sequentially.
 - Stills are rendered into new pixels using EXIF orientation, including mirrored orientations. Resizing preserves aspect ratio and never enlarges. No EXIF, GPS, text, thumbnails or other source metadata are copied into re-encoded images.
-- JPEG and opaque WebP photos use JPEG quality 0.85 for full images and 0.78 for previews. PNG, GIF stills and alpha-bearing images use lossless PNG. The encoder reduces the size further if necessary to meet the 5 MiB serving limit. Highly compressed inputs can grow on conversion. The service keeps no raw upload for later recovery.
+- JPEG and opaque WebP photos use JPEG quality 0.85 for full images and 0.78 for previews. PNG, GIF stills and alpha-bearing images use lossless PNG. The encoder reduces the size further if necessary to meet the 20 MiB serving limit. Highly compressed inputs can grow on conversion. The service keeps no raw upload for later recovery.
 - Animated GIF and WebP retain compressed frame data, timing, disposal and loop behavior at their original dimensions. The server strips non-rendering extension blocks and metadata chunks, and generates a static preview from the first decoded frame. Animated PNG and animated WebP requiring EXIF rotation are rejected with HTTP 400. These codecs cannot reproduce that motion correctly after conversion. No external executable is required.
 
 ## Storage and rollout

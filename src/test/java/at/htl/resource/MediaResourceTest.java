@@ -6,7 +6,9 @@ import at.htl.location.Location;
 import at.htl.media.Media;
 import at.htl.party.Party;
 import at.htl.user.User;
+import at.htl.media.ImageFocusService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
@@ -202,6 +204,18 @@ public class MediaResourceTest extends TestBase {
             .then()
             .statusCode(401);
         assertEquals(0, mediaCount(publicPartyId));
+    }
+
+    @Test
+    @TestSecurity(user = "attendee-sub")
+    void coverPreviewReportsFailedAnalysisInsteadOfCenter() {
+        var failing = org.mockito.Mockito.mock(ImageFocusService.class);
+        org.mockito.Mockito.when(failing.suggest(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyDouble()))
+                .thenReturn(java.util.Optional.empty());
+        QuarkusMock.installMockForType(failing, ImageFocusService.class);
+        given().multiPart("cover", "photo.png", PNG, "image/png")
+            .when().post("/api/parties/cover-focus")
+            .then().statusCode(503).body("error", notNullValue()).body("x", nullValue());
     }
 
     @Test

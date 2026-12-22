@@ -76,7 +76,7 @@ Store ordinary text and serialize ordinary JSON through Jackson. Render browser 
 
 - Bind all SQL/JPQL values as parameters; only server-owned fragments may choose identifiers/order clauses. No raw SQL without security review in the pull request.
 - The CI regression tests cover SQL-looking input and cross-user access. There is no separate `java-sql-inspector` step.
-- Validate actual raster contents and dimensions, not client filenames/MIME types. Use generated paths and storage containment. Each upload is limited to 5 MiB; aggregate multipart is 8 MiB. JSON input is limited to 256 KiB with nesting depth 32.
+- Validate actual raster contents and dimensions, not client filenames/MIME types. Use generated paths and storage containment. Each upload is limited to 20 MiB (`ImageType.MAX_FILE_SIZE`); aggregate multipart is 22 MiB (`quarkus.http.limits.max-body-size` and the ingress `proxy-body-size`). JSON input is limited to 256 KiB with nesting depth 32.
 - Invalid requests must not produce partial state or notifications. Return safe JSON errors without rejected values or internal exception details.
 
 Run `mvn clean test`, the Node tests, and the local Playwright security checks described in `docs/security-hardening.md` before merging security changes.

@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.FloatBuffer;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Optional;
 
 @ApplicationScoped
 public class ImageFocusService {
@@ -31,8 +32,17 @@ public class ImageFocusService {
         return analyze(path, 16.0 / 9);
     }
 
-    public synchronized ImageFocus analyze(Path path, double frameAspect) {
-        if (unavailable) return ImageFocus.CENTER;
+    /** Stored photos fall back to the center when the analysis fails. */
+    public ImageFocus analyze(Path path, double frameAspect) {
+        return suggest(path, frameAspect).orElse(ImageFocus.CENTER);
+    }
+
+    /**
+     * Empty when the image cannot be decoded or the models cannot run. Callers that show the
+     * result as an automatic suggestion must not present a technical failure as a centered subject.
+     */
+    public synchronized Optional<ImageFocus> suggest(Path path, double frameAspect) {
+        if (unavailable) return Optional.empty();
         try {
             var env = OrtEnvironment.getEnvironment();
             if (session == null) {
@@ -44,7 +54,7 @@ public class ImageFocusService {
                 }
             }
             BufferedImage image = ImageIO.read(path.toFile());
-            if (image == null) return ImageFocus.CENTER;
+            if (image == null) return Optional.empty();
             int rotation = orientation(path);
             double ratio = (double) image.getWidth() / image.getHeight();
             double aspect = (rotation >= 5 && rotation <= 8 ? 1 / ratio : ratio) / frameAspect;
@@ -53,7 +63,7 @@ public class ImageFocusService {
                 try {
                     if (faces == null) faces = new FaceFocus(env);
                     ImageFocus group = faces.detect(env, upright, aspect * frameAspect, frameAspect);
-                    if (group != null) return group;
+                    if (group != null) return Optional.of(group);
                 } catch (Exception e) {
                     faceUnavailable = faces == null;
                     LOG.warn("Face detection failed, using saliency", e);
@@ -61,12 +71,12 @@ public class ImageFocusService {
             }
             try (var tensor = OnnxTensor.createTensor(env, pixels(upright), new long[]{1, 3, SIZE, SIZE});
                  var result = session.run(Map.of(session.getInputNames().iterator().next(), tensor))) {
-                return centroid(((OnnxTensor) result.get(0)).getFloatBuffer(), SIZE, aspect);
+                return Optional.of(centroid(((OnnxTensor) result.get(0)).getFloatBuffer(), SIZE, aspect));
             }
         } catch (Exception | LinkageError e) {
             unavailable = session == null;
-            LOG.warn("Image focus unavailable, using center", e);
-            return ImageFocus.CENTER;
+            LOG.warn("Image focus unavailable", e);
+            return Optional.empty();
         }
     }
 

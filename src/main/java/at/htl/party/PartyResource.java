@@ -325,7 +325,11 @@ public class PartyResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "Choose a valid image up to 20 MiB.")).build();
         }
-        return Response.ok(imageFocus.analyze(cover.uploadedFile()))
+        // 503 instead of a centered 200, so the editor reports a failed analysis as unavailable.
+        return imageFocus.suggest(cover.uploadedFile(), 16.0 / 9)
+                .map(Response::ok)
+                .orElseGet(() -> Response.status(Response.Status.SERVICE_UNAVAILABLE)
+                        .entity(Map.of("error", "Automatic framing is unavailable.")))
                 .header("Cache-Control", "no-store").build();
     }
 

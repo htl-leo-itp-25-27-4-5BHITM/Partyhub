@@ -144,11 +144,11 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
       assert.equal((await api.get(base+'/api/parties?'+new URLSearchParams({user_latitude:'48.3',user_longitude:'14.3',distance:'10'}),{headers})).status(),200);
       const large=await api.put(base+`/api/users/${me.id}`,{headers,data:{biography:'x'.repeat(262144)}});assert.equal(large.status(),413);
       const nested=await api.put(base+`/api/users/${me.id}`,{headers:{...headers,'Content-Type':'application/json'},data:'{"unknown":'+'['.repeat(40)+'0'+']'.repeat(40)+'}'});assert.equal(nested.status(),400);
-      const oversized=await api.post(base+`/api/users/${me.id}/upload-profile-picture`,{headers,multipart:{file:{name:'huge.png',mimeType:'image/png',buffer:Buffer.alloc(8*1024*1024+1)}}});assert.equal(oversized.status(),413);
+      const oversized=await api.post(base+`/api/users/${me.id}/upload-profile-picture`,{headers,multipart:{file:{name:'huge.png',mimeType:'image/png',buffer:Buffer.alloc(22*1024*1024+1)}}});assert.equal(oversized.status(),413);
     });
     await check('Uploads reject spoofed images and oversized files', async () => {
       const endpoint=base+`/api/users/${me.id}/upload-profile-picture`;
-      for(const buffer of [Buffer.from([137,80,78,71,13,10,26,10]),Buffer.from('<svg onload=alert(1)>'),Buffer.alloc(5*1024*1024+1)]){
+      for(const buffer of [Buffer.from([137,80,78,71,13,10,26,10]),Buffer.from('<svg onload=alert(1)>'),Buffer.alloc(20*1024*1024+1)]){
         const res=await api.post(endpoint,{headers,multipart:{file:{name:'fake.png',mimeType:'image/png',buffer}}});assert.equal(res.status(),400);
       }
       const png=fs.readFileSync(path.join(__dirname,'../../src/test/resources/validation/valid.png'));
