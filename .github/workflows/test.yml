@@ -111,6 +111,10 @@ jobs:
           npm ci --prefix scripts/browser
           npx --prefix scripts/browser playwright install --with-deps chromium
 
+      # Both scripts mock every request, so they need no backend or Keycloak.
+      - name: Cover editor and profile cover browser tests
+        run: npm --prefix scripts/browser run test:image-editor
+
       - name: Link the local email-change fixture through Keycloak
         run: node scripts/browser/authorization.cjs --email-fixture
 
