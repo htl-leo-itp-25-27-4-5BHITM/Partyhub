@@ -302,7 +302,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
   ],
   "catalogs": {
     "en": {
-      "version": "8139b62952",
+      "version": "5f6fee269b",
       "namespaces": [
         "addParty",
         "admin",
@@ -320,7 +320,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "de": {
-      "version": "bc2778a889",
+      "version": "3588070381",
       "namespaces": [
         "addParty",
         "admin",
@@ -338,7 +338,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "fr": {
-      "version": "5c69120582",
+      "version": "0753326447",
       "namespaces": [
         "addParty",
         "admin",
@@ -356,7 +356,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "es": {
-      "version": "e9aaeb8d2e",
+      "version": "86f034977b",
       "namespaces": [
         "addParty",
         "admin",
@@ -374,7 +374,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "it": {
-      "version": "507b91b141",
+      "version": "804beec7fb",
       "namespaces": [
         "addParty",
         "admin",
@@ -392,7 +392,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "pt-PT": {
-      "version": "44cf07b386",
+      "version": "1451814143",
       "namespaces": [
         "addParty",
         "admin",
@@ -410,7 +410,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "sl": {
-      "version": "9e0652aea7",
+      "version": "d1e32858de",
       "namespaces": [
         "addParty",
         "admin",
@@ -428,7 +428,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "ro": {
-      "version": "eb36f07330",
+      "version": "b18389c1db",
       "namespaces": [
         "addParty",
         "admin",
@@ -446,7 +446,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "tr": {
-      "version": "ea94a7bd65",
+      "version": "ad1542ff9b",
       "namespaces": [
         "addParty",
         "admin",
@@ -464,7 +464,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "ru": {
-      "version": "59a51a3a11",
+      "version": "8de21cbd2d",
       "namespaces": [
         "addParty",
         "admin",
@@ -482,7 +482,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "ar": {
-      "version": "d591135d37",
+      "version": "970f766cdd",
       "namespaces": [
         "addParty",
         "admin",
@@ -500,7 +500,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "zh-Hans": {
-      "version": "ee90ae3ff0",
+      "version": "0d5e81dbc8",
       "namespaces": [
         "addParty",
         "admin",
@@ -518,7 +518,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "ja": {
-      "version": "df4d698082",
+      "version": "ee9bd25ed8",
       "namespaces": [
         "addParty",
         "admin",
@@ -536,7 +536,7 @@ window.PARTYHUB_LOCALE_REGISTRY = Object.freeze({
       ]
     },
     "hi": {
-      "version": "326529101c",
+      "version": "ea525d0f56",
       "namespaces": [
         "addParty",
         "admin",

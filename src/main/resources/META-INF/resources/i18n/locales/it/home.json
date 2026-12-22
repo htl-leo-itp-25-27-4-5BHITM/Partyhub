@@ -40,15 +40,6 @@
       "yourLocation": "La tua posizione",
       "zoomIn": "Ingrandisci",
       "zoomOut": "Riduci"
-    },
-    "placeholder": {
-      "pageTitle": "Home",
-      "welcomeToPartyhub": "Benvenuto su PartyHub",
-      "myLeafletMap": "La mia mappa Leaflet",
-      "note": "Benvenuto: questa è la home provvisoria.",
-      "startingPoint": "Punto di partenza",
-      "latitude": "Lat: {{value}}",
-      "longitude": "Lng: {{value}}"
     }
   }
 }

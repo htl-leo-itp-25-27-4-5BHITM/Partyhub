@@ -1405,15 +1405,21 @@ body.bg-light.profile-page .app-shell > .container {
 
 :is(#partiesContainer, #favoritesContainer) .party-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
 
+/* The title takes its own row, so the action buttons never squeeze it into one-word lines. */
 :is(#partiesContainer, #favoritesContainer) .party-name {
-  flex: 1;
+  flex: 1 1 100%;
   min-inline-size: 0;
   line-height: 1.25;
+}
+
+:is(#partiesContainer, #favoritesContainer) .party-header > .party-actions {
+  margin-inline-start: auto;
 }
 
 :is(#partiesContainer, #favoritesContainer) .party-open-link {
@@ -1422,7 +1428,9 @@ body.bg-light.profile-page .app-shell > .container {
   -webkit-line-clamp: 2;
   block-size: 2.5em;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  /* Break inside a word only when it is longer than the whole line. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 /* Party/post action buttons (edit, delete, details) */
@@ -1670,8 +1678,13 @@ body.bg-light.profile-page .app-shell > .container {
     padding-block: 6px;
   }
 
+  /* Header, tabs and grid share one width, so a wide screen gets more columns
+     without stretching the tab bar across the whole display. */
   #profileContainer {
     gap: 10px;
+    inline-size: 100%;
+    max-inline-size: 1240px;
+    margin-inline: auto;
   }
 
   .profile-summary {
@@ -1680,7 +1693,7 @@ body.bg-light.profile-page .app-shell > .container {
     align-items: center;
     gap: 4px 18px;
     padding-block: 10px;
-    max-inline-size: 840px;
+    max-inline-size: none;
   }
 
   #profilePicture,
@@ -1715,7 +1728,7 @@ body.bg-light.profile-page .app-shell > .container {
   }
 
   :is(#partiesContainer, #favoritesContainer) {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 10px;
     margin-block-start: 4px;
   }
