@@ -64,3 +64,23 @@ node scripts/browser/google-sign-in.cjs
 ```
 
 Set `PARTYHUB_TEST_KEYCLOAK_URL` if Keycloak is on an alternate local port, and configure the app's `KEYCLOAK_ISSUER` to match. The test intercepts the built-in Google's outbound authorization redirect, then uses a local, signed OIDC stub to exercise Keycloak's broker flow and PartyHub's real web session and API. A real Google OAuth round trip remains an operator smoke test.
+
+## Account settings and email ownership
+
+PartyHub reads the account owner's federated identities and credential types with the existing backend service account. Only three booleans leave the server via `GET /api/me/email-change/capabilities`. Email requests, resends and link confirmations each recheck the stored subject, including confirmations opened while signed out.
+
+| Keycloak links and credentials | Email management | Password action |
+| --- | --- | --- |
+| Local password, no linked account | Confirmed PartyHub change | Available |
+| Local password and a later `google` login link | Confirmed PartyHub change | Available |
+| `google-register`, with or without a subsequent `google` link | Google, read-only in PartyHub | Available only if a separate local password exists |
+| No local password and no registration link | Read-only until identity is resolved | Hidden |
+| Unknown provider or failed lookup | No change, resend or confirmation | Hidden |
+
+Canceling a pending change remains possible even during an identity lookup outage. Returning from reauthentication as another account discards the saved address. The Google sign-in broker uses import mode. Changes made to the Google address outside PartyHub may require an administrator to reconcile the address.
+
+### Rollout
+
+Build and deploy the updated Keycloak image before applying the profile configuration. On existing Google-enabled realms, run `scripts/keycloak-configure-google-flow.sh --cluster` once after deployment, or use `--local` for a disposable local stack. The script preserves existing profile validators and adds `partyhub-confirmed-email` to the email attribute. The validator rejects direct edits to existing addresses in the Account Console, Account REST API and self-service profile actions. Registration and the authorized admin API remain available. Before reverting to an older image, remove this validator from the email attribute in the realm user profile configuration.
+
+Run `node scripts/browser/account-capabilities.cjs` for isolated UI checks. The local broker regression above also verifies direct Account API writes are rejected for Google registrations and linked password users. Before running `api/email-change.http` on a fresh development database, run `node scripts/browser/authorization.cjs --email-fixture` to link the seeded account through its verified Keycloak login.

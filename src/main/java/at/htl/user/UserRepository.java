@@ -149,7 +149,7 @@ public class UserRepository {
         }
         user.setDisplayName(createUserDto.displayName());
         user.setDistinctName(createUserDto.distinctName());
-        user.setEmail(createUserDto.email());
+        // E-mail is managed by the confirmed change flow.
         user.setPhoneNumber(createUserDto.phoneNumber());
         user.setBiography(createUserDto.biography());
         User merged = em.merge(user);

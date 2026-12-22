@@ -5,17 +5,22 @@
       "hint": "Review what will be removed",
       "blocked": "You’re still hosting parties",
       "manage": "Cancel these parties or wait until they end before deleting your account.",
-      "intro": "This permanently removes your PartyHub profile, connections, invitations, calendar subscription and uploaded photos.",
-      "past": "Your past parties and their galleries will also be deleted, including photos uploaded by guests.",
+      "intro": "Your profile and connections",
+      "past": "Your uploads, past parties and their galleries, including guest photos",
       "keep": "Keep my account",
-      "note": "Your Google account stays intact. Moderation records may remain.",
-      "next": "Continue to sign in",
+      "note": "Moderation records may remain.",
+      "next": "Verify identity",
       "confirm": "Permanently delete account",
       "warning": "This cannot be undone. Delete this PartyHub account and its past parties?",
       "failed": "Couldn’t verify the account status. Reload to try again.",
       "pending": "Deletion requested. You’re signed out. We’re finishing the cleanup.",
       "changed": "Your account changed or the confirmation expired. Start again.",
-      "home": "Return home"
+      "home": "Return home",
+      "removed": "What you’ll permanently lose",
+      "calendar": "Invitations and your calendar subscription",
+      "google": "Your Google account stays intact.",
+      "step": "Sign in again so only you can delete your account. Then confirm deletion.",
+      "googleStep": "We’ll verify your identity with Google so only you can delete your account. Then confirm deletion."
     },
     "overview": {
       "languageRegion": "Language",
@@ -180,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "By e-mail",
-          "hint": "Including the weekly party digest"
+          "hint": "Get the notifications you choose by e-mail"
         },
         "partyInvites": {
           "title": "Party invitations",
@@ -192,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Party updates",
-          "hint": "Changes to parties you go to, and the weekly digest"
+          "hint": "Changes to parties you go to"
         },
         "partyCancellations": {
           "title": "Cancelled parties",
@@ -205,6 +210,10 @@
         "unfollows": {
           "title": "Unfollows",
           "hint": "When someone stops following you"
+        },
+        "recommendedParties": {
+          "title": "Recommended parties",
+          "hint": "Get a Thursday e-mail when we find parties that match your interests"
         }
       }
     },
@@ -306,6 +315,9 @@
       "title": "{{name}} on PartyHub"
     },
     "common": {
+      "googleEmail": "Google manages this email address.",
+      "noPassword": "This account has no PartyHub password.",
+      "readOnly": "Account changes are unavailable.",
       "saveFailed": "Could not save. Please try again.",
       "noEmail": "No e-mail address"
     },

@@ -35,8 +35,11 @@ final class ICalendar {
             if (event.address() != null && !event.address().isBlank()) {
                 line(calendar, "LOCATION:" + escape(event.address()));
             }
-            line(calendar, "URL:" + webUrl.resolve("/advancedPartyInfos/advancedPartyInfos.html?id=" + event.id())
-                    .toASCIIString());
+            String partyUrl = webUrl.resolve("/advancedPartyInfos/advancedPartyInfos.html?id=" + event.id())
+                    .toASCIIString();
+            line(calendar, "URL:" + partyUrl);
+            // Some subscription clients only expose the event notes.
+            line(calendar, "DESCRIPTION:" + escape(partyUrl));
             line(calendar, "END:VEVENT");
         }
         line(calendar, "END:VCALENDAR");

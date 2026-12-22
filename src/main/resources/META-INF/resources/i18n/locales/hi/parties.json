@@ -28,7 +28,16 @@
       "todayAt": "आज, {{time}}",
       "tomorrowAt": "कल, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "ड्राफ़्ट ({{count}})"
+      "draftsCount": "ड्राफ़्ट ({{count}})",
+      "forYou": "आपके लिए",
+      "reasons": {
+        "friends": "दोस्त जा रहे हैं",
+        "theme": "आपकी पसंद की थीम",
+        "nearby": "आपके आस-पास",
+        "host": "आपके परिचित मेज़बान",
+        "popular": "लोकप्रिय पार्टी",
+        "discover": "कुछ नया आज़माएँ"
+      }
     }
   }
 }

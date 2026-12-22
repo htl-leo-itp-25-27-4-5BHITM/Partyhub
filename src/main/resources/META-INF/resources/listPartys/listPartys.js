@@ -1,3 +1,5 @@
+let languageFilter;
+let loadVersion = 0;
 const partyListState = {
     parties: [],
     invitations: [],
@@ -23,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     window.partyhubI18n.onChange(() => {
         if (partyListState.parties.length) renderParties();
     });
+    languageFilter = window.partyLanguages.setupFilter(loadAllParties);
     initFilterControls();
     prepareCreateButton();
     await loadAllParties();
@@ -60,24 +63,53 @@ function initFilterControls() {
     if (filterSelect) {
         filterSelect.addEventListener('change', () => {
             partyListState.filter = filterSelect.value || 'all';
+            const previousUrl = partyListUrl();
+            languageFilter.setEnabled(!personalView());
+            updateRecommendedOption();
+            if (previousUrl !== partyListUrl()) return loadAllParties();
             renderParties();
         });
     }
 
     if (sortSelect) {
         sortSelect.addEventListener('change', () => {
+            const previousUrl = partyListUrl();
             partyListState.sort = sortSelect.value;
+            if (previousUrl !== partyListUrl()) return loadAllParties();
             renderParties();
         });
     }
 }
 
+function personalView() {
+    return ['invited', 'hosted'].includes(partyListState.filter);
+}
+
+function updateRecommendedOption() {
+    const option = document.getElementById('recommendedSort');
+    const available = !!window.authService?.isLoggedIn?.() && !personalView();
+    option.hidden = option.disabled = !available;
+    if (!available && partyListState.sort === 'recommended') {
+        document.getElementById('partySort').value = partyListState.sort = 'soonest';
+    }
+}
+
+function partyListUrl() {
+    return partyListState.sort === 'recommended'
+        ? languageFilter.url('/api/parties/recommended')
+        : languageFilter.url();
+}
+
 async function loadAllParties() {
+    const version = ++loadVersion;
     const container = document.getElementById('partiesContainer');
 
     try {
         await window.authService?.init?.({ requireLogin: false });
-        partyListState.currentUserId = await resolveCurrentUserId();
+        const currentUserId = await resolveCurrentUserId();
+        if (version !== loadVersion) return;
+        partyListState.currentUserId = currentUserId;
+        updateRecommendedOption();
         refreshDraftCount();
 
         const [parties, invitations] = await Promise.all([
@@ -85,11 +117,14 @@ async function loadAllParties() {
             fetchReceivedInvites()
         ]);
 
+        if (version !== loadVersion) return;
         partyListState.parties = parties;
         partyListState.invitations = invitations;
         updateFilterAvailability();
         renderParties();
     } catch (error) {
+        if (version !== loadVersion) return;
+        partyListState.parties = [];
         console.error('Error loading parties:', error);
         if (container) {
             showListMessage(container, 'parties.list.loadFailed');
@@ -116,8 +151,8 @@ async function resolveCurrentUserId() {
 }
 
 async function fetchParties() {
-    const response = await (window.authService?.apiCall || fetch)('/api/parties', {
-        authRequired: false,
+    const response = await (window.authService?.apiCall || fetch)(partyListUrl(), {
+        authRequired: partyListState.sort === 'recommended',
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache' }
     });
@@ -198,10 +233,10 @@ function renderParties() {
 function getVisibleParties() {
     const invitedPartyIds = getInvitedPartyIds();
 
-    return [...partyListState.parties]
+    const visible = partyListState.parties
         .filter((party) => matchesFilter(party, invitedPartyIds))
-        .filter((party) => matchesSearch(party))
-        .sort(compareParties);
+        .filter((party) => matchesSearch(party));
+    return partyListState.sort === 'recommended' ? visible : visible.sort(compareParties);
 }
 
 function getInvitedPartyIds() {
@@ -341,6 +376,15 @@ function createPartyCard(party) {
             </div>
         </div>
     `;
+
+    const reason = party.recommendationReason;
+    if (partyListState.sort === 'recommended' &&
+        ['friends', 'theme', 'nearby', 'host', 'popular', 'discover'].includes(reason)) {
+        const caption = document.createElement('div');
+        caption.className = 'recommendation-reason';
+        caption.textContent = t(`parties.list.reasons.${reason}`);
+        card.querySelector('.party-meta').appendChild(caption);
+    }
 
     card.querySelector(".party-name-list").title = title;
     card.querySelector(".party-location span").title = location;

@@ -38,7 +38,7 @@ public class MyNotificationSettingsResource {
     public NotificationSettingsDto update(
             @Valid @NotNull(message = "Notification settings are required") NotificationSettingsDto dto) {
         User user = currentUserResolver.requireCurrentUser();
-        UserNotificationSettings settings = repository.findByUserId(user.getId()).orElseGet(() -> {
+        UserNotificationSettings settings = repository.findForUpdate(user.getId()).orElseGet(() -> {
             UserNotificationSettings created = new UserNotificationSettings(user);
             repository.persist(created);
             return created;

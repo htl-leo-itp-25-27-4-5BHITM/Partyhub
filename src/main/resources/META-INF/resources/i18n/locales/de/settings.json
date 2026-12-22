@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "Per E-Mail",
-          "hint": "Inklusive der wöchentlichen Party-Übersicht"
+          "hint": "Erhalte deine ausgewählten Benachrichtigungen per E-Mail"
         },
         "partyInvites": {
           "title": "Partyeinladungen",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "Party-Updates",
-          "hint": "Änderungen an Partys, zu denen du gehst, und die wöchentliche Übersicht"
+          "hint": "Änderungen an Partys, zu denen du gehst"
         },
         "partyCancellations": {
           "title": "Abgesagte Partys",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "Entfolgt",
           "hint": "Wenn dir jemand nicht mehr folgt"
+        },
+        "recommendedParties": {
+          "title": "Empfohlene Partys",
+          "hint": "Erhalte donnerstags eine E-Mail, wenn wir passende Partys für dich finden"
         }
       }
     },
@@ -289,6 +293,9 @@
       "title": "{{name}} auf PartyHub"
     },
     "common": {
+      "googleEmail": "Google verwaltet diese E-Mail-Adresse.",
+      "noPassword": "Dieses Konto hat kein PartyHub-Passwort.",
+      "readOnly": "Kontoänderungen sind nicht verfügbar.",
       "saveFailed": "Speichern fehlgeschlagen. Bitte versuch es noch einmal.",
       "noEmail": "Keine E-Mail-Adresse"
     },
@@ -310,17 +317,22 @@
       "hint": "Prüf, was entfernt wird",
       "blocked": "Du veranstaltest noch Partys",
       "manage": "Sag diese Partys ab oder warte, bis sie vorbei sind, bevor du dein Konto löschst.",
-      "intro": "Damit werden dein PartyHub-Profil, deine Verbindungen, Einladungen, dein Kalender-Abo und deine hochgeladenen Fotos dauerhaft entfernt.",
-      "past": "Auch deine vergangenen Partys und ihre Galerien werden gelöscht, einschließlich der Fotos, die Gäste hochgeladen haben.",
+      "intro": "Dein Profil und deine Kontakte",
+      "past": "Deine Uploads und vergangenen Partys samt Galerien und Gästefotos",
       "keep": "Konto behalten",
-      "note": "Dein Google-Konto bleibt bestehen. Moderationseinträge können erhalten bleiben.",
-      "next": "Weiter zur Anmeldung",
+      "note": "Moderationseinträge können erhalten bleiben.",
+      "next": "Identität bestätigen",
       "confirm": "Konto dauerhaft löschen",
       "warning": "Das kann nicht rückgängig gemacht werden. Dieses PartyHub-Konto und seine vergangenen Partys löschen?",
       "failed": "Der Kontostatus konnte nicht geprüft werden. Lade die Seite neu, um es noch einmal zu versuchen.",
       "pending": "Löschung angefordert. Du bist abgemeldet. Wir schließen die Bereinigung gerade ab.",
       "changed": "Dein Konto hat sich geändert oder die Bestätigung ist abgelaufen. Fang noch einmal an.",
-      "home": "Zur Startseite"
+      "home": "Zur Startseite",
+      "removed": "Das wird dauerhaft gelöscht",
+      "calendar": "Einladungen und dein Kalender-Abo",
+      "google": "Dein Google-Konto bleibt bestehen.",
+      "step": "Zu deinem Schutz prüfen wir per Anmeldung, ob du es bist. Danach bestätigst du die Löschung.",
+      "googleStep": "Damit nur du dein Konto löschen kannst, prüfen wir über Google, ob du es bist. Danach bestätigst du die Löschung."
     },
     "support": {
       "pageTitle": "Hilfe & Support - PartyHub",

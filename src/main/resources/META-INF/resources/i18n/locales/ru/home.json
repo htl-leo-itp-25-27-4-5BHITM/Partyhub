@@ -45,15 +45,6 @@
       "yourLocation": "Твоё местоположение",
       "zoomIn": "Приблизить",
       "zoomOut": "Отдалить"
-    },
-    "placeholder": {
-      "pageTitle": "Главная",
-      "welcomeToPartyhub": "Добро пожаловать в PartyHub",
-      "myLeafletMap": "Моя карта Leaflet",
-      "note": "Добро пожаловать! Это заглушка главной страницы.",
-      "startingPoint": "Начальная точка",
-      "latitude": "Шир.: {{value}}",
-      "longitude": "Долг.: {{value}}"
     }
   }
 }

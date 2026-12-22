@@ -5,17 +5,22 @@
       "hint": "Preglej, kaj bo odstranjeno",
       "blocked": "Še vedno organiziraš zabave",
       "manage": "Preden izbrišeš račun, te zabave odpovej ali počakaj, da se končajo.",
-      "intro": "S tem trajno odstraniš svoj profil PartyHub, povezave, povabila, naročnino na koledar in naložene fotografije.",
-      "past": "Izbrisane bodo tudi tvoje pretekle zabave in njihove galerije, vključno s fotografijami, ki so jih naložili gostje.",
+      "intro": "Tvoj profil in povezave",
+      "past": "Tvoje fotografije, pretekle zabave in njihove galerije s fotografijami gostov",
       "keep": "Obdrži moj račun",
-      "note": "Tvoj Google račun ostane nedotaknjen. Zapisi moderacije lahko ostanejo.",
-      "next": "Nadaljuj na prijavo",
+      "note": "Zapisi moderiranja se lahko ohranijo.",
+      "next": "Potrdi identiteto",
       "confirm": "Trajno izbriši račun",
       "warning": "Tega ni mogoče razveljaviti. Izbrišeš ta račun PartyHub in njegove pretekle zabave?",
       "failed": "Stanja računa ni bilo mogoče preveriti. Za nov poskus znova naloži stran.",
       "pending": "Izbris je zahtevan. Odjava je izvedena. Zaključujemo čiščenje.",
       "changed": "Tvoj račun se je spremenil ali pa je potrditev potekla. Začni znova.",
-      "home": "Na domačo stran"
+      "home": "Na domačo stran",
+      "removed": "Trajno bodo izbrisani",
+      "calendar": "Vabila in naročnina na koledar",
+      "google": "Tvoj račun Google ostane.",
+      "step": "Zaradi varnosti se znova prijavi in nato potrdi izbris.",
+      "googleStep": "Zaradi varnosti potrdi svojo identiteto prek Googla in nato potrdi izbris."
     },
     "overview": {
       "languageRegion": "Jezik",
@@ -180,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "Po e-pošti",
-          "hint": "Vključno s tedenskim povzetkom zabav"
+          "hint": "Prejemaj izbrana obvestila po e-pošti"
         },
         "partyInvites": {
           "title": "Povabila na zabave",
@@ -192,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Posodobitve zabav",
-          "hint": "Spremembe zabav, ki se jih udeležiš, in tedenski povzetek"
+          "hint": "Spremembe zabav, ki se jih udeležiš"
         },
         "partyCancellations": {
           "title": "Odpovedane zabave",
@@ -205,6 +210,10 @@
         "unfollows": {
           "title": "Prenehanja sledenja",
           "hint": "Ko ti nekdo preneha slediti"
+        },
+        "recommendedParties": {
+          "title": "Priporočene zabave",
+          "hint": "Ob četrtkih prejmi e-pošto, če najdemo zabave, ki bi te utegnile zanimati"
         }
       }
     },
@@ -310,6 +319,9 @@
       "title": "{{name}} na PartyHubu"
     },
     "common": {
+      "googleEmail": "Ta e-poštni naslov upravlja Google.",
+      "noPassword": "Ta račun nima gesla za PartyHub.",
+      "readOnly": "Spremembe računa niso na voljo.",
       "saveFailed": "Shranjevanje ni uspelo. Poskusi znova.",
       "noEmail": "Ni e-poštnega naslova"
     },

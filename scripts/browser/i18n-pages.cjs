@@ -119,7 +119,7 @@ const DATA = [
     '/addParty/addParty.html', `/addParty/addParty.html?partyId=${partyId}`, '/partyDrafts/partyDrafts.html',
     '/profile/profile.html', '/followerList/followerList.html', '/editProfile/editProfile.html',
     `/gallery/gallery.html?id=${partyId}`, '/notifications/notifications.html', '/dashboard/dashboard.html',
-    '/admin/admin.html', '/homepage/homepage.html', '/suspended/suspended.html', '/auth/callback.html',
+    '/admin/admin.html', '/suspended/suspended.html', '/auth/callback.html',
     '/register_login/login/login.html', '/register_login/register/register.html', '/register_login/start.html',
     '/register_login/logout.html', '/register_login/qr-login.html', '/register_login/email-verified.html',
     '/settings/index.html', '/settings/language.html', '/settings/appearance.html', '/settings/blocked.html',

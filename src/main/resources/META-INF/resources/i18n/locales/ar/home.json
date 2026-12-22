@@ -55,15 +55,6 @@
       "yourLocation": "موقعك",
       "zoomIn": "تكبير",
       "zoomOut": "تصغير"
-    },
-    "placeholder": {
-      "pageTitle": "الصفحة الرئيسية",
-      "welcomeToPartyhub": "مرحبًا بك في PartyHub",
-      "myLeafletMap": "خريطة Leaflet الخاصة بي",
-      "note": "مرحبًا — هذه صفحة رئيسية مؤقتة.",
-      "startingPoint": "نقطة البداية",
-      "latitude": "خط العرض: {{value}}",
-      "longitude": "خط الطول: {{value}}"
     }
   }
 }

@@ -6,7 +6,7 @@ public enum NotificationCategory {
     PARTY_INVITES,
     /** Accepts, declines, joins, leaves and bring-along pledges reported to the host. */
     INVITATION_RESPONSES,
-    /** Party changes and the weekly digest. */
+    /** Changes to parties the recipient attends. */
     PARTY_UPDATES,
     PARTY_CANCELLATIONS,
     /** Follow requests, accepted requests and new followers. */

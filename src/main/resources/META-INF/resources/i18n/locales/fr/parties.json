@@ -28,7 +28,16 @@
       "todayAt": "Aujourd’hui, {{time}}",
       "tomorrowAt": "Demain, {{time}}",
       "dateAt": "{{day}} {{date}}, {{time}}",
-      "draftsCount": "Brouillons ({{count}})"
+      "draftsCount": "Brouillons ({{count}})",
+      "forYou": "Pour vous",
+      "reasons": {
+        "friends": "Vos amis y vont",
+        "theme": "Un thème qui vous plaît",
+        "nearby": "Près de chez vous",
+        "host": "Vous connaissez l’hôte",
+        "popular": "Soirée populaire",
+        "discover": "Découvrez quelque chose de nouveau"
+      }
     }
   }
 }

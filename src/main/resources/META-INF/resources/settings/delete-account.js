@@ -18,6 +18,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let reauthenticateGoogle = false;
   function review({ handle, blockers, google }) {
     reauthenticateGoogle = google;
+    byId("google-note").hidden = !google;
+    window.partyhubI18n.bind(byId("step"), google ? "settings.deletion.googleStep" : "settings.deletion.step");
     byId("handle").textContent = "@" + (handle || user.username);
     byId("blocked").hidden = !blockers.length;
     byId("effects").hidden = button.hidden = blockers.length > 0;
@@ -38,7 +40,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.settings.setBusy(button, true);
     sessionStorage.setItem(marker, String(user.id));
     try {
-      await window.authService.login({ redirectTo: "/settings/delete-account.html?confirm=1", prompt: "login", maxAge: 0, reauthenticateGoogle });
+      // Keycloak forwards prompt to Google, which supports the account chooser.
+      await window.authService.login({
+        redirectTo: "/settings/delete-account.html?confirm=1",
+        prompt: reauthenticateGoogle ? "select_account" : "login",
+        maxAge: 0,
+        reauthenticateGoogle
+      });
     } catch {
       sessionStorage.removeItem(marker);
       window.settings.setBusy(button, false);

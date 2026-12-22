@@ -137,13 +137,28 @@ async function loadPartyDetails(partyId) {
       headers: { "Cache-Control": "no-cache" },
     });
 
+    if (response.status === 404) {
+      // Private and missing parties deliberately have the same anonymous response.
+      document.querySelector(".party-card").classList.add("unavailable");
+      const title = document.querySelector(".party-title");
+      if (window.authService && !window.authService.isLoggedIn()) {
+        bindText(title, "party.details.pageTitle");
+        const login = document.getElementById("party-login");
+        login.hidden = false;
+        login.querySelector("button").addEventListener("click", () =>
+          window.authService.login({ redirectTo: window.location.pathname + window.location.search }));
+      } else {
+        bindText(title, "party.details.notFound");
+      }
+      return;
+    }
+
     if (!response.ok) {
       throw new Error(`Failed to fetch party details. Status: ${response.status}`);
     }
 
     const party = await response.json();
 
-    console.log("Loaded party details:", party);
 
     currentParty = party;
     // Language changes refresh the labels without restarting a pending image decode.
@@ -217,7 +232,6 @@ async function checkAttendanceStatus(partyId, party = null) {
 
     const status = await response.json();
 
-    console.log("Join Status:", status);
 
     const isAttending =
       status.attending ??
@@ -645,7 +659,6 @@ async function updatePartyDisplay(party) {
   updateMaxAttendees(party);
   await updateMediaCount(party);
 
-  console.log("Party details updated:", party);
 }
 
 function updatePartyTitle(party) {

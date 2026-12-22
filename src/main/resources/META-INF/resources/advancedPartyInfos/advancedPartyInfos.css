@@ -57,6 +57,10 @@ body {
   box-sizing: border-box;
 }
 
+.party-card.unavailable > :not(.card-header, #party-login) {
+  display: none;
+}
+
 .card-header {
   position: relative;
   display: flex;

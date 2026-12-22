@@ -1,10 +1,10 @@
 package at.htl.party;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Max;
+import java.util.List;
 
 public record FilterParams(
     String query,
+    List<String> contentLanguages,
     String theme,
     Integer userAge,
     Boolean free,

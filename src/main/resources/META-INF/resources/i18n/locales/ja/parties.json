@@ -28,7 +28,16 @@
       "todayAt": "今日 {{time}}",
       "tomorrowAt": "明日 {{time}}",
       "dateAt": "{{date}}（{{day}}） {{time}}",
-      "draftsCount": "下書き（{{count}}）"
+      "draftsCount": "下書き（{{count}}）",
+      "forYou": "あなたへのおすすめ",
+      "reasons": {
+        "friends": "友達が参加予定",
+        "theme": "好みに合ったテーマ",
+        "nearby": "近くで開催",
+        "host": "知り合いの主催者",
+        "popular": "人気のパーティー",
+        "discover": "新しい体験におすすめ"
+      }
     }
   }
 }
