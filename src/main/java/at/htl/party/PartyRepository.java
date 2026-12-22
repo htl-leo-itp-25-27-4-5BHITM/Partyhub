@@ -17,7 +17,6 @@ import at.htl.history.AttendanceEventType;
 import at.htl.history.HistoryRecorder;
 import at.htl.location.Location;
 import at.htl.media.ImageFiles;
-import at.htl.location.LocationRepository;
 import at.htl.bringalong.BringAlongChanged;
 import at.htl.bringalong.BringAlongService;
 import at.htl.user.User;
@@ -54,9 +53,6 @@ public class PartyRepository {
 
     @Inject
     at.htl.moderation.SuspensionRepository suspensions;
-
-    @Inject
-    LocationRepository locationRepository;
 
     @Inject
     NotificationRepository notificationRepository;
@@ -260,18 +256,7 @@ public class PartyRepository {
         party.setVisibility(visibility);
         party.setHost_user(host);
 
-        Location location = locationRepository.findByLatitudeAndLongitude(
-                partyCreateDto.latitude(), partyCreateDto.longitude());
-        if (location != null) {
-            party.setLocation(location);
-        } else {
-            Location newLocation = new Location();
-            newLocation.setLatitude(partyCreateDto.latitude());
-            newLocation.setLongitude(partyCreateDto.longitude());
-            newLocation.setAddress(partyCreateDto.location_address());
-            entityManager.persist(newLocation);
-            party.setLocation(newLocation);
-        }
+        party.setLocation(resolveLocation(party.getLocation(), partyCreateDto));
 
         if (!previousLocation.equals(party.getLocation().getId())) {
             locationRepository.removeUnused(List.of(previousLocation));
@@ -855,23 +840,33 @@ public class PartyRepository {
         party.setMax_age(dto.max_age());
         party.setMin_age(dto.min_age());
 
-        Location location = locationRepository.findByLatitudeAndLongitude(dto.latitude(), dto.longitude());
-        if (location != null) {
-            party.setLocation(location);
-        } else {
-            Location newLocation = new Location();
-            newLocation.setLatitude(dto.latitude());
-            newLocation.setLongitude(dto.longitude());
-            newLocation.setAddress(dto.location_address());
-            entityManager.persist(newLocation);
-            party.setLocation(newLocation);
-        }
+        party.setLocation(resolveLocation(null, dto));
 
         party.setTheme(dto.theme());
         party.setVisibility(normalizeVisibility(dto.visibility()));
 
         party.setCreated_at(LocalDateTime.now());
         return party;
+    }
+
+    /**
+     * The location for the submitted coordinates and address. The party's current row is kept when both are
+     * unchanged; otherwise it gets a new row. Existing rows are never modified, because older parties at the same
+     * place may share one, and a changed address must not be dropped or rewrite another party's address.
+     */
+    private Location resolveLocation(Location current, PartyCreateDto dto) {
+        if (current != null
+                && Objects.equals(current.getLatitude(), dto.latitude())
+                && Objects.equals(current.getLongitude(), dto.longitude())
+                && Objects.equals(current.getAddress(), dto.location_address())) {
+            return current;
+        }
+        Location location = new Location();
+        location.setLatitude(dto.latitude());
+        location.setLongitude(dto.longitude());
+        location.setAddress(dto.location_address());
+        entityManager.persist(location);
+        return location;
     }
 
     private String normalizeVisibility(String visibility) {
