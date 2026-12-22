@@ -38,6 +38,20 @@ class ImageFocusServiceTest {
     }
 
     @Test
+    void reportsUndecodableImageAsUnavailableInsteadOfCenter() throws Exception {
+        var service = new ImageFocusService();
+        var file = java.nio.file.Files.createTempFile("focus", ".png");
+        try {
+            java.nio.file.Files.write(file, new byte[]{1, 2, 3});
+            assertTrue(service.suggest(file, 1).isEmpty());
+            assertEquals(ImageFocus.CENTER, service.analyze(file, 1));
+        } finally {
+            java.nio.file.Files.deleteIfExists(file);
+            service.close();
+        }
+    }
+
+    @Test
     void runsBundledModel() throws Exception {
         var service = new ImageFocusService();
         try {
