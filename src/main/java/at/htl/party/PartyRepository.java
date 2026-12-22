@@ -69,6 +69,10 @@ public class PartyRepository {
     @Inject
     at.htl.block.BlockRepository blockRepository;
 
+    // Removes a party's previous address row once nothing uses it (account and party deletion, address edits).
+    @Inject
+    at.htl.location.LocationRepository locationRepository;
+
     private static final DateTimeFormatter PARTY_DTF = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private static final String INVITATION_PENDING = "PENDING";
     private static final String INVITATION_ACCEPTED = "ACCEPTED";
