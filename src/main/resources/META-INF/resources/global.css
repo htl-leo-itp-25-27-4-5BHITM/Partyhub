@@ -231,6 +231,15 @@ a {
 }
 
 /* Gemeinsame Bottom Navigation */
+/* On laptops and desktops the bar stays a centred dock instead of spanning the whole screen. */
+@media (min-width: 1024px) {
+  body .bottom-nav {
+    inset-inline: 0;
+    margin-inline: auto;
+    max-inline-size: 640px;
+  }
+}
+
 .bottom-nav {
   position: fixed;
   inset-inline-start: 12px;
