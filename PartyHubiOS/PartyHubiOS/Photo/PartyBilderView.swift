@@ -10,6 +10,7 @@ struct PartyBilderView: View {
     @State private var istImBearbeitungsModus = false
     @State private var bildZumTeilen: UIImage?
     @State private var zeigeShareSheet = false
+    @State private var speicherFehler: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -85,8 +86,10 @@ struct PartyBilderView: View {
                     .tint(Color("primary dark blue"))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .padding(16)
-                    .onChange(of: selectedItems.count) { _, _ in
-                        speichereBilder()
+                    .onChange(of: selectedItems) { _, auswahl in
+                        guard !auswahl.isEmpty else { return }
+                        selectedItems = []
+                        Task { await speichereBilder(auswahl) }
                     }
                 }
             }
@@ -103,6 +106,14 @@ struct PartyBilderView: View {
             }
         }
         .onAppear { ladeBilderAusOrdner() }
+        .alert("Photos not saved", isPresented: .init(
+            get: { speicherFehler != nil },
+            set: { if !$0 { speicherFehler = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(speicherFehler ?? "")
+        }
     }
 
     func waehleBildAus(url: URL) {
@@ -123,34 +134,50 @@ struct PartyBilderView: View {
         ladeBilderAusOrdner()
     }
 
-    func speichereBilder() {
-        for item in selectedItems {
-            item.loadTransferable(type: Data.self) { result in
-                if case .success(let data) = result,
-                   let imageData = data {
-                    let folder = getPartyFolder()
-                    let fileURL = folder.appendingPathComponent("Bild_\(UUID().uuidString).jpg")
-                    try? imageData.write(to: fileURL)
-                    DispatchQueue.main.async {
-                        ladeBilderAusOrdner()
-                    }
+    /// Saves every picked photo and reports the ones that could not be read or written.
+    @MainActor
+    func speichereBilder(_ items: [PhotosPickerItem]) async {
+        guard let folder = getPartyFolder() else {
+            speicherFehler = "The photo folder for this party could not be created. No photos were saved."
+            return
+        }
+        var fehlgeschlagen = 0
+        for item in items {
+            do {
+                guard let imageData = try await item.loadTransferable(type: Data.self) else {
+                    fehlgeschlagen += 1
+                    continue
                 }
+                let fileURL = folder.appendingPathComponent("Bild_\(UUID().uuidString).jpg")
+                try imageData.write(to: fileURL, options: .atomic)
+            } catch {
+                fehlgeschlagen += 1
             }
         }
-        selectedItems = []
+        ladeBilderAusOrdner()
+        if fehlgeschlagen > 0 {
+            speicherFehler = "\(fehlgeschlagen) of \(items.count) photos could not be saved. Please pick them again."
+        }
     }
 
     func ladeBilderAusOrdner() {
-        let pfad = getPartyFolder()
+        guard let pfad = getPartyFolder() else {
+            self.geladeneBilder = []
+            return
+        }
         let dateien = try? FileManager.default.contentsOfDirectory(at: pfad, includingPropertiesForKeys: nil)
         self.geladeneBilder = dateien ?? []
     }
 
-    func getPartyFolder() -> URL {
+    func getPartyFolder() -> URL? {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let folder = docs.appendingPathComponent(partyName)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            return folder
+        } catch {
+            return nil
+        }
     }
 }
 
