@@ -136,11 +136,22 @@ public class UserResourceTest extends TestBase {
 
     @Test
     @TestSecurity(user = "test-user", roles = "user")
-    void testGetFollowStatus_notFound() {
+    void testGetFollowStatus_ownRelationshipToMissingUser() {
+        int ownId = given().when().get("/api/users/me").then().statusCode(200).extract().path("id");
         given()
-            .when().get("/api/users/1/followers/999/status")
+            .when().get("/api/users/" + ownId + "/followers/999999/status")
             .then()
-            .statusCode(200);
+            .statusCode(200)
+            .body(is("false"));
+    }
+
+    @Test
+    @TestSecurity(user = "test-user", roles = "user")
+    void testGetFollowStatus_otherUsersRelationshipIsForbidden() {
+        given()
+            .when().get("/api/users/999998/followers/999999/status")
+            .then()
+            .statusCode(403);
     }
 
     @Test

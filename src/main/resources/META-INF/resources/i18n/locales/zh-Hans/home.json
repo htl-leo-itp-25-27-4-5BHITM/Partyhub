@@ -30,15 +30,6 @@
       "yourLocation": "你的位置",
       "zoomIn": "放大",
       "zoomOut": "缩小"
-    },
-    "placeholder": {
-      "pageTitle": "首页",
-      "welcomeToPartyhub": "欢迎来到 PartyHub",
-      "myLeafletMap": "我的 Leaflet 地图",
-      "note": "欢迎——这是首页的占位页面。",
-      "startingPoint": "起点",
-      "latitude": "纬度：{{value}}",
-      "longitude": "经度：{{value}}"
     }
   }
 }

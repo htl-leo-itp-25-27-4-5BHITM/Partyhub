@@ -28,7 +28,16 @@
       "todayAt": "Hoy, {{time}}",
       "tomorrowAt": "Mañana, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "Borradores ({{count}})"
+      "draftsCount": "Borradores ({{count}})",
+      "forYou": "Para ti",
+      "reasons": {
+        "friends": "Van tus amigos",
+        "theme": "Una temática que te gusta",
+        "nearby": "Cerca de ti",
+        "host": "Conoces a quien organiza la fiesta",
+        "popular": "Fiesta popular",
+        "discover": "Descubre algo nuevo"
+      }
     }
   }
 }

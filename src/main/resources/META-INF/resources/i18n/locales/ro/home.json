@@ -40,15 +40,6 @@
       "yourLocation": "Locația ta",
       "zoomIn": "Mărește",
       "zoomOut": "Micșorează"
-    },
-    "placeholder": {
-      "pageTitle": "Pagina principală",
-      "welcomeToPartyhub": "Bine ai venit la PartyHub",
-      "myLeafletMap": "Harta mea Leaflet",
-      "note": "Bine ai venit — aceasta este pagina principală provizorie.",
-      "startingPoint": "Punct de pornire",
-      "latitude": "Lat.: {{value}}",
-      "longitude": "Long.: {{value}}"
     }
   }
 }

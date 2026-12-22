@@ -14,6 +14,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const pictureRemove = document.getElementById("pictureRemove");
   const input = (id) => document.getElementById(id);
 
+  window.settings.capabilities().then((access) => {
+    const hint = input("email-hint");
+    if (!access?.canChangeEmail) {
+      hint.replaceChildren();
+      i18n.bind(hint, access?.googleManaged ? "settings.common.googleEmail" : "settings.common.readOnly");
+    }
+    hint.hidden = false;
+  });
+
   let saved = {};
   let user = null;
 

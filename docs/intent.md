@@ -22,3 +22,5 @@ Beim Einladen verwende ich eine übersichtliche Liste meiner Kontakte. Bereits e
 In meinem Profil sehe ich alle Partys, die ich selbst erstellt habe. Dort kann ich meine Veranstaltungen jederzeit anschauen, bearbeiten oder auch löschen, falls sie nicht mehr stattfinden sollen. Beim Bearbeiten kann ich auch nachträglich Einladungen verwalten und anpassen.
 
 Mit Partyhub kann ich so einfach Partys auf einer Karte entdecken, Einladungen verwalten, Events meiner Freunde verfolgen und meine eigenen Partys planen und organisieren.
+
+> Präsentations-Version dieser Geschichte für den Project Award: [Präsentation Story](../project/ProjectAward/Pr%C3%A4sentation%20Story.md)

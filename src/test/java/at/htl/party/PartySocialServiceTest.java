@@ -18,6 +18,7 @@ class PartySocialServiceTest {
     @Inject EntityManager em;
     @Inject PartySocialService service;
     @Inject PartyRepository repository;
+    @Inject PartyRecommendationService recommendations;
 
     User user(String name) {
         User user = new User();
@@ -46,6 +47,28 @@ class PartySocialServiceTest {
         follow.setStatus(status); em.persist(follow);
     }
     void mutual(User a, User b) { follow(a,b,2); follow(b,a,2); }
+
+    @Test @TestTransaction
+    void recommendationsDistinguishMutualAttendanceFromFollowingAHost() {
+        User viewer = user("Viewer");
+        User friend = user("Friend");
+        User contact = user("Contact");
+        mutual(viewer, friend);
+        follow(viewer, contact, 2);
+        Party other = party(user("Other"));
+        other.getUsers().add(contact);
+        Party followed = party(contact);
+        Party social = party(user("Host"));
+        social.getUsers().add(friend);
+        em.flush();
+
+        var candidates = List.of(other, followed, social);
+        service.enrichVisibleParties(candidates, viewer.getId(), false);
+        var ranked = recommendations.rank(candidates, viewer.getId(), null, null);
+        assertEquals(List.of(social, followed, other), ranked);
+        assertEquals(List.of("friends", "host", "discover"),
+                ranked.stream().map(Party::getRecommendationReason).toList());
+    }
 
     @Test @TestTransaction
     void countsOnlyJoinedMutualContactsAndCapsListButNotDetails() {

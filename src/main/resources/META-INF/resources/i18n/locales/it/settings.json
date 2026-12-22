@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "Via e-mail",
-          "hint": "Incluso il riepilogo settimanale delle feste"
+          "hint": "Ricevi via e-mail le notifiche che scegli"
         },
         "partyInvites": {
           "title": "Inviti alle feste",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "Aggiornamenti delle feste",
-          "hint": "Modifiche alle feste a cui partecipi e il riepilogo settimanale"
+          "hint": "Modifiche alle feste a cui partecipi"
         },
         "partyCancellations": {
           "title": "Feste annullate",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "Smesso di seguirti",
           "hint": "Quando qualcuno smette di seguirti"
+        },
+        "recommendedParties": {
+          "title": "Feste consigliate",
+          "hint": "Ricevi un’e-mail il giovedì se troviamo feste che potrebbero interessarti"
         }
       }
     },
@@ -291,6 +295,9 @@
       "title": "{{name}} su PartyHub"
     },
     "common": {
+      "googleEmail": "Google gestisce questo indirizzo email.",
+      "noPassword": "Questo account non ha una password PartyHub.",
+      "readOnly": "Le modifiche all’account non sono disponibili.",
       "saveFailed": "Impossibile salvare. Riprova.",
       "noEmail": "Nessun indirizzo e-mail"
     },
@@ -312,17 +319,22 @@
       "hint": "Controlla cosa verrà rimosso",
       "blocked": "Stai ancora organizzando feste",
       "manage": "Annulla queste feste o aspetta che finiscano prima di eliminare il tuo account.",
-      "intro": "Questo rimuove per sempre il tuo profilo PartyHub, i collegamenti, gli inviti, l’abbonamento al calendario e le foto caricate.",
-      "past": "Verranno eliminate anche le tue feste passate e le loro gallerie, comprese le foto caricate dagli ospiti.",
+      "intro": "Il tuo profilo e i tuoi contatti",
+      "past": "Le tue foto, le feste passate e le relative gallerie, incluse le foto degli ospiti",
       "keep": "Mantieni il mio account",
-      "note": "Il tuo account Google resta intatto. Alcuni dati di moderazione possono essere conservati.",
-      "next": "Continua all’accesso",
+      "note": "I registri di moderazione potrebbero essere conservati.",
+      "next": "Verifica identità",
       "confirm": "Elimina l’account per sempre",
       "warning": "L’operazione è irreversibile. Eliminare questo account PartyHub e le sue feste passate?",
       "failed": "Impossibile verificare lo stato dell’account. Ricarica per riprovare.",
       "pending": "Eliminazione richiesta. Sei stato disconnesso. Stiamo completando la pulizia.",
       "changed": "Il tuo account è cambiato o la conferma è scaduta. Ricomincia.",
-      "home": "Torna alla home"
+      "home": "Torna alla home",
+      "removed": "Verranno eliminati definitivamente",
+      "calendar": "Gli inviti e l’abbonamento al calendario",
+      "google": "Il tuo account Google resta attivo.",
+      "step": "Per sicurezza, accedi di nuovo e poi conferma l’eliminazione.",
+      "googleStep": "Per sicurezza, verifica la tua identità con Google e poi conferma l’eliminazione."
     },
     "support": {
       "pageTitle": "Aiuto e assistenza - PartyHub",

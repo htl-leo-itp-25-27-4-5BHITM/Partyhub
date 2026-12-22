@@ -227,6 +227,10 @@ public class InvitationRepository {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
+        if (partyRepository.isBlockedWithHost(party, userId)) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
         User user = entityManager.find(User.class, userId);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND).build();

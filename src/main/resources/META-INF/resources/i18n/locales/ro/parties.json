@@ -28,7 +28,16 @@
       "todayAt": "Azi, {{time}}",
       "tomorrowAt": "Mâine, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "Ciorne ({{count}})"
+      "draftsCount": "Ciorne ({{count}})",
+      "forYou": "Pentru tine",
+      "reasons": {
+        "friends": "Prietenii tăi participă",
+        "theme": "O temă care îți place",
+        "nearby": "În apropierea ta",
+        "host": "O gazdă cunoscută",
+        "popular": "Petrecere populară",
+        "discover": "Descoperă ceva nou"
+      }
     }
   }
 }

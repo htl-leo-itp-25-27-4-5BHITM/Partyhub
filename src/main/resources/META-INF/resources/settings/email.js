@@ -18,7 +18,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const pendingSection = document.getElementById("pendingSection");
   // Server codes with their own text (settings.email.problems.<CODE>); others use readError().
   const PROBLEMS = ["SAME_EMAIL", "EMAIL_TAKEN", "RATE_LIMITED", "TEMPORARY_ERROR", "NO_PENDING_CHANGE"];
-  const problemText = (problem) => (PROBLEMS.includes(problem.code) ? t(`settings.email.problems.${problem.code}`) : problem.text);
+  const problemText = (problem) => {
+    if (problem.code === "EMAIL_READ_ONLY") return t("settings.common.readOnly");
+    return PROBLEMS.includes(problem.code) ? t(`settings.email.problems.${problem.code}`) : problem.text;
+  };
 
   async function loadCurrentEmail() {
     const response = await window.settings.api("/api/users/me");
@@ -26,8 +29,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const current = document.getElementById("currentEmail");
     if (me.email) current.textContent = me.email;
     else i18n.bind(current, "settings.common.noEmail");
+    return response.ok ? me.id : null;
   }
-  loadCurrentEmail();
+  const accountId = loadCurrentEmail().catch(() => null);
 
   function showStatus(message, kind) {
     status.textContent = message || "";
@@ -81,7 +85,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const problem = await window.settings.readError(response, "settings.email.changeFailed");
       if (problem.code === "REAUTH_REQUIRED") {
         // Keycloak asks for the current password, then returns here and we resubmit.
-        sessionStorage.setItem(RESUME_KEY, newEmail);
+        sessionStorage.setItem(RESUME_KEY, JSON.stringify({ userId: await accountId, newEmail }));
         await window.authService.login({ redirectTo: "/settings/email.html?resume=1", prompt: "login", maxAge: 0 });
         return;
       }
@@ -96,12 +100,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  const access = await window.settings.capabilities();
+  if (!access?.canChangeEmail) {
+    sessionStorage.removeItem(RESUME_KEY);
+    const hint = document.getElementById("emailHint");
+    i18n.bind(hint, access?.googleManaged ? "settings.common.googleEmail" : "settings.common.readOnly");
+    hint.hidden = false;
+  } else {
+    document.getElementById("emailActions").hidden = false;
+    document.getElementById("resendBtn").hidden = false;
+  }
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    submit(input.value.trim());
+    if (access?.canChangeEmail) submit(input.value.trim());
   });
 
   document.getElementById("resendBtn").addEventListener("click", async (event) => {
+    if (!access?.canChangeEmail) return;
     const button = event.currentTarget;
     window.settings.setBusy(button, true);
     try {
@@ -140,10 +156,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadPending();
   const resume = new URLSearchParams(window.location.search).get("resume");
   const stored = sessionStorage.getItem(RESUME_KEY);
-  if (resume && stored) {
+  sessionStorage.removeItem(RESUME_KEY);
+  if (resume === "1") {
     history.replaceState(null, "", "/settings/email.html");
-    input.value = stored;
-    sessionStorage.removeItem(RESUME_KEY);
-    submit(stored);
+    if (!access?.canChangeEmail || !stored) return;
+    let pending;
+    try {
+      pending = JSON.parse(stored);
+    } catch {
+      return; // Old, unbound requests must be entered again.
+    }
+    const currentId = await accountId;
+    if (currentId == null || pending?.userId !== currentId || typeof pending.newEmail !== "string") return;
+    input.value = pending.newEmail;
+    submit(pending.newEmail);
   }
 });

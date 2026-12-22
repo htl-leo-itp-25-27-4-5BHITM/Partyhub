@@ -70,6 +70,16 @@ sys.exit(not any(e.get("providerId")==sys.argv[1] and e.get("requirement")=="REQ
   done
 }
 
+# Direct Account Console/API and UPDATE_PROFILE writes would bypass PartyHub's
+# confirmation rules. Preserve all other user-profile validators and permissions.
+kcadm get users/profile | python3 -c '
+import json,sys
+profile = json.load(sys.stdin)
+email = next(a for a in profile["attributes"] if a["name"] == "email")
+email.setdefault("validations", {})["partyhub-confirmed-email"] = {}
+print(json.dumps(profile))
+' | kcadm update users/profile -f - >/dev/null
+
 ensure_flow partyhub-google-sign-in partyhub-google-account partyhub-google-confirm-password
 ensure_flow partyhub-google-register partyhub-google-account idp-create-user-if-unique
 

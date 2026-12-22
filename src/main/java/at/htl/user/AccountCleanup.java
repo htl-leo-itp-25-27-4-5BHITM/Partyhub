@@ -36,22 +36,29 @@ public class AccountCleanup {
     public void process(String id) {
         AccountDeletion job = em.find(AccountDeletion.class, id, LockModeType.PESSIMISTIC_WRITE);
         if (job == null || job.nextAttempt == null || job.nextAttempt.isAfter(Instant.now())) return;
-        try {
-            if (job.subject != null) {
+        if (job.subject != null) {
+            try {
                 if (!issuer.equals(job.issuer)) throw new IllegalStateException();
                 keycloak.deleteIdentity(job.subject);
                 job.subject = null;
                 job.issuer = null;
+            } catch (RuntimeException failure) {
+                Logger.getLogger(AccountCleanup.class).warn("Account cleanup pending: Keycloak identity");
             }
-            for (String file : job.files.lines().toList()) {
-                imageFiles.removeAccountFile(file);
-            }
-            // Only the subject digest survives to prevent stale bearer tokens provisioning a new profile.
-            job.files = null;
-            job.nextAttempt = null;
-        } catch (IOException | RuntimeException failure) {
-            job.nextAttempt = Instant.now().plusSeconds(120);
-            Logger.getLogger(AccountCleanup.class).warn("Account cleanup pending, retry scheduled");
         }
+        // An unavailable identity provider or one bad file must not retain unrelated uploads.
+        var remaining = new java.util.ArrayList<String>();
+        if (job.files != null) {
+            for (String file : job.files.lines().toList()) {
+                try {
+                    imageFiles.removeAccountFile(file);
+                } catch (IOException | RuntimeException failure) {
+                    remaining.add(file);
+                }
+            }
+        }
+        if (!remaining.isEmpty()) Logger.getLogger(AccountCleanup.class).warn("Account cleanup pending: uploads");
+        job.files = remaining.isEmpty() ? null : String.join("\n", remaining);
+        job.nextAttempt = job.subject == null && job.files == null ? null : Instant.now().plusSeconds(120);
     }
 }

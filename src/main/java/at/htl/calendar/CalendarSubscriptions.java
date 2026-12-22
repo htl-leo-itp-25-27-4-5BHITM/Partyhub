@@ -1,5 +1,6 @@
 package at.htl.calendar;
 
+import at.htl.moderation.SuspensionRepository;
 import at.htl.user.User;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -13,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -84,8 +86,13 @@ class CalendarSubscriptions {
                   AND NOT EXISTS (SELECT b FROM UserBlock b
                       WHERE (b.blockerId = :userId AND b.blockedId = p.host_user.id)
                          OR (b.blockedId = :userId AND b.blockerId = p.host_user.id))
+                  AND (p.host_user.id = :userId OR %s)
                 ORDER BY p.time_start, p.id
-                """, CalendarEntry.class).setParameter("userId", userId).getResultList();
+                """.formatted(SuspensionRepository.HOST_NOT_SUSPENDED), CalendarEntry.class)
+                .setParameter("userId", userId)
+                // A suspended host's parties are hidden from everyone else until the suspension ends.
+                .setParameter("suspensionNow", LocalDateTime.now())
+                .getResultList();
         return ICalendar.render(events, webUrl, timeZone);
     }
 

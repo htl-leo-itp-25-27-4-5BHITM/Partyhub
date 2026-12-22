@@ -1,5 +1,6 @@
 package at.htl.security;
 
+import at.htl.notificationsettings.UserNotificationSettingsRepository;
 import at.htl.user.User;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
@@ -35,6 +36,9 @@ public class EmailChangeService {
     EntityManager em;
 
     @Inject
+    UserNotificationSettingsRepository notificationSettings;
+
+    @Inject
     KeycloakAccountService keycloak;
 
     @Inject
@@ -52,6 +56,22 @@ public class EmailChangeService {
     public record Pending(String newEmail, OffsetDateTime createdAt, OffsetDateTime expiresAt) {
     }
 
+    public KeycloakAccountService.AccountCapabilities capabilities(User user) {
+        try {
+            return keycloak.capabilities(user.getKeycloakId());
+        } catch (KeycloakAccountService.KeycloakUnavailableException e) {
+            throw new EmailChangeProblem(Status.SERVICE_UNAVAILABLE, "TEMPORARY_ERROR",
+                    "Account settings are not available right now.");
+        }
+    }
+
+    private void requireEditableEmail(User user) {
+        if (!capabilities(user).canChangeEmail()) {
+            throw new EmailChangeProblem(Status.FORBIDDEN, "EMAIL_READ_ONLY",
+                    "This account cannot change its e-mail address here.");
+        }
+    }
+
     public Optional<Pending> pending(Long userId) {
         return findByUser(userId)
                 .filter(request -> request.getExpiresAt().isAfter(OffsetDateTime.now()))
@@ -61,6 +81,7 @@ public class EmailChangeService {
     @Transactional
     public Pending request(User caller, String requestedEmail, String userAgent) {
         User user = em.find(User.class, caller.getId());
+        requireEditableEmail(user);
         String newEmail = requestedEmail.trim();
         if (user.getEmail() != null && newEmail.equalsIgnoreCase(user.getEmail().trim())) {
             throw new EmailChangeProblem(Status.BAD_REQUEST, "SAME_EMAIL",
@@ -110,6 +131,7 @@ public class EmailChangeService {
                 .filter(r -> r.getExpiresAt().isAfter(OffsetDateTime.now()))
                 .orElseThrow(() -> new EmailChangeProblem(Status.NOT_FOUND, "NO_PENDING_CHANGE",
                         "There is no pending e-mail change"));
+        requireEditableEmail(request.getUser());
         enforceRateLimit(caller.getId());
         String confirmToken = SecurityTokens.newToken();
         OffsetDateTime now = OffsetDateTime.now();
@@ -130,21 +152,21 @@ public class EmailChangeService {
     public void confirm(String token) {
         EmailChangeRequest request = findValid(CONFIRM_LINK, token);
         User user = request.getUser();
+        requireEditableEmail(user);
         String oldEmail = user.getEmail();
         String newEmail = request.getNewEmail();
         if (emailTaken(newEmail, user)) {
             throw new EmailChangeProblem(Status.CONFLICT, "EMAIL_TAKEN",
                     "This e-mail address is no longer available");
         }
-        if (user.getKeycloakId() != null) {
-            try {
-                keycloak.updateEmail(user.getKeycloakId(), newEmail);
-            } catch (KeycloakAccountService.KeycloakUnavailableException e) {
-                throw new EmailChangeProblem(Status.SERVICE_UNAVAILABLE, "TEMPORARY_ERROR",
-                        "Your e-mail could not be changed right now. Please try the link again later.");
-            }
+        try {
+            keycloak.updateEmail(user.getKeycloakId(), newEmail);
+        } catch (KeycloakAccountService.KeycloakUnavailableException e) {
+            throw new EmailChangeProblem(Status.SERVICE_UNAVAILABLE, "TEMPORARY_ERROR",
+                    "Your e-mail could not be changed right now. Please try the link again later.");
         }
         OffsetDateTime now = OffsetDateTime.now();
+        notificationSettings.findForUpdate(user.getId()).ifPresent(settings -> settings.setRecommendationToken(null));
         user.setEmail(newEmail);
         user.setEmailChangedAt(now);
         em.remove(request);
@@ -161,13 +183,18 @@ public class EmailChangeService {
         logger.infof("E-mail change confirmed for user %s", user.getId());
     }
 
-    /** "This wasn't me": ends the pending change and returns Keycloak's password reset page. */
+    /** "This wasn't me": always cancel, offer a reset only for an existing local password. */
     @Transactional
     public String reportNotMe(String token) {
         EmailChangeRequest request = findValid(CANCEL_LINK, token);
         logger.infof("E-mail change for user %s cancelled from the old address", request.getUser().getId());
         em.remove(request);
-        return keycloak.passwordResetUrl();
+        try {
+            return keycloak.capabilities(request.getUser().getKeycloakId()).canChangePassword()
+                    ? keycloak.passwordResetUrl() : null;
+        } catch (KeycloakAccountService.KeycloakUnavailableException unavailable) {
+            return null;
+        }
     }
 
     private static final String CONFIRM_LINK = "SELECT r FROM EmailChangeRequest r WHERE r.confirmTokenHash = :hash";

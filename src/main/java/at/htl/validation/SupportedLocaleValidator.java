@@ -10,8 +10,16 @@ public class SupportedLocaleValidator implements ConstraintValidator<SupportedLo
     @Inject
     LocaleRegistry registry;
 
+    private boolean contentLanguage;
+
+    @Override
+    public void initialize(SupportedLocale constraint) {
+        contentLanguage = constraint.contentLanguage();
+    }
+
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        return value == null || registry.isComplete(value);
+        return value == null || registry.isComplete(value)
+                || (contentLanguage && ("mul".equals(value) || "und".equals(value)));
     }
 }

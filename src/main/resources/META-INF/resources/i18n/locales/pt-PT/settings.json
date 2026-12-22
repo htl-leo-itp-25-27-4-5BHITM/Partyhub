@@ -5,17 +5,22 @@
       "hint": "Veja o que será removido",
       "blocked": "Ainda organiza festas",
       "manage": "Cancele estas festas ou aguarde que terminem antes de eliminar a conta.",
-      "intro": "Esta ação remove definitivamente o seu perfil PartyHub, as ligações, os convites, a subscrição do calendário e as fotografias carregadas.",
-      "past": "As suas festas passadas e respetivas galerias também serão eliminadas, incluindo as fotografias carregadas pelos convidados.",
+      "intro": "O teu perfil e os teus contactos",
+      "past": "As tuas fotos, festas anteriores e respetivas galerias, incluindo fotos de convidados",
       "keep": "Manter a minha conta",
-      "note": "A sua conta Google não é afetada. Podem ser mantidos registos de moderação.",
-      "next": "Continuar para o início de sessão",
+      "note": "Os registos de moderação podem ser mantidos.",
+      "next": "Verificar identidade",
       "confirm": "Eliminar a conta definitivamente",
       "warning": "Esta ação não pode ser anulada. Eliminar esta conta PartyHub e as respetivas festas passadas?",
       "failed": "Não foi possível verificar o estado da conta. Recarregue a página para tentar novamente.",
       "pending": "Eliminação pedida. A sessão foi terminada. Estamos a concluir a limpeza.",
       "changed": "A sua conta mudou ou a confirmação expirou. Comece de novo.",
-      "home": "Voltar ao início"
+      "home": "Voltar ao início",
+      "removed": "O que será eliminado para sempre",
+      "calendar": "Convites e a subscrição do calendário",
+      "google": "A tua conta Google mantém-se.",
+      "step": "Por segurança, volta a iniciar sessão e depois confirma a eliminação.",
+      "googleStep": "Por segurança, verifica a tua identidade com o Google e depois confirma a eliminação."
     },
     "overview": {
       "languageRegion": "Idioma",
@@ -180,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "Por e-mail",
-          "hint": "Incluindo o resumo semanal de festas"
+          "hint": "Receba por e-mail as notificações que escolher"
         },
         "partyInvites": {
           "title": "Convites para festas",
@@ -192,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Atualizações de festas",
-          "hint": "Alterações às festas a que vai e o resumo semanal"
+          "hint": "Alterações às festas a que vai"
         },
         "partyCancellations": {
           "title": "Festas canceladas",
@@ -205,6 +210,10 @@
         "unfollows": {
           "title": "Deixaram de seguir",
           "hint": "Quando alguém deixa de o seguir"
+        },
+        "recommendedParties": {
+          "title": "Festas recomendadas",
+          "hint": "Receba um e-mail à quinta-feira se encontrarmos festas do seu interesse"
         }
       }
     },
@@ -308,6 +317,9 @@
       "title": "{{name}} no PartyHub"
     },
     "common": {
+      "googleEmail": "A Google gere este endereço de e-mail.",
+      "noPassword": "Esta conta não tem palavra-passe do PartyHub.",
+      "readOnly": "Não é possível alterar a conta.",
       "saveFailed": "Não foi possível guardar. Tente novamente.",
       "noEmail": "Sem endereço de e-mail"
     },
