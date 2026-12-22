@@ -1428,9 +1428,8 @@ body.bg-light.profile-page .app-shell > .container {
   -webkit-line-clamp: 2;
   block-size: 2.5em;
   overflow: hidden;
-  /* Break inside a word only when it is longer than the whole line. */
+  /* Wrap between words; break inside a word only when it is longer than the whole line. */
   overflow-wrap: break-word;
-  hyphens: auto;
 }
 
 /* Party/post action buttons (edit, delete, details) */
