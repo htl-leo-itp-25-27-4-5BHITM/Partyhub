@@ -45,15 +45,6 @@
       "yourLocation": "Tvoja lokacija",
       "zoomIn": "Povečaj",
       "zoomOut": "Pomanjšaj"
-    },
-    "placeholder": {
-      "pageTitle": "Domača stran",
-      "welcomeToPartyhub": "Dobrodošli v PartyHubu",
-      "myLeafletMap": "Moj zemljevid Leaflet",
-      "note": "Dobrodošlica — to je nadomestna domača stran.",
-      "startingPoint": "Izhodišče",
-      "latitude": "Šir.: {{value}}",
-      "longitude": "Dol.: {{value}}"
     }
   }
 }

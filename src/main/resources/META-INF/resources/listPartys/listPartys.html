@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=5ec7a8b824"></script>
+    <script src="/i18n/boot.generated.js?v=02beb1b603"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -20,7 +20,7 @@
 
     <link rel="stylesheet" href="../global.css" />
     <link rel="stylesheet" href="../index.css" />
-    <link rel="stylesheet" href="./listPartys.css?v=20261209-list-covers" />
+    <link rel="stylesheet" href="./listPartys.css?v=20261221-for-you" />
 
     <link
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap"
@@ -33,11 +33,13 @@
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
     <script src="../party-drafts.js?v=20261123-multiple" defer></script>
     <script src="/party-cover.js?v=20261209-cover-view" defer></script>
-    <script src="./listPartys.js?v=20261209-list-covers" defer></script>
+    <script src="/party-languages.js?v=3" defer></script>
+    <script src="./listPartys.js?v=20261221-for-you" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/onboarding.css?v=8" />
     <script src="/onboarding.js?v=10" defer></script>
+    <link rel="stylesheet" href="/party-languages.css?v=3" />
 </head>
 
   <body class="bg-light">
@@ -78,8 +80,8 @@
               </svg>
             </label>
             <input id="partySearch" type="search" placeholder="Search parties" autocomplete="off" data-i18n-attr="placeholder:common.ui.searchParties" />
+            <div id="partyLanguages"></div>
           </div>
-
           <div class="filter-toolbar">
             <label class="filter-select-control" for="partyFilter">
               <span data-i18n="parties.list.filter">Filter</span>
@@ -97,6 +99,7 @@
               <span data-i18n="parties.list.sort">Sort</span>
               <select id="partySort">
                 <option value="soonest" data-i18n="parties.list.soonest">Soonest</option>
+                <option id="recommendedSort" value="recommended" hidden disabled data-i18n="parties.list.forYou">For you</option>
                 <option value="newest" data-i18n="parties.list.newest">Newest</option>
                 <option value="title" data-i18n="parties.list.title">Title</option>
               </select>

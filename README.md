@@ -195,6 +195,8 @@ Partyhub/
 
 ## Running Tests
 
+See the [definition of done for tests](docs/testing.md) for what CI should prove and how to run the settings journeys.
+
 ```bash
 mvn clean test
 ```

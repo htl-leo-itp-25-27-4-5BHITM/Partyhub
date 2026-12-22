@@ -477,6 +477,12 @@ public class UserResource {
     @Authenticated
     public Response getFollowStatus(@PathParam("userId1") @jakarta.validation.constraints.Positive long userId1,
                                    @PathParam("userId2") @jakarta.validation.constraints.Positive long userId2) {
+        // Only a party to the relationship may ask; otherwise anyone could map who follows whom,
+        // including private accounts.
+        long callerId = currentUserResolver.requireCurrentUserId();
+        if (callerId != userId1 && callerId != userId2) {
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
         boolean following = followRepository.isFollowing(userId1, userId2);
         return Response.ok(following).build();
     }

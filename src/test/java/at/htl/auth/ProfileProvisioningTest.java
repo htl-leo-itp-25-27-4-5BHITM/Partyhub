@@ -37,7 +37,7 @@ class ProfileProvisioningTest {
     }
 
     @Test void googleClaimsStayPrivateUntilConfirmation() {
-        when(resolver.keycloakAccounts.registeredWithGoogle("access-token")).thenReturn(true);
+        when(resolver.keycloakAccounts.registeredWithGoogle("access-token", "google-subject")).thenReturn(true);
         when(jwt.getClaim("given_name")).thenReturn("Ada");
         when(jwt.getClaim("family_name")).thenReturn("Lovelace");
         User user = resolver.requireCurrentUser();
@@ -60,7 +60,7 @@ class ProfileProvisioningTest {
     }
 
     @Test void providerLookupFailureDoesNotPublishOrProvision() {
-        when(resolver.keycloakAccounts.registeredWithGoogle("access-token"))
+        when(resolver.keycloakAccounts.registeredWithGoogle("access-token", "google-subject"))
                 .thenThrow(new KeycloakAccountService.KeycloakUnavailableException("unavailable"));
         assertThrows(jakarta.ws.rs.ServiceUnavailableException.class, resolver::requireCurrentUser);
         verify(users, never()).persist(any(User.class));

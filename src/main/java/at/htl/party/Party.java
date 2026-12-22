@@ -43,6 +43,8 @@ public class Party {
     private String website;
     @Column(length = 2000)
     private String description;
+    @Column(name = "content_language", nullable = false, length = 35)
+    private String contentLanguage = "und";
     private Double fee;
     /** ISO 4217 code of the fee, chosen by the host (V28; existing parties are EUR). */
     @Column(name = "fee_currency", nullable = false, length = 3)
@@ -88,6 +90,13 @@ public class Party {
 
     public PartySocialService.Summary getDiscoverySocial() { return discoverySocial; }
     public void setDiscoverySocial(PartySocialService.Summary summary) { discoverySocial = summary; }
+
+    @Transient
+    private String recommendationReason;
+
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public String getRecommendationReason() { return recommendationReason; }
+    public void setRecommendationReason(String reason) { recommendationReason = reason; }
 
     public Party() {}
 
@@ -162,6 +171,10 @@ public class Party {
 
     public Integer getMax_age() { return max_age; }
     public void setMax_age(Integer max_age) { this.max_age = max_age; }
+
+    public String getContentLanguage() { return contentLanguage; }
+
+    public void setContentLanguage(String contentLanguage) { this.contentLanguage = contentLanguage; }
 
     public String getDescription() {
         return description;

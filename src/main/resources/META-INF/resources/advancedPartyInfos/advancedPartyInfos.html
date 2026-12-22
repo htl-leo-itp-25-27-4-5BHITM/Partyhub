@@ -4,7 +4,7 @@
     <script src="/input-safety.js" defer></script>
     <meta charset="UTF-8" />
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=5ec7a8b824"></script>
+    <script src="/i18n/boot.generated.js?v=02beb1b603"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -21,7 +21,7 @@
 
     <link href="../global.css" rel="stylesheet" />
     <link href="../index.css" rel="stylesheet" />
-    <link href="./advancedPartyInfos.css?v=20261216-guests" rel="stylesheet" />
+    <link href="./advancedPartyInfos.css?v=20261218-party-links" rel="stylesheet" />
 
     <script src="../user-utils.js" defer></script>
     <script src="../auth-service.js?v=20261214-admin-action" defer></script>
@@ -29,7 +29,7 @@
     <script src="../backend-functions.js?v=20261124-follow-status" defer></script>
     <script src="/party-cover.js?v=20261209-cover-view" defer></script>
     <script src="/report-dialog.js?v=20261210-reports" defer></script>
-    <script src="./advancedPartyInfos.js?v=20261216-guests" defer></script>
+    <script src="./advancedPartyInfos.js?v=20261218-party-links" defer></script>
     <script src="./bringAlong.js?v=bring-along-public" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/report-dialog.css?v=20261210-reports" />
@@ -49,6 +49,10 @@
               <h1 class="party-title" tabindex="-1" data-i18n="party.details.loadingParty">Loading party...</h1>
 
             </header>
+
+            <div id="party-login" hidden>
+              <button type="button" class="join-party-btn" data-i18n="party.details.loginRequired">Please log in</button>
+            </div>
 
             <div class="party-overview">
               <img class="party-cover" id="party-cover" alt="" hidden />

@@ -13,6 +13,7 @@ public record NotificationSettingsDto(
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictBooleanDeserializer.class) Boolean partyInvites,
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictBooleanDeserializer.class) Boolean invitationResponses,
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictBooleanDeserializer.class) Boolean partyUpdates,
+    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictBooleanDeserializer.class) Boolean recommendedParties,
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictBooleanDeserializer.class) Boolean partyCancellations,
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictBooleanDeserializer.class) Boolean followEvents,
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictBooleanDeserializer.class) Boolean unfollows
@@ -27,6 +28,7 @@ public record NotificationSettingsDto(
             settings.isPartyInvites(),
             settings.isInvitationResponses(),
             settings.isPartyUpdates(),
+            settings.isRecommendedParties(),
             settings.isPartyCancellations(),
             settings.isFollowEvents(),
             settings.isUnfollows()
@@ -42,6 +44,7 @@ public record NotificationSettingsDto(
         if (partyInvites != null) settings.setPartyInvites(partyInvites);
         if (invitationResponses != null) settings.setInvitationResponses(invitationResponses);
         if (partyUpdates != null) settings.setPartyUpdates(partyUpdates);
+        if (recommendedParties != null) settings.setRecommendedParties(recommendedParties);
         if (partyCancellations != null) settings.setPartyCancellations(partyCancellations);
         if (followEvents != null) settings.setFollowEvents(followEvents);
         if (unfollows != null) settings.setUnfollows(unfollows);

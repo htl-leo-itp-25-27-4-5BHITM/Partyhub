@@ -30,15 +30,6 @@
       "yourLocation": "現在地",
       "zoomIn": "ズームイン",
       "zoomOut": "ズームアウト"
-    },
-    "placeholder": {
-      "pageTitle": "ホーム",
-      "welcomeToPartyhub": "PartyHub へようこそ",
-      "myLeafletMap": "Leaflet マップ",
-      "note": "ようこそ。これはホームページの仮ページです。",
-      "startingPoint": "出発地点",
-      "latitude": "緯度：{{value}}",
-      "longitude": "経度：{{value}}"
     }
   }
 }

@@ -1,5 +1,13 @@
 {
   "common": {
+    "contentLanguage": {
+      "filter": "Filtrar por idioma",
+      "label": "Idioma de la publicación",
+      "all": "Todos los idiomas",
+      "unknown": "Sin especificar",
+      "multiple": "Multilingüe",
+      "reset": "Restablecer"
+    },
     "languageLink": {
       "label": "Idioma:"
     },

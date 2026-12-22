@@ -1,0 +1,23 @@
+{@at.htl.i18n.ServerMessages$Texts t}
+<!doctype html>
+<html lang="{t.locale}" dir="{t.dir}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PartyHub</title>
+</head>
+<body>
+<main>
+    <h1>PartyHub</h1>
+    {#if expired}
+        <a href="/settings/notifications.html">This link has expired. Manage your notification settings.</a>
+    {#else if unsubscribed}
+        <p>{t.get('mail.digest.unsubscribed')}</p>
+    {#else}
+        <form method="post">
+            <button name="List-Unsubscribe" value="One-Click">{t.get('mail.digest.unsubscribe')}</button>
+        </form>
+    {/if}
+</main>
+</body>
+</html>

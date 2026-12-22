@@ -1,5 +1,13 @@
 {
   "common": {
+    "contentLanguage": {
+      "filter": "भाषा के अनुसार फ़िल्टर करें",
+      "label": "पोस्ट की भाषा",
+      "all": "सभी भाषाएँ",
+      "unknown": "निर्दिष्ट नहीं",
+      "multiple": "बहुभाषी",
+      "reset": "रीसेट करें"
+    },
     "languageLink": {
       "label": "भाषा:"
     },

@@ -28,7 +28,16 @@
       "todayAt": "Bugün, {{time}}",
       "tomorrowAt": "Yarın, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "Taslaklar ({{count}})"
+      "draftsCount": "Taslaklar ({{count}})",
+      "forYou": "Sana özel",
+      "reasons": {
+        "friends": "Arkadaşların katılıyor",
+        "theme": "Sevdiğin bir tema",
+        "nearby": "Yakınında",
+        "host": "Tanıdığın bir ev sahibi",
+        "popular": "Popüler parti",
+        "discover": "Yeni bir şey keşfet"
+      }
     }
   }
 }

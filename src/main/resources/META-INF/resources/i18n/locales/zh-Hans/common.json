@@ -1,5 +1,13 @@
 {
   "common": {
+    "contentLanguage": {
+      "filter": "按语言筛选",
+      "label": "帖子语言",
+      "all": "所有语言",
+      "unknown": "未指定",
+      "multiple": "多语言",
+      "reset": "重置"
+    },
     "languageLink": {
       "label": "语言："
     },

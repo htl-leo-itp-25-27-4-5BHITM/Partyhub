@@ -1,3 +1,11 @@
+# PartyHub agent workflow
+
+- Keep read-only investigations in the current checkout. Before editing, run `git status --short --branch` and `git worktree list`. Reuse the task's branch and worktree for follow-ups.
+- For each independent implementation task, run `git fetch origin main` and create a new branch and sibling worktree from the refreshed `origin/main`. Use a short descriptive branch name such as `feat/325-party-search`, `fix/326-login-redirect` or `docs/agent-workflow`. Name the worktree `partyhub-<issue>` or `partyhub-<slug>`.
+- Work only in the task's worktree. Preserve unrelated edits and leave other checkouts on their current branches.
+- Run the relevant checks and inspect the diff. After verification, stage only the intended changes, commit, push the task branch to `origin` and open a pull request against `main` by default. Update the existing PR for follow-ups.
+- Report the PR link, checks run and any failures or skipped checks. Leave merging and branch or worktree cleanup to an explicit request.
+
 # PartyHub Keycloak Theme Documentation
 
 ## Theme Location

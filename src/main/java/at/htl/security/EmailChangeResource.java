@@ -28,6 +28,13 @@ public class EmailChangeResource {
     ReauthPolicy reauthPolicy;
 
     @GET
+    @Path("/capabilities")
+    public Response capabilities() {
+        return Response.ok(service.capabilities(currentUserResolver.requireCurrentUser()))
+                .header("Cache-Control", "private, no-store").build();
+    }
+
+    @GET
     public PendingEmailChangeDto pending() {
         return service.pending(currentUserResolver.requireCurrentUserId())
                 .map(PendingEmailChangeDto::from)

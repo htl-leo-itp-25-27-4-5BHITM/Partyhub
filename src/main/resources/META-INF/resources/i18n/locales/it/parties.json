@@ -28,7 +28,16 @@
       "todayAt": "Oggi, {{time}}",
       "tomorrowAt": "Domani, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "Bozze ({{count}})"
+      "draftsCount": "Bozze ({{count}})",
+      "forYou": "Per te",
+      "reasons": {
+        "friends": "Ci saranno i tuoi amici",
+        "theme": "Un tema che ti piace",
+        "nearby": "Vicino a te",
+        "host": "Conosci chi organizza",
+        "popular": "Festa popolare",
+        "discover": "Scopri qualcosa di nuovo"
+      }
     }
   }
 }

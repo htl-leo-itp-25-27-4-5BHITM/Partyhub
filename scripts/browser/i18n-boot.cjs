@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const web = path.resolve(__dirname, '../../src/main/resources/META-INF/resources');
 const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'partyhub-i18n-boot-'));
-const PAGES = ['/index.html', '/register_login/login/login.html', '/register_login/register/register.html', '/listPartys/listPartys.html', '/homepage/homepage.html'];
+const PAGES = ['/index.html', '/register_login/login/login.html', '/register_login/register/register.html', '/listPartys/listPartys.html'];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 function serve() {

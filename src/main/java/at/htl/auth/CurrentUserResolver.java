@@ -102,7 +102,11 @@ public class CurrentUserResolver {
     private User syncEmailFromToken(User user) {
         claimAsString("email")
                 .filter(tokenEmail -> shouldTakeTokenEmail(user, tokenEmail, safeIssuedAt()))
-                .ifPresent(user::setEmail);
+                .ifPresent(email -> {
+                    notificationSettingsRepository.findForUpdate(user.getId())
+                            .ifPresent(settings -> settings.setRecommendationToken(null));
+                    user.setEmail(email);
+                });
         return user;
     }
 
@@ -243,7 +247,7 @@ public class CurrentUserResolver {
     }
 
     public boolean registeredWithGoogle() {
-        return keycloakAccounts.registeredWithGoogle(safeString(jwt::getRawToken).orElse(null));
+        return keycloakAccounts.registeredWithGoogle(safeString(jwt::getRawToken).orElse(null), authenticatedSubject());
     }
 
     /** Compare a linked identity with the actual principal before destructive provider operations. */

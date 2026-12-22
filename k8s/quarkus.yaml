@@ -53,7 +53,31 @@ spec:
           image: ghcr.io/htl-leo-itp-25-27-4-5bhitm/partyhub-backend:latest
           imagePullPolicy: Always
           ports:
-            - containerPort: 8080
+            - name: http
+              containerPort: 8080
+          # SmallRye Health. Readiness includes the database connection, so the pod
+          # takes no traffic until Flyway and PostgreSQL are up. Liveness only checks
+          # that the JVM answers, so a database outage does not restart the pod.
+          startupProbe:
+            httpGet:
+              path: /q/health/started
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 4
           volumeMounts:
             - name: uploads
               mountPath: /app/uploads

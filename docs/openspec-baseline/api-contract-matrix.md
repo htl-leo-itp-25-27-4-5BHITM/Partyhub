@@ -65,12 +65,12 @@ Legend: **B** browser (`src/main/resources/META-INF/resources/`), **I** iOS (`Pa
 | 27 | GET `/api/parties/{id}/can-edit` | path id | 200, 404 | `{canEdit, role, partyId, userId}` | No client | Server-only. |
 | 28 | GET `/api/parties/{id}/locations` | path id | 200, 404 | `UserLocation` list | none | **Removed** by `secure-user-location-endpoints` (PR #162); returns 404. The spec forbids an attendee-location roster (D022). |
 | 29 | GET `/api/parties/{id}/media` | path id; party Viewer (anonymous for public parties); private parties only host or joined attendee | 200, 403 `{error}` (pending invitee), 404 | `MediaDto[]` (`id`, `partyId`, `canDelete`, `uploaderId`, `uploaderHandle`, `uploaderDisplayName`, `uploadedAt`) | B `backend-functions.js:162`, `gallery.js:45`, `advancedPartyInfos.js:598`; H | Match on route. Viewer boundary added by `fix-party-media-upload-and-serving` (G036); members-only for private parties by `private-gallery-members-only`. |
-| 30 | ~~GET `/api/qr/generate`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 31 | ~~GET `/api/qr/status/{token}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 32 | ~~GET `/api/qr/image/user/{userId}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 33 | ~~GET `/api/qr/image/{token}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 34 | ~~POST `/api/qr/exchange`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 35 | ~~POST `/api/qr/mobile/me`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
+| 30 | ~~GET `/api/qr/generate`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 31 | ~~GET `/api/qr/status/{token}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 32 | ~~GET `/api/qr/image/user/{userId}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 33 | ~~GET `/api/qr/image/{token}`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 34 | ~~POST `/api/qr/exchange`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 35 | ~~POST `/api/qr/mobile/me`~~ | — | — | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
 | 36 | POST `/api/users` | JSON `UserCreateDto`, `@Valid` with no constraints | 201 | created user | No client; H setup | Q011; no validation (G064). |
 | 37 | GET `/api/users?q=` | optional `q` | 200 | `User` entity list | B `backend-functions.js:174`, `addParty.js:336`, `profile.js:1380,1491`, `script.js:4`; H | Match on route. Raw fields G026. |
 | 38 | GET `/api/users/{id}` | path id | 200, 404 | `User` entity | B `backend-functions.js:185`, `editProfile.js:27`, `profile.js:1000`; I `ProfileView.swift:253`; H | Match. |

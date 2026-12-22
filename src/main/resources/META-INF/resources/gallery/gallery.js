@@ -187,11 +187,26 @@ function revokeMediaImages() {
 
 window.addEventListener('pagehide', revokeMediaImages);
 
+function loadTilePreview(img, mediaId, showUnavailable) {
+  loadMediaImage(mediaId, { preview: true })
+    .then(url => { img.src = url; })
+    .catch(error => {
+      console.error('Error loading image:', error);
+      showUnavailable();
+    });
+}
+
+// The previews are fetched by script, so img.loading = 'lazy' cannot defer them.
+// Tiles start their fetch only when they come near the visible area.
+let tileObserver = null;
+
 function displayGallery(mediaList) {
   galleryMedia = mediaList;
   const galleryGrid = document.getElementById('galleryGrid');
   if (!galleryGrid) return;
 
+  tileObserver?.disconnect();
+  tileObserver = null;
   revokeMediaImages();
 
   // Clear loading message
@@ -203,6 +218,18 @@ function displayGallery(mediaList) {
     empty.textContent = t('gallery.page.empty');
     galleryGrid.replaceChildren(empty);
     return;
+  }
+
+  const pendingTiles = new Map();
+  if ('IntersectionObserver' in window) {
+    tileObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        pendingTiles.get(entry.target)?.();
+        pendingTiles.delete(entry.target);
+      });
+    }, { rootMargin: '300px 0px' });
   }
 
   // Create gallery items
@@ -228,12 +255,7 @@ function displayGallery(mediaList) {
       opener.replaceChildren(unavailable);
     };
     img.onerror = showUnavailable;
-    loadMediaImage(media.id, { preview: true })
-      .then(url => { img.src = url; })
-      .catch(error => {
-        console.error('Error loading image:', error);
-        showUnavailable();
-      });
+    const load = () => loadTilePreview(img, media.id, showUnavailable);
 
     opener.appendChild(img);
     opener.addEventListener('click', () => openModal(mediaList, index, opener));
@@ -242,6 +264,12 @@ function displayGallery(mediaList) {
       galleryItem.appendChild(createDeleteButton(media.id));
     }
     galleryGrid.appendChild(galleryItem);
+    if (tileObserver) {
+      pendingTiles.set(galleryItem, load);
+      tileObserver.observe(galleryItem);
+    } else {
+      load();
+    }
   });
 }
 

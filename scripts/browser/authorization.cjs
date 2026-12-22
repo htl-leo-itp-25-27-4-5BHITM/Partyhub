@@ -43,6 +43,12 @@ async function session(browser, client, username, password, admin) {
       const headers = {Authorization: 'Bearer ' + tokens.access_token};
       const profile = await page.request.get(base + '/api/users/me', {headers});
       assert.equal(profile.status(), admin ? 403 : 200);
+      if (process.argv.includes('--email-fixture')) {
+        assert.equal((await profile.json()).id, 5, 'the email-change HTTPYac fixture must be linked');
+        const access = await page.request.get(base + '/api/me/email-change/capabilities', {headers});
+        assert.equal(access.status(), 200);
+        assert.equal((await access.json()).canChangeEmail, true);
+      }
       const dashboard = await page.request.get(base + '/api/admin/stats/overview', {headers});
       assert.equal(dashboard.status(), admin ? 200 : 403);
       return tokens.refresh_token;
@@ -59,6 +65,11 @@ async function session(browser, client, username, password, admin) {
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
   try {
+    if (process.argv.includes('--email-fixture')) {
+      // The email-change HTTPYac fixture needs a real Keycloak subject, even with X-User-Id enabled.
+      await session(browser, 'frontend', 'sabine_weber', 'Demo-sabine_weber-2026!', false);
+      return;
+    }
     for (const client of ['frontend', 'partyhub-ios']) {
       await session(browser, client, process.env.PARTYHUB_TEST_USER || 'viki_vej',
         process.env.PARTYHUB_TEST_PASSWORD || 'Demo-viki_vej-2026!', false);

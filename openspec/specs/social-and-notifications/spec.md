@@ -313,11 +313,11 @@ PartyHub SHALL expose notification-center state only to its authenticated recipi
 - **THEN** the system SHALL deny or report the unavailable item without changing notification or domain state
 
 ### Requirement: Notification preferences are same-user and independently effective
-PartyHub SHALL maintain one effective notification-settings state per user. It SHALL contain a master switch, the in-app and email channels, and the categories `partyInvites` (invitations and their withdrawal), `invitationResponses` (accepts, declines and leaves reported to the host), `partyUpdates` (party changes and the weekly digest), `partyCancellations`, `followEvents` (follow requests, accepted requests and new followers) and `unfollows`. The master switch, channels and categories SHALL default enabled; for profiles that existed before `invitationResponses`, `partyCancellations` and `unfollows` were introduced, those SHALL start with the value of `partyInvites`, `partyUpdates` and `followEvents` respectively. Push and SMS SHALL default disabled while those channels are unsupported. Only the authenticated user SHALL read or replace their settings. When the master switch is off, no informational in-app item or email SHALL be delivered; the stored channel and category values SHALL be kept and SHALL apply again when the master switch is turned on. Channel and category gates SHALL otherwise be evaluated independently, and a missing legacy settings row SHALL resolve to these defaults rather than disabling delivery or exposing another user's state. Security e-mails SHALL NOT be governed by these settings. The browser SHALL show these settings on the notifications settings sub-page and SHALL show the individual switches disabled but with their values while the master switch is off.
+PartyHub SHALL maintain one effective notification-settings state per user. It SHALL contain a master switch, the in-app and email channels, and the categories `partyInvites` (invitations and their withdrawal), `invitationResponses` (accepts, declines and leaves reported to the host), `partyUpdates` (party changes), `recommendedParties` (weekly email only), `partyCancellations`, `followEvents` (follow requests, accepted requests and new followers) and `unfollows`. The recommendation preference SHALL default off for new and existing profiles. The master switch, supported channels and other categories SHALL default enabled. For profiles that existed before `invitationResponses`, `partyCancellations` and `unfollows` were introduced, those SHALL start with the value of `partyInvites`, `partyUpdates` and `followEvents` respectively. Push and SMS SHALL default disabled while those channels are unsupported. Only the authenticated user SHALL read or replace their settings. When the master switch is off, no informational in-app item or email SHALL be delivered; the stored channel and category values SHALL be kept and SHALL apply again when the master switch is turned on. Channel and category gates SHALL otherwise be evaluated independently, and a missing legacy settings row SHALL resolve to these defaults rather than disabling delivery or exposing another user's state. Security e-mails SHALL NOT be governed by these settings. The browser SHALL show these settings on the notifications settings sub-page and SHALL show the individual switches disabled but with their values while the master switch is off.
 
 #### Scenario: New profile receives notification defaults
 - **WHEN** PartyHub creates a new user profile
-- **THEN** it SHALL establish enabled master, in-app, email and all category preferences
+- **THEN** it SHALL establish enabled master, in-app, email and all category preferences except `recommendedParties`
 - **AND** it SHALL keep unsupported push and SMS preferences disabled
 
 #### Scenario: Legacy profile has no settings row
@@ -406,7 +406,7 @@ PartyHub SHALL process committed notification events independently per recipient
 - **THEN** the system SHALL skip push delivery without disabling independently eligible in-app or email behavior
 
 ### Requirement: Welcome and digest emails have bounded behavior
-PartyHub SHALL treat the welcome message as a one-time best-effort onboarding email for a newly created PartyHub profile with a usable address, outside the event-category preferences. The weekly party digest SHALL be an email-only summary governed by enabled email and party-update preferences and SHALL contain only parties that the recipient may view under the shared visibility contract. Neither email flow SHALL create an in-app notification or control identity/domain success.
+PartyHub SHALL treat the welcome message as a one-time best-effort onboarding email for a newly created PartyHub profile with a usable address, outside the event-category preferences. The weekly party digest SHALL be an email-only summary governed by enabled master, email and recommendation preferences and SHALL contain only parties that the recipient may view under the shared visibility contract. Neither email flow SHALL create an in-app notification or control identity/domain success.
 
 #### Scenario: New profile receives a welcome email
 - **WHEN** PartyHub creates a new profile with a usable email address and welcome-email delivery is available
@@ -419,17 +419,22 @@ PartyHub SHALL treat the welcome message as a one-time best-effort onboarding em
 - **AND** the system SHALL NOT report the email as delivered
 
 #### Scenario: Recipient is eligible for a weekly digest
-- **WHEN** the digest schedule runs for a user with enabled email and party-update preferences
+- **WHEN** the digest schedule runs for a user with enabled master, email and recommendation preferences
 - **THEN** the system SHALL build at most one email summary for that recipient from currently qualifying upcoming parties
 
 #### Scenario: Digest applies recipient visibility
 - **WHEN** a digest is built for an authenticated PartyHub user
-- **THEN** it SHALL include public parties plus only private parties for which that recipient is a current Viewer
+- **THEN** it SHALL include only public parties visible to the recipient
 - **AND** it SHALL NOT reveal another user's private-party title, location, or schedule
 
 #### Scenario: Recipient disables digest eligibility
-- **WHEN** a user disables email or party-update preferences
+- **WHEN** a user disables the master switch, email or recommendations
 - **THEN** the next scheduled digest SHALL skip that user without changing in-app notification behavior
+
+#### Scenario: Recipient stops recommendations from an email
+- **WHEN** a recipient opens the unsubscribe link
+- **THEN** the system SHALL require confirmation before changing preferences
+- **AND** a valid one-click POST SHALL disable only recommendations and invalidate the link
 
 #### Scenario: One digest delivery fails
 - **WHEN** one recipient's digest rendering or email delivery fails

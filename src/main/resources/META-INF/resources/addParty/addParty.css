@@ -134,11 +134,13 @@ body {
   gap: 12px;
 }
 
-.fee-row .select-wrap {
+/* Every select in the form, not only the currency: the chevron of .select-wrap::after is
+   positioned against this wrapper, otherwise it lands at the edge of the page. */
+.add-party-page .select-wrap {
   position: relative;
 }
 
-.fee-row .party-select {
+.add-party-page .select-wrap .party-select {
   inline-size: 100%;
   min-block-size: 44px;
   padding-block: 11px;

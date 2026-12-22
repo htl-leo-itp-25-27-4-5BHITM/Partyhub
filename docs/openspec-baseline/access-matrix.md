@@ -21,7 +21,7 @@ Line numbers below refer to the unchanged inspected revision; names identify the
 | NR / NP | [NotificationResource](../../src/main/java/at/htl/notification/NotificationResource.java), [NotificationRepository](../../src/main/java/at/htl/notification/NotificationRepository.java). Caller-scoped recipient queries/checks. |
 | NS | [UserNotificationSettingsResource](../../src/main/java/at/htl/notificationsettings/UserNotificationSettingsResource.java):22–65 and [settings repository](../../src/main/java/at/htl/notificationsettings/UserNotificationSettingsRepository.java). Resource checks path user equals caller before repository read/save. |
 | PR / PP | [PartyResource](../../src/main/java/at/htl/party/PartyResource.java), [PartyRepository](../../src/main/java/at/htl/party/PartyRepository.java). Distinct list/filter, visibility, ownership and membership paths audited individually. |
-| QR / QS | Removed with the QR-login prototype (V35). |
+| QR / QS | Removed with the QR-login prototype (V38). |
 | UR / UP | [UserResource](../../src/main/java/at/htl/user/UserResource.java), [UserRepository](../../src/main/java/at/htl/user/UserRepository.java), [CurrentUserResolver](../../src/main/java/at/htl/auth/CurrentUserResolver.java). |
 | FP | [FollowRepository](../../src/main/java/at/htl/follow/FollowRepository.java):23–73 read queries,75 creation,106 recipient acceptance,161 removal. |
 | MP / LP | [MediaRepository](../../src/main/java/at/htl/media/MediaRepository.java):94–172 and [UserLocationRepository](../../src/main/java/at/htl/user_location/UserLocationRepository.java):34 onward. Neither exposed read helper filters by requesting user; media `getImages` with a fixed user is not the method called by these REST list routes. |
@@ -59,12 +59,12 @@ Line numbers below refer to the unchanged inspected revision; names identify the
 | 27 | GET `/api/parties/{id}/can-edit` | Auth; PR:271 | Any authenticated caller receives result; true iff stored Host. No private visibility check before returning party/user IDs and flag. | PARTY-05 stored-Host-only edit authority; PARTY-14 does not add `can-edit` to viewer-safe projections, so a non-viewer must not receive party metadata. G003/G009; exact envelope Q014. |
 | 28 | GET `/api/parties/{id}/locations` | Open; PR:302, LP:34 | Party existence then locations for its joined users; no caller/visibility/consent check. | PARTY-17/D022: shared attendee locations are deferred/unsupported; joined membership is not sharing consent and no private-party projection is accepted. G051/G053/G054; exact containment status Q014. |
 | 29 | GET `/api/parties/{id}/media` | Open; PR:313, MP:103 | Party existence then all media DTOs; no Viewer check. | D007/D009/D019/MEDIA-01: anonymous public read or authenticated private Viewer; deny non-Viewers without disclosure. G009/G036. |
-| 30 | ~~GET `/api/qr/generate`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 31 | ~~GET `/api/qr/status/{token}`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 32 | ~~GET `/api/qr/image/user/{userId}`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 33 | ~~GET `/api/qr/image/{token}`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 34 | ~~POST `/api/qr/exchange`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
-| 35 | ~~POST `/api/qr/mobile/me`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V35 drops `qr_login`). |
+| 30 | ~~GET `/api/qr/generate`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 31 | ~~GET `/api/qr/status/{token}`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 32 | ~~GET `/api/qr/image/user/{userId}`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 33 | ~~GET `/api/qr/image/{token}`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 34 | ~~POST `/api/qr/exchange`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
+| 35 | ~~POST `/api/qr/mobile/me`~~ | — | — | **Removed**: the QR-login prototype was deleted (migration V38 drops `qr_login`). |
 | 36 | POST `/api/users` | Open; UR:62, UP:`createUser` | Persists unlinked local profile from DTO, no Keycloak registration/caller check. | Q011: retain/restrict/retire local creation and claim-link interaction. D001/D003: local row creation must not itself log in. |
 | 37 | GET `/api/users` | Open; UR:70, UP:`getUsers`/search | Lists/searches users, no caller-based field filtering. | D015/SOC-04/05: Auth discovery, case-insensitive distinct-handle search and bounded summary projection. G026 records the raw/open mismatch. |
 | 38 | GET `/api/users/{id}` | Open; UR:91, UP:`getUser` | User existence; returns user entity, no self check. | D015/SOC-05: Auth profile read with bounded cross-user fields and additional self-only fields. G026. |
