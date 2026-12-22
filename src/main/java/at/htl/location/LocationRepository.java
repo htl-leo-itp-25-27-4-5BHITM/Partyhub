@@ -21,6 +21,14 @@ public class LocationRepository {
         return Response.ok().build();
     }
 
+    /** Coordinates can be shared by multiple parties. Limit cleanup to the affected rows. */
+    public void removeUnused(List<Long> ids) {
+        if (ids.isEmpty()) return;
+        entityManager.createQuery("delete from Location l where l.id in :ids " +
+                        "and not exists (select p.id from Party p where p.location = l)")
+                .setParameter("ids", ids).executeUpdate();
+    }
+
     public Location findByLatitudeAndLongitude(Double latitude, Double longitude){
         if (latitude == null || longitude == null) {
             return null;

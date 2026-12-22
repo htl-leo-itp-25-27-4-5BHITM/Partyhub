@@ -28,7 +28,16 @@
       "todayAt": "اليوم، {{time}}",
       "tomorrowAt": "غدًا، {{time}}",
       "dateAt": "{{day}}، {{date}}، {{time}}",
-      "draftsCount": "المسودات ({{count}})"
+      "draftsCount": "المسودات ({{count}})",
+      "forYou": "لك",
+      "reasons": {
+        "friends": "أصدقاؤك سيحضرون",
+        "theme": "يتوافق مع اهتماماتك",
+        "nearby": "بالقرب منك",
+        "host": "مضيف تعرفه",
+        "popular": "حفلة رائجة",
+        "discover": "فرصة لتجربة جديدة"
+      }
     }
   }
 }

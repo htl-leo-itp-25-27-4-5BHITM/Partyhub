@@ -28,7 +28,16 @@
       "todayAt": "Danes, {{time}}",
       "tomorrowAt": "Jutri, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "Osnutki ({{count}})"
+      "draftsCount": "Osnutki ({{count}})",
+      "forYou": "Zate",
+      "reasons": {
+        "friends": "Prijatelji se bodo udeležili",
+        "theme": "Tema, ki ti je všeč",
+        "nearby": "V tvoji bližini",
+        "host": "Poznaš gostitelja",
+        "popular": "Priljubljena zabava",
+        "discover": "Odkrij nekaj novega"
+      }
     }
   }
 }

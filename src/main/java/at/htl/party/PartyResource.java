@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import at.htl.auth.CurrentUserResolver;
+import at.htl.validation.SupportedLocale;
 import at.htl.media.FileUploadInput;
 import at.htl.media.ImageOptimizer;
 import at.htl.media.ImageType;
@@ -52,12 +53,17 @@ public class PartyResource {
     @Inject
     PartySocialService partySocialService;
 
+    @Inject
+    PartyRecommendationService recommendations;
+
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Path("")
     @Transactional
     public Response getParties(
             @QueryParam("q") String q,
+            @QueryParam("language") @jakarta.validation.constraints.Size(max = 64)
+            List<@SupportedLocale(contentLanguage = true) String> contentLanguages,
             @QueryParam("theme") String theme,
             @QueryParam("date_from") @jakarta.validation.constraints.Size(max=32) String dateFrom,
             @QueryParam("date_to") @jakarta.validation.constraints.Size(max=32) String dateTo,
@@ -87,7 +93,7 @@ public class PartyResource {
         }
 
         try {
-            FilterParams filters = new FilterParams(q, theme, userAge, free, userLatitude, userLongitude, distanceKm, limit, offset);
+            FilterParams filters = new FilterParams(q, contentLanguages, theme, userAge, free, userLatitude, userLongitude, distanceKm, limit, offset);
             List<Party> parties = partyRepository.findVisibleParties(filters, actualUserId, dateFrom, dateTo, sort,
                     Boolean.TRUE.equals(includePast) && actualUserId != null);
             partySocialService.enrichVisibleParties(parties, actualUserId, false);
@@ -95,6 +101,45 @@ public class PartyResource {
         } catch (IllegalArgumentException | java.time.DateTimeException e) {
             return at.htl.validation.InputExceptionMappers.invalid();
         }
+    }
+
+    @GET
+    @Authenticated
+    @Transactional
+    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/recommended")
+    public Response recommendedParties(
+            @QueryParam("q") String q,
+            @QueryParam("language") @jakarta.validation.constraints.Size(max = 64)
+            List<@SupportedLocale(contentLanguage = true) String> contentLanguages,
+            @QueryParam("theme") String theme,
+            @QueryParam("date_from") @jakarta.validation.constraints.Size(max=32) String dateFrom,
+            @QueryParam("date_to") @jakarta.validation.constraints.Size(max=32) String dateTo,
+            @QueryParam("user_age") Integer userAge,
+            @QueryParam("free") Boolean free,
+            @QueryParam("user_latitude") Double userLatitude,
+            @QueryParam("user_longitude") Double userLongitude,
+            @QueryParam("distance") Integer distanceKm,
+            @QueryParam("limit") Integer limit,
+            @QueryParam("offset") Integer offset) {
+        Long viewerId = currentUserResolver.requireCurrentUserId();
+        FilterParams filters;
+        List<Party> candidates;
+        try {
+            filters = new FilterParams(q, contentLanguages, theme, userAge, free, userLatitude, userLongitude,
+                    distanceKm, limit, offset);
+            if (distanceKm != null && !filters.hasLocationFilter()) {
+                return at.htl.validation.InputExceptionMappers.invalid();
+            }
+            candidates = partyRepository.recommendationCandidates(filters, viewerId, dateFrom, dateTo);
+        } catch (IllegalArgumentException | java.time.DateTimeException e) {
+            return at.htl.validation.InputExceptionMappers.invalid();
+        }
+        partySocialService.enrichVisibleParties(candidates, viewerId, false);
+        List<Party> ranked = recommendations.rank(candidates, viewerId, userLatitude, userLongitude);
+        List<Party> page = ranked.stream().skip(offset == null ? 0 : offset)
+                .limit(limit == null ? 50 : limit).toList();
+        return Response.ok(page).header("Cache-Control", "private, no-store").build();
     }
 
     @POST

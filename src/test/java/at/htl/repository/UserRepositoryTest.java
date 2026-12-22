@@ -167,6 +167,7 @@ public class UserRepositoryTest {
         User updated = userRepository.getUser(user.getId());
         assertEquals("Updated Name", updated.getDisplayName());
         assertEquals("updated", updated.getDistinctName());
+        assertEquals("original@example.com", updated.getEmail());
         assertEquals("+436641234567", updated.getPhoneNumber());
     }
 

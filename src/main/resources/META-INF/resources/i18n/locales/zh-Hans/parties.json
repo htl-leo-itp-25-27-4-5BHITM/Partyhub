@@ -28,7 +28,16 @@
       "todayAt": "今天 {{time}}",
       "tomorrowAt": "明天 {{time}}",
       "dateAt": "{{date}} {{day}} {{time}}",
-      "draftsCount": "草稿（{{count}}）"
+      "draftsCount": "草稿（{{count}}）",
+      "forYou": "为你推荐",
+      "reasons": {
+        "friends": "好友将参加",
+        "theme": "你喜欢的主题",
+        "nearby": "在你附近",
+        "host": "你熟悉的主办方",
+        "popular": "热门派对",
+        "discover": "尝试新鲜事物"
+      }
     }
   }
 }

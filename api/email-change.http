@@ -1,8 +1,20 @@
 @host = http://localhost:8080
 @meUrl = {{host}}/api/me
 
+# First bind fixture 5 to its Keycloak subject using node scripts/browser/authorization.cjs --email-fixture.
 # The X-User-Id dev bypass counts as a fresh password confirmation. Links are mailed to Mailpit
 # (http://localhost:8025); see EmailChangeFlowTest for the confirm/not-me paths with tokens.
+
+###
+### E-mail change: local password account
+###
+GET {{meUrl}}/email-change/capabilities
+X-User-Id: 5
+
+?? status == 200
+?? body canChangeEmail == true
+?? body canChangePassword == true
+?? body googleManaged == false
 
 ###
 ### E-mail change: nothing pending

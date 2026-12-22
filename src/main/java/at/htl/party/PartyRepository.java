@@ -17,7 +17,6 @@ import at.htl.history.AttendanceEventType;
 import at.htl.history.HistoryRecorder;
 import at.htl.location.Location;
 import at.htl.media.ImageFiles;
-import at.htl.location.LocationRepository;
 import at.htl.bringalong.BringAlongChanged;
 import at.htl.bringalong.BringAlongService;
 import at.htl.user.User;
@@ -56,9 +55,6 @@ public class PartyRepository {
     at.htl.moderation.SuspensionRepository suspensions;
 
     @Inject
-    LocationRepository locationRepository;
-
-    @Inject
     NotificationRepository notificationRepository;
 
     @Inject
@@ -69,6 +65,13 @@ public class PartyRepository {
 
     @Inject
     HistoryRecorder historyRecorder;
+
+    @Inject
+    at.htl.block.BlockRepository blockRepository;
+
+    // Removes a party's previous address row once nothing uses it (account and party deletion, address edits).
+    @Inject
+    at.htl.location.LocationRepository locationRepository;
 
     private static final DateTimeFormatter PARTY_DTF = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private static final String INVITATION_PENDING = "PENDING";
@@ -206,7 +209,9 @@ public class PartyRepository {
         party.getMedia().forEach(imageFiles::removeMediaAfterCommit);
         entityManager.createQuery("delete from PartyCoverPhoto where partyId = :partyId")
                 .setParameter("partyId", party.getId()).executeUpdate();
+        Long locationId = party.getLocation().getId();
         entityManager.remove(party);
+        locationRepository.removeUnused(List.of(locationId));
         bringAlongChanged.fire(new BringAlongChanged(party.getId()));
     }
 
@@ -235,9 +240,11 @@ public class PartyRepository {
 
         validatePrivateInvitees(partyCreateDto, userId);
         String oldSignature = partyUpdateSignature(party);
+        Long previousLocation = party.getLocation().getId();
 
         party.setTitle(partyCreateDto.title());
         party.setDescription(partyCreateDto.description());
+        if (partyCreateDto.contentLanguage() != null) party.setContentLanguage(partyCreateDto.contentLanguage());
         party.setFee(partyCreateDto.fee());
         // Clients without currency support (the iOS app) keep the stored currency.
         if (partyCreateDto.feeCurrency() != null) {
@@ -253,19 +260,11 @@ public class PartyRepository {
         party.setVisibility(visibility);
         party.setHost_user(host);
 
-        Location location = locationRepository.findByLatitudeAndLongitude(
-                partyCreateDto.latitude(), partyCreateDto.longitude());
-        if (location != null) {
-            party.setLocation(location);
-        } else {
-            Location newLocation = new Location();
-            newLocation.setLatitude(partyCreateDto.latitude());
-            newLocation.setLongitude(partyCreateDto.longitude());
-            newLocation.setAddress(partyCreateDto.location_address());
-            entityManager.persist(newLocation);
-            party.setLocation(newLocation);
-        }
+        party.setLocation(resolveLocation(party.getLocation(), partyCreateDto));
 
+        if (!previousLocation.equals(party.getLocation().getId())) {
+            locationRepository.removeUnused(List.of(previousLocation));
+        }
         party.setTheme(partyCreateDto.theme());
         Set<Long> newlyInvitedUserIds = inviteSelectedUsersForPrivateParty(partyCreateDto, party, host, userId);
 
@@ -680,6 +679,12 @@ public class PartyRepository {
                     .entity(at.htl.validation.ApiError.legacy("host_cannot_join", "Hosts cannot join their own party"))
                     .build();
         }
+        if (isBlockedWithHost(party, userId)) {
+            // Answer like a missing party so the block stays silent.
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(at.htl.validation.ApiError.legacy("party_not_found", "Party not found"))
+                    .build();
+        }
 
         User user = entityManager.find(User.class, userId);
         if (user == null) {
@@ -829,6 +834,7 @@ public class PartyRepository {
         Party party = new Party();
         party.setTitle(dto.title());
         party.setDescription(dto.description());
+        if (dto.contentLanguage() != null) party.setContentLanguage(dto.contentLanguage());
         party.setFee(dto.fee());
         party.setFeeCurrency(dto.feeCurrency() == null ? "EUR" : dto.feeCurrency());
         party.setTime_start(dto.time_start());
@@ -838,23 +844,33 @@ public class PartyRepository {
         party.setMax_age(dto.max_age());
         party.setMin_age(dto.min_age());
 
-        Location location = locationRepository.findByLatitudeAndLongitude(dto.latitude(), dto.longitude());
-        if (location != null) {
-            party.setLocation(location);
-        } else {
-            Location newLocation = new Location();
-            newLocation.setLatitude(dto.latitude());
-            newLocation.setLongitude(dto.longitude());
-            newLocation.setAddress(dto.location_address());
-            entityManager.persist(newLocation);
-            party.setLocation(newLocation);
-        }
+        party.setLocation(resolveLocation(null, dto));
 
         party.setTheme(dto.theme());
         party.setVisibility(normalizeVisibility(dto.visibility()));
 
         party.setCreated_at(LocalDateTime.now());
         return party;
+    }
+
+    /**
+     * The location for the submitted coordinates and address. The party's current row is kept when both are
+     * unchanged; otherwise it gets a new row. Existing rows are never modified, because older parties at the same
+     * place may share one, and a changed address must not be dropped or rewrite another party's address.
+     */
+    private Location resolveLocation(Location current, PartyCreateDto dto) {
+        if (current != null
+                && Objects.equals(current.getLatitude(), dto.latitude())
+                && Objects.equals(current.getLongitude(), dto.longitude())
+                && Objects.equals(current.getAddress(), dto.location_address())) {
+            return current;
+        }
+        Location location = new Location();
+        location.setLatitude(dto.latitude());
+        location.setLongitude(dto.longitude());
+        location.setAddress(dto.location_address());
+        entityManager.persist(location);
+        return location;
     }
 
     private String normalizeVisibility(String visibility) {
@@ -883,6 +899,12 @@ public class PartyRepository {
                     .findFirst()
                     .orElse(null);
         }
+    }
+
+    /** Whether the user and the party's host block each other in either direction. */
+    public boolean isBlockedWithHost(Party party, Long userId) {
+        return party.getHost_user() != null && userId != null
+                && blockRepository.isBlockedEitherWay(userId, party.getHost_user().getId());
     }
 
     private Set<User> ensureUsers(Party party) {
@@ -962,6 +984,45 @@ public class PartyRepository {
 
     public List<Party> findVisibleParties(FilterParams filters, Long userId, String dateFrom, String dateTo,
                                           String sort, boolean includePast) {
+        return queryVisibleParties(filters, userId, dateFrom, dateTo, sort, includePast, false);
+    }
+
+    List<Party> recommendationCandidates(FilterParams filters, Long viewerId, String dateFrom, String dateTo) {
+        return queryVisibleParties(filters, viewerId, dateFrom, dateTo, "asc", false, true);
+    }
+
+    private static final int RECOMMENDATION_WINDOW = 500;
+    private static final String VISIBLE_HOST = """
+            AND NOT EXISTS (SELECT b FROM UserBlock b WHERE (b.blockerId = :userId AND b.blockedId = p.host_user.id)
+                OR (b.blockedId = :userId AND b.blockerId = p.host_user.id))
+            """ + " AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED;
+
+    private static final String NOT_HOSTED_OR_JOINED = """
+             AND p.host_user.id <> :userId
+             AND NOT EXISTS (SELECT memberUser.id FROM Party joinedParty JOIN joinedParty.users memberUser
+                 WHERE joinedParty = p AND memberUser.id = :userId)
+            """;
+
+    // Email is restricted to public events even when the recipient holds a private invitation.
+    List<Party> emailRecommendationCandidates(Long viewerId, LocalDateTime now, Set<Long> sentPartyIds) {
+        String jpql = """
+                SELECT p FROM Party p
+                WHERE p.visibility = 'PUBLIC' AND p.time_start > :now AND p.time_start <= :until
+                AND (p.time_end IS NULL OR p.time_end > :now)
+                """ + VISIBLE_HOST + NOT_HOSTED_OR_JOINED
+                + (sentPartyIds.isEmpty() ? "" : " AND p.id NOT IN :sentPartyIds")
+                + " ORDER BY p.time_start ASC, p.id ASC";
+        var query = entityManager.createQuery(jpql, Party.class)
+                .setParameter("userId", viewerId)
+                .setParameter("now", now)
+                .setParameter("until", now.plusDays(14))
+                .setParameter("suspensionNow", now);
+        if (!sentPartyIds.isEmpty()) query.setParameter("sentPartyIds", sentPartyIds);
+        return query.setMaxResults(RECOMMENDATION_WINDOW).getResultList();
+    }
+
+    private List<Party> queryVisibleParties(FilterParams filters, Long userId, String dateFrom, String dateTo,
+                                             String sort, boolean includePast, boolean recommendations) {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime from = dateFrom == null || dateFrom.isBlank() ? null
                 : dateFrom.trim().length() == 10 ? java.time.LocalDate.parse(dateFrom.trim()).atStartOfDay() : parseDateTime(dateFrom);
@@ -977,19 +1038,19 @@ public class PartyRepository {
             "   OR p.host_user.id = :userId " +
             "   OR (i.recipient.id = :userId AND i.status = 'PENDING') " +
             "   OR pu.id = :userId) " +
-            // Parties of hosts who block the viewer, or whom the viewer blocked, are not shown.
-            "AND NOT EXISTS (SELECT b FROM UserBlock b WHERE (b.blockerId = :userId AND b.blockedId = p.host_user.id) " +
-            "   OR (b.blockedId = :userId AND b.blockerId = p.host_user.id)) " +
-            // Parties of suspended hosts are hidden until the suspension ends.
-            "AND " + at.htl.moderation.SuspensionRepository.HOST_NOT_SUSPENDED + " "
+            VISIBLE_HOST
         );
 
+        if (recommendations) jpql.append(NOT_HOSTED_OR_JOINED);
         if (!includePast) {
             jpql.append(" AND (p.time_end > :now OR (p.time_end IS NULL AND p.time_start >= :now))");
         }
         if (dateFrom != null && !dateFrom.isBlank()) jpql.append(" AND p.time_start >= :dateFrom");
         if (dateTo != null && !dateTo.isBlank()) jpql.append(" AND p.time_start <= :dateTo");
 
+        if (!filters.contentLanguages().isEmpty()) {
+            jpql.append(" AND p.contentLanguage IN :languages");
+        }
         if (filters.hasTextSearch()) {
             String searchTerm = "%" + filters.query().trim().toLowerCase() + "%";
             jpql.append(" AND (LOWER(p.title) LIKE :query ")
@@ -1028,6 +1089,7 @@ public class PartyRepository {
         query.setParameter("userId", userId != null ? userId : -1L);
         query.setParameter("suspensionNow", now);
         if (!includePast) query.setParameter("now", now);
+        if (!filters.contentLanguages().isEmpty()) query.setParameter("languages", filters.contentLanguages());
         if (from != null) query.setParameter("dateFrom", from);
         if (to != null) query.setParameter("dateTo", to);
 
@@ -1048,6 +1110,8 @@ public class PartyRepository {
             query.setParameter("longitude", filters.userLongitude());
             query.setParameter("distance", filters.distanceKm());
         }
+        // Rank a bounded chronological window before applying the requested page.
+        if (recommendations) return query.setMaxResults(RECOMMENDATION_WINDOW).getResultList();
         int limit = filters.limit() != null ? filters.limit() : 50;
         int offset = filters.offset() != null ? filters.offset() : 0;
         return query.setMaxResults(limit).setFirstResult(offset).getResultList();
@@ -1060,13 +1124,14 @@ public class PartyRepository {
             .toList();
     }
 
-    private double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+    static double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
         final int EARTH_RADIUS_KM = 6371;
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
                    Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        a = Math.min(1.0, a);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return EARTH_RADIUS_KM * c;
     }

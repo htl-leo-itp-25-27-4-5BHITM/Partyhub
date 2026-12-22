@@ -163,7 +163,7 @@
         },
         "emailEnabled": {
           "title": "电子邮件",
-          "hint": "包括每周派对摘要"
+          "hint": "通过电子邮件接收你选择的通知"
         },
         "partyInvites": {
           "title": "派对邀请",
@@ -175,7 +175,7 @@
         },
         "partyUpdates": {
           "title": "派对更新",
-          "hint": "你参加的派对的变动，以及每周摘要"
+          "hint": "你参加的派对的变动"
         },
         "partyCancellations": {
           "title": "取消的派对",
@@ -188,6 +188,10 @@
         "unfollows": {
           "title": "取消关注",
           "hint": "有人取消关注你时"
+        },
+        "recommendedParties": {
+          "title": "推荐派对",
+          "hint": "如果发现你可能感兴趣的派对，将在周四通过电子邮件通知你"
         }
       }
     },
@@ -287,6 +291,9 @@
       "title": "{{name}} 在 PartyHub 上"
     },
     "common": {
+      "googleEmail": "此电子邮件地址由 Google 管理。",
+      "noPassword": "此账号没有 PartyHub 密码。",
+      "readOnly": "账号暂时无法更改。",
       "saveFailed": "无法保存，请重试。",
       "noEmail": "没有电子邮箱地址"
     },
@@ -308,17 +315,22 @@
       "hint": "查看将被删除的内容",
       "blocked": "你还在主办派对",
       "manage": "请先取消这些派对，或等它们结束后再删除帐户。",
-      "intro": "此操作会永久删除你的 PartyHub 主页、关注关系、邀请、日历订阅和上传的照片。",
-      "past": "你过去的派对及其相册也会被删除，包括宾客上传的照片。",
+      "intro": "你的个人资料和好友关系",
+      "past": "你上传的照片、过去举办的派对及其相册（包括来宾上传的照片）",
       "keep": "保留我的帐户",
-      "note": "你的 Google 帐户不受影响。部分审核记录可能会保留。",
-      "next": "继续登录",
+      "note": "审核记录可能会保留。",
+      "next": "验证身份",
       "confirm": "永久删除帐户",
       "warning": "此操作无法撤销。要删除此 PartyHub 帐户及其过去的派对吗？",
       "failed": "无法检查帐户状态。请刷新后重试。",
       "pending": "已申请删除。你已退出登录，我们正在完成清理。",
       "changed": "你的帐户已发生变化，或确认已过期。请重新开始。",
-      "home": "返回首页"
+      "home": "返回首页",
+      "removed": "以下内容将被永久删除",
+      "calendar": "邀请和日历订阅",
+      "google": "你的 Google 账号将保留。",
+      "step": "为保护你的账号，请重新登录，然后确认删除。",
+      "googleStep": "为保护你的账号，请通过 Google 验证身份，然后确认删除。"
     },
     "support": {
       "pageTitle": "帮助与支持 - PartyHub",

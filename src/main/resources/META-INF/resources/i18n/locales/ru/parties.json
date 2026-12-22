@@ -28,7 +28,16 @@
       "todayAt": "Сегодня, {{time}}",
       "tomorrowAt": "Завтра, {{time}}",
       "dateAt": "{{day}}, {{date}}, {{time}}",
-      "draftsCount": "Черновики ({{count}})"
+      "draftsCount": "Черновики ({{count}})",
+      "forYou": "Для тебя",
+      "reasons": {
+        "friends": "Друзья идут",
+        "theme": "Тема тебе по душе",
+        "nearby": "Рядом с тобой",
+        "host": "Знакомый организатор",
+        "popular": "Популярная вечеринка",
+        "discover": "Попробуй что-то новое"
+      }
     }
   }
 }

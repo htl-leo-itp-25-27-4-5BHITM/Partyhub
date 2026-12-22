@@ -1,5 +1,13 @@
 {
   "common": {
+    "contentLanguage": {
+      "filter": "言語で絞り込む",
+      "label": "投稿の言語",
+      "all": "すべての言語",
+      "unknown": "未指定",
+      "multiple": "多言語",
+      "reset": "リセット"
+    },
     "languageLink": {
       "label": "言語："
     },

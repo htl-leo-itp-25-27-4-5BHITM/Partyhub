@@ -35,15 +35,6 @@
       "yourLocation": "आपका स्थान",
       "zoomIn": "ज़ूम इन",
       "zoomOut": "ज़ूम आउट"
-    },
-    "placeholder": {
-      "pageTitle": "होमपेज",
-      "welcomeToPartyhub": "PartyHub में आपका स्वागत है",
-      "myLeafletMap": "मेरा Leaflet नक्शा",
-      "note": "स्वागत है — यह होमपेज का प्लेसहोल्डर है।",
-      "startingPoint": "शुरुआती बिंदु",
-      "latitude": "अक्षांश: {{value}}",
-      "longitude": "देशांतर: {{value}}"
     }
   }
 }

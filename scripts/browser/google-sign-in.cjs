@@ -141,9 +141,43 @@ async function run() {
     }
   }
 
+  async function checkAccountSettings(page, googleManaged) {
+    const headers = {authorization: 'Bearer ' + await page.evaluate(() => window.authService.getAccessToken()),
+      accept: 'application/json'};
+    const capabilities = await page.request.get(base + '/api/me/email-change/capabilities', {headers});
+    assert.equal(capabilities.status(), 200);
+    assert.deepEqual(await capabilities.json(), {googleManaged, canChangeEmail: !googleManaged, canChangePassword: !googleManaged});
+    if (googleManaged) {
+      const change = await page.request.post(base + '/api/me/email-change', {
+        headers, data: {newEmail: 'blocked-' + fixture + '@example.test'},
+      });
+      assert.equal(change.status(), 403);
+      assert.equal((await change.json()).code, 'EMAIL_READ_ONLY');
+      const review = await page.request.get(base + '/api/users/me/deletion', {headers});
+      assert.equal(review.status(), 200);
+      assert.equal((await review.json()).google, true);
+    }
+    const account = realm + '/account/';
+    const before = await page.request.get(account, {headers});
+    assert.equal(before.status(), 200);
+    const user = await before.json();
+    const direct = await page.request.post(account, {headers, data: {...user, email: 'blocked-' + fixture + '@example.test'}});
+    assert.equal(direct.status(), 400);
+    assert.equal((await direct.json()).errorMessage, 'error-user-attribute-read-only');
+    assert.equal((await (await page.request.get(account, {headers})).json()).email, user.email);
+  }
+
   async function signedIn(page) {
     try {
-      await page.waitForURL(base + '/profile/**');
+      await page.waitForURL(url => url.origin === new URL(base).origin &&
+        (url.pathname.startsWith('/profile/') || url.pathname === '/settings/confirm-name.html'));
+      if (new URL(page.url()).pathname === '/settings/confirm-name.html') {
+        await page.waitForFunction(() => document.getElementById('distinctName')?.value);
+        await page.locator('#firstName').fill('Stub');
+        await page.locator('#distinctName').fill('stub_' + randomUUID().slice(0, 8));
+        await page.locator('#confirmBtn').click();
+        await page.waitForURL(base + '/settings/profile.html');
+      }
     } catch (error) {
       const detail = (await page.locator('body').innerText()).trim().replace(/\s+/g, ' ').slice(0, 240);
       throw Error('Sign-in stopped at ' + new URL(page.url()).pathname + ' ' + detail, {cause: error});
@@ -196,6 +230,17 @@ async function run() {
       assert.deepEqual(outbound.searchParams.get('scope').split(' ').sort(), ['email', 'openid', 'profile']);
       assert.ok(outbound.searchParams.get('state'));
       assert.equal(outbound.searchParams.has('access_type'), false);
+      const reauth = new URL(page.url());
+      reauth.searchParams.set('prompt', 'select_account');
+      reauth.searchParams.set('max_age', '0');
+      reauth.searchParams.set('kc_idp_hint', 'google');
+      const redirect = await page.request.get(reauth.href, {maxRedirects: 0});
+      const brokerUrl = new URL(redirect.headers().location, keycloak);
+      assert.equal(brokerUrl.origin, new URL(keycloak).origin);
+      const googleRedirect = await page.request.get(brokerUrl.href, {maxRedirects: 0});
+      const googleUrl = new URL(googleRedirect.headers().location);
+      assert.equal(googleUrl.origin, 'https://accounts.google.com');
+      assert.equal(googleUrl.searchParams.get('prompt'), 'select_account');
     });
     console.log('PASS built-in Google provider starts OAuth with Keycloak callback and identity scopes');
     await request(providerPath + '/google', 'DELETE', undefined, 204);
@@ -261,6 +306,7 @@ async function run() {
     await withLogin(async page => {
       await page.locator('#social-google').click();
       assert.deepEqual(await signedIn(page), existing);
+      await checkAccountSettings(page, false);
     });
     console.log('PASS matching and returning Google login reuse the original PartyHub profile');
 
@@ -296,8 +342,36 @@ async function run() {
     await withLogin(async page => {
       await page.locator('#social-google').click();
       assert.deepEqual(await signedIn(page), registered);
+      await checkAccountSettings(page, true);
+      await page.goto(base + '/settings/delete-account.html');
+      await page.getByRole('button', {name: 'Verify identity'}).waitFor();
+      assert.match(await page.locator('#step').innerText(), /Google/);
+      // Keycloak measures max_age in whole seconds. Start outside the original login second.
+      await new Promise(resolve => setTimeout(resolve, 1100));
+      const [authorization, broker] = await Promise.all([
+        page.waitForRequest(r => r.url().startsWith(realm + '/protocol/openid-connect/auth?')),
+        page.waitForRequest(r => r.url().startsWith(stubBrowser + '/authorize')),
+        page.click('#continue'),
+      ]);
+      const params = new URL(authorization.url()).searchParams;
+      assert.equal(params.get('prompt'), 'select_account');
+      assert.equal(params.get('max_age'), '0');
+      assert.equal(params.get('kc_idp_hint'), 'google');
+      assert.equal(new URL(broker.url()).searchParams.get('redirect_uri'), callback);
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor();
+      const token = await page.evaluate(() => window.authService.getAccessToken());
+      assert.equal(JSON.parse(Buffer.from(token.split('.')[1], 'base64url')).sub, registered.sub);
+      const deletion = page.waitForResponse(r => r.request().method() === 'DELETE' && r.url() === base + '/api/users/me');
+      await dialog.locator('.danger-confirm').click();
+      assert.equal((await deletion).status(), 202);
+      registeredUserId = undefined;
+      await page.locator('#home').waitFor();
+      assert.equal((await page.request.get(base + '/api/users/me', {
+        headers: {authorization: 'Bearer ' + token},
+      })).status(), 401);
     });
-    console.log('PASS Google registration creates one account and later Google sign-in reuses it');
+    console.log('PASS Google registration creates one account and Google sign-in reuses it through confirmed deletion');
 
     const personalAccount = await request('/users', 'POST', {
       username: 'personal_' + fixture, email: personalEmail, firstName: 'Personal', lastName: 'Fixture',

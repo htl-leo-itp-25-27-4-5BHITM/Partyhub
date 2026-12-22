@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="/theme-boot.js?v=20261125-settings"></script>
-    <script src="/i18n/boot.generated.js?v=4fbd87e39c"></script>
+    <script src="/i18n/boot.generated.js?v=694e6111ed"></script>
     <script src="/vendor/i18next/i18next.min.js?v=0af8d11df9" defer></script>
     <script src="/i18n/i18n.js?v=6209e779e5" defer></script>
     <script src="/format.js?v=2e80bac68e" defer></script>
@@ -22,8 +22,8 @@
     <script src="../auth-service.js?v=20261214-admin-action" defer></script>
     <script src="../route-guard.js" defer></script>
     <script src="../nav.js?v=20261125-settings" defer></script>
-    <script src="./settings-common.js?v=20261125-settings" defer></script>
-    <script src="./email.js?v=20261125-settings" defer></script>
+    <script src="./settings-common.js?v=20261218-account" defer></script>
+    <script src="./email.js?v=20261218-account" defer></script>
     <link rel="stylesheet" href="/design-system.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="/theme-light.css?v=20261125-light-palette" />
     <link rel="stylesheet" href="./settings.css?v=20261125-settings">
@@ -43,6 +43,7 @@
           <div class="settings-card padded">
             <p class="row-hint" style="margin:0" data-i18n="settings.email.currentAddress">Current address</p>
             <p class="row-title" id="currentEmail" style="margin:2px 0 0">…</p>
+            <p class="field-hint" id="emailHint" role="status" hidden></p>
           </div>
         </section>
         <section class="settings-section" id="pendingSection" hidden>
@@ -53,11 +54,11 @@
             <p class="field-hint" data-i18n="settings.email.yourCurrentAddressStays">Your current address stays active until you confirm the new one.</p>
             <div class="settings-actions">
               <button type="button" class="settings-btn" id="cancelBtn" data-i18n="settings.email.cancelChange">Cancel change</button>
-              <button type="button" class="settings-btn primary" id="resendBtn" data-i18n="settings.email.resendLink">Resend link</button>
+              <button type="button" class="settings-btn primary" id="resendBtn" hidden data-i18n="settings.email.resendLink">Resend link</button>
             </div>
           </div>
         </section>
-        <section class="settings-section">
+        <section class="settings-section" id="emailActions" hidden>
           <h2 data-i18n="settings.email.newAddress">New address</h2>
           <form id="emailForm" class="settings-card padded settings-form" novalidate>
             <div class="form-group">

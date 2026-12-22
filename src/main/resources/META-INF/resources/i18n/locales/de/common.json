@@ -1,5 +1,13 @@
 {
   "common": {
+    "contentLanguage": {
+      "filter": "Nach Sprache filtern",
+      "label": "Beitragssprache",
+      "all": "Alle Sprachen",
+      "unknown": "Keine Angabe",
+      "multiple": "Mehrsprachig",
+      "reset": "Zurücksetzen"
+    },
     "languageLink": {
       "label": "Sprache:"
     },

@@ -35,15 +35,6 @@
       "yourLocation": "Konumun",
       "zoomIn": "Yakınlaştır",
       "zoomOut": "Uzaklaştır"
-    },
-    "placeholder": {
-      "pageTitle": "Ana sayfa",
-      "welcomeToPartyhub": "PartyHub'a hoş geldin",
-      "myLeafletMap": "Leaflet haritam",
-      "note": "Hoş geldin! Bu, ana sayfanın geçici sürümü.",
-      "startingPoint": "Başlangıç noktası",
-      "latitude": "Enlem: {{value}}",
-      "longitude": "Boylam: {{value}}"
     }
   }
 }

@@ -5,17 +5,22 @@
       "hint": "Vezi ce va fi eliminat",
       "blocked": "Încă organizezi petreceri",
       "manage": "Anulează aceste petreceri sau așteaptă să se încheie înainte să-ți ștergi contul.",
-      "intro": "Astfel se elimină definitiv profilul tău PartyHub, conexiunile, invitațiile, abonamentul la calendar și fotografiile încărcate.",
-      "past": "Vor fi șterse și petrecerile tale trecute împreună cu galeriile lor, inclusiv fotografiile încărcate de invitați.",
+      "intro": "Profilul și conexiunile tale",
+      "past": "Fotografiile tale, petrecerile trecute și galeriile lor, inclusiv pozele invitaților",
       "keep": "Păstrează-mi contul",
-      "note": "Contul tău Google rămâne neatins. Unele înregistrări de moderare pot fi păstrate.",
-      "next": "Continuă la conectare",
+      "note": "Datele de moderare pot fi păstrate.",
+      "next": "Verifică identitatea",
       "confirm": "Șterge definitiv contul",
       "warning": "Acțiunea nu poate fi anulată. Ștergi acest cont PartyHub și petrecerile lui trecute?",
       "failed": "Starea contului nu a putut fi verificată. Reîncarcă pentru a încerca din nou.",
       "pending": "Ștergere solicitată. Ai fost deconectat. Finalizăm curățenia.",
       "changed": "Contul tău s-a schimbat sau confirmarea a expirat. Începe din nou.",
-      "home": "Înapoi la pagina principală"
+      "home": "Înapoi la pagina principală",
+      "removed": "Se vor șterge definitiv",
+      "calendar": "Invitațiile și abonamentul la calendar",
+      "google": "Contul Google rămâne intact.",
+      "step": "Pentru siguranță, autentifică-te din nou, apoi confirmă ștergerea.",
+      "googleStep": "Pentru siguranță, verifică-ți identitatea prin Google, apoi confirmă ștergerea."
     },
     "overview": {
       "languageRegion": "Limbă",
@@ -180,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "Prin e-mail",
-          "hint": "Inclusiv rezumatul săptămânal al petrecerilor"
+          "hint": "Primește prin e-mail notificările pe care le alegi"
         },
         "partyInvites": {
           "title": "Invitații la petreceri",
@@ -192,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Actualizări ale petrecerilor",
-          "hint": "Schimbări la petrecerile la care mergi și rezumatul săptămânal"
+          "hint": "Schimbări la petrecerile la care mergi"
         },
         "partyCancellations": {
           "title": "Petreceri anulate",
@@ -205,6 +210,10 @@
         "unfollows": {
           "title": "Renunțări la urmărire",
           "hint": "Când cineva nu te mai urmărește"
+        },
+        "recommendedParties": {
+          "title": "Petreceri recomandate",
+          "hint": "Primește un e-mail joia dacă găsim petreceri care te-ar putea interesa"
         }
       }
     },
@@ -308,6 +317,9 @@
       "title": "{{name}} pe PartyHub"
     },
     "common": {
+      "googleEmail": "Google gestionează această adresă de e-mail.",
+      "noPassword": "Acest cont nu are o parolă PartyHub.",
+      "readOnly": "Modificările contului nu sunt disponibile.",
       "saveFailed": "Salvarea nu a reușit. Încearcă din nou.",
       "noEmail": "Nicio adresă de e-mail"
     },

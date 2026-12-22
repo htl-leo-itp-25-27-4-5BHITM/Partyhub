@@ -83,7 +83,7 @@ public class NotificationGatingTest extends TestBase {
     }
 
     @Test
-    void missingSettingsRowMeansEverythingIsDelivered() {
+    void missingSettingsRowDeliversPartyCancellations() {
         deliver(NotificationCategory.PARTY_CANCELLATIONS);
         assertEquals(1, inApp());
         assertEquals(1, mails());
@@ -132,10 +132,12 @@ public class NotificationGatingTest extends TestBase {
     @Test
     void legacyProfileReadsDefaultsAndMaterialisesOnUpdate() {
         given().header("X-User-Id", recipient.toString()).when().get("/api/me/notification-settings")
-                .then().statusCode(200).body("allEnabled", is(true)).body("invitationResponses", is(true));
+                .then().statusCode(200).body("allEnabled", is(true)).body("invitationResponses", is(true))
+                .body("recommendedParties", is(false));
         given().header("X-User-Id", recipient.toString()).contentType("application/json")
                 .body("{\"unfollows\":false}").when().put("/api/me/notification-settings")
-                .then().statusCode(200).body("unfollows", is(false)).body("partyInvites", is(true));
+                .then().statusCode(200).body("unfollows", is(false)).body("partyInvites", is(true))
+                .body("recommendedParties", is(false));
         assertNotNull(QuarkusTransaction.requiringNew().call(() -> em.find(UserNotificationSettings.class, recipient)));
     }
 

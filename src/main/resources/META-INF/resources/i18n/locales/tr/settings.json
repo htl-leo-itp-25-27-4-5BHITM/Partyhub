@@ -5,17 +5,22 @@
       "hint": "Nelerin kaldırılacağına göz at",
       "blocked": "Hâlâ düzenlediğin partiler var",
       "manage": "Hesabını silmeden önce bu partileri iptal et veya bitmelerini bekle.",
-      "intro": "Bu işlem PartyHub profilini, bağlantılarını, davetlerini, takvim aboneliğini ve yüklediğin fotoğrafları kalıcı olarak kaldırır.",
-      "past": "Geçmiş partilerin ve galerileri de silinir; misafirlerin yüklediği fotoğraflar da buna dahildir.",
+      "intro": "Profilin ve bağlantıların",
+      "past": "Yüklediğin fotoğraflar, geçmiş partilerin ve misafir fotoğrafları dahil galerileri",
       "keep": "Hesabımı koru",
-      "note": "Google hesabın olduğu gibi kalır. Moderasyon kayıtları saklanabilir.",
-      "next": "Girişe devam et",
+      "note": "Moderasyon kayıtları saklanabilir.",
+      "next": "Kimliğini doğrula",
       "confirm": "Hesabı kalıcı olarak sil",
       "warning": "Bu işlem geri alınamaz. Bu PartyHub hesabı ve geçmiş partileri silinsin mi?",
       "failed": "Hesap durumu doğrulanamadı. Tekrar denemek için sayfayı yenile.",
       "pending": "Silme isteği alındı. Çıkış yaptın. Temizliği tamamlıyoruz.",
       "changed": "Hesabın değişti veya onayın süresi doldu. Baştan başla.",
-      "home": "Ana sayfaya dön"
+      "home": "Ana sayfaya dön",
+      "removed": "Kalıcı olarak silinecekler",
+      "calendar": "Davetlerin ve takvim aboneliğin",
+      "google": "Google hesabın korunur.",
+      "step": "Güvenliğin için tekrar oturum aç, ardından silme işlemini onayla.",
+      "googleStep": "Güvenliğin için Google ile kimliğini doğrula, ardından silme işlemini onayla."
     },
     "overview": {
       "languageRegion": "Dil",
@@ -180,7 +185,7 @@
         },
         "emailEnabled": {
           "title": "E-postayla",
-          "hint": "Haftalık parti özeti dahil"
+          "hint": "Seçtiğin bildirimleri e-postayla al"
         },
         "partyInvites": {
           "title": "Parti davetleri",
@@ -192,7 +197,7 @@
         },
         "partyUpdates": {
           "title": "Parti güncellemeleri",
-          "hint": "Gittiğin partilerdeki değişiklikler ve haftalık özet"
+          "hint": "Gittiğin partilerdeki değişiklikler"
         },
         "partyCancellations": {
           "title": "İptal edilen partiler",
@@ -205,6 +210,10 @@
         "unfollows": {
           "title": "Takibi bırakanlar",
           "hint": "Biri seni takip etmeyi bıraktığında"
+        },
+        "recommendedParties": {
+          "title": "Önerilen partiler",
+          "hint": "İlgini çekebilecek partiler bulursak perşembe günleri e-posta al"
         }
       }
     },
@@ -306,6 +315,9 @@
       "title": "PartyHub'da {{name}}"
     },
     "common": {
+      "googleEmail": "Bu e-posta adresini Google yönetiyor.",
+      "noPassword": "Bu hesabın PartyHub şifresi yok.",
+      "readOnly": "Hesap değişiklikleri yapılamıyor.",
       "saveFailed": "Kaydedilemedi. Lütfen tekrar dene.",
       "noEmail": "E-posta adresi yok"
     },

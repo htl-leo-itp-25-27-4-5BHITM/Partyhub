@@ -34,6 +34,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const status = document.getElementById("mapStatus");
   const fitButton = document.getElementById("fitParties");
   let selectedMarker = null;
+  // Party ids in the open preview, so a re-render (zoom, data refresh, language) can keep it.
+  let selectedIds = null;
   let matchingBounds = [];
   let dateFilter = "all";
   let hasInitialView = false;
@@ -48,9 +50,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     else { status.removeAttribute("data-i18n"); status.textContent = ""; }
     status.hidden = !key;
   };
+  // Tile health, the party request and empty results are tracked separately, so one
+  // message never hides or outlives another. A failed party load outranks the others.
   let tileFailures = 0;
-  tiles.on("tileerror", () => { if (++tileFailures >= 3) setStatus("home.map.tilesFailed"); });
-  tiles.on("load", () => { tileFailures = 0; });
+  let tilesBroken = false;
+  let partiesFailed = false;
+  let noMatches = false;
+  const updateStatus = () => setStatus(
+    partiesFailed ? "home.map.loadFailed"
+      : tilesBroken ? "home.map.tilesFailed"
+      : noMatches ? "home.map.noMatches" : null);
+  tiles.on("tileerror", () => {
+    if (++tileFailures >= 3 && !tilesBroken) { tilesBroken = true; updateStatus(); }
+  });
+  tiles.on("tileload", () => {
+    tileFailures = 0;
+    if (tilesBroken) { tilesBroken = false; updateStatus(); }
+  });
   function closeSelection(restoreFocus = false) {
     selection.hidden = true;
     selectionContent.textContent = "";
@@ -58,6 +74,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     selectedMarker?.getElement()?.setAttribute("aria-expanded", "false");
     if (restoreFocus) selectedMarker?.getElement()?.focus();
     selectedMarker = null;
+    selectedIds = null;
   }
   document.getElementById("closeMapSelection").addEventListener("click", () => closeSelection(true));
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !selection.hidden) closeSelection(true); });
@@ -159,13 +176,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     return p.title ?? p.name ?? t("home.map.untitledParty", { id: p.id ?? "?" });
   }
 
-  function showSelection(parties) {
+  function showSelection(parties, { focus = true } = {}) {
     selectionContent.innerHTML = parties.map(partyPopupHtml).join("");
     selectionContent.querySelectorAll(".map-event__cover").forEach((image, index) => {
       window.loadPartyCover(image, parties[index]);
     });
+    selectedIds = parties.map(party => party.id);
     selection.hidden = false;
-    document.getElementById("closeMapSelection").focus({ preventScroll: true });
+    if (focus) document.getElementById("closeMapSelection").focus({ preventScroll: true });
+  }
+
+  function markSelected(marker) {
+    const element = marker.getElement();
+    element?.classList.add("is-selected");
+    element?.setAttribute("aria-expanded", "true");
+    marker.setZIndexOffset(1000);
   }
 
   function partyPopupHtml(p) {
@@ -280,28 +305,31 @@ document.addEventListener("DOMContentLoaded", async () => {
   const partySearch = document.getElementById("homePartySearch");
   const searchStatus = document.getElementById("homeSearchStatus");
   let upcomingParties = [];
+  let loadVersion = 0;
+  const languageFilter = window.partyLanguages.setupFilter(loadAllPartiesToMap);
 
   partySearch?.addEventListener("input", renderPartiesOnMap);
 
   async function loadAllPartiesToMap() {
+    const version = ++loadVersion;
     let parties;
     try {
-      parties = window.backend?.getAllParties
-        ? await window.backend.getAllParties()
-        : await getAllParties();
+      const response = await (window.authService?.apiCall || fetch)(languageFilter.url(), {
+        authRequired: false, cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Cannot load parties");
+      parties = await response.json();
+      if (!Array.isArray(parties)) throw new Error("Invalid party list");
+      if (version !== loadVersion) return;
     } catch (error) {
+      if (version !== loadVersion) return;
+      upcomingParties = [];
+      partiesFailed = true;
+      renderPartiesOnMap();
       window.partyOnboarding?.setParties(null);
-      setStatus("home.map.loadFailed");
       return;
     }
-
-    // Debug: show what we received
-    console.debug("loadAllPartiesToMap: received parties:", parties);
-    if (!Array.isArray(parties)) {
-      window.partyOnboarding?.setParties(null);
-      setStatus("home.map.loadFailed");
-      return;
-    }
+    partiesFailed = false;
 
     const filtered = parties.filter(isInNext14Days);
     console.debug(
@@ -310,10 +338,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     upcomingParties = filtered;
     window.partyOnboarding?.setParties(filtered, parsePartyStart);
-    renderPartiesOnMap();
+    renderPartiesOnMap({ refreshSelection: true });
   }
 
-  function renderPartiesOnMap() {
+  /** refreshSelection rebuilds the open preview from the current data, for new data or a new language. */
+  function renderPartiesOnMap({ refreshSelection = false } = {}) {
     const query = (partySearch?.value || "").trim().toLocaleLowerCase();
     const today = startOfDayLocal(new Date());
     const saturday = new Date(today);
@@ -324,12 +353,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     const matches = upcomingParties.filter(party => {
       const day = startOfDayLocal(parsePartyStart(party));
       const dateMatches = dateFilter === "all" || (dateFilter === "today" ? day.getTime() === today.getTime() : day >= saturday && day < monday);
-      return dateMatches && (!query || [party.title, party.location?.address, party.location_address]
+      return dateMatches && (!query || [party.title, party.description, party.theme, party.location?.address, party.location_address]
         .filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
     });
-    closeSelection();
+    // Keep the preview while every party in it still matches; regrouping alone must not close it.
+    const keptParties = selectedIds?.map(id => matches.find(party => party.id === id));
+    const keepSelection = Boolean(keptParties?.length && keptParties.every(Boolean));
+    const markerHadFocus = Boolean(selectedMarker) && document.activeElement === selectedMarker.getElement();
+    if (keepSelection) selectedMarker = null;
+    else closeSelection();
     partyLayer.clearLayers();
     const bounds = [];
+    const markerFor = new Map();
 
     const groups = new Map();
     for (const party of matches) {
@@ -357,6 +392,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           : t("home.map.cluster", { count: group.length });
         const cluster = L.marker(center, {icon:L.divIcon({className:"event-cluster",html:`<span>${escapeHtml(format.number(group.length))}</span>${friendParties ? `<span class="cluster-friends" aria-hidden="true">${escapeHtml(t("home.map.withFriends", { count: friendParties }))}</span>` : ""}`,iconSize:[48,48],iconAnchor:[24,24]}),title:clusterLabel,keyboard:true}).addTo(partyLayer);
         cluster.getElement()?.setAttribute("aria-label", clusterLabel);
+        for (const member of group) markerFor.set(member.id, { marker: cluster, single: false });
         cluster.on("click", () => {
           if (map.getZoom() < 18) map.fitBounds(points, {padding:[70,70],maxZoom:Math.min(18,map.getZoom()+2)});
           else {
@@ -395,12 +431,20 @@ document.addEventListener("DOMContentLoaded", async () => {
       marker.on("click", () => {
         closeSelection();
         selectedMarker = marker;
-        markerEl?.classList.add("is-selected");
-        markerEl?.setAttribute("aria-expanded", "true");
-        marker.setZIndexOffset(1000);
+        markSelected(marker);
         showSelection([party]);
       });
+      markerFor.set(party.id, { marker, single: true });
       bounds.push([ll.lat, ll.lng]);
+    }
+
+    if (keepSelection) {
+      const owner = markerFor.get(keptParties[0].id);
+      selectedMarker = owner?.marker ?? null;
+      if (owner?.single && keptParties.length === 1) markSelected(owner.marker);
+      if (refreshSelection) showSelection(keptParties, { focus: false });
+      // A pin that had focus is rebuilt; move focus to the pin or cluster that now holds the party.
+      if (markerHadFocus) selectedMarker?.getElement()?.focus({ preventScroll: true });
     }
 
     if (searchStatus) {
@@ -409,7 +453,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     matchingBounds = bounds;
     fitButton.disabled = bounds.length === 0;
-    setStatus(bounds.length ? null : "home.map.noMatches");
+    noMatches = bounds.length === 0;
+    updateStatus();
     if (!hasInitialView && bounds.length) {
       hasInitialView = true;
       map.fitBounds(bounds, {padding:[55,55], maxZoom:14});
@@ -418,13 +463,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   map.on("zoomend", () => { if (hasInitialView) renderPartiesOnMap(); });
   // Pins, labels and the status follow a language switch.
-  i18n.onChange(() => renderPartiesOnMap());
+  i18n.onChange(() => renderPartiesOnMap({ refreshSelection: true }));
 
   // ---------------------------
   // Show device location (client-side only, never sent to the server)
   // ---------------------------
   let centeredOnce = false;
   let geolocationWatchId = null;
+  // Location starts before the party request, but only centers once that request has settled:
+  // party results still choose the first view, and a view the user picked is never overridden.
+  let partiesSettled = false;
+
+  function centerOnLocationOnce() {
+    if (centeredOnce || !partiesSettled || !latestPosition) return;
+    if (!hasInitialView && !userNavigated) map.setView(latestPosition, 15);
+    centeredOnce = true;
+  }
 
   function showUserLocation(lat, lng, accuracy) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
@@ -441,10 +495,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       L.circle([lat, lng], { radius: accuracy, color:"#1a1040", weight:1, fillColor:"#4f3b9a", fillOpacity:0.08 }).addTo(currentUserLayer);
     }
 
-    if (!centeredOnce) {
-      if (!hasInitialView && !userNavigated) map.setView([lat, lng], 15);
-      centeredOnce = true;
-    }
+    centerOnLocationOnce();
   }
 
   function startGeolocation() {
@@ -524,21 +575,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // Start
-  await loadAllPartiesToMap();
-  scheduleDailyRefresh();
   startGeolocation();
+  await loadAllPartiesToMap();
+  partiesSettled = true;
+  centerOnLocationOnce();
+  scheduleDailyRefresh();
 });
-
-async function getAllParties() {
-  try {
-    const response = await (window.authService?.apiCall || fetch)("/api/parties", {
-      authRequired: false
-    });
-    if (!response.ok) throw new Error("Network response was not ok");
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Error fetching parties:", error);
-    return null;
-  }
-}

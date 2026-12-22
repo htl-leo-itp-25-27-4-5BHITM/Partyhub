@@ -61,8 +61,26 @@ public class KeycloakAccountService {
         return false;
     }
 
+    boolean googleManaged(String subject) {
+        if (subject == null || !subject.matches("[a-zA-Z0-9_-]+")) {
+            throw new KeycloakUnavailableException("Missing or invalid account subject");
+        }
+        String linksUrl = adminUrl() + "/users/" + pathSegment(subject) + "/federated-identity";
+        JsonNode links = send(HttpRequest.newBuilder(URI.create(linksUrl)).GET(), "read linked identities");
+        if (!links.isArray()) throw new KeycloakUnavailableException("Invalid linked identities");
+        boolean googleManaged = false;
+        for (JsonNode link : links) {
+            switch (link.path("identityProvider").asText("")) {
+                case "google-register" -> googleManaged = true;
+                case "google" -> { /* Sign-in link alone does not determine registration. */ }
+                default -> throw new KeycloakUnavailableException("Unknown identity provider");
+            }
+        }
+        return googleManaged;
+    }
+
     /** Reads the authenticated user's own provider links using their existing access token. */
-    public boolean registeredWithGoogle(String accessToken) {
+    public boolean registeredWithGoogle(String accessToken, String subject) {
         if (accessToken == null || accessToken.isBlank()) {
             throw new KeycloakUnavailableException("Missing Keycloak access token");
         }
@@ -72,6 +90,11 @@ public class KeycloakAccountService {
                     .header("Authorization", "Bearer " + accessToken)
                     .header("Accept", "application/json")
                     .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            // Imported users may lack the account audience. The subject comes from the
+            // verified PartyHub principal, never from a request parameter or profile field.
+            if (response.statusCode() == 401 || response.statusCode() == 403) {
+                return googleManaged(subject);
+            }
             if (response.statusCode() != 200) {
                 logger.warnf("Keycloak registration provider lookup failed with HTTP %d", response.statusCode());
                 throw new KeycloakUnavailableException("Keycloak refused registration provider lookup");
@@ -93,6 +116,27 @@ public class KeycloakAccountService {
             Thread.currentThread().interrupt();
             throw new KeycloakUnavailableException("Keycloak registration provider lookup interrupted");
         }
+    }
+
+    /** A sign-in link (google) can belong to a local account. Only google-register owns the address. */
+    public record AccountCapabilities(boolean googleManaged, boolean canChangePassword) {
+        @com.fasterxml.jackson.annotation.JsonProperty
+        public boolean canChangeEmail() {
+            return !googleManaged && canChangePassword;
+        }
+    }
+
+    /** Also usable at confirmation time, when the only authority is the request owner's stored subject. */
+    public AccountCapabilities capabilities(String subject) {
+        boolean googleManaged = googleManaged(subject);
+        JsonNode credentials = send(HttpRequest.newBuilder(URI.create(credentialsUrl(subject))).GET(), "read credentials");
+        if (!credentials.isArray()) throw new KeycloakUnavailableException("Invalid credentials");
+        boolean password = false;
+        for (JsonNode credential : credentials) {
+            if (!credential.path("type").isTextual()) throw new KeycloakUnavailableException("Invalid credential");
+            if ("password".equals(credential.path("type").asText())) password = true;
+        }
+        return new AccountCapabilities(googleManaged, password);
     }
 
     /** Sets the account's e-mail and marks it verified, since the user just confirmed the link. */
@@ -230,6 +274,16 @@ public class KeycloakAccountService {
     /** Keycloak's own "forgot password" page, used as the target of "This wasn't me" links. */
     public String passwordResetUrl() {
         return issuer + "/login-actions/reset-credentials?client_id=frontend";
+    }
+
+    /** Check the configured service account before committing irreversible local changes. */
+    public void requireDeletionAccess(String subject) {
+        if (!subject.matches("[a-zA-Z0-9_-]+")) throw new IllegalArgumentException("Invalid subject");
+        JsonNode user = send(HttpRequest.newBuilder(URI.create(adminUrl() + "/users/" + subject)).GET(),
+                "check identity deletion access");
+        if (!subject.equals(user.path("id").asText()) || !user.path("access").path("manage").asBoolean()) {
+            throw new KeycloakUnavailableException("Identity management unavailable");
+        }
     }
 
     public void deleteIdentity(String subject) {

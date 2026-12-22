@@ -25,6 +25,11 @@ public record PartyCreateDto(
         @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=at.htl.validation.StrictTextDeserializer.class)
         String description,
 
+        /** Omission preserves an existing value. Use und to explicitly remove the label. */
+        @at.htl.validation.SupportedLocale(contentLanguage = true)
+        @JsonDeserialize(using = at.htl.validation.StrictTextDeserializer.class)
+        String contentLanguage,
+
         @DecimalMin(value = "0.0", message = "Fee must be positive")
         @DecimalMax(value = "99999.99", message = "Fee is too high")
         @JsonDeserialize(using=at.htl.validation.StrictDoubleDeserializer.class)
