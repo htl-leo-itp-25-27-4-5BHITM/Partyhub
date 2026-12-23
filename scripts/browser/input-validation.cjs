@@ -193,9 +193,8 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
         const injection=await api.get(base+'/api/parties?'+new URLSearchParams({q:"' OR 1=1 --"}),{headers:other});
         assert.equal(injection.status(),200);assert.ok(!(await injection.json()).some(p=>p.id===privateId));
         const intact=await(await api.get(base+`/api/parties/${privateId}`,{headers})).json();assert.equal(intact.title,party.title);
-        await check('Calendar links return to the private party after login and respect membership', async () => {
+        await check('Calendar and invitation links return to the private party after login and respect membership', async () => {
           const endpoint = base + '/api/calendar/subscription';
-          const fresh = await browser.newPage();
           try {
             const subscription = await api.post(endpoint, {headers});
             assert.equal(subscription.status(), 200);
@@ -211,19 +210,28 @@ const evidence = path.join(__dirname, 'test-results'); fs.mkdirSync(evidence, {r
 
             await page.goto(link);
             await page.locator('.party-title').filter({hasText: party.title}).waitFor();
-            await fresh.goto(link);
-            await fresh.locator('#party-login button').click();
-            await fresh.locator('#username').fill(process.env.PARTYHUB_TEST_USER || 'viki_vej');
-            await fresh.locator('#password').fill(process.env.PARTYHUB_TEST_PASSWORD || 'Demo-viki_vej-2026!');
-            await fresh.locator('#kc-login').click();
-            await fresh.waitForURL(link);
-            await fresh.locator('.party-title').filter({hasText: party.title}).waitFor();
-
-            await outsiderPage.goto(link);
+            const invitation = base + '/invite#' + privateId;
+            for (const entry of [link, invitation]) {
+              const fresh = await browser.newPage();
+              try {
+                await fresh.goto(entry, {waitUntil: 'commit'});
+                await fresh.locator('#username').fill(process.env.PARTYHUB_TEST_USER || 'viki_vej');
+                await fresh.locator('#password').fill(process.env.PARTYHUB_TEST_PASSWORD || 'Demo-viki_vej-2026!');
+                await fresh.locator('#kc-login').click();
+                await fresh.waitForURL(link);
+                await fresh.locator('.party-title').filter({hasText: party.title}).waitFor();
+              } finally {
+                await fresh.close();
+              }
+            }
+            await page.goto(invitation, {waitUntil: 'commit'});
+            await page.waitForURL(link);
+            await page.locator('.party-title').filter({hasText: party.title}).waitFor();
+            await outsiderPage.goto(invitation, {waitUntil: 'commit'});
+            await outsiderPage.waitForURL(link);
             await outsiderPage.locator('.party-title[data-i18n="party.details.notFound"]').waitFor();
             assert.equal(await outsiderPage.getByText(party.title, {exact: true}).count(), 0);
           } finally {
-            await fresh.close();
             await api.delete(endpoint, {headers});
           }
         });

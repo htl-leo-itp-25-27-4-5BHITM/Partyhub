@@ -142,11 +142,7 @@ async function loadPartyDetails(partyId) {
       document.querySelector(".party-card").classList.add("unavailable");
       const title = document.querySelector(".party-title");
       if (window.authService && !window.authService.isLoggedIn()) {
-        bindText(title, "party.details.pageTitle");
-        const login = document.getElementById("party-login");
-        login.hidden = false;
-        login.querySelector("button").addEventListener("click", () =>
-          window.authService.login({ redirectTo: window.location.pathname + window.location.search }));
+        await window.authService.login({ redirectTo: window.location.pathname + window.location.search });
       } else {
         bindText(title, "party.details.notFound");
       }

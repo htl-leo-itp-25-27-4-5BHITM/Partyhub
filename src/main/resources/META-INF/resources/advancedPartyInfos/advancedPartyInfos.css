@@ -57,7 +57,7 @@ body {
   box-sizing: border-box;
 }
 
-.party-card.unavailable > :not(.card-header, #party-login) {
+.party-card.unavailable > :not(.card-header) {
   display: none;
 }
 

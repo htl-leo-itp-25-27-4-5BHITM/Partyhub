@@ -42,12 +42,11 @@ async function check(browser, width) {
   await page.keyboard.press('Escape');
   await page.locator('#sharePartyDialog').waitFor({state: 'hidden'});
 
-  await page.goto(base + '/invite#9');
+  await page.goto(base + '/invite');
   await fits();
   assert.doesNotMatch(await page.content(), /Steyregg|Private Dinner Party/i);
-  await page.locator('#open-party').click();
-  await page.waitForURL(details(9));
-  await page.locator('#party-login').waitFor();
+  await page.goto(base + '/invite#9', {waitUntil: 'commit'});
+  await page.locator('#username').waitFor();
   assert.doesNotMatch(await page.locator('body').innerText(), /Steyregg|Private Dinner Party/i);
   assert.deepEqual(errors, []);
   await page.close();

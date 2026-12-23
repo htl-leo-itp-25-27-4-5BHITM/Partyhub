@@ -32,3 +32,8 @@ The party details page SHALL offer an accessible preview and copyable share link
 #### Scenario: Recipient follows the invitation
 - **WHEN** a visitor opens the invitation action
 - **THEN** PartyHub routes to the existing party flow without automatically changing attendance
+
+#### Scenario: Signed-out visitor follows a private invitation
+- **WHEN** a signed-out visitor opens a valid private invitation link
+- **THEN** the browser starts sign-in without another click and returns to the same party after authentication
+- **AND** the existing permissions determine whether the party is visible
