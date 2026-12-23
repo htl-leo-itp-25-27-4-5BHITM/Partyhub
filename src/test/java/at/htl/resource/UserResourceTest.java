@@ -34,7 +34,7 @@ public class UserResourceTest extends TestBase {
     @TestSecurity(user = "test-user", roles = "user")
     void testGetUserById_notFound() {
         given()
-            .when().get("/api/users/999")
+            .when().get("/api/users/999999999")
             .then()
             .statusCode(404);
     }
@@ -93,7 +93,7 @@ public class UserResourceTest extends TestBase {
     @TestSecurity(user = "test-user", roles = "user")
     void testGetFollowersCount_notFound() {
         given()
-            .when().get("/api/users/999/followers/count")
+            .when().get("/api/users/999999999/followers/count")
             .then()
             .statusCode(404);
     }
@@ -102,7 +102,7 @@ public class UserResourceTest extends TestBase {
     @TestSecurity(user = "test-user", roles = "user")
     void testGetFollowingCount_notFound() {
         given()
-            .when().get("/api/users/999/following/count")
+            .when().get("/api/users/999999999/following/count")
             .then()
             .statusCode(404);
     }
@@ -111,7 +111,7 @@ public class UserResourceTest extends TestBase {
     @TestSecurity(user = "test-user", roles = "user")
     void testGetFollowers_notFound() {
         given()
-            .when().get("/api/users/999/followers")
+            .when().get("/api/users/999999999/followers")
             .then()
             .statusCode(200);
     }
@@ -120,7 +120,7 @@ public class UserResourceTest extends TestBase {
     @TestSecurity(user = "test-user", roles = "user")
     void testGetFollowing_notFound() {
         given()
-            .when().get("/api/users/999/following")
+            .when().get("/api/users/999999999/following")
             .then()
             .statusCode(200);
     }
@@ -129,7 +129,7 @@ public class UserResourceTest extends TestBase {
     @TestSecurity(user = "test-user", roles = "user")
     void testGetFollowRequests_otherUser_isForbidden() {
         given()
-            .when().get("/api/users/999/follow-requests")
+            .when().get("/api/users/999999999/follow-requests")
             .then()
             .statusCode(403);
     }
@@ -165,7 +165,7 @@ public class UserResourceTest extends TestBase {
     @Test
     void testAcceptFollow_notFound() {
         given()
-            .when().put("/api/users/999/followers/1")
+            .when().put("/api/users/999999999/followers/1")
             .then()
             .statusCode(401);
     }
@@ -173,7 +173,7 @@ public class UserResourceTest extends TestBase {
     @Test
     void testUnfollowUser_notFound() {
         given()
-            .when().delete("/api/users/999/followers/1")
+            .when().delete("/api/users/999999999/followers/1")
             .then()
             .statusCode(401);
     }
@@ -209,7 +209,7 @@ public class UserResourceTest extends TestBase {
     @Test
     void testGetUserMedia_notFound() {
         given()
-            .when().get("/api/users/999/media")
+            .when().get("/api/users/999999999/media")
             .then()
             .statusCode(200);
     }
@@ -235,7 +235,7 @@ public class UserResourceTest extends TestBase {
     @Test
     void testGetProfilePicture_notFound() {
         given()
-            .when().get("/api/users/999/profile-picture")
+            .when().get("/api/users/999999999/profile-picture")
             .then()
             .statusCode(404);
     }
@@ -243,13 +243,13 @@ public class UserResourceTest extends TestBase {
     @Test
     void testGetProfilePictureFilename_notFound() {
         given()
-            .when().get("/api/users/999/profile-picture-filename")
+            .when().get("/api/users/999999999/profile-picture-filename")
             .then()
             .statusCode(404);
     }
     @Test
     void anonymousProfileAccessIsRejected() {
-        for (String path : new String[]{"/api/users", "/api/users/999", "/api/users/handle/nonexistent", "/api/users/999/followers"}) {
+        for (String path : new String[]{"/api/users", "/api/users/999999999", "/api/users/handle/nonexistent", "/api/users/999999999/followers"}) {
             given().when().get(path).then().statusCode(401);
         }
     }

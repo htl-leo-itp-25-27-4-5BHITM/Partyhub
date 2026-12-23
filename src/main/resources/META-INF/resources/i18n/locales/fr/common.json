@@ -119,7 +119,6 @@
     "distance_invalid": "Veuillez choisir une distance valide.",
     "range_invalid": "Veuillez choisir une période valide.",
     "payload_missing": "La requête était vide. Veuillez réessayer.",
-    "qr_unavailable": "Le QR code n’est pas disponible pour le moment.",
     "request_too_large": "L’envoi est trop volumineux.",
     "not_found": "Introuvable.",
     "own_content": "Vous ne pouvez pas signaler votre propre contenu.",

@@ -114,7 +114,6 @@
     "distance_invalid": "Please choose a valid distance.",
     "range_invalid": "Please choose a valid time range.",
     "payload_missing": "The request was empty. Please try again.",
-    "qr_unavailable": "The QR code is not available right now.",
     "request_too_large": "The upload is too large.",
     "not_found": "Not found.",
     "own_content": "You cannot report your own content.",

@@ -114,7 +114,6 @@
     "distance_invalid": "Bitte wähle eine gültige Entfernung.",
     "range_invalid": "Bitte wähle einen gültigen Zeitraum.",
     "payload_missing": "Die Anfrage war leer. Bitte versuch es noch einmal.",
-    "qr_unavailable": "Der QR-Code ist gerade nicht verfügbar.",
     "request_too_large": "Der Upload ist zu groß.",
     "not_found": "Nicht gefunden.",
     "own_content": "Du kannst deine eigenen Inhalte nicht melden.",

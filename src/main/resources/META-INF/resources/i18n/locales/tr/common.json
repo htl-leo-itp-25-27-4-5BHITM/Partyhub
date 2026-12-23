@@ -114,7 +114,6 @@
     "distance_invalid": "Lütfen geçerli bir mesafe seç.",
     "range_invalid": "Lütfen geçerli bir zaman aralığı seç.",
     "payload_missing": "İstek boştu. Lütfen tekrar dene.",
-    "qr_unavailable": "QR kod şu anda kullanılamıyor.",
     "request_too_large": "Yükleme çok büyük.",
     "not_found": "Bulunamadı.",
     "own_content": "Kendi içeriğini şikayet edemezsin.",

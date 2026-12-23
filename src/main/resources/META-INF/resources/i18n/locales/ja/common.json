@@ -109,7 +109,6 @@
     "distance_invalid": "有効な距離を選んでください。",
     "range_invalid": "有効な期間を選んでください。",
     "payload_missing": "リクエストが空でした。もう一度お試しください。",
-    "qr_unavailable": "現在 QR コードは利用できません。",
     "request_too_large": "アップロードするデータが大きすぎます。",
     "not_found": "見つかりません。",
     "own_content": "自分のコンテンツは通報できません。",

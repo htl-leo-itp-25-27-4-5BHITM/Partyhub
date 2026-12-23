@@ -21,7 +21,6 @@ TRUNCATE TABLE
     media,
     party_user,
     party,
-    qr_login,
     user_location,
     profile_picture,
     follow,
@@ -244,14 +243,6 @@ INSERT INTO follow (user1_id, user2_id, status_id) VALUES
     (10, 6, 2);
 
 -- =========================
--- QR LOGIN
--- =========================
-INSERT INTO qr_login (id, token, userId, expiresAt, used, mobileToken, mobileTokenExpiresAt) VALUES
-    (1, 'qr-login-anna-20260501', 1, '2026-05-01 18:00:00+00', false, 'mobile-anna-20260501', '2026-05-01 18:10:00+00'),
-    (2, 'qr-login-michael-20260501', 2, '2026-05-01 18:05:00+00', true, 'mobile-michael-20260501', '2026-05-01 18:15:00+00'),
-    (3, 'qr-login-nina-20260502', 9, '2026-05-02 19:00:00+00', false, NULL, NULL);
-
--- =========================
 -- SEQUENCES RESET
 -- =========================
 PERFORM setval('users_id_seq', COALESCE((SELECT MAX(id) FROM users), 1), true);
@@ -275,7 +266,6 @@ PERFORM setval('party_id_seq', COALESCE((SELECT MAX(id) FROM party), 1), true);
 PERFORM setval('media_id_seq', COALESCE((SELECT MAX(id) FROM media), 1), true);
 PERFORM setval('invitation_id_seq', COALESCE((SELECT MAX(id) FROM invitation), 1), true);
 PERFORM setval('notification_id_seq', COALESCE((SELECT MAX(id) FROM notification), 1), true);
-PERFORM setval('qr_login_id_seq', COALESCE((SELECT MAX(id) FROM qr_login), 1), true);
 
 -- =========================
 -- HOST DASHBOARD (relative to now, so the time ranges always have data)
