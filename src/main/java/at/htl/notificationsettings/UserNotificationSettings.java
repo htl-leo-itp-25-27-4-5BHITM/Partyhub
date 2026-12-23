@@ -28,10 +28,10 @@ public class UserNotificationSettings {
     private boolean emailEnabled = true;
 
     @Column(name = "push_enabled", nullable = false)
-    private boolean pushEnabled = true;
+    private boolean pushEnabled = false;
 
     @Column(name = "sms_enabled", nullable = false)
-    private boolean smsEnabled = true;
+    private boolean smsEnabled = false;
 
     @Column(name = "in_app_enabled", nullable = false)
     private boolean inAppEnabled = true;

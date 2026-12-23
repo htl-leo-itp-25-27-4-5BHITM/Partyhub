@@ -21,8 +21,4 @@ public final class InputPolicy {
     public static boolean mailHeader(String value) {
         return singleLine(value, 998);
     }
-
-    public static boolean deviceToken(String value) {
-        return value != null && value.matches("[a-fA-F0-9]{64}");
-    }
 }

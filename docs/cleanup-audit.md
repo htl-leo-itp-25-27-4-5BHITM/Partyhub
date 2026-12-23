@@ -40,6 +40,8 @@ This breaks the rule that seed data belongs only in `db/dev-seed/afterMigrate.sq
 
 **Decide:** wire it into the notification flow, or delete it. Check the matching spec in `openspec/specs/` first.
 
+**Done in OpenSpec change `consolidate-device-token-endpoint` (__PR__):** deleted, because `social-and-notifications` keeps push unsupported. New notification settings now default push and SMS to off.
+
 ### 1.3 Duplicate device-token endpoints
 
 Two endpoints do the same thing, and both use a native `UPDATE users SET device_token ...`:
@@ -48,6 +50,8 @@ Two endpoints do the same thing, and both use a native `UPDATE users SET device_
 - `POST /api/users/device-token` (`UserResource.java:455`)
 
 **Fix:** keep `/api/users/device-token`, switch it to an entity update, and remove the one under `/parties`. Check which one the iOS app calls first.
+
+**Done in __PR__:** `PUT /api/parties/device-token` is removed. `PUT /api/users/device-token` stores the token through the `User` entity and accepts only 64 hex characters. Neither route was ever called by the iOS app, which posts to the non-existent `/api/users/{id}/device-token`; that stays as it is until push is designed.
 
 ### 1.4 Multipart upload has no validation
 
@@ -76,7 +80,7 @@ Two endpoints do the same thing, and both use a native `UPDATE users SET device_
 | Item | Finding | Action |
 |---|---|---|
 | `src/main/java/at/htl/FilterDto.java` | Only imported by `PartyResource` and never used. Replaced by `party/FilterParams`. | Delete it and `FilterDtoTest`. **Done in PR 2.** |
-| `PushNotificationService` | Not called anywhere (see 1.2). | Wire it in or delete it. |
+| `PushNotificationService` | Not called anywhere (see 1.2). | Wire it in or delete it. **Deleted in __PR__.** |
 | `META-INF/resources/api.js` | Not referenced by any page. | Delete. **Done in PR 2.** |
 | `META-INF/resources/test.html` | A debug page ("Output in console") that is served publicly in production. | Delete. **Done in PR 2.** |
 | `META-INF/resources/script.js` | Only referenced by a commented-out tag in `test.html`. | Delete. **Done in PR 2.** |
@@ -89,7 +93,7 @@ Two endpoints do the same thing, and both use a native `UPDATE users SET device_
 - **`EntityManager` used directly in resources.** `UserResource` (14 uses) and `PartyResource` (4 uses) bypass their repositories. Move these calls into the repositories.
 - **`PartyRepository` is 915 lines.** It mixes party CRUD, attendance, invitations and notification side effects. Split out attendance and invitation logic.
 - **Inconsistent package names.** `user_location` and `profile_picture` use snake_case; everything else is lower-case single words. Renaming is low-risk but touches many imports, so it should be its own PR.
-- **Raw SQL.** There are three `createNativeQuery` calls (the two device-token ones and `PushNotificationService`). Parameters are bound, but each one needs a PR note; items 1.2 and 1.3 remove all three.
+- **Raw SQL.** There are three `createNativeQuery` calls (the two device-token ones and `PushNotificationService`). Parameters are bound, but each one needs a PR note; items 1.2 and 1.3 remove all three. **Done in __PR__:** `src/main` has no `createNativeQuery` left.
 
 ## 4. Repository root clutter
 
@@ -125,7 +129,7 @@ Each PR goes on its own branch, because a push to `main` deploys to production. 
 1. **`fix: stop DataSeeder from running in production`.** Covers 1.1: a new migration for follow statuses; `DataSeeder` deleted ([#156](https://github.com/htl-leo-itp-25-27-4-5BHITM/Partyhub/pull/156)).
 2. **`chore: remove unused root files and dead frontend files`.** Covers sections 2 and 4, except `project/`, `PushNotificationService` and `uploads/`. No behaviour change ([#157](https://github.com/htl-leo-itp-25-27-4-5BHITM/Partyhub/pull/157)).
 3. **`chore: move school deliverables out of the repo`.** Covers `project/`. Agree on where they go first.
-4. **`fix: consolidate device-token endpoint`** and the push decision. Covers 1.2 and 1.3; check the iOS client and the spec.
+4. **`fix: consolidate device-token endpoint`** and the push decision. Covers 1.2 and 1.3; check the iOS client and the spec (__PR__).
 5. **`fix: validate media upload input`.** Covers 1.4.
 6. **`refactor: repositories return domain results instead of Response`.** Section 3, one domain per PR.
 7. **`docs: update README and AGENTS.md`.** Section 5.

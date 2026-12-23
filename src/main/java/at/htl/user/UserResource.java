@@ -553,19 +553,19 @@ public class UserResource {
         return Response.ok().entity(mediaRepository.getVisibleMediaByUser(userId, callerId)).build();
     }
 
+    /** The single device-token route; the token is stored on the caller's own user row. */
     @PUT
-@jakarta.ws.rs.Path("/device-token")
-@Transactional
-@Authenticated
-public Response updateDeviceToken(@QueryParam("token") @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Pattern(regexp="[a-fA-F0-9]{64}") String token) {
-    Long userId = currentUserResolver.requireCurrentUserId();
-    if (userId == null || token == null) return Response.status(400).build();
-    
-    em.createNativeQuery("UPDATE users SET device_token = :token WHERE id = :id")
-      .setParameter("token", token)
-      .setParameter("id", userId)
-      .executeUpdate();
-      
-    return Response.ok().build();
-}
+    @jakarta.ws.rs.Path("/device-token")
+    @Transactional
+    @Authenticated
+    public Response updateDeviceToken(
+            @QueryParam("token")
+            @jakarta.validation.constraints.NotNull(message = "Device token is required")
+            @jakarta.validation.constraints.Pattern(regexp = "[a-fA-F0-9]{64}",
+                    message = "Device token must be 64 hexadecimal characters") String token) {
+        User user = em.find(User.class, currentUserResolver.requireCurrentUserId());
+        if (user == null) return Response.status(Response.Status.UNAUTHORIZED).build();
+        user.setDeviceToken(token);
+        return Response.ok().build();
+    }
 }

@@ -196,24 +196,6 @@ public class PartyResource {
         return partyRepository.updateParty(id, partyCreateDto, actualUserId);
     }
 
-    @PUT
-    @Path("/device-token")
-    @Transactional
-    @Authenticated
-    public Response updateToken(@QueryParam("token") @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Pattern(regexp="[a-fA-F0-9]{64}") String token) {
-        Long userId = currentUserResolver.requireCurrentUserId();
-        if (userId == null || token == null) {
-            return Response.status(400).entity("User ID or Token missing").build();
-        }
-        
-        em.createNativeQuery("UPDATE users SET device_token = :token WHERE id = :id")
-          .setParameter("token", token)
-          .setParameter("id", userId)
-          .executeUpdate();
-          
-        return Response.ok().build();
-    }
-
     @POST
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/{id}/join")

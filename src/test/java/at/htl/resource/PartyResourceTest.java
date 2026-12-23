@@ -396,21 +396,13 @@ public class PartyResourceTest extends TestBase {
     }
 
     @Test
-    void testUpdateDeviceToken_noUser() {
-        given()
-            .queryParam("token", "test-token")
-            .when().put("/api/parties/device-token")
-            .then()
-            .statusCode(401);
-    }
-
-    @Test
     @TestSecurity(user = "test-sub")
-    void testUpdateDeviceToken_noToken() {
+    void removedPartyDeviceTokenRouteIsGone() {
         given()
+            .queryParam("token", "a".repeat(64))
             .when().put("/api/parties/device-token")
             .then()
-            .statusCode(400);
+            .statusCode(anyOf(is(404), is(405)));
     }
 
     @Test
