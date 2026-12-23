@@ -635,3 +635,62 @@ body {
 .photos-btn.is-locked .arrow {
   display: none;
 }
+
+#sharePartyBtn[hidden], .party-share [hidden] { display: none; }
+
+.party-share {
+  box-sizing: border-box;
+  inline-size: min(26rem, 94vi);
+  max-block-size: 90dvb;
+  margin: auto;
+  padding: 18px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+}
+
+.party-share::backdrop { background: rgb(8 5 20 / 68%); }
+.party-share form, .party-share-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.party-share h2 { font-size: 1.15rem; margin: 0; }
+.party-share figure {
+  margin: 14px 0;
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.party-share img { display: block; inline-size: 100%; block-size: auto; }
+.party-share figcaption {
+  display: grid;
+  padding: 14px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.party-share figcaption span, .party-share p {
+  color: var(--text-secondary);
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.party-share input, .party-share button {
+  color: inherit;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  font: inherit;
+  min-block-size: 44px;
+  padding: 10px;
+}
+.party-share input { inline-size: 100%; box-sizing: border-box; margin-block-end: 12px; }
+.party-share button { cursor: pointer; }
+.party-share button:hover { border-color: currentColor; }
+.party-share :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.party-share-actions button { flex: 1; align-self: stretch; font-weight: 700; }
+.party-share-actions #sharePartyCopy { background: var(--success); color: #1a1040; }
+.party-share p { margin: 12px 0 0; }
+.party-share p:empty { margin: 0; }

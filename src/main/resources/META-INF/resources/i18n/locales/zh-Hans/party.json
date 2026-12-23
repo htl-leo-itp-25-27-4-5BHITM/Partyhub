@@ -1,5 +1,12 @@
 {
   "party": {
+    "share": {
+      "label": "分享派对",
+      "privateHint": "只有受邀宾客才能查看派对详情。分享此链接不会发出邀请。",
+      "copyLink": "复制链接",
+      "copied": "链接已复制",
+      "copyFailed": "无法复制链接。请选中上方的链接并手动复制。"
+    },
     "details": {
       "pageTitle": "派对信息",
       "loadingParty": "正在加载派对…",

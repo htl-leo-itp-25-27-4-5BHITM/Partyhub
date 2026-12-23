@@ -1,0 +1,63 @@
+body {
+  block-size: auto;
+  overflow: auto;
+  margin: 0;
+  display: grid;
+  min-block-size: 100svb;
+  place-items: center;
+  background: var(--primary-color);
+  color: white;
+  font: 1rem/1.5 var(--font-body);
+}
+
+main {
+  inline-size: min(34rem, 90vi);
+  padding-block: 2rem;
+}
+
+.brand {
+  margin-block-end: 1rem;
+  font: 1.75rem/1 var(--font-display);
+}
+
+.brand span {
+  color: #ff5483;
+}
+
+img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--margin-m);
+}
+
+h1 {
+  margin: 1.5rem 0 0;
+  font: 750 clamp(1.7rem, 6vi, 2.25rem)/1.15 var(--font-family);
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0.75rem 0 1.5rem;
+  color: #e0d9fa;
+}
+
+#open-party {
+  display: block;
+  background: var(--accent-color-green);
+  color: #16102b;
+  text-align: center;
+  padding: 0.9rem;
+  border-radius: 0.75rem;
+  font: bold 1rem/1.3 var(--font-family);
+  text-decoration: none;
+}
+
+#open-party:hover {
+  background: #89ffa5;
+}
+
+#open-party:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}

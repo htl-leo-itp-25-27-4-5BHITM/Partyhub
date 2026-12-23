@@ -1,5 +1,12 @@
 {
   "party": {
+    "share": {
+      "label": "Distribuie petrecerea",
+      "privateHint": "Doar invitații pot vedea detaliile petrecerii. Distribuirea linkului nu invită pe nimeni.",
+      "copyLink": "Copiază linkul",
+      "copied": "Link copiat",
+      "copyFailed": "Linkul nu a putut fi copiat. Selectează-l mai sus și copiază-l manual."
+    },
     "details": {
       "pageTitle": "Informații despre petrecere",
       "loadingParty": "Se încarcă petrecerea…",

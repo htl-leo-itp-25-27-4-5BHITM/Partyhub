@@ -1,5 +1,12 @@
 {
   "party": {
+    "share": {
+      "label": "Partiyi paylaş",
+      "privateHint": "Parti ayrıntılarını yalnızca davetli misafirler görebilir. Bağlantıyı paylaşmak davet göndermeyecektir.",
+      "copyLink": "Bağlantıyı kopyala",
+      "copied": "Bağlantı kopyalandı",
+      "copyFailed": "Bağlantı kopyalanamadı. Yukarıdan seçip kendin kopyala."
+    },
     "details": {
       "pageTitle": "Parti bilgileri",
       "loadingParty": "Parti yükleniyor…",

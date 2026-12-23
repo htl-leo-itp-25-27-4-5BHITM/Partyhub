@@ -137,7 +137,10 @@ public class PartyResourceTest extends TestBase {
             {
                 "title": "Updated Party",
                 "description": "Updated Description",
-                "fee": 20.0
+                "fee": 20.0,
+                "time_start": "2027-05-01T20:00:00",
+                "latitude": 48.2,
+                "longitude": 16.3
             }
             """;
 
@@ -456,5 +459,56 @@ public class PartyResourceTest extends TestBase {
             .when().get("/api/parties/" + testPartyId + "/invitation-stats")
             .then()
             .statusCode(401);
+    }
+
+    private static final String VALID_FIELDS = "\"title\":\"Checked Party\",\"time_start\":\"2027-05-01T20:00:00\"";
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void createWithoutCoordinatesIsRejected() {
+        given().contentType(ContentType.JSON)
+            .body("{" + VALID_FIELDS + ",\"location_address\":\"Nowhere\"}")
+            .when().post("/api/parties")
+            .then().statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void createWithEndBeforeStartIsRejected() {
+        given().contentType(ContentType.JSON)
+            .body("{" + VALID_FIELDS + ",\"time_end\":\"2027-04-30T20:00:00\",\"latitude\":48.2,\"longitude\":16.3}")
+            .when().post("/api/parties")
+            .then().statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void createWithMinAgeAboveMaxAgeIsRejected() {
+        given().contentType(ContentType.JSON)
+            .body("{" + VALID_FIELDS + ",\"min_age\":30,\"max_age\":18,\"latitude\":48.2,\"longitude\":16.3}")
+            .when().post("/api/parties")
+            .then().statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void createWithValidRangesSucceeds() {
+        given().contentType(ContentType.JSON)
+            .body("{" + VALID_FIELDS + ",\"time_end\":\"2027-05-02T02:00:00\",\"min_age\":18,\"max_age\":18,\"latitude\":48.2,\"longitude\":16.3}")
+            .when().post("/api/parties")
+            .then().statusCode(201);
+    }
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void updateWithoutStartTimeIsRejectedAndKeepsStart() {
+        given().contentType(ContentType.JSON)
+            .body("{\"title\":\"Test Party\",\"latitude\":48.2082,\"longitude\":16.3738}")
+            .when().put("/api/parties/" + testPartyId)
+            .then().statusCode(400);
+
+        given().when().get("/api/parties/" + testPartyId)
+            .then().statusCode(200)
+            .body("time_start", notNullValue());
     }
 }

@@ -29,7 +29,10 @@ public class LocationRepository {
                 .setParameter("ids", ids).executeUpdate();
     }
 
-    public Location findByLatitudeAndLongitude(double latitude, double longitude){
+    public Location findByLatitudeAndLongitude(Double latitude, Double longitude){
+        if (latitude == null || longitude == null) {
+            return null;
+        }
         Location result;
         try {
             result = entityManager.createQuery("SELECT l from Location l where latitude=:latitude and longitude=:longitude", Location.class).setParameter("latitude", latitude).setParameter("longitude", longitude).getSingleResult();
