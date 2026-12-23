@@ -32,3 +32,20 @@ The party details page SHALL offer an accessible preview and copyable share link
 #### Scenario: Recipient follows the invitation
 - **WHEN** a visitor opens the invitation action
 - **THEN** PartyHub routes to the existing party flow without automatically changing attendance
+
+#### Scenario: Signed-out visitor follows a private invitation
+- **WHEN** a signed-out visitor opens a valid private invitation link
+- **THEN** the browser starts sign-in without another click and returns to the same party after authentication
+- **AND** the existing permissions determine whether the party is visible
+
+#### Scenario: Sender and recipient use different languages
+- **WHEN** a sender shares a public or private party
+- **THEN** the link and Open Graph URL include the selected invitation language, defaulting to the sender’s active language, and the preview uses that language without translating host text
+- **AND** the landing page and login follow the recipient’s own language settings
+- **AND** missing or unsupported language hints fall back to browser language negotiation
+
+#### Scenario: An invitation language is available before the full app translation
+- **WHEN** a sender chooses a registered invitation language in the share dialog
+- **THEN** the copied and native share URLs use that language without changing account preferences
+- **AND** the invitation page can use that language when requested by the recipient’s browser
+- **AND** account settings, sign-in and email retain their existing language availability

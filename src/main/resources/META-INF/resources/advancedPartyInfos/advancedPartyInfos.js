@@ -142,11 +142,7 @@ async function loadPartyDetails(partyId) {
       document.querySelector(".party-card").classList.add("unavailable");
       const title = document.querySelector(".party-title");
       if (window.authService && !window.authService.isLoggedIn()) {
-        bindText(title, "party.details.pageTitle");
-        const login = document.getElementById("party-login");
-        login.hidden = false;
-        login.querySelector("button").addEventListener("click", () =>
-          window.authService.login({ redirectTo: window.location.pathname + window.location.search }));
+        await window.authService.login({ redirectTo: window.location.pathname + window.location.search });
       } else {
         bindText(title, "party.details.notFound");
       }
@@ -1321,6 +1317,13 @@ function setupPartySharing(party) {
 
   const dialog = document.getElementById("sharePartyDialog");
   const link = document.getElementById("sharePartyLink");
+  const language = document.getElementById("sharePartyLanguage");
+  for (const entry of window.PARTYHUB_LOCALE_REGISTRY.languages) {
+    const option = new Option(entry.endonym, entry.code);
+    option.lang = entry.code;
+    option.dir = entry.dir;
+    language.add(option);
+  }
   const feedback = document.getElementById("sharePartyFeedback");
   const native = document.getElementById("sharePartyNative");
   const title = document.getElementById("sharePartyTitle");
@@ -1328,11 +1331,18 @@ function setupPartySharing(party) {
   // Unknown visibility must never share event metadata.
   const isPublic = party.visibility === "PUBLIC";
   const path = isPublic ? `/p/${party.id}` : `/invite#${party.id}`;
-  link.value = new URL(path, window.location.origin).href;
   poster.onerror = () => { poster.hidden = true; };
   trigger.hidden = false;
-  trigger.onclick = () => {
+  function updateLink() {
+    const url = new URL(path, window.location.origin);
+    url.searchParams.set("lang", language.value);
+    link.value = url.href;
     feedback.textContent = "";
+  }
+  language.onchange = updateLink;
+  trigger.onclick = () => {
+    language.value = window.partyhubI18n.language();
+    updateLink();
     poster.hidden = false;
     poster.src = isPublic ? `/og/party/${party.id}.jpg` : "/og/invite.jpg";
     title.textContent = isPublic ? party.title : t("party.details.privateParty");

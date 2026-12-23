@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 /**
  * Texts the backend sends (e-mails, push) in the recipient's language: classpath
- * i18n/server/messages_<code>.properties (UTF-8) for every complete registry language,
+ * i18n/server for complete languages and i18n/invitations for invitation-only translations,
  * falling back to English per key. Placeholders are named ({name}); values are inserted as
  * plain text, so HTML templates escape them together with the sentence.
  */
@@ -42,10 +42,13 @@ public class ServerMessages {
 
     private final Map<String, Properties> bundles = new HashMap<>();
 
+    private Map<String, Texts> invitationLanguages;
+
     @PostConstruct
     void load() {
-        for (LocaleRegistry.Language language : registry.completeLanguages()) {
-            String path = "i18n/server/messages_" + language.code() + ".properties";
+        for (LocaleRegistry.Language language : registry.registeredLanguages()) {
+            String folder = language.complete() ? "server" : "invitations";
+            String path = "i18n/" + folder + "/messages_" + language.code() + ".properties";
             try (InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream(path)) {
                 if (in == null) {
                     continue;
@@ -57,6 +60,7 @@ public class ServerMessages {
                 throw new UncheckedIOException("Could not read " + path, e);
             }
         }
+        invitationLanguages = loadInvitationLanguages();
         if (!bundles.containsKey(registry.defaultLocale())) {
             throw new IllegalStateException("Missing server messages for the default language " + registry.defaultLocale());
         }
@@ -73,6 +77,7 @@ public class ServerMessages {
         }
         return settingsRepository.findByUserId(userId)
                 .map(UserSettings::getLocale)
+                .filter(registry::isComplete)
                 .filter(bundles::containsKey)
                 .orElse(registry.defaultLocale());
     }
@@ -83,9 +88,26 @@ public class ServerMessages {
 
     /** Texts in one language; `params` fill the placeholders of every text. */
     public Texts forLocale(String locale, Map<String, ?> params) {
-        String code = bundles.containsKey(locale) ? locale : registry.defaultLocale();
+        String code = registry.isComplete(locale) && bundles.containsKey(locale) ? locale : registry.defaultLocale();
         String dir = registry.complete(code).map(LocaleRegistry.Language::dir).orElse("ltr");
         return new Texts(this, code, dir, params == null ? Map.of() : params);
+    }
+
+    public Map<String, Texts> invitationLanguages() {
+        return invitationLanguages;
+    }
+
+    /** A partial translation is usable here only when the entire invitation is translated. */
+    private Map<String, Texts> loadInvitationLanguages() {
+        Map<String, Texts> available = new HashMap<>();
+        for (var language : registry.registeredLanguages()) {
+            Properties bundle = bundles.get(language.code());
+            if (bundle != null && (language.complete() || (bundle.containsKey("invitation.private")
+                    && bundle.containsKey("invitation.privateHint") && bundle.containsKey("invitation.open")))) {
+                available.put(language.code(), new Texts(this, language.code(), language.dir(), Map.of()));
+            }
+        }
+        return Map.copyOf(available);
     }
 
     private String raw(String locale, String key) {

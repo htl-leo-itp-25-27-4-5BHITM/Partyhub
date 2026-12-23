@@ -65,6 +65,9 @@ class InvitationPreviewResourceTest {
                         containsString("advancedPartyInfos.html?id=" + id),
                         not(containsString("<script>")), not(containsString("Secret")))
                 .extract().asString();
+        given().header("Accept-Language", "en").get(page + "?lang=de").then().statusCode(200)
+                .body(containsString("property=\"og:description\" content=\"Samstag"),
+                        containsString("<p>Saturday"), containsString(page + "?lang=de"));
         String versioned = image + "?v=" + initial.split("jpg\\?v=")[1].split("\"")[0];
         byte[] jpeg = given().get(versioned).then().statusCode(200).contentType("image/jpeg").extract().asByteArray();
         assertEquals(1200, ImageIO.read(new ByteArrayInputStream(jpeg)).getWidth());
@@ -84,6 +87,28 @@ class InvitationPreviewResourceTest {
         for (String url : List.of(page, versioned, image)) {
             given().header("X-User-Id", hostId).get(url).then().statusCode(404).body(emptyString());
         }
+    }
+
+    @Test
+    void privatePreviewUsesSharedLanguageWithoutChangingReaderLanguage() {
+        given().header("Accept-Language", "fr").get("/invite?lang=en").then().statusCode(200)
+                .body(containsString("property=\"og:title\" content=\"Private invitation\""),
+                        containsString("property=\"og:description\" content=\"Sign in\""),
+                        containsString("/invite?lang=en"), containsString("<p>Se connecter</p>"));
+        given().header("Accept-Language", "fr").get("/invite?lang=invalid").then().statusCode(200)
+                .body(containsString("property=\"og:title\" content=\"Invitation privée\""),
+                        not(containsString("?lang=")));
+    }
+
+    @Test
+    void incompleteAppLanguageCanLocalizeInvitationsOnly() {
+        given().header("Accept-Language", "en").get("/invite?lang=ko").then().statusCode(200)
+                .body(containsString("property=\"og:title\" content=\"비공개 초대장\""),
+                        containsString("property=\"og:description\" content=\"로그인\""),
+                        containsString("/invite?lang=ko"), containsString("<p>Sign in</p>"));
+        given().header("Accept-Language", "ko-KR").get("/invite?lang=en").then().statusCode(200)
+                .body(containsString("<html lang=\"ko\""), containsString("파티 보기"),
+                        containsString("property=\"og:title\" content=\"Private invitation\""));
     }
 
     @Test

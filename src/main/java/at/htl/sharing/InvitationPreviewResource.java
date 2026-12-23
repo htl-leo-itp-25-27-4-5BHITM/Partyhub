@@ -11,6 +11,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
@@ -42,17 +43,17 @@ public class InvitationPreviewResource {
     @GET
     @Path("p/{id}")
     @Produces(MediaType.TEXT_HTML)
-    public Response page(@PathParam("id") long id, @Context HttpHeaders headers) {
+    public Response page(@PathParam("id") long id, @Context HttpHeaders headers, @QueryParam("lang") String lang) {
         // Even a signed-in host must only see what an anonymous crawler may cache.
         Party party = parties.getPartyByIdIfVisible(id, null);
-        return party == null ? unavailable() : invitation(party, headers);
+        return party == null ? unavailable() : invitation(party, headers, lang);
     }
 
     @GET
     @Path("invite")
     @Produces(MediaType.TEXT_HTML)
-    public Response privatePage(@Context HttpHeaders headers) {
-        return invitation(null, headers);
+    public Response privatePage(@Context HttpHeaders headers, @QueryParam("lang") String lang) {
+        return invitation(null, headers, lang);
     }
 
     @GET
@@ -79,23 +80,33 @@ public class InvitationPreviewResource {
         return Response.status(404).header("Cache-Control", "no-store").build();
     }
 
-    private Response invitation(Party party, HttpHeaders headers) {
+    private Response invitation(Party party, HttpHeaders headers, String lang) {
+        var available = messages.invitationLanguages();
         String language = headers.getAcceptableLanguages().stream()
                 .flatMap(locale -> java.util.stream.Stream.of(locale.toLanguageTag(), locale.getLanguage()))
-                .filter(locales::isComplete).findFirst().orElse(locales.defaultLocale());
-        var t = messages.forLocale(language, Map.of());
+                .filter(available::containsKey).findFirst().orElse(locales.defaultLocale());
+        var t = available.get(language);
         boolean restricted = party == null;
         String path = restricted ? "/invite" : "/p/" + party.getId();
         String poster = restricted ? "/og/invite.jpg"
                 : "/og/party/" + party.getId() + ".jpg?v=" + posters.version(party);
-        String description = restricted ? t.get("invitation.privateHint")
-                : DateTimeFormatter.ofLocalizedDateTime(FormatStyle.FULL, FormatStyle.SHORT)
-                        .withLocale(Locale.forLanguageTag(language)).format(party.getTime_start())
-                        + " · " + timeZone;
+        // A crawler's language can differ from both the sender's and the reader's.
+        boolean localized = lang != null && available.containsKey(lang);
+        String previewLanguage = localized ? lang : language;
+        String previewPath = localized ? path + "?lang=" + lang : path;
+        var preview = available.get(previewLanguage);
         String html = invitationPreview.data("t", t)
                 .data("title", restricted ? t.get("invitation.private") : party.getTitle())
-                .data("description", description)
-                .data("url", origin.resolve(path))
+                .data("description", description(party, t))
+                .data("translations", locales.completeLanguages().stream()
+                        .map(entry -> messages.forLocale(entry.code(), Map.of()))
+                        .map(texts -> Map.of("code", texts.getLocale(), "direction", texts.getDir(),
+                                "label", texts.get("invitation.open"), "description", description(party, texts),
+                                "heading", restricted ? texts.get("invitation.private") : ""))
+                        .toList())
+                .data("previewTitle", restricted ? preview.get("invitation.private") : party.getTitle())
+                .data("previewDescription", description(party, preview))
+                .data("url", origin.resolve(previewPath))
                 .data("image", origin.resolve(poster))
                 .data("poster", poster)
                 .data("restricted", restricted)
@@ -107,5 +118,12 @@ public class InvitationPreviewResource {
                 .header("Referrer-Policy", "no-referrer")
                 .header("Content-Security-Policy", "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'")
                 .build();
+    }
+
+    private String description(Party party, ServerMessages.Texts texts) {
+        if (party == null) return texts.get("invitation.privateHint");
+        return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.FULL, FormatStyle.SHORT)
+                .withLocale(Locale.forLanguageTag(texts.getLocale())).format(party.getTime_start())
+                + " · " + timeZone;
     }
 }

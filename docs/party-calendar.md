@@ -4,7 +4,7 @@ In the web app, go to **Settings → Party calendar → Create link**. Copy the 
 
 The calendar includes parties you host or have already joined, including private parties. When your calendar app refreshes the subscription, it receives the latest details. Parties disappear from the feed after you leave them or the host deletes them. Refresh timing depends on the calendar app. Importing the URL's contents as an .ics file makes a one-time copy.
 
-Each event includes a direct PartyHub link in both the URL field and the description. If your calendar hides the URL field, look in the event notes. Existing subscriptions receive the link on refresh. Opening a private party while signed out shows a login button that takes you back to the same party. Access still depends on the signed-in account.
+Each event includes a direct PartyHub link in both the URL field and the description. If your calendar hides the URL field, look in the event notes. Existing subscriptions receive the link on refresh. If you open a private party while signed out, PartyHub takes you to sign-in and returns you to the same party afterward. Access still depends on the signed-in account.
 
 Anyone with the subscription URL can view the feed. Copy it when it is created. PartyHub stores only a hash of the token, so you can **Replace link** if you lose it or **Disable link** to stop future fetches. Other calendars may retain previously fetched data.
 
