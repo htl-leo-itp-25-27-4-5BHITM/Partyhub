@@ -56,6 +56,11 @@ The browser SHALL cache the theme, language and regional format preferences of t
 - **THEN** the app SHALL show the light theme for B once B's preferences are loaded
 - **AND** when A logs in again the app SHALL show the dark theme
 
+#### Scenario: Preference reaches login on the same hostname
+- **WHEN** an app page applies its cached or server appearance or successfully saves a new choice
+- **THEN** it SHALL share only LIGHT, DARK, or SYSTEM in a host-only partyhub_theme cookie with Path=/ and SameSite=Lax
+- **AND** a failed appearance save SHALL restore the previous appearance and cookie
+
 ## ADDED Requirements
 
 ### Requirement: Language settings category
