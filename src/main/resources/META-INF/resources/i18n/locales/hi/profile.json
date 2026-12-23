@@ -71,16 +71,6 @@
       "unfollow": "अनफ़ॉलो करें",
       "requested": "अनुरोध भेजा"
     },
-    "qr": {
-      "generating": "बनाया जा रहा है…",
-      "authUnavailable": "प्रमाणीकरण उपलब्ध नहीं है। कृपया लॉग इन करें।",
-      "loginRequired": "QR कोड बनाने के लिए कृपया लॉग इन करें।",
-      "loginShort": "कृपया लॉग इन करें।",
-      "failed": "QR नहीं बन सका।",
-      "user": "उपयोगकर्ता: {{username}} (ID: {{id}})",
-      "error": "QR बनाते समय त्रुटि।",
-      "signIn": "QR से साइन इन करें"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} - {{end}}",

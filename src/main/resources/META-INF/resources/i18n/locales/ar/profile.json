@@ -71,16 +71,6 @@
       "unfollow": "إلغاء المتابعة",
       "requested": "تم الطلب"
     },
-    "qr": {
-      "generating": "جارٍ الإنشاء...",
-      "authUnavailable": "المصادقة غير متاحة. يُرجى تسجيل الدخول.",
-      "loginRequired": "يُرجى تسجيل الدخول لإنشاء رمز QR.",
-      "loginShort": "يُرجى تسجيل الدخول.",
-      "failed": "تعذّر إنشاء رمز QR.",
-      "user": "المستخدم: {{username}} (المعرّف: {{id}})",
-      "error": "خطأ في إنشاء رمز QR.",
-      "signIn": "تسجيل الدخول برمز QR"
-    },
     "party": {
       "dateTime": "{{date}}، {{time}}",
       "range": "{{start}} - {{end}}",

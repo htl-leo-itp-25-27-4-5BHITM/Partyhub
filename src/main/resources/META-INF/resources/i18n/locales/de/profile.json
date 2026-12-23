@@ -71,16 +71,6 @@
       "unfollow": "Entfolgen",
       "requested": "Angefragt"
     },
-    "qr": {
-      "generating": "Wird erstellt …",
-      "authUnavailable": "Anmeldung nicht verfügbar. Bitte melde dich an.",
-      "loginRequired": "Bitte melde dich an, um einen QR-Code zu erstellen.",
-      "loginShort": "Bitte melde dich an.",
-      "failed": "Der QR-Code konnte nicht erstellt werden.",
-      "user": "Person: {{username}} (ID: {{id}})",
-      "error": "Fehler beim Erstellen des QR-Codes.",
-      "signIn": "Mit QR-Code anmelden"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} – {{end}}",

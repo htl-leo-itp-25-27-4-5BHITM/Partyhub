@@ -71,16 +71,6 @@
       "unfollow": "Отписаться",
       "requested": "Запрос отправлен"
     },
-    "qr": {
-      "generating": "Создание…",
-      "authUnavailable": "Авторизация недоступна. Войди в аккаунт.",
-      "loginRequired": "Войди, чтобы создать QR-код.",
-      "loginShort": "Войди в аккаунт.",
-      "failed": "Не удалось создать QR-код.",
-      "user": "Пользователь: {{username}} (ID: {{id}})",
-      "error": "Ошибка при создании QR-кода.",
-      "signIn": "Войти по QR-коду"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} – {{end}}",

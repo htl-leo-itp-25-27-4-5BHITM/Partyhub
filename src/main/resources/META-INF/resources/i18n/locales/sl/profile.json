@@ -71,16 +71,6 @@
       "unfollow": "Ne sledi več",
       "requested": "Prošnja poslana"
     },
-    "qr": {
-      "generating": "Ustvarjanje …",
-      "authUnavailable": "Prijava ni na voljo. Prijavi se.",
-      "loginRequired": "Za ustvarjanje kode QR se prijavi.",
-      "loginShort": "Prijavi se.",
-      "failed": "Kode QR ni bilo mogoče ustvariti.",
-      "user": "Uporabnik: {{username}} (ID: {{id}})",
-      "error": "Napaka pri ustvarjanju kode QR.",
-      "signIn": "Prijava s QR"
-    },
     "party": {
       "dateTime": "{{date}}, {{time}}",
       "range": "{{start}} - {{end}}",
