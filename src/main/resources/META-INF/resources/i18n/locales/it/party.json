@@ -1,5 +1,12 @@
 {
   "party": {
+    "share": {
+      "label": "Condividi festa",
+      "privateHint": "Solo gli ospiti invitati possono vedere i dettagli della festa. Condividere il link non equivale a un invito.",
+      "copyLink": "Copia link",
+      "copied": "Link copiato",
+      "copyFailed": "Impossibile copiare il link. Selezionalo qui sopra e copialo tu."
+    },
     "details": {
       "pageTitle": "Info sulla festa",
       "loadingParty": "Caricamento della festa…",
