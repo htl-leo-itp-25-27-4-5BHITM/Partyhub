@@ -64,8 +64,7 @@ public class LocationRepositoryTest {
         location.setLatitude(48.2);
         location.setLongitude(16.3);
 
-        var response = locationRepository.addLocation(location);
-        assertEquals(200, response.getStatus());
+        locationRepository.addLocation(location);
 
         List<Location> locations = locationRepository.getLocation();
         assertEquals(1, locations.size());

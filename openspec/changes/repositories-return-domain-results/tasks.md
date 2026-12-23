@@ -4,8 +4,8 @@ Each group is one PR (`refactor: ...`). Before each group, record the baseline f
 
 ## 1. Location and user
 
-- [ ] 1.1 `LocationRepository` (3) and `UserRepository` (6): return `Optional`/entities, and map in the resources. Add `.http` cases for any uncovered status. Verify that `./mvnw clean test` and `cd api && npm test` pass.
-- [ ] 1.2 Move the 14 `EntityManager` uses in `UserResource` into `UserRepository`/`UserLocationRepository`. Verify with `grep -c "em\." src/main/java/at/htl/user/UserResource.java` = 0, and that `./mvnw clean test` and the HTTP tests pass.
+- [x] 1.1 `LocationRepository` (3) and `UserRepository` (6): return `Optional`/entities, and map in the resources. Add `.http` cases for any uncovered status. Verify that `./mvnw clean test` and `cd api && npm test` pass.
+- [x] 1.2 Move the 14 `EntityManager` uses in `UserResource` into `UserRepository`/`UserLocationRepository`. Verify with `grep -c "em\." src/main/java/at/htl/user/UserResource.java` = 0, and that `./mvnw clean test` and the HTTP tests pass.
 
 ## 2. Follow
 

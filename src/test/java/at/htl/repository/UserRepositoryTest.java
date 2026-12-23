@@ -7,7 +7,6 @@ import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -143,8 +142,8 @@ public class UserRepositoryTest {
         user.setDistinctName("newuser");
         user.setEmail("new@example.com");
 
-        Response response = userRepository.createUser(user);
-        assertEquals(201, response.getStatus());
+        User created = userRepository.createUser(user);
+        assertNotNull(created.getId());
 
         List<User> users = userRepository.getUsers();
         assertEquals(1, users.size());
@@ -160,9 +159,9 @@ public class UserRepositoryTest {
         entityManager.flush();
 
         UserCreateDto dto = new UserCreateDto("Updated Name", "updated", "updated@example.com", "+436641234567", "New bio");
-        Response response = userRepository.updateUser(user.getId(), dto);
-        
-        assertEquals(200, response.getStatus());
+        var updatedResult = userRepository.updateUser(user.getId(), dto);
+
+        assertTrue(updatedResult.isPresent());
         
         User updated = userRepository.getUser(user.getId());
         assertEquals("Updated Name", updated.getDisplayName());
@@ -174,9 +173,7 @@ public class UserRepositoryTest {
     @Test
     void testUpdateUser_notFound() {
         UserCreateDto dto = new UserCreateDto("Name", "handle", "email@test.com", "+436649999999", "bio");
-        Response response = userRepository.updateUser(999L, dto);
-        
-        assertEquals(404, response.getStatus());
+        assertTrue(userRepository.updateUser(999L, dto).isEmpty());
     }
 
     @Test
