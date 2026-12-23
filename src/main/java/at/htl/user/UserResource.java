@@ -11,7 +11,6 @@ import java.util.Map;
 import at.htl.media.ImageType;
 import at.htl.media.ImageFiles;
 import at.htl.media.ImageOptimizer;
-import jakarta.persistence.LockModeType;
 
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
@@ -23,7 +22,6 @@ import at.htl.profile_picture.ProfilePicture;
 import io.quarkus.security.Authenticated;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -56,8 +54,6 @@ public class UserResource {
     at.htl.block.BlockRepository blockRepository;
     @Inject
     at.htl.party.PartyRepository partyRepository;
-    @Inject
-    EntityManager em;
     @Inject
     Logger logger;
 
@@ -161,13 +157,7 @@ public class UserResource {
     @Transactional
     public Response startOnboarding() {
         Long userId = currentUserResolver.requireCurrentUserId();
-        int claimed = em.createQuery("""
-                UPDATE User u SET u.onboardingPending = false
-                WHERE u.id = :id AND u.onboardingPending = true
-                """)
-                .setParameter("id", userId)
-                .executeUpdate();
-        return Response.ok(Map.of("started", claimed == 1)).build();
+        return Response.ok(Map.of("started", userRepository.claimOnboarding(userId))).build();
     }
 
     @GET
@@ -275,7 +265,7 @@ public class UserResource {
         user.setGender(userCreateDto.gender());
         user.setBirthDate(userCreateDto.birthDate());
         
-        User merged = em.merge(user);
+        User merged = userRepository.save(user);
         logger.info("User merged successfully: " + merged.getId());
         
         return Response.ok(ProfileDto.from(merged, true)).build();
@@ -295,14 +285,14 @@ public class UserResource {
     @Authenticated
     public Response removeProfilePicture(@PathParam("id") @jakarta.validation.constraints.Positive long id) {
         User currentUser = currentUserResolver.requireProfileOwner(id);
-        em.refresh(currentUser, LockModeType.PESSIMISTIC_WRITE);
+        userRepository.lockForUpdate(currentUser);
         ProfilePicture picture = currentUser.getProfilePicture();
         if (picture == null) {
             return Response.noContent().build();
         }
         imageFiles.removeProfileAfterCommit(picture.getPicture_name());
         currentUser.setProfilePicture(null);
-        em.remove(em.contains(picture) ? picture : em.merge(picture));
+        userRepository.removeProfilePicture(picture);
         return Response.noContent().build();
     }
 
@@ -311,7 +301,7 @@ public class UserResource {
     @Produces({"image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"})
     public Response getProfilePicture(@PathParam("id") @jakarta.validation.constraints.Positive long id,
                                       @QueryParam("variant") String variant) {
-        User user = em.find(User.class, id);
+        User user = userRepository.getUser(id);
         if (user == null) {
             logger.log(Logger.Level.WARN, "User not found with id: " + id);
             return Response.status(Response.Status.NOT_FOUND).build();
@@ -353,7 +343,7 @@ public class UserResource {
     @jakarta.ws.rs.Path("/{id}/profile-picture-filename")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getProfilePictureFilename(@PathParam("id") @jakarta.validation.constraints.Positive long id) {
-        User user = em.find(User.class, id);
+        User user = userRepository.getUser(id);
         if (user == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
@@ -395,11 +385,11 @@ public class UserResource {
 
             String newFilename = imageFiles.storeProfile(id, result.get());
             // Serialize replacements and reload the current reference after waiting for another writer.
-            em.refresh(currentUser, LockModeType.PESSIMISTIC_WRITE);
+            userRepository.lockForUpdate(currentUser);
             ProfilePicture picture = currentUser.getProfilePicture();
             if (picture == null) {
                 picture = new ProfilePicture(newFilename, currentUser);
-                em.persist(picture);
+                userRepository.persistProfilePicture(picture);
                 currentUser.setProfilePicture(picture);
             } else {
                 imageFiles.removeProfileAfterCommit(picture.getPicture_name());
@@ -563,7 +553,7 @@ public class UserResource {
             @jakarta.validation.constraints.NotNull(message = "Device token is required")
             @jakarta.validation.constraints.Pattern(regexp = "[a-fA-F0-9]{64}",
                     message = "Device token must be 64 hexadecimal characters") String token) {
-        User user = em.find(User.class, currentUserResolver.requireCurrentUserId());
+        User user = userRepository.getUser(currentUserResolver.requireCurrentUserId());
         if (user == null) return Response.status(Response.Status.UNAUTHORIZED).build();
         user.setDeviceToken(token);
         return Response.ok().build();

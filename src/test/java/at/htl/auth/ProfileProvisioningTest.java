@@ -100,6 +100,17 @@ class ProfileProvisioningTest {
         assertFalse(user.isProfileConfirmationPending());
     }
 
+    @Test void concurrentLinkConflictStaysA409ForTheClient() {
+        User user = new User();
+        user.setEmail("PRIVATE@example.com");
+        when(jwt.getClaim("email_verified")).thenReturn(true);
+        when(users.findUnlinkedByUsernameOrEmail(any(), any())).thenReturn(Optional.of(user));
+        when(users.linkKeycloakId(user, "google-subject")).thenThrow(new AccountLinkConflictException());
+        var conflict = assertThrows(jakarta.ws.rs.ClientErrorException.class, resolver::requireCurrentUser);
+        assertEquals(409, conflict.getResponse().getStatus());
+        verify(users, never()).persist(any(User.class));
+    }
+
     @Test void unverifiedOrMismatchedEmailCannotInheritAnExistingProfile() {
         User profile = new User();
         profile.setEmail("private@example.com");

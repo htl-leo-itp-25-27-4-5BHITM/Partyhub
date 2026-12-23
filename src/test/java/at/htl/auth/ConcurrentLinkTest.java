@@ -6,7 +6,6 @@ import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.ws.rs.ClientErrorException;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CyclicBarrier;
@@ -49,8 +48,7 @@ class ConcurrentLinkTest {
             try {
                 users.linkKeycloakId(candidate, subject);
                 return true;
-            } catch (ClientErrorException conflict) {
-                assertEquals(409, conflict.getResponse().getStatus());
+            } catch (at.htl.user.AccountLinkConflictException conflict) {
                 return false;
             }
         });

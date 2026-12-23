@@ -10,7 +10,7 @@ import org.jboss.logging.Logger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.ws.rs.core.Response;
+import at.htl.profile_picture.ProfilePicture;
 
 @ApplicationScoped
 public class UserRepository {
@@ -124,7 +124,7 @@ public class UserRepository {
             return user;
         }
         if (user.getKeycloakId() != null || !Objects.equals(checkedEmail, user.getEmail())) {
-            throw new jakarta.ws.rs.ClientErrorException(Response.Status.CONFLICT);
+            throw new AccountLinkConflictException();
         }
         user.setKeycloakId(keycloakId);
         em.flush();
@@ -135,24 +135,49 @@ public class UserRepository {
         em.persist(user);
     }
 
-    public Response createUser(User user) {
+    public User createUser(User user) {
         em.persist(user);
-        return Response.status(Response.Status.CREATED).entity(user).build();
+        return user;
     }
 
-    public Response updateUser(Long id, UserCreateDto createUserDto) {
+    /** Empty when no user has this id. */
+    public Optional<User> updateUser(Long id, UserCreateDto createUserDto) {
         logger.info("UserRepository.updateUser called with id: " + id);
         User user = getUser(id);
         if (user == null) {
             logger.warn("User not found: " + id);
-            return Response.status(Response.Status.NOT_FOUND).build();
+            return Optional.empty();
         }
         user.setDisplayName(createUserDto.displayName());
         user.setDistinctName(createUserDto.distinctName());
         // E-mail is managed by the confirmed change flow.
         user.setPhoneNumber(createUserDto.phoneNumber());
         user.setBiography(createUserDto.biography());
-        User merged = em.merge(user);
-        return Response.ok(merged).build();
+        return Optional.of(em.merge(user));
+    }
+
+    public User save(User user) {
+        return em.merge(user);
+    }
+
+    /** Marks onboarding as started; true only for the first caller. */
+    public boolean claimOnboarding(Long userId) {
+        return em.createQuery("UPDATE User u SET u.onboardingPending = false "
+                        + "WHERE u.id = :id AND u.onboardingPending = true")
+                .setParameter("id", userId)
+                .executeUpdate() == 1;
+    }
+
+    /** Reloads the user under a row lock, so concurrent profile-picture writers wait for each other. */
+    public void lockForUpdate(User user) {
+        em.refresh(user, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+    }
+
+    public void persistProfilePicture(ProfilePicture picture) {
+        em.persist(picture);
+    }
+
+    public void removeProfilePicture(ProfilePicture picture) {
+        em.remove(em.contains(picture) ? picture : em.merge(picture));
     }
 }

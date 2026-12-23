@@ -3,7 +3,6 @@ package at.htl.location;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 
@@ -16,9 +15,8 @@ public class LocationRepository {
         return entityManager.createQuery("SELECT l FROM Location l", Location.class).getResultList();
     }
 
-    public Response addLocation(Location location){
+    public void addLocation(Location location){
         entityManager.persist(location);
-        return Response.ok().build();
     }
 
     /** Coordinates can be shared by multiple parties. Limit cleanup to the affected rows. */

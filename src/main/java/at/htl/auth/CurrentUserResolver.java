@@ -198,7 +198,11 @@ public class CurrentUserResolver {
 
         Optional<User> existingUser = userRepository.findUnlinkedByUsernameOrEmail(username, email);
         if (existingUser.isPresent() && provesOwnership(existingUser.get(), email)) {
-            return userRepository.linkKeycloakId(existingUser.get(), subject);
+            try {
+                return userRepository.linkKeycloakId(existingUser.get(), subject);
+            } catch (at.htl.user.AccountLinkConflictException conflict) {
+                throw new jakarta.ws.rs.ClientErrorException(jakarta.ws.rs.core.Response.Status.CONFLICT);
+            }
         }
 
         boolean googleRegistration;
