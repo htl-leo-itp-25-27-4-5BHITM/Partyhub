@@ -15,6 +15,9 @@ import static org.hamcrest.Matchers.*;
 @QuarkusTest
 public class UserResourceTest extends TestBase {
 
+    @jakarta.inject.Inject
+    jakarta.persistence.EntityManager em;
+
     @org.junit.jupiter.api.BeforeAll
     static void mockRegistrationProviderLookup() {
         QuarkusMock.installMockForType(org.mockito.Mockito.mock(KeycloakAccountService.class), KeycloakAccountService.class);
@@ -230,6 +233,38 @@ public class UserResourceTest extends TestBase {
             .when().put("/api/users/device-token")
             .then()
             .statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "test-sub")
+    void deviceTokenRejectsBlankOverlongAndNonHexValues() {
+        for (String token : new String[]{"", " ", "a".repeat(63), "a".repeat(256), "g".repeat(64), "abc/../../target"}) {
+            given()
+                .queryParam("token", token)
+                .when().put("/api/users/device-token")
+                .then()
+                .statusCode(400);
+        }
+    }
+
+    @Test
+    @TestSecurity(user = "device-token-owner")
+    void deviceTokenIsStoredOnlyOnTheCallersRow() {
+        given().when().get("/api/users/me").then().statusCode(200);
+        String token = "ab".repeat(32);
+        given()
+            .queryParam("token", token)
+            .when().put("/api/users/device-token")
+            .then()
+            .statusCode(200);
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            var owner = em.createQuery("SELECT u FROM User u WHERE u.keycloakId = :sub", at.htl.user.User.class)
+                    .setParameter("sub", "device-token-owner").getSingleResult();
+            org.junit.jupiter.api.Assertions.assertEquals(token, owner.getDeviceToken());
+            long others = em.createQuery("SELECT count(u) FROM User u WHERE u.deviceToken = :token AND u.id <> :id", Long.class)
+                    .setParameter("token", token).setParameter("id", owner.getId()).getSingleResult();
+            org.junit.jupiter.api.Assertions.assertEquals(0, others);
+        });
     }
 
     @Test

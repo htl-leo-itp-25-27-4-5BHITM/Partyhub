@@ -57,6 +57,21 @@ public class UserNotificationSettingsResourceTest extends TestBase {
     }
 
     @Test
+    void newSettingsKeepUnsupportedPushAndSmsChannelsOff() {
+        given()
+            .header("X-User-Id", userId.toString())
+            .when().get("/api/users/" + userId + "/notification-settings")
+            .then()
+            .statusCode(200)
+            .body("pushEnabled", is(false))
+            .body("smsEnabled", is(false))
+            .body("inAppEnabled", is(true))
+            .body("emailEnabled", is(true))
+            .body("partyInvites", is(true))
+            .body("partyUpdates", is(true));
+    }
+
+    @Test
     void recommendationsRequireExplicitConsentAndSurviveOtherUpdates() {
         String path = "/api/me/notification-settings";
         given().header("X-User-Id", userId).contentType("application/json")

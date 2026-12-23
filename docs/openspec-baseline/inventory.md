@@ -114,7 +114,7 @@ Owner step key: 2 auth/identity, 3 profiles/social, 4 party lifecycle, 5 invitat
 | 16 | GET | `/api/parties/{id}` | `PartyResource.getParty` | `src/main/java/at/htl/party/PartyResource.java:133` | none | Reads party if visible to optional current user. | 4 |
 | 17 | DELETE | `/api/parties/{id}` | `PartyResource.removeParty` | `src/main/java/at/htl/party/PartyResource.java:148` | `@Authenticated` | Removes party through repository. | 4 |
 | 18 | PUT | `/api/parties/{id}` | `PartyResource.updatePartyPut` | `src/main/java/at/htl/party/PartyResource.java:158` | `@Authenticated` | Updates party from `PartyCreateDto`. | 4 |
-| 19 | PUT | `/api/parties/device-token` | `PartyResource.updateToken` | `src/main/java/at/htl/party/PartyResource.java:176` | `@Authenticated` | Updates current user's device token via users table. | 8, 11 |
+| 19 | ~~PUT~~ | ~~`/api/parties/device-token`~~ | — | — | — | Removed in [#353](https://github.com/htl-leo-itp-25-27-4-5BHITM/Partyhub/pull/353); use row 58. | 8, 11 |
 | 20 | POST | `/api/parties/{id}/join` | `PartyResource.joinParty` | `src/main/java/at/htl/party/PartyResource.java:194` | `@Authenticated` | Joins/attends party. | 5 |
 | 21 | DELETE | `/api/parties/{id}/join` | `PartyResource.leaveParty` | `src/main/java/at/htl/party/PartyResource.java:203` | `@Authenticated` | Leaves party. | 5 |
 | 22 | GET | `/api/parties/{id}/join/status` | `PartyResource.joinStatus` | `src/main/java/at/htl/party/PartyResource.java:213` | `@Authenticated` | Returns attendance status/count. | 5 |
@@ -181,7 +181,7 @@ Owner step key: 2 auth/identity, 3 profiles/social, 4 party lifecycle, 5 invitat
 | `src/main/java/at/htl/auth/XUserIdAuthFilter.java:21` | auth mechanism | Quarkus HTTP auth mechanism for `X-User-Id` when bypass config is enabled. | 2, 11 |
 | `src/main/java/at/htl/DataSeeder.java:17` | startup seeder | Observes startup and seeds base data/statuses if needed. | 11 |
 | `src/main/java/at/htl/FilterDto.java:3` | DTO | Legacy filter record. | 6, 11 |
-| `src/main/java/at/htl/PushNotificationService.java:13` | push stub | Unreferenced raw APNs sandbox helper over attendee tokens; no accepted event/preference/provider integration, so push remains unsupported (G044). | 8, 11 |
+| ~~`src/main/java/at/htl/PushNotificationService.java:13`~~ (deleted in [#353](https://github.com/htl-leo-itp-25-27-4-5BHITM/Partyhub/pull/353)) | push stub | Unreferenced raw APNs sandbox helper over attendee tokens; no accepted event/preference/provider integration, so push remains unsupported (G044). | 8, 11 |
 | `src/main/java/at/htl/follow/FollowRepository.java:15` | repository/service | Follower/following counts, lists, pending requests, request creation, acceptance, removal, notifications. | 3, 8 |
 | `src/main/java/at/htl/follow/Follow.java:6` | entity | Follow relationship state. | 3 |
 | `src/main/java/at/htl/follow/FollowStatus.java:5` | entity | Follow status lookup. | 3 |
