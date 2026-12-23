@@ -19,7 +19,8 @@
     "test:admin-ticket-alerts": "node admin-ticket-alerts.cjs",
     "test:ticket-live": "node ticket-live.cjs",
     "test:private-party-guests": "node private-party-guests.cjs",
-    "test:gallery-lazy": "node gallery-lazy.cjs"
+    "test:gallery-lazy": "node gallery-lazy.cjs",
+    "test:bring-along-public": "node bring-along-public.cjs"
   },
   "devDependencies": {
     "leaflet": "1.9.4",
