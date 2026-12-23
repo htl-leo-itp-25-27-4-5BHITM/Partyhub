@@ -1,0 +1,34 @@
+## ADDED Requirements
+
+### Requirement: Public invitation metadata
+The service SHALL return escaped Open Graph metadata and a responsive web invitation for public parties without requiring JavaScript or authentication.
+
+#### Scenario: A crawler opens a shared public link
+- **WHEN** a client fetches the public invitation
+- **THEN** the initial HTML contains title, date and time, description, type, absolute canonical and image URLs and a link to the party details
+
+#### Scenario: A party changes
+- **WHEN** public poster content changes
+- **THEN** the next preview references the current full-resolution cover without text overlays, or a branded photograph if the cover is absent or unreadable
+
+### Requirement: Private information stays protected
+The service SHALL keep preview requests read-only and exclude private party details, exact addresses and guest data from public metadata.
+
+#### Scenario: A private link is forwarded
+- **WHEN** anyone opens the private link
+- **THEN** the invitation is generic and access to details and attendance remains subject to existing authorization
+
+#### Scenario: Public visibility is withdrawn
+- **WHEN** a crawler retries a previously public page or cached image URL
+- **THEN** the origin no longer serves the party content
+
+### Requirement: Browser sharing
+The party details page SHALL offer an accessible preview and copyable share link on mobile and desktop.
+
+#### Scenario: Browser lacks native sharing
+- **WHEN** a visitor opens sharing without Web Share support
+- **THEN** they can inspect the preview and copy the correct URL
+
+#### Scenario: Recipient follows the invitation
+- **WHEN** a visitor opens the invitation action
+- **THEN** PartyHub routes to the existing party flow without automatically changing attendance
