@@ -81,19 +81,20 @@ public class InvitationPreviewResource {
     }
 
     private Response invitation(Party party, HttpHeaders headers, String lang) {
+        var available = messages.invitationLanguages();
         String language = headers.getAcceptableLanguages().stream()
                 .flatMap(locale -> java.util.stream.Stream.of(locale.toLanguageTag(), locale.getLanguage()))
-                .filter(locales::isComplete).findFirst().orElse(locales.defaultLocale());
-        var t = messages.forLocale(language, Map.of());
+                .filter(available::containsKey).findFirst().orElse(locales.defaultLocale());
+        var t = available.get(language);
         boolean restricted = party == null;
         String path = restricted ? "/invite" : "/p/" + party.getId();
         String poster = restricted ? "/og/invite.jpg"
                 : "/og/party/" + party.getId() + ".jpg?v=" + posters.version(party);
         // A crawler's language can differ from both the sender's and the reader's.
-        boolean localized = locales.isComplete(lang);
+        boolean localized = lang != null && available.containsKey(lang);
         String previewLanguage = localized ? lang : language;
         String previewPath = localized ? path + "?lang=" + lang : path;
-        var preview = messages.forLocale(previewLanguage, Map.of());
+        var preview = available.get(previewLanguage);
         String html = invitationPreview.data("t", t)
                 .data("title", restricted ? t.get("invitation.private") : party.getTitle())
                 .data("description", description(party, t))

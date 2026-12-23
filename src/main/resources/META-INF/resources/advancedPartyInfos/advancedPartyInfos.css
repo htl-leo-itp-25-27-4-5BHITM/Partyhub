@@ -677,7 +677,7 @@ body {
   font-size: .9rem;
   line-height: 1.45;
 }
-.party-share input, .party-share button {
+.party-share input, .party-share select, .party-share button {
   color: inherit;
   background: var(--bg-tertiary);
   border: 1px solid var(--border-soft);
@@ -686,7 +686,8 @@ body {
   min-block-size: 44px;
   padding: 10px;
 }
-.party-share input { inline-size: 100%; box-sizing: border-box; margin-block-end: 12px; }
+.party-share select { margin-block-start: 4px; cursor: pointer; }
+.party-share input, .party-share select { inline-size: 100%; box-sizing: border-box; margin-block-end: 12px; }
 .party-share button { cursor: pointer; }
 .party-share button:hover { border-color: currentColor; }
 .party-share :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

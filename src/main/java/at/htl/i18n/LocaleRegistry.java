@@ -17,7 +17,7 @@ import java.util.Optional;
 
 /**
  * The locale registry (META-INF/resources/i18n/registry.json), shared with the browser app and the
- * Keycloak generator. Only languages with status "complete" are accepted anywhere in the backend.
+ * Keycloak generator. Account and app languages must be complete. Invitation previews also support partial catalogs.
  */
 @ApplicationScoped
 public class LocaleRegistry {
@@ -61,6 +61,10 @@ public class LocaleRegistry {
         this.defaultLocale = registry.path("defaultLocale").asText("en");
         this.byCode = Map.copyOf(codes);
         this.byKeycloakCode = Map.copyOf(keycloak);
+    }
+
+    public List<Language> registeredLanguages() {
+        return List.copyOf(byCode.values());
     }
 
     /** The complete language with exactly this app code, if any. */

@@ -101,6 +101,17 @@ class InvitationPreviewResourceTest {
     }
 
     @Test
+    void incompleteAppLanguageCanLocalizeInvitationsOnly() {
+        given().header("Accept-Language", "en").get("/invite?lang=ko").then().statusCode(200)
+                .body(containsString("property=\"og:title\" content=\"비공개 초대장\""),
+                        containsString("property=\"og:description\" content=\"로그인\""),
+                        containsString("/invite?lang=ko"), containsString("<p>Sign in</p>"));
+        given().header("Accept-Language", "ko-KR").get("/invite?lang=en").then().statusCode(200)
+                .body(containsString("<html lang=\"ko\""), containsString("파티 보기"),
+                        containsString("property=\"og:title\" content=\"Private invitation\""));
+    }
+
+    @Test
     void genericPreviewNeedsNoPartyOrCredentials() {
         given().get("/invite").then().statusCode(200)
                 .body(containsString("Private invitation"), containsString("/og/invite.jpg"),

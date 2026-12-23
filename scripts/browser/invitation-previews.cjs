@@ -44,6 +44,11 @@ async function check(browser, width) {
   await page.locator('#sharePartyPoster').evaluate(img => img.decode());
   assert.equal(await page.inputValue('#sharePartyLink'), base + '/p/3?lang=' + reader);
   assert.equal(await page.locator('#sharePartyNative').isVisible(), false);
+  assert.equal(await page.locator('#sharePartyLanguage option').count(), 29);
+  await page.selectOption('#sharePartyLanguage', 'he');
+  assert.equal(await page.inputValue('#sharePartyLink'), base + '/p/3?lang=he');
+  assert.equal(await page.locator('html').getAttribute('lang'), reader);
+  await page.selectOption('#sharePartyLanguage', reader);
   await page.locator('#sharePartyCopy').click();
   assert.equal(await page.evaluate(() => window.getSelection().toString()), base + '/p/3?lang=' + reader);
   await fits();
