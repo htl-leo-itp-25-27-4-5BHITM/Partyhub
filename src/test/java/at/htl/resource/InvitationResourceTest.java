@@ -32,6 +32,7 @@ public class InvitationResourceTest extends TestBase {
     private Long recipientId;
     private Long invitationId;
     private Long otherId;
+    private Long partyId;
 
     @BeforeEach
     void setUp() {
@@ -39,6 +40,8 @@ public class InvitationResourceTest extends TestBase {
         em.createQuery("DELETE FROM Notification").executeUpdate();
         em.createQuery("DELETE FROM Invitation").executeUpdate();
         em.createQuery("DELETE FROM Media").executeUpdate();
+        em.createQuery("DELETE FROM BringAlongPledge").executeUpdate();
+        em.createQuery("DELETE FROM BringAlongItem").executeUpdate();
         em.createNativeQuery("DELETE FROM party_user").executeUpdate();
         em.createQuery("DELETE FROM Party").executeUpdate();
         em.createQuery("DELETE FROM Location").executeUpdate();
@@ -88,6 +91,67 @@ public class InvitationResourceTest extends TestBase {
         em.flush();
 
         invitationId = invitation.getId();
+        partyId = party.getId();
+    }
+
+    @Test
+    void hostCannotInviteThemselves() {
+        given()
+            .header("X-User-Id", senderId.toString())
+            .contentType("application/json")
+            .body("{\"recipient\":" + senderId + ",\"partyId\":" + partyId + "}")
+            .when().post("/api/invitations")
+            .then()
+            .statusCode(400)
+            .body("code", is("invitation_self"));
+    }
+
+    @Test
+    void declinedInvitationCannotBeAcceptedWithoutRenewal() {
+        given().header("X-User-Id", recipientId.toString())
+            .when().post("/api/invitations/" + invitationId + "/decline")
+            .then().statusCode(200);
+
+        given().header("X-User-Id", recipientId.toString())
+            .when().post("/api/invitations/" + invitationId + "/accept")
+            .then().statusCode(409)
+            .body("code", is("invitation_not_pending"));
+
+        given().header("X-User-Id", recipientId.toString())
+            .when().get("/api/parties/" + partyId + "/join/status")
+            .then().statusCode(200)
+            .body("attending", is(false));
+    }
+
+    @Test
+    void decliningAfterJoiningFreesBringAlongPledges() {
+        given().header("X-User-Id", recipientId.toString())
+            .when().post("/api/invitations/" + invitationId + "/accept")
+            .then().statusCode(200);
+
+        int itemId = given().header("X-User-Id", senderId.toString())
+            .contentType("application/json")
+            .body("{\"name\":\"Chips\",\"quantity\":2}")
+            .when().post("/api/parties/" + partyId + "/bring-along/items")
+            .then().statusCode(201)
+            .extract().path("id");
+
+        given().header("X-User-Id", recipientId.toString())
+            .contentType("application/json")
+            .body("{\"quantity\":2}")
+            .when().put("/api/parties/" + partyId + "/bring-along/items/" + itemId + "/pledge")
+            .then().statusCode(200)
+            .body("pledged", is(2));
+
+        given().header("X-User-Id", recipientId.toString())
+            .when().post("/api/invitations/" + invitationId + "/decline")
+            .then().statusCode(200);
+
+        given().header("X-User-Id", senderId.toString())
+            .when().get("/api/parties/" + partyId + "/bring-along")
+            .then().statusCode(200)
+            .body("[0].pledged", is(0))
+            .body("[0].remaining", is(2));
     }
 
     @Test

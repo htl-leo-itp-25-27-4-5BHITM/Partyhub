@@ -32,6 +32,8 @@ public class InvitationRepository {
     NotificationRepository notificationRepository;
     @Inject
     HistoryRecorder historyRecorder;
+    @Inject
+    at.htl.bringalong.BringAlongService bringAlongService;
 
     private static final String INVITATION_ACCEPTED = "ACCEPTED";
     private static final String INVITATION_DECLINED = "DECLINED";
@@ -64,6 +66,11 @@ public class InvitationRepository {
 
         if (party.getHost_user() == null || !senderId.equals(party.getHost_user().getId())) {
             return Response.status(Response.Status.FORBIDDEN).build();
+        }
+        if (senderId.equals(recipient.getId())) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(at.htl.validation.ApiError.legacy("invitation_self", "Hosts cannot invite themselves"))
+                    .build();
         }
         if ("PRIVATE".equalsIgnoreCase(party.getVisibility())
                 && (!followRepository.isFollowing(senderId, recipient.getId())
@@ -221,6 +228,12 @@ public class InvitationRepository {
         if (INVITATION_ACCEPTED.equalsIgnoreCase(invitation.getStatus())) {
             return Response.noContent().build();
         }
+        // Only a pending invitation can be accepted; a declined one needs the host to renew it.
+        if (!INVITATION_PENDING.equalsIgnoreCase(invitation.getStatus())) {
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(at.htl.validation.ApiError.legacy("invitation_not_pending", "This invitation is no longer open"))
+                    .build();
+        }
 
         Party party = invitation.getParty();
         if (party == null) {
@@ -317,6 +330,8 @@ public class InvitationRepository {
                 user != null && user.getId() != null && user.getId().equals(userId));
 
         if (removed) {
+            // Like leaving the party: a guest who is no longer coming frees their bring-along pledges.
+            bringAlongService.removePledgesOf(party.getId(), userId);
             historyRecorder.recordAttendance(party, entityManager.getReference(User.class, userId), AttendanceEventType.LEFT);
             entityManager.merge(party);
         }
