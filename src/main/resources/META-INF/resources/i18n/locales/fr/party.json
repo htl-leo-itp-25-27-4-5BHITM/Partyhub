@@ -1,5 +1,12 @@
 {
   "party": {
+    "share": {
+      "label": "Partager la soirée",
+      "privateHint": "Seuls les invités peuvent voir les détails de la soirée. Partager ce lien ne permet pas d’inviter quelqu’un.",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "copyFailed": "Impossible de copier le lien. Sélectionnez-le ci-dessus et copiez-le vous-même."
+    },
     "details": {
       "pageTitle": "Infos de la soirée",
       "loadingParty": "Chargement de la soirée…",

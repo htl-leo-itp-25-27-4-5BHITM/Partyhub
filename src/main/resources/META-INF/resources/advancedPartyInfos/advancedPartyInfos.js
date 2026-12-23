@@ -164,6 +164,7 @@ async function loadPartyDetails(partyId) {
     // Language changes refresh the labels without restarting a pending image decode.
     window.loadPartyCover(document.getElementById("party-cover"), party, { preview: false });
     updatePartyDisplay(party);
+    setupPartySharing(party);
     window.partyOnboarding?.openedParty();
     await loadPartyMembers(partyId, party);
 
@@ -1312,4 +1313,57 @@ async function connectGuestListStream(partyId) {
     guestListLive.reconnectTimer = setTimeout(() => connectGuestListStream(partyId), guestListLive.backoffMs);
     guestListLive.backoffMs = Math.min(guestListLive.backoffMs * 2, 30000);
   }
+}
+
+function setupPartySharing(party) {
+  const trigger = document.getElementById("sharePartyBtn");
+  if (!trigger || !/^[1-9]\d*$/.test(String(party.id))) return;
+
+  const dialog = document.getElementById("sharePartyDialog");
+  const link = document.getElementById("sharePartyLink");
+  const feedback = document.getElementById("sharePartyFeedback");
+  const native = document.getElementById("sharePartyNative");
+  const title = document.getElementById("sharePartyTitle");
+  const poster = document.getElementById("sharePartyPoster");
+  // Unknown visibility must never share event metadata.
+  const isPublic = party.visibility === "PUBLIC";
+  const path = isPublic ? `/p/${party.id}` : `/invite#${party.id}`;
+  link.value = new URL(path, window.location.origin).href;
+  poster.onerror = () => { poster.hidden = true; };
+  trigger.hidden = false;
+  trigger.onclick = () => {
+    feedback.textContent = "";
+    poster.hidden = false;
+    poster.src = isPublic ? `/og/party/${party.id}.jpg` : "/og/invite.jpg";
+    title.textContent = isPublic ? party.title : t("party.details.privateParty");
+    document.getElementById("sharePartySummary").textContent = isPublic
+      ? document.getElementById("party-time").textContent
+      : t("party.share.privateHint");
+    dialog.showModal();
+  };
+
+  function manualCopy() {
+    link.focus();
+    link.select();
+    feedback.textContent = t("party.share.copyFailed");
+  }
+
+  document.getElementById("sharePartyCopy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(link.value);
+      feedback.textContent = t("party.share.copied");
+    } catch {
+      manualCopy();
+    }
+  };
+
+  native.hidden = typeof navigator.share !== "function";
+  native.onclick = async () => {
+    feedback.textContent = "";
+    try {
+      await navigator.share({ title: title.textContent, url: link.value });
+    } catch (error) {
+      if (error?.name !== "AbortError") manualCopy();
+    }
+  };
 }

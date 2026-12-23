@@ -1,5 +1,12 @@
 {
   "party": {
+    "share": {
+      "label": "Deli zabavo",
+      "privateHint": "Podrobnosti zabave lahko vidijo le povabljeni gostje. Deljenje povezave ne pomeni povabila.",
+      "copyLink": "Kopiraj povezavo",
+      "copied": "Povezava kopirana",
+      "copyFailed": "Povezave ni bilo mogoče kopirati. Označi jo zgoraj in jo kopiraj ročno."
+    },
     "details": {
       "pageTitle": "Podatki o zabavi",
       "loadingParty": "Nalaganje zabave …",

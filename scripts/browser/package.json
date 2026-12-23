@@ -18,6 +18,7 @@
     "test:support-tickets": "node support-tickets.cjs",
     "test:admin-ticket-alerts": "node admin-ticket-alerts.cjs",
     "test:ticket-live": "node ticket-live.cjs",
+    "test:private-party-guests": "node private-party-guests.cjs",
     "test:gallery-lazy": "node gallery-lazy.cjs"
   },
   "devDependencies": {

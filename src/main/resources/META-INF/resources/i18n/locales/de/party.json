@@ -1,5 +1,12 @@
 {
   "party": {
+    "share": {
+      "label": "Party teilen",
+      "privateHint": "Nur eingeladene Gäste können die Partydetails sehen. Der Link allein ist keine Einladung.",
+      "copyLink": "Link kopieren",
+      "copied": "Link kopiert",
+      "copyFailed": "Der Link konnte nicht kopiert werden. Markiere ihn oben und kopiere ihn selbst."
+    },
     "details": {
       "pageTitle": "Party-Infos",
       "loadingParty": "Party wird geladen …",
