@@ -96,15 +96,19 @@ The frontend SHALL avoid long-lived browser persistence of Keycloak tokens.
 - **THEN** the frontend SHALL remove stored token session data from the browser tab
 
 ### Requirement: Backend validates Keycloak bearer tokens
-The Quarkus backend SHALL validate Keycloak-issued bearer access tokens for protected endpoints using the `partyhub` realm issuer and JWKS endpoint.
+The Quarkus backend SHALL validate Keycloak-issued bearer access tokens for protected endpoints using the `partyhub` realm issuer and JWKS endpoint. All bearer authentication, including optional and admin routes, SHALL require an unexpired access token with a nonblank subject, audience containing `partyhub-api` and authorized party `frontend` or `partyhub-ios`. Service identities SHALL NOT act as human users or dashboard administrators.
 
 #### Scenario: Valid token is presented
-- **WHEN** a protected endpoint receives a bearer token issued by the configured `partyhub` realm and signed by a current realm key
+- **WHEN** a protected endpoint receives a bearer token meeting these requirements issued by the configured `partyhub` realm and signed by a current realm key
 - **THEN** Quarkus SHALL authenticate the request
 
 #### Scenario: Invalid token is presented
 - **WHEN** a protected endpoint receives a missing, expired, malformed, or wrong-issuer token
 - **THEN** Quarkus SHALL reject the request
+
+#### Scenario: Token outside the human API boundary
+- **WHEN** a token lacks the API audience or subject, comes from an unrelated client, or represents a service identity
+- **THEN** the backend SHALL refuse human access before user resolution or role-based operations
 
 #### Scenario: Realm role is present
 - **WHEN** a Keycloak access token contains realm roles under `realm_access.roles`
@@ -118,7 +122,7 @@ The backend SHALL link authenticated Keycloak subjects to PartyHub user records.
 - **THEN** the backend SHALL use that PartyHub user as the acting user
 
 #### Scenario: Existing user matches token claims
-- **WHEN** a valid Keycloak token has no existing Keycloak-ID link but its username or email matches one unlinked PartyHub user
+- **WHEN** a valid Keycloak token has no existing Keycloak-ID link but exactly one unlinked profile matches across username, handle and email and its email matches the verified token email
 - **THEN** the backend SHALL link that PartyHub user to the token subject and use it as the acting user
 
 #### Scenario: No matching PartyHub user exists
@@ -131,11 +135,20 @@ The backend SHALL link authenticated Keycloak subjects to PartyHub user records.
 
 #### Scenario: Seeded test users stay unlinked data
 - **WHEN** PartyHub test or seed data is loaded
-- **THEN** its user records carry no Keycloak ID and gain one only when a login matches exactly one of them through the unique-match rule
+- **THEN** its user records carry no Keycloak ID and gain one only when a login matches exactly one of them through the unique-match rule. Explicit local dev/test fixtures MAY use a unique name match only outside NORMAL launch mode
 
 #### Scenario: Admin token is never provisioned
 - **WHEN** a valid Keycloak token that carries the realm role `admin` reaches an endpoint that needs an acting PartyHub user
 - **THEN** the backend SHALL reject the request as forbidden and SHALL NOT link, match or create any PartyHub user
+
+#### Scenario: Unproven profile ownership
+- **WHEN** a deployed first login matches only a name or lacks verified email proof
+- **THEN** it SHALL leave all prior profiles untouched and follow independent provisioning rules
+
+#### Scenario: Concurrent binding
+- **WHEN** competing first logins attempt to bind the same record
+- **THEN** at most one subject SHALL acquire the binding and subsequent requests SHALL preserve it
+- **AND** retries SHALL NOT create duplicate identities or duplicate welcome notifications
 
 ### Requirement: Protected APIs use authenticated acting-user identity
 Protected PartyHub APIs SHALL derive the caller's acting-user identity from the validated Keycloak token for browser, iOS and other API callers. Authentication SHALL NOT replace the ownership, recipient or visibility checks required by the affected capability.
