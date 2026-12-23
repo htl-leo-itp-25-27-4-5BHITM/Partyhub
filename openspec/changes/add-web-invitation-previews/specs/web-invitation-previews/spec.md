@@ -37,3 +37,9 @@ The party details page SHALL offer an accessible preview and copyable share link
 - **WHEN** a signed-out visitor opens a valid private invitation link
 - **THEN** the browser starts sign-in without another click and returns to the same party after authentication
 - **AND** the existing permissions determine whether the party is visible
+
+#### Scenario: Sender and recipient use different languages
+- **WHEN** a sender shares a public or private party
+- **THEN** the link and Open Graph URL include the sender’s active supported language, and the preview uses that language without translating host text
+- **AND** the landing page and login follow the recipient’s own language settings
+- **AND** missing or unsupported language hints fall back to browser language negotiation

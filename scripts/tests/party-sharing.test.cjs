@@ -16,7 +16,7 @@ function openPreview(visibility, navigator = {}) {
   getElementById('party-time').textContent = 'Saturday 20:00';
   const context = vm.createContext({
     document: { getElementById, addEventListener() {} },
-    window: { location: { origin: 'https://partyhub.example' }, partyhubI18n: { t: key => key } },
+    window: { location: { origin: 'https://partyhub.example' }, partyhubI18n: { t: key => key, language: () => "de" } },
     navigator, URL,
   });
   vm.runInContext(source, context);
@@ -34,7 +34,7 @@ test('public preview supports copying without native share', async () => {
   assert.equal(ui.sharePartyTitle.textContent, '<Danube Disco>');
   assert.equal(ui.sharePartySummary.textContent, 'Saturday 20:00');
   await ui.sharePartyCopy.onclick();
-  assert.equal(copied, 'https://partyhub.example/p/8');
+  assert.equal(copied, 'https://partyhub.example/p/8?lang=de');
   assert.equal(ui.sharePartyFeedback.textContent, 'party.share.copied');
 });
 
@@ -47,7 +47,7 @@ test('private or unknown visibility never sends party details to native share', 
     assert.equal(ui.sharePartySummary.textContent, 'party.share.privateHint');
     await ui.sharePartyNative.onclick();
     assert.deepEqual({ ...payload }, {
-      url: 'https://partyhub.example/invite#8', title: 'party.details.privateParty',
+      url: 'https://partyhub.example/invite?lang=de#8', title: 'party.details.privateParty',
     });
   }
 });

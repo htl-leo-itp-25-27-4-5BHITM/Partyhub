@@ -7,8 +7,8 @@
   <title>{title} · PartyHub</title>
   <meta property="og:site_name" content="PartyHub">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{title}">
-  <meta property="og:description" content="{description}">
+  <meta property="og:title" content="{previewTitle}">
+  <meta property="og:description" content="{previewDescription}">
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{image}">
   <meta property="og:image:type" content="image/jpeg">
@@ -20,6 +20,7 @@
   <link rel="icon" href="/icons/icon-192.png">
   <link rel="stylesheet" href="/global.css">
   <link rel="stylesheet" href="/invitation/landing.css">
+  <script defer src="/invitation/language.js"></script>
   {#if restricted}
   <script defer src="/invitation/private.js?v=2"></script>
   {/if}
@@ -32,5 +33,10 @@
     <p>{description}</p>
     <a id="open-party" href="{destination}">{t.get('invitation.open')}</a>
   </main>
+  <template id="reader-languages">
+    {#for text in translations}
+    <span lang="{text.code}" dir="{text.direction}" data-heading="{text.heading}" data-label="{text.label}">{text.description}</span>
+    {/for}
+  </template>
 </body>
 </html>

@@ -1324,10 +1324,12 @@ function setupPartySharing(party) {
   // Unknown visibility must never share event metadata.
   const isPublic = party.visibility === "PUBLIC";
   const path = isPublic ? `/p/${party.id}` : `/invite#${party.id}`;
-  link.value = new URL(path, window.location.origin).href;
   poster.onerror = () => { poster.hidden = true; };
   trigger.hidden = false;
   trigger.onclick = () => {
+    const url = new URL(path, window.location.origin);
+    url.searchParams.set("lang", window.partyhubI18n.language());
+    link.value = url.href;
     feedback.textContent = "";
     poster.hidden = false;
     poster.src = isPublic ? `/og/party/${party.id}.jpg` : "/og/invite.jpg";
