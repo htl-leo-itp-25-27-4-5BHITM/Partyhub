@@ -275,6 +275,7 @@
 				INFOPLIST_FILE = PartyHubiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PartyHub;
 				INFOPLIST_KEY_LSApplicationCategoryType = "<dict>\n    <key>NSLocationWhenInUseUsageDescription</key>\n    <string>PartyHub needs your location...</string>\n    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n    <string>PartyHub needs your location...</string>\n\n    <!-- ADD THIS HERE -->\n    <key>UIBackgroundModes</key>\n    <array>\n        <string>location</string>\n    </array>\n</dict>";
+				INFOPLIST_KEY_NSCameraUsageDescription = "PartyHub requires the camera to scan QR codes.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "PartyHub needs your location to automatically detect when you enter a party.";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "We need your location in the background to track your attendance at parties.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "PartyHub needs your location to automatically detect when you enter a party.";
@@ -313,6 +314,7 @@
 				INFOPLIST_FILE = PartyHubiOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PartyHub;
 				INFOPLIST_KEY_LSApplicationCategoryType = "<dict>\n    <key>NSLocationWhenInUseUsageDescription</key>\n    <string>PartyHub needs your location...</string>\n    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n    <string>PartyHub needs your location...</string>\n\n    <!-- ADD THIS HERE -->\n    <key>UIBackgroundModes</key>\n    <array>\n        <string>location</string>\n    </array>\n</dict>";
+				INFOPLIST_KEY_NSCameraUsageDescription = "PartyHub requires the camera to scan QR codes.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "PartyHub needs your location to automatically detect when you enter a party.";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "We need your location in the background to track your attendance at parties.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "PartyHub needs your location to automatically detect when you enter a party.";
