@@ -111,6 +111,10 @@ jobs:
           npm ci --prefix scripts/browser
           npx --prefix scripts/browser playwright install --with-deps chromium
 
+      # Mocks every request, so it needs no backend or Keycloak.
+      - name: Read-only bring-along list for visitors
+        run: npm --prefix scripts/browser run test:bring-along-public
+
       - name: Link the local email-change fixture through Keycloak
         run: node scripts/browser/authorization.cjs --email-fixture
 

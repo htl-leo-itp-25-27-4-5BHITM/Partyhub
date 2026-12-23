@@ -9,8 +9,8 @@
 
 ## 2. Frontend: read-only list for visitors
 
-- [ ] 2.1 In `advancedPartyInfos/bringAlong.js`, load the list for anonymous visitors and non-members of public parties and render a read-only variant (name, unit, "pledged / required", green check mark; no names, no pledge/withdraw controls, no add form) with the hint "Log in and join the party to pledge" or "Join the party to pledge"; verify in the browser on a public seed party logged out and as a non-member
-- [ ] 2.2 Keep the existing "Join the party to see the bring-along list" hint for private parties and do not open the SSE stream for non-members; reload the list on `visibilitychange`; verify in the browser network tab (no `/events` request as non-member, list refetched on tab focus) and that members still get live updates
+- [x] 2.1 In `advancedPartyInfos/bringAlong.js`, load the list for anonymous visitors and non-members of public parties and render a read-only variant (name, unit, "pledged / required", green check mark; no names, no pledge/withdraw controls, no add form) with the hint "Log in and join the party to pledge" or "Join the party to pledge"; verify in the browser on a public seed party logged out and as a non-member
+- [x] 2.2 Keep the existing "Join the party to see the bring-along list" hint for private parties and do not open the SSE stream for non-members; reload the list on `visibilitychange`; verify in the browser network tab (no `/events` request as non-member, list refetched on tab focus) and that members still get live updates
 
 ## 3. Integration
 
